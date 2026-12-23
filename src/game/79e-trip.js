@@ -16,7 +16,7 @@ const absent=(k,P,w)=>G.on&&w===G.w&&S.trip?.no?.[k]?.06:1;
 const TR={r:null,warn:0,call:0};
 function tripStart(shared){const id=S.place,b=G.boat,l=shared?0:tripLen(b)[0],no={};for(const k of TROPH)if(Math.random()>showChance(k,id,S.month,b))no[k]=1;S.trip={id,boat:b,len:l,out:0,log:[],no:shared?{}:no,relax:!shared&&!l?1:0,shared:shared?1:0,cost:b==='skiff'&&!shared?tripCost(id):null,seat:S.paid||0,lost:0};S.paid=0;S.trip.tank=b==='skiff'&&PLACES[id].sea?30:0;S.trip.gear={};TR.warn=0;TR.call=.35;TR.sad=0;TR.brk=!shared&&b==='skiff'&&l&&(S.wear||0)>45&&Math.random()<Math.min(.5,((S.wear||0)-40)/70)?rnd(.8,l*.6):0;save()}
 const boxLb=()=>(S.trip?.log||[]).reduce((a,f)=>a+(f.kept?f.w:0),0);
-const boxFull=w=>S.trip&&S.trip.boat==='skiff'&&boxLb()+w>coolCap();
+const boxFull=w=>!TC.on&&S.trip&&S.trip.boat==='skiff'&&boxLb()+w>coolCap();
 const hm=h=>{const H=Math.floor(h),m=Math.floor((h-H)*6)*10;return tr(H?`${H} h${m?` ${m} m`:''}`:`${m||10} m`,H?`${H} 小时${m?` ${m} 分`:''}`:`${m||10} 分钟`)};
 const tripLeft=()=>S.trip?.len?Math.max(0,S.trip.len-G.out):null;
 const capName=()=>BOATS[G.boat].crew?tr('Captain: ','船长：'):'';
