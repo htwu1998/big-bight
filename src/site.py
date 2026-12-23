@@ -15,7 +15,7 @@ s=s.replace(a,'''<style>
 #hud{padding-bottom:calc(12px + var(--sb))}#card{margin-bottom:var(--sb)}#phead{padding-top:calc(10px + var(--st))}#pfoot{padding-bottom:calc(12px + var(--sb))}#photo{padding-top:calc(14px + var(--st));padding-bottom:calc(16px + var(--sb))}#catch,#coach{padding-bottom:calc(12px + var(--sb))}#ftop,#phead{padding-left:calc(12px + var(--sl));padding-right:calc(12px + var(--sr))}
 </style>
 '''+a)
-open(R+'index.html','w').write(s)
+open(R+'index.html','w').write(s);open(R+'version.json','w').write('{"v":"'+re.search(r"const BUILD='([^']*)'",s).group(1)+'"}')
 shutil.copy(O+'three.min.js',R+'three.min.js')
 for d in ('people','fish','pov'):
     shutil.copytree(O+d,R+d,dirs_exist_ok=True)
