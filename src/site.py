@@ -17,6 +17,6 @@ s=s.replace(a,'''<style>
 '''+a)
 open(R+'index.html','w').write(s);open(R+'version.json','w').write('{"v":"'+re.search(r"const BUILD='([^']*)'",s).group(1)+'"}')
 shutil.copy(O+'three.min.js',R+'three.min.js')
-for d in ('people','fish','pov'):
+for d in ('people','fish','pov','voice'):
     shutil.copytree(O+d,R+d,dirs_exist_ok=True)
 print(len(s),sum(len(f) for _,_,f in os.walk(R) if '.git' not in _))
