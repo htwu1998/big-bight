@@ -9,16 +9,17 @@ function fightStep(f,hold,dt,drag){const q=f.q;f.t+=dt;f.mt-=dt;const was=f.mood
  // the drag slips once the pull passes its setting; cranking against a running fish adds load
  let T=Math.min(F+lift,drag);if(hold&&go)T*=1.75;if(was!==m&&(go||m==='dig'))f.jolt=(1.12-q.give*.5)*(hold?1:.55)*Math.min(1,F/drag);f.jolt=Math.max(0,(f.jolt||0)-dt*4);T*=1+f.jolt*.95;T*=1+.018*(f.sea||0)*(1.2-q.give)*Math.sin(f.t*2.1);
  f.ten+=(T-f.ten)*(1-Math.exp(-dt*(9-4*q.give)));const load=f.ten/q.B;f.peak=Math.max(f.peak,load);if(load>.86)f.snap+=dt*(.7+(load-.86)*7);else f.snap=Math.max(0,f.snap-dt*.7);
- const slip=Math.max(0,F-drag)/f.P,ws=.62+.05*Math.sqrt(q.ips);
+ // rod work with the free hand: lean against the run to turn it, lift to gain, then wind as you lower
+ const ln=f.lean||0,pm=f.pump||0,against=go&&Math.abs(f.av)>.03?-ln*Math.sign(f.av):Math.abs(ln)*.5;f.av+=ln*dt*.55;if(pm>.2)f.ten*=1+Math.min(.22,pm*.10);const slip=Math.max(0,F-drag)/f.P,ws=.62+.05*Math.sqrt(q.ips);
  // feet per second of line: out is +, in is -
  let v=slip>0?f.vmax*Math.sqrt(slip)*(.55+.45*f.st):0;if(hold&&slip<=0){const heavy=clamp((q.lift*2.4)/(F+f.w*.05+1),.22,1);v=-q.ips/12*2.9*heavy*(1-.55*clamp(F/drag,0,1))*(m==='shake'?.55:1)}else if(!hold&&slip<=0)v=go||m==='dig'?1.4:.45;
- f.v=v;if(m!=='jump'||v>0){const o=Math.max(1,Math.hypot(f.h,f.d));if(v<0){const u=Math.min(1,-v*dt/o);f.h*=1-u;f.d*=1-u*(f.d<8?.5:1)}else{const dn=m==='dig'?.95:f.style==='bull'?.55:m==='run'?(f.d<25?.12:.3):.3;f.d=Math.min(f.D-.5,f.d+v*dt*dn);f.h+=v*dt*Math.sqrt(1-dn*dn)}}
+ if(pm>.2&&slip<=0)v-=pm*3.2;else if(pm<-.2&&hold&&slip<=0)v*=1+Math.min(.5,-pm*.28);f.v=v;if(m!=='jump'||v>0){const o=Math.max(1,Math.hypot(f.h,f.d));if(v<0){const u=Math.min(1,-v*dt/o);f.h*=1-u;f.d*=1-u*(f.d<8?.5:1)}else{const dn=m==='dig'?.95:f.style==='bull'?.55:m==='run'?(f.d<25?.12:.3):.3;f.d=Math.min(f.D-.5,f.d+v*dt*dn);f.h+=v*dt*Math.sqrt(1-dn*dn)}}
  if(m==='tired'||(m==='steady'&&f.st<.5))f.d=Math.max(1,f.d-dt*(1+f.st));f.out=Math.hypot(f.h,f.d);
  if(go&&was!==m)f.av=rnd(-.34,.34)*(f.w>10?1.4:1);f.av*=1-dt*.7;f.az+=f.av*dt*(go?1:.35);
  if(!hold&&!go&&slip<=0&&!f.spent)f.slack+=dt*(m==='dig'?0:.3);else f.slack=Math.max(0,f.slack-dt*1.7);
- if(m==='dig'&&f.rocks>.05)f.snag=Math.max(0,f.snag+dt*f.rocks*(slip>0?.42+1.15*Math.sqrt(slip):hold?-.25:.8));else f.snag=Math.max(0,f.snag-dt*.5);
+ if(m==='dig'&&f.rocks>.05)f.snag=Math.max(0,f.snag+dt*f.rocks*(1-.45*Math.abs(ln))*(slip>0?.42+1.15*Math.sqrt(slip):hold?-.25:.8));else f.snag=Math.max(0,f.snag-dt*.5);
  if(m==='jump')f.toss=Math.max(0,f.toss+dt*(hold?1.05+.35*(1-q.give):-.4));else f.toss=Math.max(0,f.toss-dt*.7);
- const work=clamp(f.ten/(f.P*.5),0,1.5);f.st=Math.max(0,f.st-dt/f.T*(.3+1.15*work)*(v>0?1.15:1));
+ const work=clamp(f.ten/(f.P*.5),0,1.5);f.st=Math.max(0,f.st-dt/f.T*(.3+1.15*work)*(v>0?1.15:1)*(1+clamp(against,-.3,1)*.38+Math.max(0,pm)*.12));
  if(f.out<18&&f.st>.36&&f.P>drag*.7&&m==='steady'){f.mood='run';f.mt=rnd(1.2,2);f.boat=1}
  if(f.snap>=1)f.over='snap';else if(f.out>q.cap)f.over='spool';else if(f.slack>=1)f.over='slack';else if(f.snag>=1)f.over='snag';else if(f.toss>=1)f.over='toss';else if((f.chafe||0)>=1)f.over='chafe';else if(f.out<(q.gaff||9)&&(f.st<.36||f.P<drag*.8)&&m!=='jump')f.over='land';return f}
 const CUES={run:['Running! Let it take line',0],jump:['Jumping! Bow the rod',0],dig:['Diving! Keep the pressure on',1],shake:['Head shakes. Keep it steady',1],tired:['It’s tired. Bring it in',1],steady:['Reel',1]};
