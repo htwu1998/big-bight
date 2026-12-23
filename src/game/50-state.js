@@ -27,3 +27,5 @@ const snd={ctx:null,on(){if(!S.snd)return null;try{if(!this.ctx){const A=window.
  weather(w,r){if(!this.sea||!S.snd)return;const t=this.ctx.currentTime;this.sea.gain.setTargetAtTime(.045+w*.0028+r*.05,t,.8);this.lp.frequency.setTargetAtTime(460+w*22+r*2300,t,.8)},
  mute(){if(this.ctx)S.snd?this.ctx.resume():this.ctx.suspend()}};
 const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+// phones draw at most one and a half pixels per point. A mouse means a bigger machine
+const dprCap=()=>matchMedia('(pointer:coarse)').matches?1.5:1.75;

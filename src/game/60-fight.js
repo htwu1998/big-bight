@@ -3,7 +3,7 @@
 const MOOD={steady:.2,run:1,dig:.92,jump:.5,shake:.34,tired:.05,charge:.03,heavy:.5,light:.1};
 // how fast line comes back in each state: quick when it swims at you or gives up, slow while it digs or circles away
 const GAIN={steady:1,shake:.6,dig:.35,tired:1.9,charge:2.3,heavy:.25,light:1.9,run:.8,jump:.8};
-function newFight(k,w,q,h,d,D,rocks){const P=1.5*Math.pow(w,.74)*SP[k].ff,st=SP[k].style;return{k,w,P,q,h,d,D,rocks,st:1,ten:q.drag*.4,snap:0,slack:0,snag:0,toss:0,az:0,av:0,mood:st==='dig'?'dig':'run',mt:st==='dig'?1.7:1.6,style:st,T:(18+31*Math.log(1+w))*clamp(P/q.drag/3,1,2.2)*(q.tire||1),t:0,out:Math.hypot(h,d),peak:0,line:0,over:'',vmax:(st==='run'?20:st==='bull'?11:16)+Math.min(16,w*.05),big:1+Math.min(1.3,w/140),cyc:0,circ:w>24||st==='bull'&&w>8}}
+function newFight(k,w,q,h,d,D,rocks){const P=1.5*Math.pow(w,.74)*SP[k].ff,st=SP[k].style;return{k,w,P,q,h,d,D,rocks,st:1,ten:q.drag*.4,snap:0,slack:0,snag:0,toss:0,az:0,av:0,mood:st==='dig'?'dig':'run',mt:st==='dig'?1.7:1.6,style:st,T:(18+31*Math.log(1+w))*clamp(P/q.drag/3,1,2.2)*(q.tire||1),t:0,out:Math.hypot(h,d),peak:0,line:0,over:'',vmax:(st==='run'?20:st==='bull'?11:16)+Math.min(16,w*.05),big:1+Math.min(1.3,w/140),cyc:0,trophy:w>40||w>SP[k].rec*.4,circ:w>24||st==='bull'&&w>8}}
 function nextMood(f){let s=f.style;const e=f.st,q=Math.random(),m=f.mood;if(e<.1)return['tired',9];
  // big fish swing in circles: hang on while it goes away, wind when it swings back
  if(m==='heavy')return['light',rnd(1.5,2.2)];if(m==='light'&&f.cyc-->0)return['heavy',rnd(1.5,2.3)];
@@ -13,6 +13,7 @@ function nextMood(f){let s=f.style;const e=f.st,q=Math.random(),m=f.mood;if(e<.1
  if(s!=='dig'&&f.rocks>.25&&f.w<90&&Math.random()<f.rocks*.75)s='dig';
  if(s==='dig')return q<.6?['dig',rnd(1.4,2.3)*(.5+.5*e)]:['shake',rnd(1.4,2.2)];if(s==='run')return q<.75?['run',rnd(1.8,3.6)*(.45+.55*e)*f.big]:['shake',rnd(1.4,2.2)];if(s==='jump')return q<.55?['jump',1.35]:['run',rnd(1.6,2.8)*(.45+.55*e)];return q<.5?['shake',rnd(1.4,2.6)]:['run',rnd(1.6,3)*(.4+.6*e)]}
 function fightStep(f,hold,dt,drag){const q=f.q;f.t+=dt;f.mt-=dt;const was=f.mood;if(f.mt<=0)[f.mood,f.mt]=nextMood(f);const m=f.mood,go=m==='run'||m==='jump';let k=MOOD[m];if(m==='shake')k+=.24*Math.sin(f.t*13);
+ if(!f.sw&&f.st<.31&&f.st>.16&&f.w>14&&f.trophy){f.sw=1;f.st=Math.min(.62,f.st+.26);f.mood='run';f.mt=rnd(2.2,3.4);f.wind2=1;k=1}
  const F=f.F=f.P*k*(.38+.62*f.st)*Math.min(1,.4+f.t*.5)*(1+.0004*f.w),lift=hold?Math.min(q.lift*.5,drag*.8,f.P*.9+1.5):0;
  // the drag slips once the pull passes its setting; cranking against a running fish adds load
  let T=Math.min(F+lift,drag);if(hold&&go)T*=1.75;if(hold&&m==='heavy')T*=1.35;if(was!==m&&(go||m==='dig'))f.jolt=(1.12-q.give*.5)*(hold?1:.55)*Math.min(1,F/drag);f.jolt=Math.max(0,(f.jolt||0)-dt*4);T*=1+f.jolt*.95;T*=1+.018*(f.sea||0)*(1.2-q.give)*Math.sin(f.t*2.1);

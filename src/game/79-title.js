@@ -11,7 +11,7 @@ const TITLE_H=18.45;
 const TVW={cabin:{me:[.42,.62,2.0,78],v:[9.2,12.5,2.7,1.75,.2,.95]},express:{me:[.95,.80,2.5,82],v:[12.5,17,3.4,2.1,-.3,.95]},sport:{me:[.80,.70,2.1,80],v:[12.8,17.5,3.2,1.9,-.2,.95]},yacht:{me:[1.45,.89,3.4,82],v:[16,22,4.4,2.7,-.4,.95]}};
 function titleClear(){if(TT.me){TT.me.removeFromParent();freeP(TT.me);TT.me=null}}
 function titleOut(map){if(!TT.on)return;titleClear();TT.on=0;TT.key='';document.body.classList.remove('title');$('titlev').hidden=true;$('fishv').hidden=true;W3.gulls.forEach(g=>g.visible=false);G.lit=null;if(map){$('mapv').hidden=false;choose(S.place,1);moveChart(1);chrome();boatBadge()}}
-function titleSize(){const w=cv.clientWidth,h=cv.clientHeight,c=TT.cam;if(!w||!h||!c)return;R3.setPixelRatio(Math.min(devicePixelRatio||1,w*h>700000?1.25:1.75));R3.setSize(w,h,false);const wide=w>=760||h<=560&&w>=600;c.aspect=w/h;c.fov=wide?38:w/h>.62?50:56;
+function titleSize(){const w=cv.clientWidth,h=cv.clientHeight,c=TT.cam;if(!w||!h||!c)return;R3.setPixelRatio(Math.min(devicePixelRatio||1,w*h>700000?1.25:dprCap()));R3.setSize(w,h,false);const wide=w>=760||h<=560&&w>=600;c.aspect=w/h;c.fov=wide?38:w/h>.62?50:56;
  // keep the angler clear of the title and the buttons
  c.setViewOffset(w,h,wide?-w*.17:0,wide?-h*.02:h*.085,w,h);c.updateProjectionMatrix();TT.wide=wide;titleTick(0,1)}
 function titleTick(dt,force){TT.acc=(TT.acc||0)+dt;if(!force&&(TT.acc<.03||calmUI.matches))return;const s=force?0:TT.acc;TT.acc=0;const t=TT.t+=s,y0=waveAt(0,0,t),c=TT.cam;U.uT.value=t;
