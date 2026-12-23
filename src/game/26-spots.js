@@ -35,6 +35,6 @@ party:{n:'Party boat',sea:1,d:'An 80-foot sportboat with a crew and a full rail.
 barge:{n:'Pontoon party boat',lake:1,d:'Flat deck, shade and room for everyone. A few locals come along.',deck:.78,cost:20,max:6,roll:.6,crew:1,pot:80,st:[[0,-2.3,0,'Bow','船头'],[.25,-1.5,90,'Starboard front','右前'],[.25,1.5,90,'Starboard back','右后'],[0,2.35,180,'Stern','船尾'],[-.25,1.5,-90,'Port back','左后'],[-.25,-1.5,-90,'Port front','左前']]}};
 for(const [k,n,d] of [['skiff','自己的小艇','只有你和大海，钓点随你挑。'],['party','海钓包船','80 英尺的钓船，有船员，船边站满人。他们会撒活饵、帮你搭钩、重新绑结，还借深海钓具。'],['barge','浮筒派对船','甲板平、有遮阳、位子多，还有几位本地钓友同船。']]){reg(BOATS[k],'n',n);reg(BOATS[k],'d',d)}
 for(const k in BOATS)BOATS[k].st=BOATS[k].st.map(([x,z,h,n,zh])=>{const o={x,z,h:h*Math.PI/180,n};reg(o,'n',zh);return o});
-const boatFor=(P,k=S.boat)=>k!=='skiff'&&(P.sea?'party':'barge')||'skiff';
+const boatFor=(P,k=S.boat)=>k!=='skiff'&&(P.sea?'party':'barge')||(tooFar(P.id)?'party':'skiff');
 const spotIx=id=>clamp(S.spot?.[id]|0,0,SPOTS[id].length-1);
 const hasPower=()=>S.own.reels.some(k=>REELS[k]?.type==='power');

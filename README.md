@@ -18,6 +18,8 @@ On iPhone or iPad, use Share, then Add to Home Screen, to play without the brows
 - Lobster night: hoop nets with a seven-lobster limit, or a shift on a licensed trap boat
 - Quick games: cast net, squid light, bait barge, pier run
 
+Four skills (casting, fish sense, hands, knot craft) grow as you use them, and the water you fish most adds its own perks. Your progress, ranks and trophies are all listed under Skills and ranks.
+
 ## Credits
 
 - 3D library: three.js (MIT)
