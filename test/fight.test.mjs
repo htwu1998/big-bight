@@ -77,4 +77,27 @@ test('every way to lose has words for it', () => {
   for (const k of ['snap', 'slack', 'snag', 'toss', 'spool', 'chafe']) assert.ok(g.LOST[k]);
 });
 
-test.todo('holding Reel through a run costs you strong fish (waiting for a decision on balance)');
+test('holding Reel the whole time loses strong fish', () => {
+  const g = load(8), hold = () => true;
+  for (const [k, w, rig, most] of [['yellowtail', 18, LIGHT, 20], ['wsb', 30, LIGHT, 14], ['bluefin', 40, LIGHT, 4], ['bluefin', 60, HEAVY, 4]]) {
+    const won = many(40, () => play(g, k, w, rig, hold)).filter(r => r.over === 'land').length;
+    assert.ok(won <= most, `${k} ${w} lb: landed ${won} of 40`);
+  }
+});
+
+test('holding Reel still lands calico and other small fish', () => {
+  const g = load(9), hold = () => true;
+  for (const [k, w] of [['calico', 3], ['calico', 14], ['bonito', 5], ['barracuda', 5]]) {
+    const won = many(40, () => play(g, k, w, LIGHT, hold)).filter(r => r.over === 'land').length;
+    assert.ok(won >= 38, `${k} ${w} lb: landed ${won} of 40`);
+  }
+});
+
+test('letting go a second late does not cost you the fish', () => {
+  const g = load(10);
+  for (const [k, w, rig] of [['yellowtail', 18, LIGHT], ['bluefin', 40, LIGHT], ['bluefin', 60, HEAVY]]) {
+    const late = () => { let want = true, was = true, at = 0; return f => { const c = g.CUES[f.mood][1] === 1; if (c !== want) { was = want; want = c; at = f.t; } return f.t - at >= 1 ? want : was; }; };
+    const won = many(40, () => play(g, k, w, rig, late())).filter(r => r.over === 'land').length;
+    assert.ok(won >= 36, `${k} ${w} lb: landed ${won} of 40`);
+  }
+});
