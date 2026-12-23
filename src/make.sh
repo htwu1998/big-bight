@@ -1,0 +1,4 @@
+# usage: make3.sh live|looks
+cd ~/game && mkdir -p out && cp build/node_modules/three/build/three.min.js out/three.min.js; K=${1:-live}; O=out/index.html; [ $K = looks ] && O=out/style.html
+sc(){ echo '<script>'; cat "$1"; echo '</script>'; }
+{ cat v3/10-page.html; echo '<script>'; echo "// ───────── Coastline: Natural Earth and U.S. Census outlines ─────────"; printf 'const MAP='; cat build/map.json; echo ';'; echo '</script>'; for f in 20-data 22-tackle 24-zh 23-more 26-spots LOOK 30-fish 32-bait 50-state 52-save 60-fight 70-world 72-gear3d 73-boats 74-fish3d 74b-fish STYLE 75-people 76-mates 77-photo 78-play 78b-sonar 79-title 79a-mini 79b-run 79c-target 79d-coach 80-ui; do case $f in LOOK) [ $K = looks ] && sc v3/look/28-look.js || { echo '<script>'; echo "const LOOKS=0,SKYX='',SKYC='',SEAX='';"; echo '</script>'; };; STYLE) [ $K = looks ] && sc v3/look/75-style.js || sc v3/look/stub.js;; *) sc v3/$f.js;; esac; done; echo '</body></html>'; } > $O; wc -c $O

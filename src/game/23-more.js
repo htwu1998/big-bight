@@ -1,0 +1,16 @@
+// ───────── Sonar tiers, and real-world gear that each item is modelled on ─────────
+// what each step up shows is what the real units show: arches, then a down view, then live forward, then a full circle
+const SONAR=[null,
+{n:'Basic 2D, 4 inch',z:'入门 2D，4 英寸',cost:120,d:'Depth, bottom and fish arches, straight down.',dz:'水深、水底和鱼的弧形信号，只看正下方。',l:'Garmin Striker 4, Humminbird PiranhaMAX 4'},
+{n:'CHIRP and down view, 7 inch',z:'CHIRP 加下扫，7 英寸',cost:420,d:'Cleaner arches with depths on the big ones, next to a picture-like slice of the bottom.',dz:'信号更干净，大鱼标出深度，旁边是像照片一样的水底切面。',l:'Humminbird Helix 7, Garmin Striker Vivid 7'},
+{n:'Live forward, 10 inch',z:'实时前视，10 英寸',cost:2600,d:'Moving fish and your own bait, live, out in front of the boat.',dz:'实时看到船前方游动的鱼，还有你自己的饵。',l:'Garmin LiveScope Plus, Lowrance ActiveTarget 2, Humminbird MEGA Live 2'},
+{n:'360 sweep, 12 inch',z:'360 度扫描，12 英寸',cost:4200,d:'Paints a circle around the boat, so you see which side is holding fish. Includes every view below it.',dz:'绕船一圈扫描，一眼看出哪一侧有鱼。包含下面所有画面。',l:'Humminbird MEGA 360, omni sonars like Furuno'}];
+SONAR.forEach(s=>{if(s){reg(s,'n',s.z);reg(s,'d',s.dz)}});
+const REAL={rods:{ul:'Ugly Stik GX2, Okuma Celilo',mb:'Dobyns Fury, Shimano SLX',lb:'Penn Carnage III, Okuma PCH',js:'Phenix Axis, Seeker, Calstar',rr:'Penn Carnage III Rail, Phenix Axis',su:'Shimano Tallus, Calstar Grafighter',dd:'Penn Carnage III Slow Pitch'},
+reels:{s3:'Daiwa BG 3000, Penn Fierce IV',bc:'Daiwa Lexa HD, Shimano Tranx, Okuma Komodo SS',sd:'Penn Squall II, Daiwa Seagate',s8:'Shimano Saragosa SW, Penn Slammer, Daiwa BG',l1:'Shimano Talica, Accurate Valiant, Okuma Makaira',l3:'Penn International VISX, Okuma Makaira 30',e1:'Daiwa Tanacom, Penn Fathom Electric',e2:'Shimano BeastMaster, Daiwa Seaborg'},
+lines:{mono:'Berkley Big Game, Izorline',fluoro:'Seaguar, P-Line',braid:'PowerPro, Seaguar Threadlock, Izorline'},
+lures:{iron:'Tady 45, Salas 7X',jig:'Shimano Flat-Fall, Nomad Streaker',flyer:'Yummee Flyer, California Flyer',spoon:'Kastmaster',swim:'Huddleston Deluxe'},
+hooks:'Owner, Gamakatsu, Mustad, Eagle Claw'};
+const likeReal=t=>t?`<small class="like">${tr('Real gear like it: ','类似的真实装备：')}${t}</small>`:'';
+const BRANDN=()=>`<p class="note">${tr('Brand names belong to their owners. They are here to help you find similar real gear. Nobody sponsored this.','品牌名称归各自公司所有，只为帮你找到类似的真实装备，没有任何赞助。')}</p>`;
+const SNI=[0,'<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 36c7-3 11 2 19-1s12 1 19-1M12 22c2-6 8-6 10 0M28 15c1.500-4 6-4 7.500 0"/></svg>','<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 36c6-3 9 2 16-1s6 1 8 0M8 22c2-6 8-6 10 0M31 7v34M36 36h8M36 30h8M37 22h5"/></svg>','<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 8l38 6M6 8l14 34M22 21c6-4 9 3 14-1M16 14c5 7 5 13 3 20"/></svg>','<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="9"/><path d="M24 24L37 12M31 31h.1M15 17h.1"/></svg>'];

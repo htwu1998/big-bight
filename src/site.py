@@ -1,0 +1,22 @@
+# the production copy for GitHub Pages: same game, plus home-screen icons, edge-to-edge layout and an offline-friendly head
+import re,shutil,os
+O='/root/game/out/';R='/home/claude/big-bight-repo/'
+s=open(O+'index.html').read()
+s,n=re.subn(r'<meta name="claude:search"[^>]*>\n','<meta name="description" content="A first-person fishing game set around the California islands and lakes. Free, no sign-in.">\n',s);assert n==1
+a='<meta name="viewport" content="width=device-width,initial-scale=1">';assert s.count(a)==1
+s=s.replace(a,'''<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Big Bight"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b2f42">''')
+a='<script src="three.min.js"></script>';assert s.count(a)==1
+s=s.replace(a,'''<style>
+/* edge to edge on phones: the scene fills the screen and the controls stay clear of the notch and home bar */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+#fishv>*:not(#cv):not(#hud):not(#run),#mtop,#bar2,#openb,#mtp,#mc{translate:0 var(--st)}#tname{padding-top:var(--st)}#topt{margin-bottom:var(--sb)}
+#hud{padding-bottom:calc(12px + var(--sb))}#card{margin-bottom:var(--sb)}#phead{padding-top:calc(10px + var(--st))}#pfoot{padding-bottom:calc(12px + var(--sb))}#photo{padding-top:calc(14px + var(--st));padding-bottom:calc(16px + var(--sb))}#catch,#coach{padding-bottom:calc(12px + var(--sb))}#ftop,#phead{padding-left:calc(12px + var(--sl));padding-right:calc(12px + var(--sr))}
+</style>
+'''+a)
+open(R+'index.html','w').write(s)
+shutil.copy(O+'three.min.js',R+'three.min.js')
+for d in ('people','fish'):
+    shutil.rmtree(R+d,ignore_errors=True);shutil.copytree(O+d,R+d)
+print(len(s),sum(len(f) for _,_,f in os.walk(R) if '.git' not in _))
