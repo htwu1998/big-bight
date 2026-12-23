@@ -8,8 +8,15 @@ On iPhone or iPad, use Share, then Add to Home Screen, to play without the brows
 
 ## What is here
 
-- `index.html`, `three.min.js`, `people/`, `fish/`: the game itself. GitHub Pages serves these as they are.
+- `index.html`, `three.min.js`, `people/`, `fish/`, `pov/`: the game itself. GitHub Pages serves these as they are.
 - `src/`: the source. `sh src/build.sh` puts it together into `index.html` again.
+
+## Ways to fish
+
+- Trips to nine islands and six lakes, in your own skiff or on a party boat with a crew
+- Tuna chase: run to breaking fish and fly a kite over them
+- Lobster night: hoop nets with a seven-lobster limit, or a shift on a licensed trap boat
+- Quick games: cast net, squid light, bait barge, pier run
 
 ## Credits
 
