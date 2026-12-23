@@ -8,7 +8,7 @@ const vmat=(o={})=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.
 let signT={};function signTex(t,bg,fg,w=512,h=96){const k=t+bg;if(signT[k])return signT[k];const c=canv(w,h),x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font=`700 ${h*.66}px "Barlow Condensed",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+3);const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;return signT[k]=T}
 function buildBoat(kind){if(boatG)rig.remove(boatG);const g=boatG=new THREE.Group();W3.bk=kind;
  const gelC='#f3f2ec',steel=std('#dfe5e8',{metalness:1,roughness:.13,envMapIntensity:1.5});
- if(kind==='party')buildParty(g,steel);else if(kind==='barge')buildBarge(g,steel);else buildSkiff(g,steel,!!G.P?.sea);rig.add(g)}
+ if(kind==='party')buildParty(g,steel);else if(kind==='barge')buildBarge(g,steel);else if(POV.d.boat)povSkiff(g,!!(G.on?G.P:TT.P||G.P||PLACES[S.place])?.sea);else buildSkiff(g,steel,!!G.P?.sea);shady(g);rig.add(g)}
 function buildSkiff(g,steel,sea){const gel=std(sea?'#f3f2ec':'#d9dcdd',{roughness:.28,metalness:sea?0:.55,envMapIntensity:1}),deck=new THREE.MeshStandardMaterial({map:sea?grain('#d9d8d0','#b8b7ae',9):grain('#4b5052','#2f3436',12,3,1600),roughness:.95});
  const bow=t=>{const s=Math.abs(t),k=1-Math.pow(1-s,1.9);return V3(Math.sign(t)*1.22*k,.98+.26*(1-s)*(1-s),1.6-4.7*Math.pow(1-s,.92))},pts=[];for(let i=0;i<=60;i++)pts.push(bow(-1+i/30));
  // sides run on to a transom

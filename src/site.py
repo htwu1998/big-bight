@@ -17,6 +17,6 @@ s=s.replace(a,'''<style>
 '''+a)
 open(R+'index.html','w').write(s)
 shutil.copy(O+'three.min.js',R+'three.min.js')
-for d in ('people','fish'):
-    shutil.rmtree(R+d,ignore_errors=True);shutil.copytree(O+d,R+d)
+for d in ('people','fish','pov'):
+    shutil.copytree(O+d,R+d,dirs_exist_ok=True)
 print(len(s),sum(len(f) for _,_,f in os.walk(R) if '.git' not in _))
