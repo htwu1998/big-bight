@@ -47,7 +47,11 @@ chilipepper:{n:'Chilipepper rockfish',rec:5,nr:1,typ:1.9,rar:1,zone:[.7,.95],sty
 blackgill:{n:'Blackgill rockfish',rec:6.5,nr:1,typ:2.6,rar:2,zone:[.86,.99],style:'dig',ff:.7,time:'day',like:{drop:1,jig:.3},fact:'Lives slowly in the dark. The inside of the gill cover really is black.'},
 cowcod:{n:'Cowcod',rec:21.88,typ:9,rar:4,zone:[.86,.99],style:'dig',ff:.8,time:'day',like:{drop:.9,jig:.6,sword:.1},protect:1,fact:'The giant of the deep rockfish. Nobody may keep one in California, so it rides back down on a descending device.'},
 sablefish:{n:'Sablefish',alt:'Black cod',rec:24,nr:1,typ:5,rar:2,zone:[.88,.99],style:'dig',ff:.8,time:'day',like:{drop:1,jig:.3},fact:'Sold as black cod and as butterfish, and it is neither. Rich, oily and worth the long wind up.'},
-opah:{n:'Opah',alt:'Moonfish',rec:163,typ:78,rar:5,zone:[.25,.7],style:'bull',ff:1.1,time:'day',like:{jig:.7,drop:.3,sword:.5},fact:'Round as a manhole cover, and the first fish found to be warm-blooded all the way through.'}
+opah:{n:'Opah',alt:'Moonfish',rec:163,typ:78,rar:5,zone:[.25,.7],style:'bull',ff:1.1,time:'day',like:{jig:.7,drop:.3,sword:.5},fact:'Round as a manhole cover, and the first fish found to be warm-blooded all the way through.'},
+wahoo:{n:'Wahoo',rec:158,nr:1,typ:38,rar:4,zone:[.02,.3],style:'run',ff:1.55,time:'day',like:{iron:1,flyer:.7,jig:.6,sardine:.35},fact:'One of the fastest fish alive, with teeth like scissors. It only reaches California when the water runs warm.'},
+skipjack:{n:'Skipjack tuna',rec:26,typ:8,rar:2,zone:[.02,.35],style:'run',ff:1.35,time:'day',like:{iron:1,sardine:.9,jig:.5,flyer:.1},fact:'Dark stripes on the belly, not the back. Shows up by the acre in warm years.'},
+bluemarlin:{n:'Blue marlin',rec:692,typ:260,rar:5,zone:[.02,.35],style:'jump',ff:1.25,time:'day',like:{flyer:1,sardine:.12},fact:'A tropical giant. California lists one state record, 692 lb off Balboa in 1931.'},
+trigger:{n:'Finescale triggerfish',rec:13,nr:1,typ:4,rar:3,zone:[.35,.85],style:'dig',ff:1.05,time:'day',like:{squid:1,sardine:.45},fact:'Locks its first back spine upright so nothing can pull it out of a crack. A Baja regular that rides warm water north.'}
 };
 const LURES={
 sardine:{n:'Live sardine',sea:1,cost:0,fs:7,cast:0.85,live:1,d:'Eats almost everything on the coast. Good first bait.'},

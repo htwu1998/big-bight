@@ -1,6 +1,6 @@
 // ───────── Solid fish: a body lofted from each species' outline, painted skin, real fins ─────────
 const FSH={},fishU={uPh:{value:0},uAm:{value:0}};
-const WIDE={bass:.5,rock:.56,tuna:.68,trout:.54,cigar:.72,pan:.36,carp:.6,cat:.78,ling:.72,dorado:.38,croak:.54,sheep:.5,bill:.62,shark:.82};
+const WIDE={bass:.5,rock:.56,tuna:.68,trout:.54,cigar:.72,pan:.36,carp:.6,cat:.78,ling:.72,dorado:.38,croak:.54,sheep:.5,bill:.62,shark:.82,wahoo:.72,trig:.30};
 const hs1=(arr,x)=>{const n=FX.length;if(x<=0)return arr[0];if(x>=FX[n-1])return arr[n-1];let i=1;while(x>FX[i])i++;const a=FX[i-1],b=FX[i],h=b-a,t=(x-a)/h,s=j=>j<=0?(arr[1]-arr[0])/(FX[1]-FX[0]):j>=n-1?(arr[n-1]-arr[n-2])/(FX[n-1]-FX[n-2]):(arr[j+1]-arr[j-1])/(FX[j+1]-FX[j-1]);const t2=t*t,t3=t2*t;return Math.max(.01,(2*t3-3*t2+1)*arr[i-1]+(t3-2*t2+t)*h*s(i-1)+(-2*t3+3*t2)*arr[i]+(t3-t2)*h*s(i))};
 const canv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));

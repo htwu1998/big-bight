@@ -7,14 +7,16 @@ const seatOf=b=>{const l=tripLen(b);return!S.rides&&!(S.len|0)?0:l[3]||0};
 const ENG=[{gas:1,run:1,hunt:0},{gas:1.5,run:.72,hunt:.04},{gas:2.2,run:.55,hunt:.08}],COOL=[150,320,700],RAD=[0,.06,.15];
 const engOf=()=>ENG[boatSet().eng]||ENG[0],coolCap=()=>COOL[boatSet().cool]||150;
 // gas, ice, bait and wear for your own boat. Bait you caught yourself is free
-function tripCost(id=S.place){const P=PLACES[id],l=tripLen('skiff')[0],e=P.sea?engOf():ENG[0];if(!l)return{gas:0,ice:0,bait:0,all:0};const lu=S.lure[P.sea?'sea':'lake'],own=S.bait?.[lu]>=10,gas=Math.round(P.sea?(MILES[id]*1.15+l*1.4)*e.gas:TOW[id]),ice=l>10?22:l>6?14:8,bait=P.sea?(own?0:15):4;return{gas,ice,bait,own:own&&P.sea,all:gas+ice+bait}}
+function tripCost(id=S.place){const P=PLACES[id],l=tripLen('skiff')[0],e=P.sea?engOf():ENG[0];if(!l)return{gas:0,ice:0,bait:0,all:0};const lu=S.lure[P.sea?'sea':'lake'],own=S.bait?.[lu]>=10,gas=Math.round(P.sea?(MILES[id]*1.15+l*1.4)*e.gas*(1+.4*roughOf(wxFor(id))):TOW[id]),ice=l>10?22:l>6?14:8,bait=P.sea?(own?0:15):4;return{gas,ice,bait,own:own&&P.sea,all:gas+ice+bait}}
 // ── big fish that may not be home ──
-const TROPH='bluefin yellowfin dorado marlin swordfish mako thresher opah wsb'.split(' ');
-function showChance(k,id=S.place,m=S.month,boat=boatFor(PLACES[id])){const [a,b]=TMO[k]||[0,11],inS=m>=a&&m<=b,b0=boatSet(),mine=boat==='skiff';return clamp(.16+.44*tempFit(k,tempAt(id,m))*(inS?1:.3)+(mine?RAD[b0.radar]+(b0.tower?.10:0)+engOf().hunt:.10)+(way('blue')>1?.08:0),.05,.92)}
-const absent=(k,P,w)=>G.on&&w===G.w&&S.trip?.no?.[k]?.06:1;
+const TROPH='bluefin yellowfin dorado marlin swordfish mako thresher opah wsb wahoo bluemarlin'.split(' ');
+function showChance(k,id=S.place,m=S.month,boat=boatFor(PLACES[id])){const [a,b]=tmo(k),inS=m>=a&&m<=b,b0=boatSet(),mine=boat==='skiff';return clamp(.16+.44*tempFit(k,tempAt(id,m))*(inS?1:.3)+(mine?RAD[b0.radar]+(b0.tower?.10:0)+engOf().hunt:.10)+(way('blue')>1?.08:0),.05,.92)}
+const absent=(k,P,w)=>G.on&&w===G.w&&S.trip?.no?.[k]&&!evFor(k)?.06:1;
+// warm years stretch the season for warm-water fish
+const tmo=k=>{const q=TMO[k]||[0,11],x=WARMF[k]||onlyVis(k)?Math.round(1.6*Math.max(0,OCEAN().e)):0;return[Math.max(0,q[0]-x),Math.min(11,q[1]+x)]};
 // ── start, middle, end ──
 const TR={r:null,warn:0,call:0};
-function tripStart(shared){const id=S.place,b=G.boat,l=shared?0:tripLen(b)[0],no={};for(const k of TROPH)if(Math.random()>showChance(k,id,S.month,b))no[k]=1;S.trip={id,boat:b,len:l,out:0,log:[],no:shared?{}:no,relax:!shared&&!l?1:0,shared:shared?1:0,cost:b==='skiff'&&!shared?tripCost(id):null,seat:S.paid||0,lost:0};S.paid=0;S.trip.tank=b==='skiff'&&PLACES[id].sea?30:0;S.trip.gear={};TR.warn=0;TR.call=.35;TR.sad=0;TR.brk=!shared&&b==='skiff'&&l&&(S.wear||0)>45&&Math.random()<Math.min(.5,((S.wear||0)-40)/70)?rnd(.8,l*.6):0;save()}
+function tripStart(shared){const id=S.place,b=G.boat,l=shared?0:tripLen(b)[0],no={};for(const k of TROPH)if(Math.random()>showChance(k,id,S.month,b))no[k]=1;S.trip={id,boat:b,len:l,out:0,log:[],no:shared?{}:no,relax:!shared&&!l?1:0,shared:shared?1:0,cost:b==='skiff'&&!shared?tripCost(id):null,seat:S.paid||0,lost:0};S.paid=0;S.trip.tank=b==='skiff'&&PLACES[id].sea?30:0;S.trip.gear={};TR.warn=0;TR.call=.35;TR.sad=0;TR.brk=!shared&&b==='skiff'&&l&&(S.wear||0)>45&&Math.random()<Math.min(.5,((S.wear||0)-40)/70)?rnd(.8,l*.6):0;evPlan(G.w0?.rk??Math.random());if(b==='skiff'&&!shared&&l&&PLACES[id].sea){const m=.55*roughOf(G.w0);if(m>.1){G.out+=m;S.hour=(S.hour+m)%24;setTimeout(()=>G.on&&feed(tr(`Rough ride out. It took ${Math.round(m*60/5)*5} extra minutes`,`出海浪大，多花了 ${Math.round(m*60/5)*5} 分钟`)),2600)}}save()}
 const boxLb=()=>(S.trip?.log||[]).reduce((a,f)=>a+(f.kept?f.w:0),0);
 const boxFull=w=>!TC.on&&S.trip&&S.trip.boat==='skiff'&&boxLb()+w>coolCap();
 const hm=h=>{const H=Math.floor(h),m=Math.floor((h-H)*6)*10;return tr(H?`${H} h${m?` ${m} m`:''}`:`${m||10} m`,H?`${H} 小时${m?` ${m} 分`:''}`:`${m||10} 分钟`)};
@@ -27,7 +29,7 @@ function stepTrip(){const T=S.trip;if(!T||M.bt)return;T.out=G.out;const L=tripLe
  if(L===null)return;if(L<1&&TR.warn<1){TR.warn=1;feed(capName()+tr('one hour left','还剩一小时'))}if(L<.25&&TR.warn<2){TR.warn=2;feed(capName()+tr('last drop, then we head in','最后一竿，然后返航'))}
  if(L<=0&&idle&&!G.moving&&!G.pause){if(TR.warn<3){TR.warn=3;TR.endT=G.t;say(BOATS[G.boat].crew?tr('Lines up! That is the trip.','收竿！今天就到这里。'):tr('Time to head in.','该返航了。'))}else if(G.t-TR.endT>2.2)goHome()}}
 // settle up: money moves at once, the review only shows it
-function closeTrip(){const T=S.trip;if(!T)return null;delete S.trip;const kept=T.log.filter(f=>f.kept),half=T.relax?.5:1,weigh=Math.round(T.log.reduce((a,f)=>a+f.cash,0)*half),c=T.cost||{all:0},used=T.log.length||T.out>.3,cost=used?c.all+(T.fix||0):0,net=weigh+(T.jack||0)-cost,had=S.cash;S.cash=Math.max(0,S.cash+net);if(used&&T.boat==='skiff'&&T.len){S.wear=(S.wear||0)+T.out*(PLACES[T.id].sea?engOf().gas:.7)}S.trips=(S.trips||0)+(used?1:0);const o={...T,cost0:c,kept:kept.length,weigh,cost,net,short:had+net<0,lb:kept.reduce((a,f)=>a+f.w,0),used};save();return o}
+function closeTrip(){const T=S.trip;if(!T)return null;delete S.trip;const kept=T.log.filter(f=>f.kept),half=T.relax?.5:1,weigh=Math.round(T.log.reduce((a,f)=>a+f.cash,0)*half),c=T.cost||{all:0},used=T.log.length||T.out>.3,cost=used?c.all+(T.fix||0):0,net=weigh+(T.jack||0)-cost,had=S.cash;S.cash=Math.max(0,S.cash+net);if(used&&T.boat==='skiff'&&T.len){S.wear=(S.wear||0)+T.out*(PLACES[T.id].sea?engOf().gas:.7)}S.trips=(S.trips||0)+(used?1:0);if(used)T.turn=ocTurn();const o={...T,cost0:c,kept:kept.length,weigh,cost,net,short:had+net<0,lb:kept.reduce((a,f)=>a+f.w,0),used};save();return o}
 function goHome(){const j=dockJack();if(S.trip&&j)S.trip.jack=j;const r=closeTrip();openMapNow();if(r&&(r.log.length||r.out>.6)){TR.r=r;panel('review');if(r.net>0)snd.cash()}}
 function dockJack(){const j=G.jack,B=BOATS[G.boat];if(!B.crew||M.bt||!j||j.n||G.out<3)return 0;return Math.round(B.pot*(1+.4*(S.len|0)))}
 // ── the review ──

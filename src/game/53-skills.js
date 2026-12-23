@@ -31,7 +31,7 @@ function addPts(n){const a=S.rk??rankIx(S.pts);S.pts+=n;const b=rankIx(S.pts);S.
 // a big fish on light line is worth more points
 const ltOf=(w,B)=>clamp(1+.225*Math.log2(Math.max(.01,w/B)/.25),1,2);
 // how much a fish minds seeing the line, 0 to 1
-const SHY={rainbow:.6,brown:1,cutthroat:.7,kokanee:.4,mackinaw:.4,largemouth:.6,smallmouth:.5,striper:.3,carp:1,crappie:.3,sacperch:.2,calico:.4,yellowtail:.6,wsb:.7,bluefin:1,yellowfin:1,dorado:.4,bonito:.3,barracuda:.2,halibut:.3,opaleye:1,marlin:.4,swordfish:.3,opah:.3};
+const SHY={rainbow:.6,brown:1,cutthroat:.7,kokanee:.4,mackinaw:.4,largemouth:.6,smallmouth:.5,striper:.3,carp:1,crappie:.3,sacperch:.2,calico:.4,yellowtail:.6,wsb:.7,bluefin:1,yellowfin:1,dorado:.4,bonito:.3,barracuda:.2,halibut:.3,opaleye:1,marlin:.4,swordfish:.3,opah:.3,wahoo:.3,skipjack:.5,bluemarlin:.4,trigger:.6};
 const shyOf=(k,see)=>Math.pow(clamp(see,.4,1.4),1.9*(SHY[k]||0));
 const shyWord=k=>{const s=SHY[k]||0;return s>=.9?tr('Very line-shy','非常怕线'):s>=.55?tr('Line-shy','怕线'):''};
 // how well what is tied on suits a fish: 2 good, 1 fair, 0 poor
@@ -48,7 +48,7 @@ function growHtml(){const r=rankIx(S.pts),nx=RANKS[r+1],pts=S.pts.toLocaleString
  <h3>${tr('Trophies','目标大物')} <small>${Object.keys(S.sig).length} / ${Object.keys(PLACES).length}</small></h3><p class="note" style="margin:0 0 8px">${tr('One fish at each place, $150 the first time you land it.','每个地点一种鱼，第一次钓到奖 $150。')}</p><div class="rows trs">${Object.values(PLACES).map(p=>`<div class="row ${S.sig[p.id]?'on':''}"><canvas data-f="${p.goal[0]}" data-c="1"></canvas><div><b>${p.s}</b><small>${LANG==='zh'?SP[p.goal[0]].n:SP[p.goal[0]].n}${p.goal[1]?tr(`, ${p.goal[1]} lb or more`,`，${p.goal[1]} 磅以上`):tr(', any size','，大小不限')}</small></div>${S.sig[p.id]?`<b>${tr('Done','完成')}</b>`:''}</div>`).join('')}</div>
  <h3>${tr('Ranks','等级')}</h3><div class="led">${RANKS.map((q,i)=>`<p class="lg ${i<=r?'good':'dim'}"><span>${i<=r?'✓ ':''}${q[1]}</span><b>${q[0].toLocaleString('en-US')}${RKPAY[i]?`, ${money(RKPAY[i])}`:''}</b></p>`).join('')}</div>
  <h3>${tr('How far your boat goes','你的船能去多远')}</h3><div class="led">${RANGE.map((m,i)=>{const L=Object.keys(MILES).filter(k=>MILES[k]<=m&&(!i||MILES[k]>RANGE[i-1])).sort((a,b)=>MILES[a]-MILES[b]),ok=boatSet().eng>=i;return`<p class="lg ${ok?'good':'dim'}"><span>${ok?'✓ ':''}${engName(i)}</span><b>${L.map(k=>PLACES[k].s).join(tr(', ','、'))}</b></p>`}).join('')}</div>
- <p class="note">${tr('A party boat goes to every island for the price of a seat.','包船可以去任何一个岛，付船票就行。')}</p>`;return h}
+ <p class="note">${tr('These are calm-day numbers. Wind, swell and fog shorten them. A party boat goes to every island for the price of a seat, unless it blows a gale.','这是风平浪静时的距离，风浪和雾会让它变短。包船付船票就能去任何一个岛，除非刮大风。')}</p>`;return h}
 // ── range ── the far islands need a bigger engine, or a seat on a party boat
 const engName=i=>tr(BKIT.eng[i][1],BKIT.eng[i][2]);
-const RANGE=[45,60,999],rangeOf=()=>RANGE[clamp(boatSet().eng|0,0,2)],tooFar=id=>!!PLACES[id].sea&&MILES[id]>rangeOf();
+const RANGE=[45,60,999];

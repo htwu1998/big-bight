@@ -22,8 +22,8 @@ for(const id in SPOTS)SPOTS[id]=SPOTS[id].map(([k,n,z,b,kind,ft,mul],i)=>{const 
 const PCACHE={};
 // a place seen from one of its spots: same names and records, its own depth, fish, view and shelter
 function placeAt(id,i=0){const key=id+i;if(PCACHE[key])return PCACHE[key];const P=PLACES[id],s=SPOTS[id][i]||SPOTS[id][0],o=Object.create(P),f={};o.sp=s;o.ft=s.ft;o.deep=s.kind==='deep';o.dh=(s.b-SPOTS[id][0].b)*Math.PI/180;if(o.deep){for(const k in s.mul)f[k]=s.mul[k]}else{for(const k in P.fish)f[k]=P.fish[k]*(s.mul[k]??1);for(const k in s.mul)if(!(k in P.fish)&&s.mul[k])f[k]=s.mul[k]}for(const k in f)if(!f[k])delete f[k];o.fish=f;return PCACHE[key]=o}
-const allFish=id=>{const o={...PLACES[id].fish};SPOTS[id].forEach((s,i)=>{for(const k in placeAt(id,i).fish)o[k]=Math.max(o[k]||0,placeAt(id,i).fish[k])});return o};
-const placesOf=k=>Object.values(PLACES).filter(p=>SPOTS[p.id].some((s,i)=>placeAt(p.id,i).fish[k]));
+const allFish=id=>{const o={};SPOTS[id].forEach((s,i)=>{const f=fishOf(placeAt(id,i));for(const k in f)o[k]=Math.max(o[k]||0,f[k])});for(const k in o)if(o[k]<.05)delete o[k];return o};
+const placesOf=k=>Object.values(PLACES).filter(p=>SPOTS[p.id].some((s,i)=>placeAt(p.id,i).fish[k])||onlyVis(k)&&VIS[k][p.id]>.3);
 // wind and swell at a spot: calm behind the island, rough on the side that faces the weather
 function shelter(w,s){if(s.kind==='deep'||s.kind==='reef')return 1.12;const c=Math.cos((w.dir-s.b)*Math.PI/180);return c<0?1+.52*c:1+.16*c}
 const leeWord=x=>x<.8?tr('Sheltered','背风'):x>1.05?tr('Exposed','迎风'):tr('Some wind','有点风');
