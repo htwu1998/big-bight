@@ -1,7 +1,7 @@
 // ───────── First-person hands, sleeves and reels ───────── modelled ahead of time; the simple shapes in 72-gear3d stand in until they load
 const POV={ok:0,g:{},t:{},m:{},d:{}};
 function packGeo(d,n){const e=d.parts[n],B=d.buf,g=new THREE.BufferGeometry(),I=new Int16Array(B,e.p,e.v*3),P=new Float32Array(e.v*3);for(let i=0;i<P.length;i++)P[i]=I[i]/d.scale;g.setAttribute('position',new THREE.BufferAttribute(P,3));const N=new THREE.InterleavedBuffer(new Int8Array(B,e.n,e.v*4),4);g.setAttribute('normal',new THREE.InterleavedBufferAttribute(N,3,0,true));g.setAttribute('sh',new THREE.InterleavedBufferAttribute(N,1,3,true));if(e.u!==undefined){const J=new Int16Array(B,e.u,e.v*2),U=new Float32Array(e.v*2);for(let i=0;i<U.length;i++)U[i]=J[i]/d.uvs;g.setAttribute('uv',new THREE.BufferAttribute(U,2))}g.setIndex(new THREE.BufferAttribute(new (e.big?Uint32Array:Uint16Array)(B,e.f,e.i),1));g.userData.keep=1;return g}
-async function packGet(f){const r=await fetch(f);if(!r.ok)throw r.status;const d=await r.json();d.buf=Uint8Array.from(atob(d.bin),c=>c.charCodeAt(0)).buffer;d.bin='';return d}
+async function packGet(f){const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw r.status;const d=await r.json();d.buf=Uint8Array.from(atob(d.bin),c=>c.charCodeAt(0)).buffer;d.bin='';return d}
 const povGeo=(f,n)=>POV.g[f+n]||(POV.g[f+n]=packGeo(POV.d[f],n));
 function povTex(f,lin,rep){const k=f+(rep||'');if(POV.t[k])return POV.t[k];const t=new THREE.TextureLoader().load('pov/'+f);t.colorSpace=lin?THREE.NoColorSpace:THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep,rep);return POV.t[k]=t}
 // baked shade: every point remembers how tucked away it is
