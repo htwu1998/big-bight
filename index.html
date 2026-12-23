@@ -490,6 +490,13 @@ const spotIx=id=>clamp(S.spot?.[id]|0,0,SPOTS[id].length-1);
 const hasPower=()=>S.own.reels.some(k=>REELS[k]?.type==='power');
 </script>
 <script>
+// ───────── Golden hour ───────── the sky warms up at dawn and dusk, and bright things bloom
+const LOOKS=0,SEAX='',SKYC='',SKYX=`uniform float uNeon;float cum(vec2 q){return texture2D(tN,q).r*.58+texture2D(tN,q*2.1+.3).g*.27+texture2D(tN,q*4.7+.1).b*.15;}
+vec3 skyV(vec3 d){float h=max(d.y,0.);vec3 a=vec3(1.12,.47,.14),b=vec3(1.0,.32,.30),e=vec3(.42,.22,.46),f=vec3(.06,.14,.38);vec2 sd=normalize(uSun.xz+1e-4),dd=normalize(d.xz+1e-4);float tw=.5+.5*dot(sd,dd);a=mix(vec3(.62,.34,.46),a,tw);b=mix(vec3(.46,.28,.52),b,tw);
+ vec3 c=mix(a,b,smoothstep(0.,.13,h));c=mix(c,e,smoothstep(.10,.38,h));c=mix(c,f,smoothstep(.3,.85,h));float s=max(dot(d,uSun),0.);c+=vec3(1.,.50,.16)*(pow(s,6.)*.16+pow(s,50.)*.62);
+ vec2 p=d.xz/(h+.12)*.13+uWind*uT;p.x*=.55;float n=cum(p),n2=cum(p+uSun.xz*.03),th=mix(.64,.40,uCover);float cv=smoothstep(th,th+.22,n)*smoothstep(0.,.07,h);float lit=clamp(.5+(n2-n)*5.,0.,1.);vec3 cc=mix(vec3(.32,.17,.32),vec3(1.40,.50,.26),lit*(1.-smoothstep(.1,.6,h))*(.35+.65*tw)+.12);return mix(c,cc,cv*.85);}
+`,SKYE=`if(uNeon>.01)c=mix(c,skyV(d),uNeon*(1.-uGrey));`;
+const neonAt=h=>{h=(h%24+24)%24;const e=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};return Math.max(e(17.0,18.3,h)*(1-e(19.4,20.5,h)),.8*e(5.1,5.9,h)*(1-e(6.6,7.8,h)))};
 </script>
 <script>
 // ───────── Fish artwork: every species is drawn from numbers, nose to the right ─────────
@@ -1279,6 +1286,24 @@ const irisC={};function iris2(col,sh){const K=col+(sh?1:0);if(irisC[K])return ir
 const STY={m:0};
 </script>
 <script>
+// ───────── The finish on every frame ───────── soft bloom and a colour grade, dropped on phones that can not keep up
+const GLOW={off:0,rt:null,b:null,lag:.016,n:0},glowOn=()=>!GLOW.off&&S.gfx!==2;
+const gQuad=(frag,un)=>{const s=new THREE.Scene(),m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:un,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;'+frag}));m.frustumCulled=false;s.add(m);s.u=un;return s},gCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+function glowMake(W,H){GLOW.rt?.dispose();GLOW.b?.forEach(b=>b.dispose());GLOW.rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});const q=k=>new THREE.WebGLRenderTarget(Math.max(2,W>>k),Math.max(2,H>>k),{type:THREE.HalfFloatType,depthBuffer:false});GLOW.b=[q(2),q(2),q(4),q(4)];if(GLOW.pre)return;
+ GLOW.pre=gQuad(`uniform sampler2D tC;uniform vec2 px;uniform float th;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);c+=min(texture2D(tC,v+o*px).rgb,vec3(8.));}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(th,th*2.4,l),1.);}`,{tC:{value:null},px:{value:new THREE.Vector2()},th:{value:1}});
+ GLOW.blur=gQuad(`uniform sampler2D tC;uniform vec2 k;void main(){vec3 c=texture2D(tC,v).rgb*.2270;c+=(texture2D(tC,v+k*1.3846).rgb+texture2D(tC,v-k*1.3846).rgb)*.3162;c+=(texture2D(tC,v+k*3.2308).rgb+texture2D(tC,v-k*3.2308).rgb)*.0703;gl_FragColor=vec4(c,1.);}`,{tC:{value:null},k:{value:new THREE.Vector2()}});
+ GLOW.fin=gQuad(`uniform sampler2D tC,tA,tB;uniform float ex,neon,night,sd;float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ vec3 rrt(vec3 x){vec3 a=x*(x+.0245786)-.000090537,b=x*(.983729*x+.4329510)+.238081;return a/b;}
+ vec3 aces(vec3 c){c*=ex/.6;c=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=rrt(c);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
+ vec3 toS(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
+ void main(){vec4 t=texture2D(tC,v);vec3 c=t.rgb;vec2 q=v-.5;float r=dot(q,q);c+=texture2D(tA,v).rgb*(.16+.16*neon+.20*night)+texture2D(tB,v).rgb*(.12+.34*neon+.16*night);c=aces(c);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.05+.13*neon);
+  c=mix(c,c*vec3(.88,.97,1.16)+vec3(.0,.008,.022)*neon,(1.-smoothstep(0.,.45,l))*(.25+.75*neon));c=mix(c,c*vec3(1.06,1.,.93),smoothstep(.4,1.,l)*neon);c=mix(c,c*c*(3.-2.*c),.06+.16*neon);c*=1.-r*(.22+.38*neon);gl_FragColor=vec4(toS(clamp(c,0.,1.))+(hh(gl_FragCoord.xy+sd)-.5)*.012,1.);}`,{tC:{value:null},tA:{value:null},tB:{value:null},ex:{value:1},neon:{value:0},night:{value:0},sd:{value:0}})}
+const _gs2=new THREE.Vector2();
+function paint(c){if(!glowOn()||LOOKS)return R3.render(scene,c);const v=R3.getDrawingBufferSize(_gs2),W=v.x,H=v.y;if(!W||!H)return;if(!GLOW.rt||GLOW.rt.width!==W||GLOW.rt.height!==H){glowMake(W,H);if(!GLOW.ok){const gl=R3.getContext();R3.setRenderTarget(GLOW.rt);const st=gl.checkFramebufferStatus(gl.FRAMEBUFFER);R3.setRenderTarget(null);if(st!==gl.FRAMEBUFFER_COMPLETE){GLOW.off=1;return R3.render(scene,c)}GLOW.ok=1}}const go=(s,t)=>{R3.setRenderTarget(t);R3.render(s,gCam)},b=GLOW.b,sh=R3.shadowMap.autoUpdate;R3.setRenderTarget(GLOW.rt);R3.render(scene,c);R3.shadowMap.autoUpdate=false;const P=GLOW.pre.u,B=GLOW.blur.u,F=GLOW.fin.u,bl=(s,a,o,k)=>{B.tC.value=s.texture;B.k.value.set(k/a.width,0);go(GLOW.blur,a);B.tC.value=a.texture;B.k.value.set(0,k/a.height);go(GLOW.blur,o)};
+ P.tC.value=GLOW.rt.texture;P.px.value.set(1/W,1/H);P.th.value=lerp(1.15,.80,U.uNeon.value);go(GLOW.pre,b[0]);bl(b[0],b[1],b[0],1);bl(b[0],b[2],b[3],1);bl(b[3],b[2],b[3],1.6);F.tC.value=GLOW.rt.texture;F.tA.value=b[0].texture;F.tB.value=b[3].texture;F.ex.value=R3.toneMappingExposure;F.neon.value=U.uNeon.value;F.night.value=U.uNight.value;F.sd.value=(F.sd.value+1.7)%97;go(GLOW.fin,null);R3.shadowMap.autoUpdate=sh}
+// watch the frame time: first the finish goes, then the pixels
+function glowWatch(dt){if(GLOW.off||S.gfx||document.hidden)return;GLOW.lag=lerp(GLOW.lag,dt,.02);GLOW.n++;if(GLOW.n>150&&GLOW.lag>.030){GLOW.off=1;GLOW.rt?.dispose();GLOW.b?.forEach(b=>b.dispose());GLOW.rt=GLOW.b=null;G.lag=.016}}
+const glowAuto=()=>glowOn()&&!S.gfx;
 </script>
 <script>
 // ───────── Real people ───────── bodies come from people.js; until it arrives (or if it can't), doll() stands in
