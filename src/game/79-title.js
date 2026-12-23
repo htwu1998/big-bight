@@ -1,12 +1,14 @@
 // ───────── Start screen: your angler at first light, on the water where you left off ─────────
 const TT={on:0,t:0,cam:null,me:null,skip:0},calmUI=matchMedia('(prefers-reduced-motion: reduce)');
 function titleIn(){if(!R3||MG.on)return;if(!G.on&&!TT.on||TT.on)TT.t=TT.t||rnd(20);const id=S.place;let P=placeAt(id,spotIx(id));if(P.sp?.kind==='deep')P=placeAt(id,0);
- const key=id+P.sp?.i+JSON.stringify(lookOf(S.look))+STY.m+PPL.ok;if(TT.on&&TT.key===key){titleSize();return titleUi()}titleClear();Object.assign(TT,{on:1,key,P});W3.pic=null;G.on=false;
+ const key=id+P.sp?.i+myHull(P)+JSON.stringify(boatSet(myHull(P)))+JSON.stringify(lookOf(S.look))+STY.m+PPL.ok;if(TT.on&&TT.key===key){titleSize();return titleUi()}titleClear();Object.assign(TT,{on:1,key,P});W3.pic=null;G.on=false;
  $('mapv').hidden=true;$('fishv').hidden=$('titlev').hidden=false;document.body.classList.add('title');
- buildLand(P);buildBoat('skiff');boatG.visible=true;for(const o of [rodG,outer,lureMesh,W3.lion])if(o)o.visible=false;W3.gulls.forEach((g,i)=>g.visible=i<4);clearBits();rig.rotation.set(0,0,0);
- const me=TT.me=angler(1,S.look,7);me.position.set(.05,.77,-1.75);me.rotation.y=.12;Object.assign(me.userData,{want:.34,wp:.98,az:-.16,r:15,pull:.34,pitch:.98});rig.add(me);
+ buildLand(P);const hk=TT.k=myHull(P);buildBoat(hk);boatG.visible=true;for(const o of [rodG,outer,lureMesh,W3.lion])if(o)o.visible=false;W3.gulls.forEach((g,i)=>g.visible=i<4);clearBits();rig.rotation.set(0,0,0);
+ const me=TT.me=angler(1,S.look,7);{const s=TVW[hk]?.me;if(s){me.position.set(s[0],s[1],s[2]);me.rotation.y=-s[3]*Math.PI/180}else{me.position.set(.05,.77,-1.75);me.rotation.y=.12}}Object.assign(me.userData,{want:.34,wp:.98,az:-.16,r:15,pull:.34,pitch:.98});rig.add(me);
  if(!TT.cam){TT.cam=new THREE.PerspectiveCamera(40,1,.05,9000);TT.cam.rotation.order='YXZ'}TT.w={wind:5,wdir:.7,rain:0,cover:.5,fog:0,swell:P.sea?1.5:.1};setLight(TITLE_H,TT.w,P);G.lit=null;titleSize();titleUi()}
 const TITLE_H=18.45;
+// where you stand and where the camera floats for each of your boats: [distance wide, distance tall, height, look height, middle, angle]
+const TVW={cabin:{me:[.42,.62,2.0,78],v:[9.2,12.5,2.7,1.75,.2,.95]},express:{me:[.95,.80,2.5,82],v:[12.5,17,3.4,2.1,-.3,.95]},sport:{me:[.80,.70,2.1,80],v:[12.8,17.5,3.2,1.9,-.2,.95]},yacht:{me:[1.45,.89,3.4,82],v:[16,22,4.4,2.7,-.4,.95]}};
 function titleClear(){if(TT.me){TT.me.removeFromParent();freeP(TT.me);TT.me=null}}
 function titleOut(map){if(!TT.on)return;titleClear();TT.on=0;TT.key='';document.body.classList.remove('title');$('titlev').hidden=true;$('fishv').hidden=true;W3.gulls.forEach(g=>g.visible=false);G.lit=null;if(map){$('mapv').hidden=false;choose(S.place,1);moveChart(1);chrome();boatBadge()}}
 function titleSize(){const w=cv.clientWidth,h=cv.clientHeight,c=TT.cam;if(!w||!h||!c)return;R3.setPixelRatio(Math.min(devicePixelRatio||1,w*h>700000?1.25:1.75));R3.setSize(w,h,false);const wide=w>=760||h<=560&&w>=600;c.aspect=w/h;c.fov=wide?38:w/h>.62?50:56;
@@ -16,7 +18,7 @@ function titleTick(dt,force){TT.acc=(TT.acc||0)+dt;if(!force&&(TT.acc<.03||calmU
  rig.position.y=y0*.82;rig.rotation.x=clamp((waveAt(0,-1.8,t)-waveAt(0,1.8,t))/3.6*.42,-.07,.07);rig.rotation.z=clamp((waveAt(1.1,0,t)-waveAt(-1.1,0,t))/2.2*.34,-.05,.05);
  const u=TT.me.userData;u.want=.34+.05*Math.sin(t*.7)+.04*Math.sin(t*2.3);poseMate(TT.me,s,t);
  W3.gulls.forEach((g,i)=>{if(i>3)return;const q=g.userData,a=t*q.s*.6+q.p;g.position.set(Math.sin(a)*q.r*.8-8,q.h+4+Math.sin(a*2.3)*1.5,-44-Math.cos(a)*q.r*.7);g.rotation.set(0,-a+Math.PI/2,.35);const f=Math.sin(t*5+q.p)*.22,p=g.geometry.attributes.position;p.setY(1,f+.08);p.setY(5,f+.08);p.needsUpdate=true});
- const a=TT.wide?.74:.66,sw=Math.sin(t*.11)*.07,d=TT.wide?5.6:7;c.position.set(Math.sin(a+sw)*d,1.95+Math.sin(t*.17)*.12,-1.75+Math.cos(a+sw)*d);c.lookAt(0,1.75,-1.75);if(W3.deckL)W3.deckL.position.set(1.2,2.6,.2);sunAt(0,1.4,-1);paint(c)}
+ const V=TVW[TT.k]?.v,sw=Math.sin(t*.11)*.07;if(V){const d=TT.wide?V[0]:V[1],a=V[5]+sw;c.position.set(Math.sin(a)*d,V[2]+Math.sin(t*.17)*.14,V[4]+Math.cos(a)*d);c.lookAt(0,V[3],V[4])}else{const a=TT.wide?.74:.66,d=TT.wide?5.6:7;c.position.set(Math.sin(a+sw)*d,1.95+Math.sin(t*.17)*.12,-1.75+Math.cos(a+sw)*d);c.lookAt(0,1.75,-1.75)}if(W3.deckL)W3.deckL.position.set(1.2,2.6,.2);sunAt(0,1.4,-1);paint(c)}
 // ── what the buttons say ──
 const kfmt=n=>n>=1e4?'$'+Math.floor(n/1000).toLocaleString('en-US')+'k':money(n);
 const sinceLink=()=>{const l=peek(LINKED);return l&&l.e===(S.era||0)?Math.max(0,fishN()-l.n):-1};

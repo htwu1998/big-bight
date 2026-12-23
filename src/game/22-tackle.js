@@ -39,7 +39,7 @@ const DEEP={calico:110,sandbass:130,sheephead:160,halibut:130,barracuda:70,bonit
 for(const k in MORE){const [a,b,z,md,c,min]=MORE[k];Object.assign(SP[k],{tmp:[a,b],zn:z,md,inch:c,min,xd:DEEP[k]||999})}
 const inches=(k,w)=>SP[k].inch*Math.cbrt(w);
 // [coldest month, warmest month] surface temperature in °F, plus how windy the place is
-const CLIME={catalina:[58.8,70.3,8],clemente:[58.6,69.6,11],nicolas:[56.6,66,16],sbi:[57.4,68.4,10],anacapa:[56.8,66.8,9],santacruz:[56.8,66,11],santarosa:[56.8,64.2,17],sanmiguel:[56,61.7,20],coronados:[59,70.9,8],castaic:[52,78,9],bigbear:[39,71,8],sanvicente:[55,80,6],crowley:[39,66,12],tahoe:[41.9,68,9],clearlake:[46,79,8]};
+const CLIME={catalina:[58.8,70.3,8],clemente:[58.6,69.6,11],nicolas:[56.6,66,16],cortes:[58.2,68.4,13],sbi:[57.4,68.4,10],anacapa:[56.8,66.8,9],santacruz:[56.8,66,11],santarosa:[56.8,64.2,17],sanmiguel:[56,61.7,20],coronados:[59,70.9,8],castaic:[52,78,9],bigbear:[39,71,8],sanvicente:[55,80,6],crowley:[39,66,12],tahoe:[41.9,68,9],clearlake:[46,79,8]};
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const tempAt=(id,m)=>{const [a,b]=CLIME[id];return(a+b)/2-(b-a)/2*Math.cos((m-1.2)/12*Math.PI*2)+(PLACES[id].sea?OCEAN().dt:0)};
 const SKIES={auto:'Forecast',clear:'Clear and calm',layer:'Marine layer',wind:'Windy',rain:'Rain',storm:'Storm'};

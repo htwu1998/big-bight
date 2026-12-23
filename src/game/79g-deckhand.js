@@ -6,7 +6,7 @@ function gaffKit(net){const k=net?'net':'gaff';DH.k=DH.k||{};if(DH.k[k])return D
  if(POV.ok){const h=DH['h'+k]=povHand('cradle',DH.look());h.position.set(0,0,.86);h.scale.set(1,1,1);g.add(h);g.userData.h=h}shady(g);return DH.k[k]=g}
 const useNet=c=>c.w<14||!!SP[c.sp].protect||!!(SP[c.sp].min&&inches(c.sp,c.w)<SP[c.sp].min);
 // t runs from 0 to liftT(). show = where the fish ends up in front of you
-const liftT=()=>LAN.on?LAN.T:BOATS[G.boat].crew&&POV.ok&&!calmUI.matches?2.25:.5;
+const liftT=()=>LAN.on?LAN.T:hasMate(G.boat)&&POV.ok&&!calmUI.matches?2.25:.5;
 const _dh0=V3(),_dh1=V3(),_dh2=V3(),_dhq=new THREE.Quaternion();
 function deckhand(fm,len){const T=G.land,L=liftT();if(L<1){dhOff();return}const net=useNet(G.catch),g=gaffKit(net);if(g.parent!==cam)cam.add(g);g.visible=true;const e=x=>x*x*(3-2*x),wet=_dh0.set(.12,G.W>G.H?-.82:-1.0,-2.55),show=_dh1.copy(fm.position),up=e(clamp((T-.62)/.95,0,1)),out=e(clamp((T-1.62)/.5,0,1)),bob=.05*Math.sin(T*9);if(T>=.58&&!G.gf){G.gf=1;jolt(.9);snd.splash(1);buzz([30,20,60])}
  const f=_dh2.lerpVectors(wet,show,up);f.y+=bob*(1-up);if(T<L-.05){fm.position.copy(f);fm.rotation.z+=(1-up)*(.35+.2*Math.sin(T*17));fm.rotation.x+=(1-up)*.5}

@@ -13,7 +13,8 @@ On iPhone or iPad, use Share, then Add to Home Screen, to play without the brows
 
 ## Ways to fish
 
-- Trips to nine islands and six lakes, in your own skiff or on a party boat with a crew
+- Trips to nine islands, Cortes Bank and six lakes, in your own boat or on a party boat with a crew
+- A boat dealer: a 25-foot cabin boat, a 37-foot express cruiser, a 39-foot offshore power boat and a 50-foot sportfishing yacht, each with its own deck to walk, range, ride, engines, fish box and bunks for overnight trips
 - Tuna chase: run to breaking fish and fly a kite over them
 - Lobster night: hoop nets with a seven-lobster limit, or a shift on a licensed trap boat
 - Quick games: cast net, squid light, bait barge, pier run
