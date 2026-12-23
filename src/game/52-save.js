@@ -32,4 +32,4 @@ const saveLink=()=>HOME+'#save-'+saveCode();
 // ── what was copied last, and a way back after a restore or a new game ──
 const PREV='big-bight-prev',LINKED='big-bight-link',stash=(k,v)=>{try{v===undefined?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}},peek=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const fishN=(s=S)=>Object.values(s.caught).reduce((a,o)=>a+o.n,0),played=(s=S)=>!!(s.casts||s.pts||s.cash);
-function swapSave(o,note){if(played())stash(PREV,S);const {lang,snd}=S;S=fresh();adopt(JSON.parse(JSON.stringify(o)));Object.assign(S,{lang,snd,era:Date.now()});G.P=null;save();chrome();avatar();if(note)say(note)}
+function swapSave(o,note){if(played())stash(PREV,S);const {lang,snd,hint,hcue,hbar}=S;S=fresh();adopt(JSON.parse(JSON.stringify(o)));Object.assign(S,{lang,snd,era:Date.now()});if(S.hint===undefined&&hint)Object.assign(S,{hint,hcue,hbar});G.P=null;save();chrome();avatar();if(note)say(note)}

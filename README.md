@@ -22,6 +22,7 @@ On iPhone or iPad, use Share, then Add to Home Screen, to play without the brows
 
 - Weather: each island gets its own forecast. Wind, swell and fog shorten how far your skiff can run, slow the ride and change the bite. In a gale nobody goes out, so wait a day
 - Ocean years: El Niño, normal and La Niña years take turns. El Niño warms the water and brings wahoo, mahi mahi, skipjack, blue marlin and triggerfish within reach. You can also pick the ocean yourself
+- Hint levels: everything, fewer, or none. With none you fish by the rod tip and the sound of the drag, for up to 20% more points. The reel or hold cue and the line pull bar have their own switches
 - Surprises: diving birds, kelp paddies, dolphins with tuna, whales, squid at night, red tide, fog banks, radio tips and more
 
 Four skills (casting, fish sense, hands, knot craft) grow as you use them, and the water you fish most adds its own perks. Your progress, ranks and trophies are all listed under Skills and ranks.
