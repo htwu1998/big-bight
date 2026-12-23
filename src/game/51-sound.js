@@ -15,8 +15,9 @@ Object.assign(snd,{v:{},
  level(){[784,988,1175,1568].forEach((f,i)=>this.tone(f,.22,'triangle',.15,f,i*.075))},
  win(n=0){const a=n?[523,659,784,1047,1319,1568]:[523,659,784,1047];a.forEach((f,i)=>{this.tone(f,.34,'triangle',.17,f,i*.095);this.tone(f*2,.2,'sine',.05,f*2,i*.095)});const e=a.length*.095;for(const f of n?[523,784,1047,1319]:[523,784])this.tone(f,.9,'triangle',.10,f,e)},
  // phones only start or restart sound from a finished touch, and calls or the lock screen can stop it again
- wake(){if(!S.snd)return;this.on();const c=this.ctx;if(c&&c.state!=='running')c.resume?.().catch?.(()=>{})},
+ wake(){if(!S.snd||document.hidden)return;this.on();const c=this.ctx;if(c&&c.state!=='running')c.resume?.().catch?.(()=>{})},
  // one call a frame: what the reel and the line are doing right now
  frame(dt){const F=G.on&&!G.pause&&G.mode==='fight'?G.F:null,sk=G.on&&!G.pause&&G.mode==='sink',run=F&&F.v>1?F.v:0;this.voice('drag',24+run*5.2,run?.05+Math.min(.11,run*.006):0);this.voice('spool',18+(G.fallV||0)*2.6,sk&&G.free&&!G.bot?.028:0,2600);if(F){const u=F.ten/F.q.B;if(u>.62&&(G.crk=(G.crk||0)-dt)<=0){this.creak(clamp((u-.62)/.38,0,1));G.crk=rnd(.10,.34)*lerp(1.6,.55,clamp((u-.62)/.38,0,1))}}}});
 for(const n of ['touchend','pointerup','click','keydown'])document.addEventListener(n,()=>{if(S.snd&&(!snd.ctx||snd.ctx.state!=='running'))snd.wake()},{passive:true,capture:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&snd.ctx&&S.snd)snd.wake()});
+// silent while the game is out of sight
+document.addEventListener('visibilitychange',()=>{if(!snd.ctx)return;if(document.hidden)snd.ctx.suspend?.().catch?.(()=>{});else if(S.snd)snd.wake()});

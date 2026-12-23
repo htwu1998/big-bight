@@ -143,6 +143,11 @@ html:lang(zh-CN) #tname h1{font-family:'Ma Shan Zheng','STKaiti','KaiTi',cursive
 @media(min-width:820px){#openb{right:22px;top:80px}#feed{max-width:300px}}@media(max-width:374px){.side,.gear,#dr{width:88px!important;font-size:13.5px}#act{width:96px;height:96px}#act span{width:80px;height:80px;font-size:21px}#ftop{gap:5px;padding:10px 8px 0}#ftop .pill{padding:0 9px;gap:4px}#ftop .pill svg.i{width:18px}#fs2{display:none}#bar2{gap:5px;right:8px}#bar2 .pill{padding:0 9px}#bar2 #tabs button{padding:0 9px}#hud{padding:0 8px 10px}}#lang{white-space:nowrap}
 @media(max-aspect-ratio:1/1){#fgt{position:fixed;left:12px;right:12px;top:calc(100px + var(--st,0px));max-width:430px;margin:0 auto}}
 @media(min-aspect-ratio:1/1){#hud{max-width:none;padding:0 16px 14px;grid-template-columns:auto 1fr auto auto;gap:8px 10px}#bdeck,#lf{grid-column:1}#bspot,#rg,#dr{grid-column:3}#act{grid-column:4;grid-row:2/4;align-self:end}#mid{grid-column:2;grid-row:2/4;align-self:end;justify-self:start;width:min(100%,400px)}#cue,#spd{justify-self:start;text-align:left}}
+#ftop .pill{min-width:44px;flex:none;justify-content:center}@media(max-width:430px){#ftop{gap:5px}#ftop .pill{padding:0 9px;gap:4px}}@media(max-width:400px){#back span{display:none}}@media(max-width:340px){#ftop .pill{padding:0 7px}}
+/* short upright phones: the list, the side buttons and the hint each get their own strip */
+@media(max-height:640px) and (max-aspect-ratio:1/1){#may em{display:none}#may div{padding:1px 0}.zb{top:252px;min-height:52px;padding:4px 5px}}
+#coach .ask{grid-template-columns:1fr}
+#regl{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%)}
 @media(max-height:520px){#lost{top:58px}#lost canvas{height:54px}#dep{top:92px;width:196px}#ctip{left:auto;right:16px;top:64px;max-width:340px;margin:0}#feed{top:92px;right:calc(96px + var(--snw,34px));max-width:230px}.side{min-height:40px}.gear{min-height:62px}#may,#sonar{top:92px}#may em{display:none}#sonar{right:84px}.zb{top:171px;min-height:52px;padding:3px 5px}}
 </style>
 <section id="fishv" class="view" hidden>
