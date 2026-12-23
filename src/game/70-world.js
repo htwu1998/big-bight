@@ -42,12 +42,12 @@ function initWorld(cv){try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:true,
    if(uRain>.01){vec2 r=texture2D(tW,q*1.7+floor(t*14.)*.37).xy-.5;n+=r*uRain*1.1*exp(-D*.03);}
    vec2 sl=vS*1.0+n*uChop*(.5+.5*exp(-D*.0022));vec3 N=normalize(vec3(-sl.x,1.,-sl.y));
    float c=max(dot(N,V),0.03);float F=.02+.98*pow(1.-c,5.);F=min(F,mix(.95,.72,clamp(uChop*D*.0016,0.,1.)));
-   vec3 R=reflect(-V,N);R.y=abs(R.y)+.012;R=normalize(R);vec3 rc=sky(R);
+   vec3 R=reflect(-V,N);R.y=abs(R.y)+.012;R=normalize(R);vec3 rc=mix(sky(R),mix(uLow,uTop,.45)*(1.-uGrey*.3),uClr*.85);
    vec4 L=texture2D(tLand,vec2(atan(R.x,-R.z)/6.28318+.5,.5));float el=R.y/length(R.xz);rc=mix(rc,L.rgb*(.25+.75*uDay)*.8,smoothstep(-.10,.16,L.a*.7-el)*step(.004,L.a)*.66);
    float up=max(dot(uSun,vec3(0.,1.,0.)),0.);vec3 body=uDeep*(.10+.9*uDay)*(.85+.3*texture2D(tN,q*.004).r);
    float thin=clamp(vH*.55+.35*(n.x+n.y)+.12,0.,1.);body+=uScat*thin*uDay*(.35+.65*pow(max(dot(-V,normalize(vec3(uSun.x,0.,uSun.z)+1e-4)),0.),2.))*.55;
    vec3 col=mix(body,rc,F);
-   vec3 H=normalize(V+uSun);float nh=max(dot(N,H),0.);float gl=pow(nh,mix(900.,260.,clamp(D*.004,0.,1.)));col+=uSunC*min(gl,.8)*mix(2.6,3.,clamp(D*.004,0.,1.))*(1.-uGrey)*step(.0,uSun.y);
+   vec3 H=normalize(V+uSun);float nh=max(dot(N,H),0.);float gl=pow(nh,mix(900.,260.,clamp(D*.004,0.,1.)));col+=uSunC*(1.-uClr*.96)*min(gl,.8)*mix(2.6,3.,clamp(D*.004,0.,1.))*(1.-uGrey)*step(.0,uSun.y);
    float fm=texture2D(tN,q*.055+vec2(.004,.009)*t).r*.6+texture2D(tN,q*.31).g*.4;float cr=clamp(vH*1.1+.35,0.,1.)*uFoam;float fo=smoothstep(.95-.42*cr,1.12-.42*cr,fm+.1*texture2D(tW,q*.4).b)*smoothstep(.25,.75,texture2D(tN,q*.9+.004*t).g+.35*cr)*step(.01,uFoam);col=mix(col,vec3(.86,.92,.93)*(.12+.88*uDay),fo*.8*exp(-D*.0016));
    ${SEAX}
    float fg=1.-exp(-pow(D*uFogD,1.25));col=mix(col,uFog,fg);
