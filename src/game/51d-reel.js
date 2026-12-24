@@ -20,7 +20,7 @@ const REEL={};let reelWhite=null;
 function reelHold(slot,k,r,g){const c=snd.ctx,t=c.currentTime;let o=REEL[slot];if(o&&(o.k!==k||g<=0)){o.stop(t);delete REEL[slot];o=null}if(g<=0)return;if(!reelWhite){const n=c.sampleRate*2,b=reelWhite=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}if(!o){o=REEL[slot]=reelRig(c,k,snd.out,reelWhite);o.start(t,r)}o.set(r,g,t)}
 // what the reel is doing this frame: turns of the handle a second, line running out, the motor
 function reelNow(){const F=G.mode==='fight'?G.F:null,sink=G.mode==='sink',o={type:REELS[RIG().reel].type,turn:0,out:0,free:0,motor:0,load:0};if(!G.on||G.pause)return o;if(G.K){if(G.hold)o.turn=G.K.st==='fly'?1.4:3.4;return o}if(!(F||sink)||G.stuck)return o;const r=REELS[RIG().reel];if(F&&F.v>.6)o.out=F.v;else if(sink&&G.free&&!G.bot)o.free=G.fallV||0;
- if(G.hold&&!(sink&&G.bite?.st==='take')){o.load=F?clamp(F.ten/F.q.B,0,1):.08;if(r.type==='power')o.motor=1;else o.turn=F?clamp(-F.v*12/r.ips,.55,3):2.3*(G.q?.hand||1)*(lureMv()?RSP[rspd()]:1)}return o}
+ if(G.hold&&!(sink&&biteOn(G.bite))){o.load=F?clamp(F.ten/F.q.B,0,1):.08;if(r.type==='power')o.motor=1;else o.turn=F?clamp(-F.v*12/r.ips,.55,3):2.3*(G.q?.hand||1)*(lureMv()?RSP[rspd()]:1)}return o}
 function reelFrame(){const c=snd.ctx;if(!c||c.state!=='running'||!S.snd)return;const o=reelNow(),k=o.type==='spin'||o.type==='cast'?'spin':'conv';
  reelHold('wind',k,o.turn,o.turn?.055+.05*o.load:0);
  // a fish taking line sings: every click of the drag, faster and faster. Line falling off a free spool only hisses

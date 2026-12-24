@@ -39,6 +39,7 @@ const SAY = {
   v: v => fin(v, 0, 99), bt: (v, c) => v === c ? c : null, nm: v => text(v, 16), st: v => fin(v, 0, 40), md: v => fin(v, 0, 9),
   y: v => fin(v, -7, 7), a: v => fin(v, -7, 7), r: v => fin(v, 0, 3000), n: v => fin(v, 0, 1e6),
   ct: fish, bg: fish, sh: v => list(v, 2, 0, 9e15), lk: v => list(v, 24, -99, 999),
+  cr: v => list(v, 50, -1, 9e15), rq: v => list(v, 3, -1, 9e15),   // a party boat captain's route, and a guest asking for something
   tr: v => v && typeof v === 'object' ? { p: text(v.p, 24), s: fin(v.s, 0, 99), b: text(v.b, 16), h: fin(v.h, 0, 24), mo: fin(v.mo, 0, 11), oc: text(v.oc, 12), w: list(v.w, 12, -360, 360) } : null
 };
 const clean = (d, code) => { const o = {}; for (const k in SAY) if (Object.hasOwn(d, k)) o[k] = SAY[k](d[k], code); return o; };
@@ -90,7 +91,7 @@ export class Boat extends DurableObject {
     if (p.off) this.back(p);
     // the captain switched to a bigger or smaller boat before leaving
     if ('max' in d && p.host) { const max = Math.max(2, Math.min(SEATS, +d.max || 4)); for (const x of this.crew.values()) { x.max = max; this.keep(x); } }
-    const o = clean(d, p.code); if (o.tr && this.captain() !== p) delete o.tr;       // only the captain moves the boat
+    const o = clean(d, p.code); if ((o.tr || o.cr) && this.captain() !== p) { delete o.tr; delete o.cr; }   // only the captain moves the boat
     if (!Object.keys(o).length) return;
     Object.assign(p.s, o); this.note(p); this.tell(p.id, o);
     if (now - this.swept > 15e3) this.tidy();

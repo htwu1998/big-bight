@@ -50,7 +50,13 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 
 - [x] Party boat captains and spots with character, on `main` since Dec 24. `54c-luck.js`: what a spot is known for (`FAME` in `26-spots.js`), its luck for the day, schools that thin out, and the chart that fills in. `79p-captain.js`: five captains, their routes, changes of plan and the one request. Their voices are `voice/en-cap.json` and `voice/zh-cap.json`
 - [x] Reel sound (`51d-reel.js`), on `main` since Dec 24: winding, drag, free spool and motor, built from measurements of three real reel recordings on Freesound (118973 and 347840, CC0; 328060 by GuntherDorksen, CC BY 3.0). None of their audio is in the game. `reelNow()` says what the reel is doing; the old ticks in `51-sound.js` and `78-play.js` are gone
-- [ ] Next for captains: overnight trips that visit two islands, and the same route for friends on one boat
+- [x] Second iteration, from Nick's handoff of Dec 24, on `main`:
+  - The strike (`biteOn`, `inPeak`, `rodLoad`, `biteWin`, `earlyTap` in `60b-better.js`): any tap while the button says "Set it" hooks, the full bend is Perfect, a tap never winds line, Space and Enter work, and a slow phone gets longer
+  - Every lost fish ends with a card: the reason, the line pull trace with Slack, Safe, Danger and Breaks, and one tip (`lostGraph`). The old first-time lessons for losses are gone
+  - Live reel speed, each lure's band and an in-the-zone sign (`spdUi`, `retStep`), and retrieves the game can do for you (`AUTO`). The store lists the sink rate at the top of the water
+  - The dock with no fish is a drawn scene (`dockBare` in `79e-trip.js`)
+  - "+$1,000 head start" is meant to be repeatable. Leave it
+- [x] Captains, on `main` since Dec 24: overnight trips that run on to a second island (`capFar`, `capCross`, `far` in `CPS`), and friends on one captain's boat (`capOut`, `capIn`, `capHear`; `cr` and `rq` in `server/src/boat.js`). On a shared party boat the host picks who runs it: themselves, or a captain
 
 **Friends session**
 

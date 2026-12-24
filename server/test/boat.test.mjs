@@ -42,6 +42,11 @@ test('two friends see each other, and the first is captain', async () => {
   b.say({ tr: { ...TRIP, s: 3 } }); await wait(150); assert.equal(a.crew[b.id].tr, undefined, 'only the captain moves the boat');
   b.say({ bye: 1 }); await wait(150); assert.equal(a.crew[b.id], undefined); a.say({ bye: 1 });
 });
+test('a party boat captain’s route reaches guests, a guest can ask, and nobody else can steer', async () => {
+  const c = codeOf(), CR = [1, 1, 413759289, 15, .3, 0, 0, 2, 0, 1, 2, 0, 1, 3, 1, 3, 1.5, 0, 2, 2], a = await sail(c, { make: 1 }); a.say({ bt: c, nm: 'Nick', tr: TRIP, cr: CR }); await wait(80);
+  const b = await sail(c); assert.deepEqual(b.crew[a.id].cr, CR); b.say({ bt: c, rq: [2, 4, 1.7e12], cr: [1, 0, 1] }); await wait(200);
+  assert.deepEqual(a.crew[b.id].rq, [2, 4, 1.7e12]); assert.equal(a.crew[b.id].cr, undefined, 'only the captain sets the route'); a.say({ cr: Array(80).fill(1) }); await wait(150); assert.equal(b.crew[a.id].cr, null, 'a route that is too long is dropped'); for (const x of [a, b]) x.say({ bye: 1 });
+});
 test('a code nobody opened, a code in use, and a full boat', async () => {
   const c = codeOf(); assert.equal((await sail(c)).closed, 4404);
   const a = await sail(c, { make: 1, max: 3 }); assert.equal((await sail(c, { make: 1 })).closed, 4409);
