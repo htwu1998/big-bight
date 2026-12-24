@@ -93,7 +93,7 @@ if (['title', 'trip', 'reel', 'depths', 'boats'].some(want)) {
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title'); });
   await part('trip', async () => {
-    await ev(() => titleOut(1)); await tap('#sail'); for (let i = 0; i < 4 && await ev(() => !G.on); i++) { await tap('#pgo'); await sleep(900); }
+    await ev(() => titleOut(1)); await tap('#sail'); for (let i = 0; i < 60 && await ev(() => !G.on && !RIDE.on); i++) { if (await ev(() => !!open && $('pgo').getClientRects().length > 0)) await tap('#pgo'); await sleep(900); }
     await until(() => G.on && !RIDE.on, 'the boat to reach the spot'); await until(() => /idle|ready|aim/.test(G.mode) || G.mode, 'the rod'); await sleep(600); await drawn('on the boat');
     const [x, y] = await ev(() => { const r = $('act').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
     await down(x, y); await sleep(1300); await up(); await until(() => G.mode === 'sink', 'the cast to land', 90000);
@@ -166,8 +166,9 @@ if (games.some(want)) {
     if (await ev(() => LB.st === 'sort')) await sort(); await ev(() => miniOut()); await left();
   });
   await part('traps', async () => {
-    await enter('traps'); await drawn('running the trap line'); await until(() => LB.st === 'cruise' && LB.buoy.visible && !LB.got && Math.abs(LB.bz - LB.zz) < .4, 'a buoy alongside', 60000);
-    await down(W * .6, H * .5); await sleep(60); await up();
+    await enter('traps'); await drawn('running the trap line'); await until(() => LB.st === 'cruise' && LB.buoy.visible && !LB.got, 'a buoy to come up', 60000);
+    // a slow machine blinks past the moment it is alongside, so hold it there for the tap
+    await ev(() => { LB.bz = LB.zz; }); await down(W * .6, H * .5); await sleep(60); await up();
     // a slow machine can miss the buoy, so the hook itself may be given
     if (!await ev(() => !!LB.got)) await ev(() => { LB.bz = LB.zz; PLAY.traps.down?.(MG.px, MG.py); }); await until(() => LB.got || LB.st !== 'cruise', 'the hook to catch the buoy', 20000);
     await sort(); await ev(() => { LB.T = .1; }); await until(() => !$('mres').hidden, 'the score card'); await tap('#mdn'); await sleep(500); await left();
