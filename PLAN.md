@@ -106,6 +106,9 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Hands that work:** the barman lifts bottle and glass and pours, dealers draw, throw and turn the cards, guests push their own chips (`79x2-hands`). Glasses and the bottle stay on the bar (`79y3-drinks`)
 - [x] **Row at the bottom of the yacht:** only names what you have walked up to (`79x3-near`)
 - [x] **Santa Monica Pier:** a place to walk and watch other people fish (`79z4-pier`, under More trips): forearms on the rail, spinning rods, cast, bite, fight, fish in the bucket. Rails, benches, lamps, buckets and people are solid
+- [x] **Jet ski controls:** the walking stick from the cloud session stays, and a throttle and a brake button join it on the other side (`79s-jetski`): the engine builds up and coasts, reverse is a gear, gear and speed on screen, a floating sign and big buttons at the stern, and you slide off a hull instead of sticking to it
+- [x] **The big outdoor store:** the chain shop is now a log hall with a gun wall, pellets by the tin and a fish tank (`81c-airgun`, hooks in `81-shops`)
+- [x] **Air guns:** five styles, three pellet sizes, aim and fire from the boat to send off seals and sea lions, alone or for a friend (`81c-airgun`). Shots travel in the shout field `sh` as numbers from 1e9 up, `md` 5 = a sea lion is on my fish, 6 = holding a gun, so the server did not change. A save code (version 13, after the spot notes of version 12) keeps guns and pellets
 - [x] **Dolphins:** a new model (`54b-events`), and pods by your boat, along the yacht and beside the jet ski in daylight (`79z2-dolphins`)
 - [x] **Back to fishing:** the top left button says so when you came from a trip, and the bathing platform has a button too
 - [x] **View and stick:** look speed, slide direction, stick size and side, under Settings and on the yacht (`80c-view`)
