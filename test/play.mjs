@@ -218,7 +218,7 @@ if (games.some(want)) {
     await move(x, y + 55); await until(() => JS.me.v < .5, 'the jet ski to brake'); await up(); await tap('#mq', 450); await until(() => !JS.on && PY.ws, 'to be back on the yacht'); await sleep(500);
     // a line over the stern, back to the party, and off
     await until(() => !!$('acb'), 'the way to fish off the stern'); await tap('#acb .go'); await until(() => G.on && G.boat === 'pyacht' && G.mode === 'idle' && !G.pause, 'to fish off the yacht'); await drawn('off the stern'); await sleep(500);
-    await tap('#bspot'); await until(() => PY.on && PY.ws && !G.on && !PY.gate, 'to be back at the party'); await sleep(500); await tap('#mq'); await until(() => !PY.on && G.on && G.boat === 'pyacht', 'to be fishing again'); await ev(() => { S.trip = null; openMapNow(); });
+    await tap('#bspot'); await until(() => PY.on && PY.ws && !G.on && !PY.gate, 'to be back at the party'); await sleep(500); await tap('#mq'); await tap('#pygo'); await until(() => !PY.on && G.on && G.boat === 'pyacht', 'to be fishing again'); await ev(() => { S.trip = null; openMapNow(); });
   });
   await part('tuna', async () => {
     await enter('tuna'); await down(W * .5, H * .55); await drag(8); await drawn('chasing tuna'); await up();
