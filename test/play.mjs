@@ -76,7 +76,8 @@ const browser = await pw[eng].launch(eng === 'chromium' ? {executablePath: proce
 async function open(save) {
   await page?.context().close(); titlePic = null;
   const c = await browser.newContext({viewport: {width: W, height: H}, hasTouch: true, isMobile: true, serviceWorkers: 'block'}); page = await c.newPage();
-  page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && !/Failed to load resource|ERR_|fonts\./.test(m.text()) && errors.push(m.text().slice(0, 300)));
+  // there is no boat server in this test (server/ has its own), and Safari reports the refused call as an error
+  page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && !/Failed to load resource|ERR_|fonts\.|127\.0\.0\.1:8787/.test(m.text()) && errors.push(m.text().slice(0, 300)));
   await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); cdp = eng === 'chromium' ? await c.newCDPSession(page) : null;
   await page.addInitScript(s => { try { if (!localStorage.getItem('big-bight-save')) localStorage.setItem('big-bight-save', s); } catch {} }, JSON.stringify({v: 1, film: 0, cash: 3000, pts: 2500, place: 'catalina', hour: 10, month: 8, sky: 'clear', snd: 1, casts: 40, tips: {off: 1}, ...save}));
   await page.goto(`http://127.0.0.1:${srv.address().port}/`);
