@@ -8,13 +8,14 @@ yacht:{n:'Sportfishing yacht',sea:1,mate:1,d:'50 feet with a flybridge, a salon,
 for(const [k,n,d] of [['cabin','驾驶舱船','25 英尺，带驾驶舱和两张床。干爽暖和，可以在外海过夜。'],['express','快速游艇','37 英尺，双柴油机，柚木后甲板，船头下面有船舱。什么都能干的一条船。'],['sport','外海动力艇','39 英尺全开放甲板，三台或四台舷外机。海上没有比它更快到的。'],['yacht','海钓游艇','50 英尺，有飞桥、客厅、战斗椅，还有水手帮你搭钩。']]){reg(BOATS[k],'n',n);reg(BOATS[k],'d',d);BOATS[k].st=BOATS[k].st.map(([x,z,h,n,zh,y=0])=>{const o={x,z,h:h*Math.PI/180,n,y};reg(o,'n',zh);return o})}
 BOATS.skiff.st[0].y=0;
 const HULLS=['skiff','cabin','express','sport','yacht'],own=k=>HULLS.includes(k);
+// sell = what the fish box adds at the dock, because fish that stay colder sell for more
 // reach = miles on a calm day for each engine, soft = how much of a rough day still gets through, box = pounds of fish, len = feet
 const FLEET={
 skiff:{len:24,price:0,reach:[45,60,70],soft:1,hunt:0,real:'Boston Whaler, Grady-White and other 22 to 25 foot center consoles'},
-cabin:{len:25,price:14000,reach:[80,110],soft:.62,box:520,hunt:.04,bunk:2,real:'Parker 2520, Defiance 250',eng:[['Single 300 hp','单机 300 马力',0,1.7,.78,.02,'Easy on gas and room to work around it.','省油，后面也好走动。'],['Twin 200 hp','双机 200 马力',5200,2.2,.62,.05,'A second engine to get you home, and 110 miles of range.','多一台引擎更安心，能跑 110 英里。']],gyro:4200},
-express:{len:37,price:26000,reach:[130,160],soft:.46,box:900,hunt:.07,bunk:4,real:'Cabo 35 Express, Luhrs 37',eng:[['Twin 420 hp diesels','双柴油机 420 马力',0,2.7,.64,.04,'Steady, quiet and good for years.','安静稳当，用很多年都不坏。'],['Twin 540 hp diesels','双柴油机 540 马力',12000,3.3,.52,.07,'Cruises at 30 knots with the fish box full.','装满鱼也能跑 30 节。']],gyro:7000,tower:9500},
-sport:{len:39,price:45000,reach:[140,170],soft:.56,box:1200,hunt:.08,real:'Contender 39 ST, Yellowfin 39',eng:[['Triple 400 hp','三机 400 马力',0,3.7,.40,.08,'60 miles an hour with your hat in your pocket.','时速 60 英里，帽子先收好。'],['Quad 425 hp','四机 425 马力',16000,4.7,.32,.12,'Over 70 miles an hour. First boat on every bird pile.','时速超过 70 英里，每群鸟你都第一个到。']],gyro:8000,tower:9500},
-yacht:{len:50,price:150000,reach:[260,300],soft:.28,box:2500,hunt:.14,bunk:6,mate:90,real:'Viking 48 Convertible, Hatteras GT50',eng:[['Twin 900 hp diesels','双柴油机 900 马力',0,5.6,.50,.05,'A cruising speed of 28 knots and beds for six.','巡航 28 节，能睡六个人。'],['Twin 1,200 hp diesels','双柴油机 1,200 马力',28000,6.8,.42,.09,'36 knots, in a boat with a kitchen.','带厨房的船，还能跑 36 节。']],gyro:12000,tower:15000}};
+cabin:{len:25,price:9000,sell:1.15,reach:[80,110],soft:.62,box:520,hunt:.04,bunk:2,real:'Parker 2520, Defiance 250',eng:[['Single 300 hp','单机 300 马力',0,1.25,.78,.02,'Easy on gas and room to work around it.','省油，后面也好走动。'],['Twin 200 hp','双机 200 马力',3400,1.65,.62,.05,'A second engine to get you home, and 110 miles of range.','多一台引擎更安心，能跑 110 英里。']],gyro:2800},
+express:{len:37,price:18000,sell:1.3,reach:[130,160],soft:.46,box:900,hunt:.07,bunk:4,real:'Cabo 35 Express, Luhrs 37',eng:[['Twin 420 hp diesels','双柴油机 420 马力',0,1.8,.64,.04,'Steady, quiet and good for years.','安静稳当，用很多年都不坏。'],['Twin 540 hp diesels','双柴油机 540 马力',8000,2.3,.52,.07,'Cruises at 30 knots with the fish box full.','装满鱼也能跑 30 节。']],gyro:4800,tower:6500},
+sport:{len:39,price:30000,sell:1.4,reach:[140,170],soft:.56,box:1200,hunt:.08,real:'Contender 39 ST, Yellowfin 39',eng:[['Triple 400 hp','三机 400 马力',0,2.4,.40,.08,'60 miles an hour with your hat in your pocket.','时速 60 英里，帽子先收好。'],['Quad 425 hp','四机 425 马力',10500,3.1,.32,.12,'Over 70 miles an hour. First boat on every bird pile.','时速超过 70 英里，每群鸟你都第一个到。']],gyro:5300,tower:6300},
+yacht:{len:50,price:75000,sell:1.75,reach:[260,300],soft:.28,box:2500,hunt:.14,bunk:6,mate:90,real:'Viking 48 Convertible, Hatteras GT50',eng:[['Twin 900 hp diesels','双柴油机 900 马力',0,3.4,.50,.05,'A cruising speed of 28 knots and beds for six.','巡航 28 节，能睡六个人。'],['Twin 1,200 hp diesels','双柴油机 1,200 马力',14000,4.2,.42,.09,'36 knots, in a boat with a kitchen.','带厨房的船，还能跑 36 节。']],gyro:6000,tower:7500}};
 // your current boat out of the ones you own. Lakes get the skiff, because it is the one that fits on a trailer
 const hulls=()=>HULLS.filter(k=>k==='skiff'||k==='kayak'||(S.fl?.own||[]).includes(k)),myHull=P=>{const k=S.fl?.use;return P&&!P.sea&&k!=='kayak'||!hulls().includes(k)?'skiff':k};
 const hasMate=k=>!!(BOATS[k].crew||BOATS[k].mate);
@@ -23,6 +24,7 @@ const boatSet=(k=G?.on&&own(G.boat)?G.boat:myHull())=>({...BDEF,...BDEFK[k],...(
 const engRow=(k=myHull(),b=boatSet(k))=>FLEET[k].eng?.[clamp(b.eng|0,0,1)];
 // gas and wear per hour, time between spots, better odds on big fish
 const engOf=(k=G?.on&&own(G.boat)?G.boat:myHull())=>{const r=engRow(k);return r?{gas:r[3],run:r[4],hunt:r[5]}:ENG[boatSet(k).eng]||ENG[0]};
+const sellOf=(k=G.boat)=>own(k)&&G.P?.sea?FLEET[k].sell||1:1;
 const coolCap=(k=G?.on&&own(G.boat)?G.boat:myHull())=>k==='skiff'?COOL[boatSet(k).cool]||150:FLEET[k].box;
 const softOf=(k,b=boatSet(k))=>FLEET[k].soft*(b.gyro?.68:1);
 const wearOfBoat=(k=myHull())=>k==='kayak'?0:k==='skiff'?S.wear||0:S.bts?.[k]?.wear||0,setWear=(k,v)=>{if(k==='skiff')S.wear=v;else S.bts={...S.bts,[k]:{...S.bts?.[k],wear:v}}};
