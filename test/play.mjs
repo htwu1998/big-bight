@@ -48,10 +48,10 @@ const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', {type, touchPo
 const down = async (x, y) => { if (cdp) return touch('touchStart', [[x, y]]); await page.mouse.move(x, y); await page.mouse.down(); };
 const move = (x, y) => cdp ? touch('touchMove', [[x, y]]) : page.mouse.move(x, y);
 const up = () => cdp ? touch('touchEnd', []) : page.mouse.up();
-async function tap(q) {
+async function tap(q, hold = 60) {
   await until(q => { const e = document.querySelector(q); return e && e.getClientRects().length; }, q + ' to show', 30000, q);
   const [x, y, by] = await ev(q => { const e = document.querySelector(q); e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, h = document.elementFromPoint(x, y); return [x, y, e.contains(h) ? '' : h ? h.id || h.className || h.tagName : 'nothing']; }, q);
-  check(!by, `${q} is covered by ${by}`); await down(x, y); await sleep(60); await up(); await sleep(300);
+  check(!by, `${q} is covered by ${by}`); await down(x, y); await sleep(hold); await up(); await sleep(300);
 }
 const drag = async (n = 10) => { for (let i = 0; i < n; i++) { await move(W * (.5 + .2 * Math.sin(i / 2)), H * (.55 - .15 * Math.cos(i / 2))); await sleep(110); } };
 
@@ -236,7 +236,7 @@ if (games.some(want)) {
     const at = () => ev(() => { const r = $('wk').querySelector('i').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); let [x, y] = await at();
     await down(x, y); await move(x, y - 50); await until(() => !!$('jsb'), 'the jet skis to be in reach'); await up(); await tap('#jsb button'); await until(() => JS.on && JS.me, 'the jet ski'); await drawn('on the jet ski');
     [x, y] = await at(); await down(x, y); await move(x, y - 50); await until(() => JS.me.v > 4, 'the jet ski to speed up'); const h = await ev(() => JS.me.h); await move(x + 45, y - 30); await until(h => Math.abs(nrm(JS.me.h - h)) > .5, 'the jet ski to turn', 60000, h);
-    await move(x, y + 55); await until(() => JS.me.v < .5, 'the jet ski to brake'); await up(); await tap('#mq'); await until(() => !JS.on && PY.ws, 'to be back on the yacht'); await sleep(500); await tap('#mq'); await until(() => !PY.on && !MG.on, 'to be off the yacht');
+    await move(x, y + 55); await until(() => JS.me.v < .5, 'the jet ski to brake'); await up(); await tap('#mq', 450); await until(() => !JS.on && PY.ws, 'to be back on the yacht'); await sleep(500); await tap('#mq'); await until(() => !PY.on && !MG.on, 'to be off the yacht');
   });
   await part('tuna', async () => {
     await enter('tuna'); await down(W * .5, H * .55); await drag(8); await drawn('chasing tuna'); await up();

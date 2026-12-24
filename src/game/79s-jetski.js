@@ -17,7 +17,7 @@ function skiRide(k){if(JS.on||!PY.on)return;const [x,z,h]=jsPark[k],n=1-k,[nx,nz
  JS.rk=[];landG.updateMatrixWorld(true);landG.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;o.geometry.computeBoundingSphere();const b=o.geometry.boundingSphere,r=b.radius*Math.max(o.scale.x,o.scale.z);if(r<1.2||r>26||o.geometry.attributes.a)return;const c=b.center.clone().applyMatrix4(o.matrixWorld);if(c.y-r<1)JS.rk.push([c.x,c.z,r*.92])});
  snd.on();JS.cp=null;$('mc').textContent=tr('Push the stick to ride. Pull it down to brake and back up','推摇杆就走，往下拉是刹车和倒车');clearTimeout(JS.tm);JS.tm=setTimeout(()=>{if(JS.on)$('mc').textContent=''},7000);skiUi()}
 const skiNick=()=>PYL(1,{top:3,bot:0,boot:1,print:5,shirt:3,pants:4});
-function skiUi(){$('ms').textContent=Math.round(JS.me.v*2.237)+' mph';$('mq').textContent=tr('Back to the yacht','回游艇')}
+function skiUi(){$('ms').textContent=Math.round(JS.me.v*2.237)+' mph';mqSay(tr('Back to the yacht','回游艇'))}
 function skiStop(){if(!JS.on)return;JS.on=0;snd.engine(0,0,0);for(const o of [JS.me,JS.nk]){if(o.p){o.p.removeFromParent();freeP(o.p)}o.g.removeFromParent();o.w.removeFromParent();o.w.geometry.dispose();o.w.material.dispose();o.f.geometry.dispose();o.f.material.dispose()}JSP.m.removeFromParent();JS.me=JS.nk=null;wkUi();clearBits();U.uOff.value.set(0,0);if(landG)landG.position.set(0,0,0);if(PY.g)PY.g.position.set(0,0,0);$('mc').textContent=''}
 function skiEnd(){skiStop();pyLight(PY.hr);$('pyb').style.display='';pyGo(JS.back,1)}
 // push off the yacht, the rocks and the shore
