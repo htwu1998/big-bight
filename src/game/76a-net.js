@@ -1,10 +1,11 @@
 // ───────── Boats over the internet ───────── for every copy of the game outside Claude. One line to a small server per boat (see server/)
-const BOATS_AT='';   // the boat server, such as wss://big-bight.NAME.workers.dev. While this is empty, playing with friends stays hidden
-const NET={at:window.claude?'':/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?`ws://${location.hostname}:8787`:BOATS_AT,ws:null,up:0,code:'',host:0,max:4,id:0,me:{},sent:{},crew:new Map(),list:[],board:0,want:'',msg:'',n:0,since:0,tm:0,heard:0,hear:null};
+// The game's own address runs the server too. LIVE turns to 1 once that address works: the old address then gets friends mode and offers to move saves over
+const NEW_HOME='https://bigbight.app',LIVE=0;
+const NET={at:window.claude?'':/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?`ws://${location.hostname}:8787`:/(^|\.)(bigbight\.app|workers\.dev)$/.test(location.hostname)?'wss://'+location.host:LIVE?NEW_HOME.replace('http','ws'):'',ws:null,up:0,code:'',host:0,max:4,id:0,me:{},sent:{},crew:new Map(),list:[],board:0,want:'',msg:'',n:0,since:0,tm:0,heard:0,hear:null};
 const netOk=()=>!!NET.at,ABC='abcdefghjkmnpqrstuvwxyz23456789',newCode=()=>[...crypto.getRandomValues(new Uint8Array(5))].map(b=>ABC[b%31]).join('');
 const codeIn=s=>String(s||'').toLowerCase().replace(/^.*#boat-/,'').replace(/[^a-z0-9]/g,'').slice(0,5),codeOk=c=>/^[a-hj-km-np-z2-9]{5}$/.test(c),codeUp=()=>NET.code.toUpperCase();
 const netKey=(()=>{let k='';return()=>{if(k)return k;const K='big-bight-key';try{k=sessionStorage.getItem(K)||''}catch{}if(k.length<16){k=newCode()+newCode()+newCode()+newCode();try{sessionStorage.setItem(K,k)}catch{}}return k}})();
-const inviteUrl=()=>location.href.split(/[?#]/)[0]+'#boat-'+NET.code;
+const inviteUrl=()=>(LIVE&&/github\.io$/.test(location.hostname)?NEW_HOME+'/':location.href.split(/[?#]/)[0])+'#boat-'+NET.code;
 // the same shape the Claude version hands out, so the rest of the game cannot tell them apart
 const netRoom={peers:()=>NET.list,presence(o){NET.me=o;if(o.bt)NET.board=1,netSend();else if(NET.board)netQuit();return Promise.resolve()}};
 function netNews(){NET.list=[...NET.crew].map(([id,p])=>({peer:'p'+id,by:null,kind:'viewer',sameTab:id===NET.id,presence:id===NET.id&&NET.me.bt===NET.code?{...NET.me,j:p.j,aw:0}:p}));NET.hear?.();

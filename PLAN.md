@@ -51,8 +51,9 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 **Friends session**
 
 - [x] Pull `main` first: the reel button, boat spots and views changed late on Dec 23
-- [x] The boat server (`server/`) and joining by code (`src/game/76a-net.js`), reviewed by the cloud session, tested with three copies of the game on one boat, and on `main`. It stays hidden in the public game until `BOATS_AT` has an address
-- [ ] Put the server on Cloudflare's free plan, fill in `BOATS_AT`, and try it on real phones
+- [x] The boat server (`server/`) and joining by code (`src/game/76a-net.js`), reviewed by the cloud session, tested with three copies of the game on one boat, and on `main`. It stays hidden in the public game until `LIVE=1` in `76a-net.js`
+- [x] bigbight.app: the game and the boat server from one Cloudflare project, and moving saves with photos from the GitHub address (`82b-move.js`). Off until `LIVE=1` in `76a-net.js`. Do not set a custom domain in GitHub Pages: old saves could then never be reached
+- [ ] Connect the project in Cloudflare, check bigbight.app, set `LIVE=1`, and try it on real phones
 - [ ] Party boat for 15: a new deck layout, simpler models for people far away, and matching with strangers
 
 **Done when**
@@ -70,3 +71,5 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 Write them as: what is needed, in which file, and why.
 
 None open.
+
+For the cloud session to know: the friends session changed two of its files for the new address, `82-offline.js` (bigbight.app keeps an offline copy too) and the save page in `79-title.js` (a moving code).
