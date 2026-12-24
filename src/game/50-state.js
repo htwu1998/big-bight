@@ -7,7 +7,7 @@ function adopt(o){if(!o||o.v!==1)return;const f=fresh();S={...f,...o,own:{...f.o
  // a save from the first version: swap its numbered rod and reel for the nearest new ones
  if(!o.own?.rods){const r=['lb','js','js','rr','su'],e=['sd','s8','l1'],a=+o.own?.rod||0,b=+o.own?.reel||0;S.own.rods=[...new Set(['ul','lb',...r.slice(0,a+1)])];S.own.reels=[...new Set(['s3','sd',...e.slice(0,b+1)])];S.own.lines=a>1?['mono','braid']:['mono']}}
 // the save, or the copy from the last good start when it can not be read. A damaged part goes back to its default and the rest is kept
-const BAK=KEY+'-bak',mend=o=>{for(const k of ['caught','sig','tk','own','lure','rig','spot','look','tips','top'])if(k in o&&(!o[k]||typeof o[k]!=='object'))delete o[k];for(const k of ['pts','cash','casts','hour','month','len'])if(k in o&&!Number.isFinite(o[k]))delete o[k];return o};
+const BAK=KEY+'-bak',mend=o=>{for(const k of ['caught','sig','tk','own','lure','rig','spot','look','tips','top','chart'])if(k in o&&(!o[k]||typeof o[k]!=='object'))delete o[k];for(const k of ['pts','cash','casts','hour','month','len'])if(k in o&&!Number.isFinite(o[k]))delete o[k];return o};
 {const rd=k=>{try{const r=localStorage.getItem(k);if(!r)return null;try{const o=JSON.parse(r);if(o&&o.v===1)return{r,o:mend(o)}}catch{}return{r}}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},use=q=>{if(!q?.o)return false;try{adopt(q.o);return true}catch{S=fresh();return false}},m=rd(KEY);if(use(m)){if(m.o.casts||m.o.pts||m.o.cash)put(BAK,m.r)}else{if(m)put(KEY+'-bad',m.r);use(rd(BAK))}}
 let cloud=null,saveT=0;
 // no room: give up the spare copy first, then say so. Never lose progress in silence
