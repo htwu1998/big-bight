@@ -50,13 +50,13 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 
 - [x] Party boat captains and spots with character, on `main` since Dec 24. `54c-luck.js`: what a spot is known for (`FAME` in `26-spots.js`), its luck for the day, schools that thin out, and the chart that fills in. `79p-captain.js`: five captains, their routes, changes of plan and the one request. Their voices are `voice/en-cap.json` and `voice/zh-cap.json`
 - [x] Reel sound (`51d-reel.js`), on `main` since Dec 24: winding, drag, free spool and motor, built from measurements of three real reel recordings on Freesound (118973 and 347840, CC0; 328060 by GuntherDorksen, CC BY 3.0). None of their audio is in the game. `reelNow()` says what the reel is doing; the old ticks in `51-sound.js` and `78-play.js` are gone
-- [ ] Second iteration, from Nick's handoff of Dec 24 (branch `cloud/iteration-2`, on the Claude copy for Nick to try):
+- [x] Second iteration, from Nick's handoff of Dec 24, on `main`:
   - The strike (`biteOn`, `inPeak`, `rodLoad`, `biteWin`, `earlyTap` in `60b-better.js`): any tap while the button says "Set it" hooks, the full bend is Perfect, a tap never winds line, Space and Enter work, and a slow phone gets longer
   - Every lost fish ends with a card: the reason, the line pull trace with Slack, Safe, Danger and Breaks, and one tip (`lostGraph`). The old first-time lessons for losses are gone
   - Live reel speed, each lure's band and an in-the-zone sign (`spdUi`, `retStep`), and retrieves the game can do for you (`AUTO`). The store lists the sink rate at the top of the water
   - The dock with no fish is a drawn scene (`dockBare` in `79e-trip.js`)
   - "+$1,000 head start" is meant to be repeatable. Leave it
-- [ ] Captains, same branch: overnight trips that run on to a second island (`capFar`, `capCross`, `far` in `CPS`), and friends on one captain's boat (`capOut`, `capIn`, `capHear`; `cr` and `rq` in `server/src/boat.js`). On a shared party boat the host picks who runs it: themselves, or a captain
+- [x] Captains, on `main` since Dec 24: overnight trips that run on to a second island (`capFar`, `capCross`, `far` in `CPS`), and friends on one captain's boat (`capOut`, `capIn`, `capHear`; `cr` and `rq` in `server/src/boat.js`). On a shared party boat the host picks who runs it: themselves, or a captain
 
 **Friends session**
 
@@ -112,6 +112,9 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Hands that work:** the barman lifts bottle and glass and pours, dealers draw, throw and turn the cards, guests push their own chips (`79x2-hands`). Glasses and the bottle stay on the bar (`79y3-drinks`)
 - [x] **Row at the bottom of the yacht:** only names what you have walked up to (`79x3-near`)
 - [x] **Santa Monica Pier:** a place to walk and watch other people fish (`79z4-pier`, under More trips): forearms on the rail, spinning rods, cast, bite, fight, fish in the bucket. Rails, benches, lamps, buckets and people are solid
+- [x] **Jet ski controls:** the walking stick from the cloud session stays, and a throttle and a brake button join it on the other side (`79s-jetski`): the engine builds up and coasts, reverse is a gear, gear and speed on screen, a floating sign and big buttons at the stern, and you slide off a hull instead of sticking to it
+- [x] **The big outdoor store:** the chain shop is now a log hall with a gun wall, shelves of ammunition and a fish tank (`81c-guns`, hooks in `81-shops`)
+- [x] **Guns:** a .22 bolt action, a .22 lever gun, a 9 mm pistol, a 12 gauge double and a scoped .308, each with its own cartridges by the box. Aim and fire from the boat to send off seals and sea lions, alone or for a friend (`81c-guns`, after `81b-purse`; it wraps `step`, `tick`, `draw3`, `paint`, `drawMates`, `openMapNow`, `shopTick`, `initLife`). No blood, nothing dies. Shots travel in the shout field `sh` as numbers from 1e9 up, `md` 5 = a sea lion is on my fish, 6 = holding a gun, so the server did not change. A save code (version 13, after the spot notes of version 12) keeps guns and ammunition
 - [x] **Dolphins:** a new model (`54b-events`), and pods by your boat, along the yacht and beside the jet ski in daylight (`79z2-dolphins`)
 - [x] **Back to fishing:** the top left button says so when you came from a trip, and the bathing platform has a button too
 - [x] **View and stick:** look speed, slide direction, stick size and side, under Settings and on the yacht (`80c-view`)
