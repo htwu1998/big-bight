@@ -137,7 +137,10 @@ if (['title', 'friends', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].
   await part('reel', async () => {
     await fishing(); await sleep(900);
     // the words inside the button are redrawn on every press, so press right on them
-    for (let i = 0; i < 3; i++) { await sinking(); await down(...await mid('#actt small')); await sleep(350); check(await ev(() => G.hold), 'pressing Reel does nothing'); await up(); await sleep(350); check(!await ev(() => G.hold), 'Reel stays on after the finger lifts'); }
+    for (let i = 0, bit = 0; i < 3; i++) { await sinking(); await down(...await mid('#actt small')); await sleep(350);
+      // a fish can bite in that moment, and then the same press sets the hook, as it should. Try again without one
+      if (await ev(() => !G.hold && !!(G.bite || G.F)) && bit++ < 6) { await up(); await sleep(350); i--; continue; }
+      check(await ev(() => G.hold), 'pressing Reel does nothing'); await up(); await sleep(350); check(!await ev(() => G.hold), 'Reel stays on after the finger lifts'); }
     await ev(() => { G.mode = 'idle'; G.lock = 0; G.bite = null; ui(); walkTo((G.st + 1) % BOATS[G.boat].st.length); G.walk.T = 1.5; }); await down(...await mid('#act')); await until(() => !G.walk && G.mode === 'wind', 'a press during a walk to count', 30000); await up(); await sleep(300); check(!await ev(() => G.hold), 'the cast is stuck on');
     const e = await ev(() => { window.requestAnimationFrame = () => 0; const o = [], go = s => { for (let i = 0; i < s * 30; i++) { G.bite = null; G.quiet = -99; G.L.d = Math.max(G.L.d, 60); step(1 / 30); } }, was = RIG().reel; RIG().reel = Object.keys(REELS).find(k => REELS[k].type === 'power'); G.q = rigStats(); G.lock = 0; G.mode = 'sink'; G.D = 120; G.L = {h: 30, d: 90, still: 0}; G.E = rigEnd(); G.hold = G.latch = false; press(); go(.1); release(); go(.4); o.push(G.hold); press(); go(1); o.push(G.hold); release(); go(.1); o.push(!G.hold); RIG().reel = was; G.q = rigStats(); return o; });
     check(e.every(Boolean), 'electric reel: tap runs, hold reels, lift stops: ' + e);
