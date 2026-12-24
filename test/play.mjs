@@ -76,7 +76,8 @@ const browser = await pw[eng].launch(eng === 'chromium' ? {executablePath: proce
 async function open(save) {
   await page?.context().close(); titlePic = null;
   const c = await browser.newContext({viewport: {width: W, height: H}, hasTouch: true, isMobile: true, serviceWorkers: 'block'}); page = await c.newPage();
-  page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && !/Failed to load resource|ERR_|fonts\./.test(m.text()) && errors.push(m.text().slice(0, 300)));
+  // there is no boat server in this test (server/ has its own), and Safari reports the refused call as an error
+  page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && !/Failed to load resource|ERR_|fonts\.|127\.0\.0\.1:8787/.test(m.text()) && errors.push(m.text().slice(0, 300)));
   await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); cdp = eng === 'chromium' ? await c.newCDPSession(page) : null;
   await page.addInitScript(s => { try { if (!localStorage.getItem('big-bight-save')) localStorage.setItem('big-bight-save', s); } catch {} }, JSON.stringify({v: 1, film: 0, cash: 3000, pts: 2500, place: 'catalina', hour: 10, month: 8, sky: 'clear', snd: 1, casts: 40, tips: {off: 1}, ...save}));
   await page.goto(`http://127.0.0.1:${srv.address().port}/`);
@@ -98,7 +99,7 @@ if (want('license')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].some(want)) {
+if (['title', 'friends', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title'); });
@@ -117,13 +118,29 @@ if (['title', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].some(want))
     check(end[0] === 'card' && end[1] > 0, 'the fish never reached the boat: ' + JSON.stringify(end)); check(Number.isFinite(end[2]), 'the fish has no price');
     await tap('#keep'); await money(); await tap('#back'); await until(() => !G.on || !$('coach').hidden, 'the question before heading in'); if (await ev(() => !$('coach').hidden)) await tap('#coach .go.alt'); await until(() => !G.on, 'the trip to end');
   });
+  await part('friends', async () => {
+    if (await ev(() => TT.on)) await tap('#tfri'); else await ev(() => { if (G.on) goHome(); if (open) closePanel(1); panel('friends'); }); await until(() => open === 'friends' && !!$('bcode'), 'the page to join a boat');
+    // letter by letter, the way a person types it. Lower case, a space, and a letter that codes never use
+    await tap('.hull'); await page.keyboard.type('k7 o'); check(await ev(() => $('frn').innerText.replace(/\s/g, '') === 'K7' && /never use/.test($('nst').textContent)), 'typing a code: ' + await ev(() => $('frn').innerText + '|' + $('nst').textContent));
+    check(await ev(() => $('pbody').querySelector('.fr2 .go').disabled), 'Join is on before the code is whole'); await page.keyboard.type('mzq'); await until(() => NET.want === 'k7mzq' || /k7mzq/i.test($('nst')?.textContent || '') || !!$('nst')?.textContent, 'the fifth letter to join by itself');
+    // a whole invite works in the same place
+    await ev(() => { frStop(); const i = $('bcode'); window.gotCode = ''; const j = frJoin; frJoin = c => { window.gotCode = codeIn(c); frJoin = j; }; i.value = 'Come fish https://bigbight.app/#boat-ab23c now'; i.oninput(); }); await until(() => window.gotCode === 'ab23c', 'a pasted link to be read');
+    // opening a boat leads to the plan, with the code on the bow
+    await ev(() => { frStop(); [...document.querySelectorAll('.frp .go')].find(b => /Open a boat/.test(b.textContent)).click(); }); await until(() => open === 'trip' && $('tcode') && /^[A-Z2-9]{5}$/.test($('tcode').innerText.replace(/\s/g, '')) && $('tcode').innerText.replace(/\s/g, '') === codeUp(), 'a boat code on the trip page');
+    // every line of the plan opens, one at a time, and says what is picked
+    for (const k of await ev(() => [...document.querySelectorAll('[data-pl]')].map(b => b.dataset.pl).filter(k => k !== 'rig'))) { await ev(k => { FPL.open = ''; renderPanel(); document.querySelector(`[data-pl="${k}"]`).click(); }, k); check(await ev(k => { const L = document.querySelectorAll('.fpx'); return L.length === 1 && L[0].textContent.length > 8 && !!L[0].closest(`[data-fp0="${k}"]`) && [...document.querySelectorAll('.fph b')].every(b => b.textContent && !/undefined|NaN|null/.test(b.textContent)); }, k), 'the plan line ' + k); }
+    await ev(() => { M.want = 0; netHome(); FPL.open = ''; closePanel(1); });
+  });
   const fishing = () => ev(() => { if (TT.on) titleOut(1); if (open) closePanel(1); openFish(); });
   const sinking = () => ev(() => { G.lock = 0; G.walk = null; G.bite = null; G.F = null; G.mode = 'sink'; G.hold = G.latch = false; G.D = 120; G.L = {h: 30, d: 60, still: 0}; G.E = rigEnd(); G.free = false; G.quiet = -99; ui(); });
   const mid = q => ev(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q);
   await part('reel', async () => {
     await fishing(); await sleep(900);
     // the words inside the button are redrawn on every press, so press right on them
-    for (let i = 0; i < 3; i++) { await sinking(); await down(...await mid('#actt small')); await sleep(350); check(await ev(() => G.hold), 'pressing Reel does nothing'); await up(); await sleep(350); check(!await ev(() => G.hold), 'Reel stays on after the finger lifts'); }
+    for (let i = 0, bit = 0; i < 3; i++) { await sinking(); await down(...await mid('#actt small')); await sleep(350);
+      // a fish can bite in that moment, and then the same press sets the hook, as it should. Try again without one
+      if (await ev(() => !G.hold && !!(G.bite || G.F)) && bit++ < 6) { await up(); await sleep(350); i--; continue; }
+      check(await ev(() => G.hold), 'pressing Reel does nothing'); await up(); await sleep(350); check(!await ev(() => G.hold), 'Reel stays on after the finger lifts'); }
     await ev(() => { G.mode = 'idle'; G.lock = 0; G.bite = null; ui(); walkTo((G.st + 1) % BOATS[G.boat].st.length); G.walk.T = 1.5; }); await down(...await mid('#act')); await until(() => !G.walk && G.mode === 'wind', 'a press during a walk to count', 30000); await up(); await sleep(300); check(!await ev(() => G.hold), 'the cast is stuck on');
     const e = await ev(() => { window.requestAnimationFrame = () => 0; const o = [], go = s => { for (let i = 0; i < s * 30; i++) { G.bite = null; G.quiet = -99; G.L.d = Math.max(G.L.d, 60); step(1 / 30); } }, was = RIG().reel; RIG().reel = Object.keys(REELS).find(k => REELS[k].type === 'power'); G.q = rigStats(); G.lock = 0; G.mode = 'sink'; G.D = 120; G.L = {h: 30, d: 90, still: 0}; G.E = rigEnd(); G.hold = G.latch = false; press(); go(.1); release(); go(.4); o.push(G.hold); press(); go(1); o.push(G.hold); release(); go(.1); o.push(!G.hold); RIG().reel = was; G.q = rigStats(); return o; });
     check(e.every(Boolean), 'electric reel: tap runs, hold reels, lift stops: ' + e);
@@ -186,7 +203,7 @@ if (want('captains') || want('spots')) {
     check(!bad.length, bad.slice(0, 4).join(', '));
   });
   await part('captains', async () => {
-    await ev(() => { titleOut(1); panel('trip'); }); await sleep(700); check(await ev(() => document.querySelectorAll('[data-cface]').length === 3), 'three captains should be at the dock');
+    await ev(() => { titleOut(1); panel('trip'); }); await sleep(500); await tap('[data-pl="boat"]'); await sleep(700); check(await ev(() => document.querySelectorAll('[data-cface]').length === 3), 'three captains should be at the dock');
     const k = await ev(() => dayCaps()[0]); await tap(`[data-cap="${k}"]`); await tap('#pgo'); await until(() => G.on && S.trip?.cap, 'the captain to take the boat out');
     check(await ev(k => S.trip.cap.k === k && G.P.sp.i === S.trip.cap.st[0].i, k), 'wrong captain, or not at the first stop'); await until(() => !$('capb').hidden && $('capb').innerText.length > 20, 'the captain to say the plan'); check(await ev(() => S.spot.clemente === 2), 'the captain changed the spot you had picked for your own boat');
     await ev(() => capHush()); await tap('#bspot'); check(await ev(() => !!$('mini') && document.querySelectorAll('[data-rq]').length > 4), 'the route page'); const from = await ev(() => { CPS[S.trip.cap.k].yes = 9; return G.P.sp.i; });
@@ -247,7 +264,7 @@ if (games.some(want)) {
       for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (!pkHit(x, y, 1, 1).length && c(x, y)[1] < innerHeight - 10) return {k: e[0], from: c(e[1], e[2]), to: c(x, y), cell: [x, y]}; const o = S.pk.it.find(q => q !== e && pkDim(q[0])[1] === 1); return {k: e[0], from: c(e[1], e[2]), to: c(o[1], o[2]), cell: [o[1], o[2]]}; });
     await down(...at.from); await sleep(60); for (let i = 1; i <= 5; i++) { await move(at.from[0] + (at.to[0] - at.from[0]) * i / 5, at.from[1] + (at.to[1] - at.from[1]) * i / 5); await sleep(40); } await up(); await sleep(300);
     check(await ev(a => { const e = S.pk.it.find(q => q[0] === a.k); return e[1] === a.cell[0] && e[2] === a.cell[1] && S.pk.m === 1 && !document.querySelector('.fly'); }, at), 'the thing did not land where it was dropped');
-    const r = await ev(() => { const own = () => JSON.stringify(pkKinds().map(k => [k, pkTot(k)]).sort()); S.pk.it = S.pk.it.filter(e => e[0] !== 'sonar' && e[0] !== 'b_red'); const a = own(), o = {on: G.on, trip: S.trip}; closePanel(1); G.boat = 'skiff'; G.w0 = {...wxFor(S.place), rk: .5}; tripStart(0); o.boat = pkWhere(); o.guns = gunsOwn().length === GNK.filter(k => S.own.guns.includes(k)).length; o.hold = [fbBox().w, fbBox().h, fbFits('bluefin', 250)]; S.trip.log = []; S.trip.out = 0; closeTrip(); G.boat = 'party'; tripStart(0); o.home = S.hm?.b_red?.[0]; o.sonar = snTier(); o.fits = [fbFits('calico', 3), fbFits('bluefin', 250)]; const b = own() !== a; S.trip = {...S.trip, log: [], out: 0}; closeTrip(); return {...o, less: b, same: own() === a, left: !!S.hm}; });
+    const r = await ev(() => { const own = () => JSON.stringify(pkKinds().map(k => [k, pkTot(k)]).sort()); S.pk.it = S.pk.it.filter(e => e[0] !== 'sonar' && e[0] !== 'b_red'); const a = own(), o = {on: G.on, trip: S.trip}; closePanel(1); G.boat = 'skiff'; G.w0 = {...wxFor(S.place), rk: .5}; tripStart(0); o.boat = pkWhere(); o.guns = gunsOwn().length === (S.own.guns || []).length; o.hold = [fbBox().w, fbBox().h, fbFits('bluefin', 250)]; S.trip.log = []; S.trip.out = 0; closeTrip(); G.boat = 'kayak'; tripStart(0); o.home = S.hm?.b_red?.[0]; o.sonar = snTier(); o.fits = [fbFits('calico', 3), fbFits('bluefin', 250)]; const b = own() !== a; S.trip = {...S.trip, log: [], out: 0}; closeTrip(); return {...o, less: b, same: own() === a, left: !!S.hm}; });
     check(r.boat === 'boat' && r.guns && r.hold[0] === 10 && r.hold[1] >= 10 && r.hold[2], 'your own boat has no locker and hold: ' + JSON.stringify(r)); check(r.home > 0 && r.sonar === 0 && r.less && r.same && !r.left, 'what stayed home did not come back: ' + JSON.stringify(r)); check(r.fits[0] && !r.fits[1], 'the small fish box holds the wrong fish');
   });
   // aboard the yacht, out on a jet ski with the walking stick, back, and off the yacht again, all by touch
