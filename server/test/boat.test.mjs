@@ -61,13 +61,15 @@ test('the captain puts the phone away to send the code, and a friend can still b
   const a2 = await sail(c, { key: a.key, make: 1 }); assert.equal(a2.id, a.id, 'same seat'); await wait(200);
   assert.equal(b.crew[a.id].aw, 0); assert.ok(b.crew[a.id].j < b.crew[b.id].j, 'still captain'); a2.say({ bye: 1 }); b.say({ bye: 1 });
 });
+// a busy machine can take a while to hang up
+const shut = async p => { for (let i = 0; i < 100 && !p.closed; i++) await wait(50); };
 test('junk, floods and strangers are turned away', async () => {
   const c = codeOf(); assert.equal((await sail(c, { make: 1, origin: 'https://elsewhere.example' })).closed, 403);
   const a = await sail(c, { make: 1 }), b = await sail(c); a.say('not json'); a.say('[]'); a.say('null');
   a.say({ nm: '<b>\u202eBoss</b> and a very long name', st: 'x', y: 1e99, ct: { k: '__proto__', w: 'x' }, evil: 1, __proto__: { q: 1 }, bt: 'other' }); await wait(200);
   const p = b.crew[a.id]; assert.ok(p.nm.length <= 16 && !/[<>\u202e]/.test(p.nm)); assert.equal(p.st, null); assert.equal(p.y, 7); assert.equal(p.ct, null); assert.equal(p.evil, undefined); assert.equal(p.bt, null);
-  a.say('x'.repeat(4000)); await wait(200); assert.equal(a.closed, 4400);
-  for (let i = 0; i < 200; i++) if (b.ws.readyState === 1) b.say({ st: i % 4 }); await wait(300); assert.equal(b.closed, 4400);
+  a.say('x'.repeat(4000)); await shut(a); assert.equal(a.closed, 4400);
+  for (let i = 0; i < 200; i++) if (b.ws.readyState === 1) b.say({ st: i % 4 }); await shut(b); assert.equal(b.closed, 4400);
 });
 test('a ping is answered without waking the boat', async () => {
   const c = codeOf(), a = await sail(c, { make: 1 }); a.say('ping'); await wait(150); assert.ok(a.raw.includes('pong')); a.say({ bye: 1 });

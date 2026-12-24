@@ -157,7 +157,7 @@ const QUICK = {
   num: () => { MG.hp = 0; }, net: () => { MG.left = 0; miniEnd(); }, pool: () => { MG.T = MG.t + .1; }, squid: () => { MG.T = MG.t + .1; }, scoop: () => { MG.T = MG.t + .1; },
   run: () => PLAY.run.done.call(PLAY.run, MG.fin = MG.fin || {got: 0}),
 };
-const games = [...Object.keys(QUICK), 'lobster', 'traps', 'tuna'];
+const games = [...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna'];
 if (games.some(want)) {
   await open({gfx: 2, lang: 'zh'}); await ready();
   const parts = () => ev(() => [...$('miniv').querySelectorAll('[id]')].filter(e => !e.closest('#mres') && (!e.closest('[hidden]') || e.closest('[hidden]') === $('miniv'))).map(e => e.id)), clean = await parts();
@@ -191,6 +191,16 @@ if (games.some(want)) {
     // a slow machine can miss the buoy, so the hook itself may be given
     if (!await ev(() => !!LB.got)) await ev(() => { LB.bz = LB.zz; PLAY.traps.down?.(MG.px, MG.py); }); await until(() => LB.got || LB.st !== 'cruise', 'the hook to catch the buoy', 20000);
     await sort(); await ev(() => { LB.T = .1; }); await until(() => !$('mres').hidden, 'the score card'); await tap('#mdn'); await sleep(500); await left();
+  });
+  // aboard the yacht, out on a jet ski with the walking stick, back, and off the yacht again, all by touch
+  await part('jetski', async () => {
+    await ev(() => { S.cash = 5000; if (MG.on) miniOut(); if (open) closePanel(1); if (!TT.on) titleIn(); miniIn('partyyacht'); }); await until(() => PY.on && PY.g && PPL.ok, 'the yacht');
+    // the guard is not what this is about
+    await ev(() => { PY.gate = 0; PY.scan = null; PYV.q?.remove(); PYV.q = null; $('pytalk')?.remove(); const g = PY.cr.find(c => c.d[7].nm === 'guard'); if (g) { g.d[1] = 99; if (g.g) g.g.position.x = 99; } pyGo(PYSTOPS.findIndex(s => s.k === 'ski'), 1); });
+    const at = () => ev(() => { const r = $('wk').querySelector('i').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); let [x, y] = await at();
+    await down(x, y); await move(x, y - 50); await until(() => !!$('jsb'), 'the jet skis to be in reach'); await up(); await tap('#jsb button'); await until(() => JS.on && JS.me, 'the jet ski'); await drawn('on the jet ski');
+    [x, y] = await at(); await down(x, y); await move(x, y - 50); await until(() => JS.me.v > 4, 'the jet ski to speed up'); const h = await ev(() => JS.me.h); await move(x + 45, y - 30); await until(h => Math.abs(nrm(JS.me.h - h)) > .5, 'the jet ski to turn', 60000, h);
+    await move(x, y + 55); await until(() => JS.me.v < .5, 'the jet ski to brake'); await up(); await tap('#mq'); await until(() => !JS.on && PY.ws, 'to be back on the yacht'); await sleep(500); await tap('#mq'); await until(() => !PY.on && !MG.on, 'to be off the yacht');
   });
   await part('tuna', async () => {
     await enter('tuna'); await down(W * .5, H * .55); await drag(8); await drawn('chasing tuna'); await up();

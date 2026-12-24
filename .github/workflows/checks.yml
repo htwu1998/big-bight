@@ -53,7 +53,7 @@ jobs:
           - part: quick games
             run: num net pool squid scoop run
           - part: long games
-            run: lobster traps tuna
+            run: lobster traps jetski tuna
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
