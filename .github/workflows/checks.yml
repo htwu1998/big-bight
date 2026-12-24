@@ -20,6 +20,20 @@ jobs:
           node-version: 22
       - run: sh src/build.sh
       - run: node --test test/*.test.mjs
+  server:
+    name: Boat server for friends
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm test
   play:
     name: Play in ${{ matrix.name }}, ${{ matrix.part }}
     runs-on: ubuntu-latest

@@ -46,12 +46,12 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 **Cloud session**
 
 - [x] Automatic checks on every push: build, fight rules, a normal trip, the reel button, the view from every spot on every boat, and all nine mini games, in Chrome and in Safari's engine. About 7 minutes. Results are under Actions on GitHub
-- [ ] Money and pacing: simulate many trips, then fix prices and progress that feel off
+- [ ] Money and pacing: simulated, new boat prices and catch prices are on the Claude copy for Nick to try, not on `main` yet
 
 **Friends session**
 
 - [x] Pull `main` first: the reel button, boat spots and views changed late on Dec 23
-- [x] The boat server (`server/`) and joining by code (`src/game/76a-net.js`), tested with simulated players. It stays hidden in the public game until `BOATS_AT` has an address
+- [x] The boat server (`server/`) and joining by code (`src/game/76a-net.js`), reviewed by the cloud session, tested with three copies of the game on one boat, and on `main`. It stays hidden in the public game until `BOATS_AT` has an address
 - [ ] Put the server on Cloudflare's free plan, fill in `BOATS_AT`, and try it on real phones
 - [ ] Party boat for 15: a new deck layout, simpler models for people far away, and matching with strangers
 
@@ -69,5 +69,4 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 
 Write them as: what is needed, in which file, and why.
 
-- Already done on `cloud/friends`, because Nick asked for it in the friends session: the new name, **Big Bight: California Fishing** and **开竿：加州钓鱼记**. It touches `10-page.html`, the page title in `80-ui.js`, `site.py`, the manifest and the README. The page title, the crew page, the trip page and the start of `80-ui.js` also have small changes for joining by code
-- From the friends session, in `.github/workflows/checks.yml`: run the server's own tests too (`cd server && npm install && npm test`)
+None open.
