@@ -6,7 +6,7 @@ const lookOf=o=>{const r={},old=Array.isArray(o)?o.length<20:o?.build===undefine
 const packLook=()=>{const l=lookOf(S.look);return LK.map(k=>l[k])};
 const randLook=(seed,shirt)=>{const R=seeded(seed*7919+13),r={};for(const k of LK)r[k]=Math.floor(R()*LOOKN[k]);r.buff=R()<.2?1:0;r.eyes=R()<.75?0:1;r.skin=[1,1,2,1,4,0,1,1,0,2,1,1,3,1,1,0][r.face];r.top=sexOf(r)==='f'?[0,0,3,4][R()*4|0]:[0,0,1,2,3,4,4][R()*7|0];r.beard=[0,0,0,1,1,2,3,4][R()*8|0];r.hcol=R()<.7?0:1+(R()*6|0);r.build=[0,0,0,1,2,3,3,4][R()*8|0];r.tall=(Math.round((R()+R()-1)*5)+15)%15;r.print=R()<.5?0:1+(R()*5|0);r.mood=[0,0,1,3][R()*4|0];r.bot=[0,0,1,2][R()*4|0];r.hat=[0,0,0,0,1,2,3,4][R()*8|0];r.shirt=[5,6,9,10,4,2,0,9][R()*8|0];r.hatc=[6,11,9,3,5,6][R()*6|0];if(r.hair===3&&R()<.6)r.hair=0;return shirt===undefined?r:{...r,shirt}};
 // pose: rod = fishing, hold = fish across both hands, wave = one arm up, stand = relaxed. o.w = half the gap between hands, o.y = hand height
-const person=(look,pose,o)=>PPL.ok?human(look,pose,o):doll(look,pose,o);
+let person=(look,pose,o)=>PPL.ok?human(look,pose,o):doll(look,pose,o);
 function doll(look,pose='rod',o={}){const l=lookOf(look),p=[],put=(g,col,m)=>p.push([g,col,m]),lb=(a,b,r,col)=>{const [g,m]=limb(a,b,r);p.push([g,col,m])},sk=SKIN[l.skin],top=CLOTH[l.shirt],pt=PANTS[l.pants],hc=CLOTH[l.hatc],hr=HAIRC[l.hairc],dark=mixHex(top,'#000000',.22),fine=o.fine?22:12;
  if(!o.bare)for(const s of [-1,1]){lb(V3(s*.115,.13,.03),V3(s*.105,.48,-.015),.066,pt);lb(V3(s*.105,.5,-.015),V3(s*.09,.86,.02),.083,pt);put(new THREE.CapsuleGeometry(.052,.14,3,10),'#ece8de',at4(s*.118,.055,-.05,Math.PI/2,0,0,1,1,.8));put(new THREE.BoxGeometry(.1,.025,.27),'#b9b4a6',at4(s*.118,.014,-.045))}
  // torso as a turned shape, flattened front to back
