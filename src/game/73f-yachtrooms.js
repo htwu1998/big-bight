@@ -115,7 +115,7 @@ function pyDecor(K){const F1=PYD.d1+.02,T1=PYD.d2-.36,F2=PYD.d2+.02,T2=PYD.d3-.3
  for(const x of [-3.15,3.15])for(const z of [6.6,2.1,-2.6,-6.0])yrDown(K,x,T1,z);for(const z of [6.9,2.2,-2.3,-5.6])yrDown(K,0,T1,z);
  for(const x of [-1.45,1.45]){yrPlant(K,x*2.1,F1,7.4,1.05,x>0?21:22)}yrPlant(K,3.15,F1,-6.5,.95,23);
  // brass on the slot machines and a low divider of ribbed walnut behind them
- for(let i=0;i<4;i++){const x=3.12,z=.95-i*.82;for(const s of [-1,1]){K.box('steel',.012,1.0,.012,x-.195,F1+1.26,z+s*.345,BRASS);K.box('steel',.012,.74,.012,x-.315,F1+.39,z+s*.345,BRASS)}K.box('steel',.014,.014,.70,x-.315,F1+.77,z,BRASS);K.cyl('steel',.012,.012,.20,x-.12,F1+1.0,z+.40,BRASS,10);K.ball('gloss',.030,x-.12,F1+1.12,z+.40,'#d2202e',14)}
+ for(let i=0;i<4;i++){const x=3.12,z=.95-i*.82;for(const s of [-1,1]){K.box('steel',.012,1.0,.012,x-.195,F1+1.26,z+s*.345,BRASS);K.box('steel',.012,.74,.012,x-.315,F1+.39,z+s*.345,BRASS)}K.box('steel',.014,.014,.70,x-.315,F1+.77,z,BRASS);}
  // card room above
  for(const s of [-1,1])yrPanel(K,s*.82,s*3.18,F2,T2-F2,-7.93,1,3);for(const [x,z] of [[-1.8,2.3],[1.8,2.3],[-1.8,-1.5]])yrLamp(K,x,F2+1.52,z,T2,'#5a1a22');for(const q of [-.6,.6])yrLamp(K,1.75,F2+1.52,-1.8+q,T2,'#1f4a3a');yrTray(K,0,T2,.35,5.4,7.4);yrTray(K,0,T2,-6.0,3.6,2.6);for(const x of [-2.95,2.95])for(const z of [4,.4,-3.4,-7])yrDown(K,x,T2,z);
  // drapes gathered at the window posts
