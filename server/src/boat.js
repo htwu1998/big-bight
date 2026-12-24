@@ -1,0 +1,135 @@
+// The boat server. Each boat code is one small object that passes along who is aboard, where they stand and what they caught.
+// Every phone runs its own fish. Nothing is kept after a boat goes home.
+import { DurableObject } from 'cloudflare:workers';
+
+const CODE = /^[a-hj-km-np-z2-9]{5}$/;                        // no i, l, o, 0 or 1: they are easy to misread
+const AWAY = 5e3, HAND = 9e4, GONE = 6e5, QUIET = 5e4;        // shown as away, captain passed on, seat given up, no sign of life
+const SEATS = 15, BIG = 2500, FAST = 25;                      // most seats, longest message, messages a second
+// why a boat closes a line. The game turns these into words
+const NOBOAT = 4404, TAKEN = 4409, FULL = 4429, ELSEWHERE = 4410, RUDE = 4400;
+
+// say why, then close. The words arrive at once, while closing a line can take seconds
+const hangUp = (ws, no) => { try { ws.send(JSON.stringify({ no })); ws.close(no, 'no'); } catch { } };
+
+export default {
+  async fetch(req, env) {
+    const p = new URL(req.url).pathname;
+    if (p === '/') return new Response('The Big Bight boat server is running.\n');
+    const code = p.match(/^\/boat\/([a-z0-9]+)$/)?.[1];
+    if (!code || !CODE.test(code)) return new Response('No such page.\n', { status: 404 });
+    if (req.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('This address is for the game.\n', { status: 426 });
+    const from = req.headers.get('Origin') || '';
+    if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(from) && !(env.SITES || '').split(/\s+/).includes(from)) return new Response('Not from the game.\n', { status: 403 });
+    return env.BOAT.getByName(code).fetch(req);
+  }
+};
+
+// ── what a player may say. Anything else is dropped ──
+const fin = (v, a, b) => typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : null;
+const text = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff<>]/g, '').trim().slice(0, n) : null;
+const fish = v => v && typeof v === 'object' && /^[a-z0-9]{2,24}$/i.test(v.k) ? { k: v.k, w: fin(v.w, 0, 3000), n: fin(v.n, 0, 1e6) ?? 0 } : null;
+const list = (v, n, a, b) => Array.isArray(v) && v.length <= n ? v.map(x => fin(x, a, b) ?? 0) : null;
+const SAY = {
+  v: v => fin(v, 0, 99), bt: (v, c) => v === c ? c : null, nm: v => text(v, 16), st: v => fin(v, 0, 40), md: v => fin(v, 0, 9),
+  y: v => fin(v, -7, 7), a: v => fin(v, -7, 7), r: v => fin(v, 0, 3000), n: v => fin(v, 0, 1e6),
+  ct: fish, bg: fish, sh: v => list(v, 2, 0, 9e15), lk: v => list(v, 24, -99, 999),
+  tr: v => v && typeof v === 'object' ? { p: text(v.p, 24), s: fin(v.s, 0, 99), b: text(v.b, 16), h: fin(v.h, 0, 24), mo: fin(v.mo, 0, 11), oc: text(v.oc, 12), w: list(v.w, 12, -360, 360) } : null
+};
+const clean = (d, code) => { const o = {}; for (const k in SAY) if (Object.hasOwn(d, k)) o[k] = SAY[k](d[k], code); return o; };
+
+export class Boat extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.crew = new Map(); this.news = {}; this.due = null; this.swept = 0;
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+    // waking up again: people on the line carry their own notes, people who dropped off are in storage
+    for (const [, p] of ctx.storage.kv.list({ prefix: 'off:' })) this.crew.set(p.id, { ...p, ws: null });
+    for (const ws of ctx.getWebSockets()) { const p = ws.deserializeAttachment(); if (p?.id) this.crew.set(p.id, { ...p, ws, seen: Date.now(), room: FAST }); }
+  }
+
+  // ── coming aboard ──
+  async fetch(req) {
+    const u = new URL(req.url), q = u.searchParams, code = u.pathname.split('/').pop(), key = String(q.get('key') || '').slice(0, 40), make = q.get('make') === '1';
+    const [mine, ws] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(ws);
+    const no = why => { hangUp(ws, why); return new Response(null, { status: 101, webSocket: mine }); };
+    if (key.length < 12) return no(RUDE);
+    this.tidy(true);
+    let p = [...this.crew.values()].find(x => x.key === key);
+    if (p) {
+      if (p.ws) { const old = p.ws; p.ws = null; old.serializeAttachment(null); hangUp(old, ELSEWHERE); }
+      if (p.off) this.ctx.storage.kv.delete('off:' + p.id);
+      const moved = p.late && !this.others(p).some(x => x.ws); if (moved) p.j = 0;   // nobody else is on the line, so it is still your boat
+      const j = p.j; p.ws = ws; p.off = 0; p.late = false; this.tell(p.id, { aw: 0, j });
+    } else {
+      if (make && this.crew.size) return no(TAKEN);
+      if (!make && !this.crew.size) return no(NOBOAT);
+      const max = make ? Math.max(2, Math.min(SEATS, +q.get('max') || 4)) : [...this.crew.values()][0].max;
+      if (this.crew.size >= max) { const idle = [...this.crew.values()].filter(x => x.off && Date.now() - x.off > HAND).sort((a, b) => a.off - b.off)[0]; if (!idle) return no(FULL); this.drop(idle); }
+      let id = 1; while (this.crew.has(id)) id++;
+      p = { id, key, code, max, ws, j: this.last() + 1, s: {}, off: 0, late: false }; this.crew.set(id, p); this.tell(id, { j: p.j, aw: 0 });
+    }
+    p.seen = Date.now(); p.room = FAST; p.at = p.seen; this.note(p);
+    ws.send(JSON.stringify({ hi: p.id, max: p.max, crew: Object.fromEntries([...this.crew.values()].map(x => [x.id, this.view(x)])) }));
+    return new Response(null, { status: 101, webSocket: mine });
+  }
+
+  // ── on the way ──
+  webSocketMessage(ws, m) {
+    const p = this.who(ws); if (!p) return;
+    const now = Date.now(); p.room = Math.min(FAST * 2, p.room + (now - p.at) / 1000 * FAST) - 1; p.at = p.seen = now;
+    if (typeof m !== 'string' || m.length > BIG || p.room < 0) { hangUp(ws, RUDE); return this.lost(p); }
+    let d; try { d = JSON.parse(m); } catch { return; } if (!d || typeof d !== 'object') return;
+    if (d.bye) { this.drop(p); return ws.close(1000, 'bye'); }
+    if ('zz' in d) return d.zz ? this.lost(p, true) : this.back(p);
+    if (p.off) this.back(p);
+    const o = clean(d, p.code); if (o.tr && this.captain() !== p) delete o.tr;       // only the captain moves the boat
+    if (!Object.keys(o).length) return;
+    Object.assign(p.s, o); this.note(p); this.tell(p.id, o);
+    if (now - this.swept > 15e3) this.tidy();
+  }
+  webSocketClose(ws, code) { const p = this.who(ws); if (p) this.lost(p); try { ws.close(code >= 1000 && code < 5000 && ![1004, 1005, 1006, 1015].includes(code) ? code : 1000); } catch { } }
+  webSocketError(ws) { const p = this.who(ws); if (p) this.lost(p); }
+  alarm() { this.tidy(); }
+
+  // ── keeping count ──
+  who(ws) { return [...this.crew.values()].find(p => p.ws === ws); }
+  others(p) { return [...this.crew.values()].filter(x => x !== p); }
+  last() { return Math.max(0, ...[...this.crew.values()].map(p => p.j)); }
+  captain() { return [...this.crew.values()].sort((a, b) => a.j - b.j)[0]; }
+  view(p) { return { ...p.s, j: p.j, aw: p.off && Date.now() - p.off >= AWAY ? 1 : 0 }; }
+  note(p) { p.ws?.serializeAttachment({ id: p.id, key: p.key, code: p.code, max: p.max, j: p.j, s: p.s, off: p.off, late: p.late }); }
+  // dropped off the line, or put the phone away. The seat waits a while
+  lost(p, still) {
+    if (!still) p.ws = null;
+    if (!p.off) p.off = Date.now();
+    const { ws, ...o } = p; if (still) this.note(p); else this.ctx.storage.kv.put('off:' + p.id, { id: o.id, key: o.key, code: o.code, max: o.max, j: o.j, s: o.s, off: o.off, late: o.late });
+    this.next();
+  }
+  back(p) { if (!p.off) return; p.off = 0; if (p.late && !this.others(p).some(x => x.ws && !x.off)) p.j = 0; p.late = false; this.note(p); this.tell(p.id, { aw: 0, j: p.j }); }
+  drop(p) {
+    this.crew.delete(p.id); delete this.news[p.id]; this.ctx.storage.kv.delete('off:' + p.id);
+    if (p.ws) p.ws.serializeAttachment(null); this.all(JSON.stringify({ x: p.id }));
+    if (!this.crew.size) { this.ctx.storage.deleteAlarm(); this.ctx.storage.deleteAll(); }
+  }
+  // look for quiet lines, pass the wheel on, give up old seats
+  tidy(all) {
+    const now = this.swept = Date.now();
+    for (const p of [...this.crew.values()]) {
+      if (p.ws && !p.off && now - Math.max(p.seen, +this.ctx.getWebSocketAutoResponseTimestamp(p.ws) || 0) > QUIET) { p.off = now - QUIET; this.note(p); }
+      if (!p.off) continue; const t = now - p.off;
+      if (t >= GONE) { const ws = p.ws; this.drop(p); if (ws) hangUp(ws, NOBOAT); continue; }
+      if (t >= AWAY && !p.said) { p.said = true; this.tell(p.id, { aw: 1 }); }
+      if (t >= HAND && !p.late && this.others(p).some(x => !x.off)) { p.late = true; p.j = this.last() + 1; this.note(p); if (!p.ws) this.ctx.storage.kv.put('off:' + p.id, { id: p.id, key: p.key, code: p.code, max: p.max, j: p.j, s: p.s, off: p.off, late: true }); this.tell(p.id, { j: p.j }); }
+    }
+    for (const p of this.crew.values()) if (!p.off) p.said = false;
+    if (!all || this.crew.size) this.next();
+  }
+  // wake up when the next of those is due
+  next() {
+    const now = Date.now(), t = [...this.crew.values()].filter(p => p.off).map(p => p.off + (now - p.off < AWAY ? AWAY : now - p.off < HAND ? HAND : GONE));
+    if (t.length) this.ctx.storage.setAlarm(Math.max(now + 200, Math.min(...t) + 50));
+  }
+  // news is gathered for a moment, so fifteen people make one message instead of fifteen
+  tell(id, o) { if (this.crew.size < 2) return; Object.assign(this.news[id] ||= {}, o); this.due ||= setTimeout(() => { const u = this.news; this.news = {}; this.due = null; this.all(JSON.stringify({ u })); }, 60); }
+  all(s) { for (const p of this.crew.values()) if (p.ws && !p.off) try { p.ws.send(s); } catch { } }
+}

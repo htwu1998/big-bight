@@ -3,7 +3,7 @@ import re,shutil,os
 O='/root/game/out/';R='/home/claude/big-bight-repo/'
 s=open(O+'index.html').read()
 # the picture and words that messages and social apps show for the link
-U='https://htwu1998.github.io/big-bight/';CARD=''.join(f'<meta {k} content="{v}">\n' for k,v in [('property="og:type"','website'),('property="og:site_name"','Big Bight'),('property="og:url"',U),('property="og:title"','Big Bight fishing'),('property="og:description"','A first-person fishing game set around the California islands and lakes. Free, no sign-in.'),('property="og:image"',U+'preview.jpg'),('property="og:image:type"','image/jpeg'),('property="og:image:width"','1200'),('property="og:image:height"','630'),('property="og:image:alt"','An angler on the bow at sunset off a California island, with the title Big Bight'),('name="twitter:card"','summary_large_image')])
+U='https://htwu1998.github.io/big-bight/';CARD=''.join(f'<meta {k} content="{v}">\n' for k,v in [('property="og:type"','website'),('property="og:site_name"','Big Bight'),('property="og:url"',U),('property="og:title"','Big Bight: California Fishing'),('property="og:description"','A first-person fishing game set around the California islands and lakes. Free, no sign-in.'),('property="og:image"',U+'preview.jpg'),('property="og:image:type"','image/jpeg'),('property="og:image:width"','1200'),('property="og:image:height"','630'),('property="og:image:alt"','An angler on the bow at sunset off a California island, with the title Big Bight'),('name="twitter:card"','summary_large_image')])
 s,n=re.subn(r'<meta name="claude:search"[^>]*>\n','<meta name="description" content="A first-person fishing game set around the California islands and lakes. Free, no sign-in.">\n'+CARD,s);assert n==1
 a='<meta name="viewport" content="width=device-width,initial-scale=1">';assert s.count(a)==1
 s=s.replace(a,'''<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -25,7 +25,7 @@ for d in ('people','fish','pov','voice'):
 import hashlib,json
 shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sw.js'),R+'sw.js');fp={}
 for d,ds,fs in os.walk(R):
-    ds[:]=[x for x in ds if x not in('.git','src','test')]
+    ds[:]=[x for x in ds if x not in('.git','src','test','server')]
     for f in fs:
         p=os.path.relpath(os.path.join(d,f),R)
         if p in('index.html','version.json','files.json','sw.js') or p.endswith('.md') or p.startswith('.'):continue

@@ -1,4 +1,6 @@
-# Big Bight fishing
+# Big Bight: California Fishing
+
+中文名：开竿：加州钓鱼记
 
 A first-person fishing game set around the California islands and lakes. It runs in a web browser, on phones and computers, in English and Chinese.
 

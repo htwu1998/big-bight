@@ -1,14 +1,15 @@
 # Plan for the next iteration
 
-Two Claude sessions work on this game: one on Nick's Mac, one in the cloud. This file says who does what, so they stop colliding. Read it before starting, and update the status lists when something is finished.
+Three Claude sessions work on this game: one on Nick's Mac, and two in the cloud. This file says who does what, so they stop colliding. Read it before starting, and update the status lists when something is finished.
 
 - **Mac session:** how the game looks, and how it runs on a real phone
 - **Cloud session:** how the game plays, testing, and releases
+- **Friends session** (cloud, the hosting thread): the boat server, joining by code, hosting and the domain
 
 ## Rules
 
 1. Pull `main` before starting anything.
-2. The Mac session works on a branch named `mac/<topic>` and pushes that. It does not push to `main`.
+2. The Mac session works on a branch named `mac/<topic>`, and the friends session on `cloud/friends`. Neither pushes to `main`.
 3. Do not commit `index.html`, `version.json` or `files.json` on a branch. They are built from `src/` at release time.
 4. The cloud session puts a branch on the Claude test copy, Nick plays it, and then it goes to `main`, which is the public game.
 5. A branch is ready when its automatic checks are green. By hand: `sh src/build.sh`, then `node --test test/*.test.mjs` for the fight rules and `node test/play.mjs` for the whole game. The top of `test/play.mjs` says what it needs.
@@ -24,9 +25,13 @@ Two Claude sessions work on this game: one on Nick's Mac, one in the cloud. This
 **Cloud session**
 
 - `voice/`, `test/`, `.github/`, and the build scripts in `src/`
-- Everything else in `src/game/`: the page, data, ocean years, tackle, saves, sound and voices, fights, friends, sonar, trips, mini games, menus, shops and offline play
+- Everything else in `src/game/`: the page, data, ocean years, tackle, saves, sound and voices, fights, sonar, trips, mini games, menus, shops and offline play
 
-A new file belongs to whoever adds it. Both sessions add it to the list in `src/make.sh`.
+**Friends session**
+
+- `76-mates`, the server's own folder, and the "Fish together" part of `80-ui` (the function `together`). For anything else in `80-ui`, or a new deck layout for the party boat, use "Requests"
+
+A new file belongs to whoever adds it. Every session adds it to the list in `src/make.sh`.
 
 ## This iteration
 
@@ -40,9 +45,15 @@ A new file belongs to whoever adds it. Both sessions add it to the list in `src/
 
 **Cloud session**
 
-- [ ] Automatic checks on every push: build, fight rules, a normal trip, and all nine mini games in Chrome and in Safari's engine
-- [ ] Friends on the same boat from the public link. Today this works only on the Claude copy. It needs a small online service, so Nick chooses from the options first
-- [ ] Money and pacing: simulate many trips, then fix prices and progress that feel off
+- [x] Automatic checks on every push: build, fight rules, a normal trip, the reel button, the view from every spot on every boat, and all nine mini games, in Chrome and in Safari's engine. About 7 minutes. Results are under Actions on GitHub
+- [ ] Money and pacing: simulated, new boat prices and catch prices are on the Claude copy for Nick to try, not on `main` yet
+
+**Friends session**
+
+- [x] Pull `main` first: the reel button, boat spots and views changed late on Dec 23
+- [x] The boat server (`server/`) and joining by code (`src/game/76a-net.js`), reviewed by the cloud session, tested with three copies of the game on one boat, and on `main`. It stays hidden in the public game until `BOATS_AT` has an address
+- [ ] Put the server on Cloudflare's free plan, fill in `BOATS_AT`, and try it on real phones
+- [ ] Party boat for 15: a new deck layout, simpler models for people far away, and matching with strangers
 
 **Done when**
 
@@ -57,7 +68,7 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Yacht model:** drawn in code (`73c-partyyacht`), after a reference the user chose, in the style of our other boats
 - [x] **Clothes:** staff wear a red hooded holiday uniform (`75f-santa`); guests wear swimsuits with a wrap, sundresses, or trunks and an island shirt (`75g-yachtwear`), on the game's own anglers. A Renderpeople scan was offered and left out: its terms forbid files the public can download Two cooks wear whites, an apron and a tall hat; five guests outside wear the holiday outfit
 - [x] **Music:** slow midnight jazz written for the yacht and played by the browser (`79r-lounge`), only while on board. The user pointed at a YouTube mix for the mood; none of its audio is used
-- [x] **Look around:** 23 places on the yacht you can jump between (`79p-yacht`). The tables are only scenery so far
+- [x] **Look around:** 25 places on the yacht you can jump between (`79p-yacht`). The tables are only scenery so far
 - [x] **Off Catalina:** the yacht lies at anchor off to one side while you fish there. You can turn right round on your boat, and Nick only speaks once you have turned and the yacht is in view; there is no button. `79t-invite`. Boarding costs $500 each time (`PYFEE`)
 - [x] **Guard:** checks you at the stern and tells you no audio or video recording on board (`79u-walk`)
 - [x] **Walk around:** stick, drag, or W A S D, all decks and stairs. Walls come from the model itself, so a new table or wall needs no extra work (`79u-walk`)
@@ -66,9 +77,12 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Dance floor:** the five guests in two-piece swimwear dance in the middle, on one shared beat, feet lifted and set down. The stern bench, wheel and shade stay, empty
 - [x] **Rooms:** the galley rebuilt (`73f-yachtrooms`): range, hood, tiles, ovens, fridge, island, coffee side, a real window in the hull. Walnut, carpet, lamps, pictures, plants and shelves in the casino, card room and bridge
 - [x] **Guard:** walks to his post step by step; each foot stays put until it is lifted
+- [x] **Two decks, evenly filled:** nine things to do on each. Pool and pinball moved to the upper deck aft, the dining table took their place below. The side walkway now lets you reach the foredeck on foot
+- [x] **Dinner:** a table by the galley (`79x-dining`): 18 dishes with 3D plates. Fish kept on this trip before boarding costs 10% of the price, one dish per 2 lb, up to 6 per fish. The fish still counts at the scale
+- [x] **Strength:** 0 to 100 per trip (`80b-stamina`), shown with the weather. Fights, casts and hours lower it. Under 45, reeling slows by up to 35% and casts shorten by up to 20%. Standing idle brings it back to 40. Dishes restore 15 to 50; past 70 full, more food makes you sleepy and costs strength
 - [ ] **Voices:** guard and one guest recorded in Chinese (`79w-yachtvoice`, `voice/yacht-zh.json`). The rest are being made; lines are in `游艇台词.html`
 - [ ] **Boat and guests:** walking the decks, dusk and night light, music, men and women in party clothes who talk, dance and drink. All adults
-- [ ] **First activities:** pool, barbecue with fish you caught, a stargazing deck on top
+- [ ] **First activities:** playable pool, a barbecue you cook on, something to see through the telescope
 - [ ] **Card room:** Sichuan mahjong, Dou Dizhu, Guandan and Texas hold'em against the guests
 - [ ] **Casino room:** roulette, craps, slots, pinball and Casino Hold'em, brought over from Rick's casino page
 - [ ] **Galley and board games:** cooking shares its food and heat with the barbecue
@@ -90,5 +104,6 @@ Every table uses play chips only, never real money. One player first; friends on
 Write them as: what is needed, in which file, and why.
 
 - Nothing open for the yacht: it shows up under "More trips" by itself
+- `80b-stamina` wraps `step`, `cast`, `fightStep` and `chips`, so it must load after `80-ui`. Strength lives in `S.trip` as `en` and `fu`
 - `80-ui`: how far you can turn comes from `lookMax()` in `79t-invite` (a full circle with no line out). Please keep it
-- Small edits the Mac session made in cloud files for the kayak, please keep them when merging: `26b-fleet` (hulls, myHull, wearOfBoat), `52-save` (a save code keeps the kayak), `54-ocean` (wind does not shorten its range), `80-ui` (trip panel offers it on lakes), `79-title` (names it under Start). For the yacht: `80-ui` (`kindOf` leaves taps on `#pytalk` and `#wk` alone, or the talk can not be tapped on)
+- Small edits the Mac session made in cloud files for the kayak, please keep them when merging: `26b-fleet` (hulls, myHull, wearOfBoat), `52-save` (a save code keeps the kayak), `54-ocean` (wind does not shorten its range), `80-ui` (trip panel offers it on lakes), `79-title` (names it under Start). For the yacht: `80-ui` (`kindOf` leaves taps on `#pytalk`, `#wk`, `#dnm` and `#dnb` alone, or the talk can not be tapped on)
