@@ -40,7 +40,7 @@ function lsStart(){if(!PPL.ok||!POV.d.boat||calmUI.matches||!landSpot())return f
  // clear the deck where you are working
  for(const m of W3.crew||[]){_l0.copy(m.g.position).sub(V3(s[0],0,s[1]));if(m.hand||Math.hypot(_l0.x,_l0.z)<1.7){LAN.hid.push([m.g,m.g.visible]);m.g.visible=false}}
  if(!LAN.cam){LAN.cam=new THREE.PerspectiveCamera(50,1,.05,9000)}cam.updateMatrixWorld(true);LAN.p0=cam.getWorldPosition(V3());LAN.q0=cam.getWorldQuaternion(new THREE.Quaternion());LAN.f0=cam.fov;LAN.far=LAN.p0.distanceTo(V3(s[0],LAN.cap+2,s[1]))>2.6;U.uClr.value=1;$('fishv').classList.add('cine');deepSea().visible=true;W3.under.visible=false;boilUp().visible=false;g.updateMatrixWorld(true);return true}
-function lsOff(){if(!LAN.on)return;LAN.on=0;$('fishv').classList.remove('cine');for(const [g,v] of LAN.hid)g.visible=v;LAN.g?.removeFromParent();LAN.fm?.removeFromParent();G.fm=null;fishU.uSea.value.x=0;U.uClr.value=LAN.clr;if(deepW)deepW.visible=false;if(boilG)boilG.visible=false;W3.under.visible=true}
+function lsOff(){if(!LAN.on)return;LAN.on=0;$('fishv').classList.remove('cine');for(const [g,v] of LAN.hid)g.visible=v;LAN.g?.removeFromParent();LAN.fm?.removeFromParent();G.fm=null;fishU.uSea.value.x=0;fishStill();U.uClr.value=LAN.clr;if(deepW)deepW.visible=false;if(boilG)boilG.visible=false;W3.under.visible=true}
 // spray at a place in the rail's frame
 function lsSplash(x,r,n,big){const c=LAN.g.localToWorld(_l3.set(x,0,-r));splashAt(c,n,big)}
 const ez=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},seg3=(t,a,b)=>ez((t-a)/(b-a));
@@ -70,7 +70,7 @@ function lsDraw(dt){const L=LAN,s=G.t,q=L.t=G.land,{len,D,fm,way,Ts,Tl,cap:c}=L,
   L.ta=L.ta===undefined?a:lerp(L.ta,a,1-Math.exp(-dt*13));
   // turn from lying along the hull to hanging under the hook
   const t2=ez(u/.34),dn=V3(0,Math.sin(L.ta),Math.cos(L.ta)).negate(),X0=V3(dir,.10,-.06);X.copy(X0).multiplyScalar(1-t2).addScaledVector(dn,t2);Y.set(-.10*L.cs*t2,1-t2,0).addScaledVector(V3(0,.12,-1),t2);if(way==='net'){X.copy(X0).multiplyScalar(1-t2).addScaledVector(V3(.25*dir,-1,-.15),t2);Y.set(0,1-t2,-t2)}am=lerp(.15,.035,ez(u*1.3));sp=lerp(22,7,u)}
- fishU.uPh.value=(L.ph=(L.ph||0)+dt*sp);fishU.uAm.value=am*(way==='swing'?.8:1);X.z*=-1;Y.z*=-1;P.z*=-1;X.normalize();const nose=P.clone().addScaledVector(X,len*hs);if(D.flat){const f=q<Tl?1:1-ez(u/.34),a=V3().crossVectors(V3(0,1,0),X),b=V3(L.fl??1,0,0);Y.copy(a.lengthSq()>1e-4?a.normalize():b).multiplyScalar(f).addScaledVector(b,1-f)}fishTurn(fm,X,Y);fm.position.copy(nose);
+ fishU.uPh.value=(L.ph=(L.ph||0)+dt*sp*clamp(1.1/Math.sqrt(clamp(len,.25,3)),.6,1.7));fishU.uAm.value=am*(way==='swing'?.8:1);landBend(L,q,Ts,Tl,u,s,len);X.z*=-1;Y.z*=-1;P.z*=-1;X.normalize();const nose=P.clone().addScaledVector(X,len*hs);if(D.flat){const f=q<Tl?1:1-ez(u/.34),a=V3().crossVectors(V3(0,1,0),X),b=V3(L.fl??1,0,0);Y.copy(a.lengthSq()>1e-4?a.normalize():b).multiplyScalar(f).addScaledVector(b,1-f)}fishTurn(fm,X,Y);fm.position.copy(nose);
  if(D.ray&&q<Tl)fm.rotation.x*=.4;
  // ── the pole and whoever holds it ──
  const G0=L.gf,H=V3(),A=V3(),top=Math.max(c+.30,L.dk+.92);if(way!=='swing'){const t=q-Ts,net=way==='net',far=.26+hh*.4;
@@ -105,3 +105,6 @@ function lsDraw(dt){const L=LAN,s=G.t,q=L.t=G.land,{len,D,fm,way,Ts,Tl,cap:c}=L,
  const o1=lineOut();o1.visible=false;rodG.visible=false;if(lureMesh)lureMesh.visible=false;W3.lion.visible=false;for(const g of W3.gulls)g.visible=false;drawMates(dt);for(const m of W3.crew||[])if(m.g.visible)poseMate(m.g,dt);
  const sp3=L.g.localToWorld(_l3.set(0,c,-.3));sunAt(sp3.x,sp3.y,sp3.z);paint(K)}
 const c0=()=>LAN.c;
+
+// on the way up it curls into its circles; once the hook or gaff has it, it fights with its whole body and gives up in bursts
+function landBend(L,q,Ts,Tl,u,s,len){const f=clamp(3/Math.sqrt(clamp(len,.25,2.4)),1.9,5)*6.283,big=L.way==='tie'||L.way==='side';let b=0;if(q<Ts){const k=clamp(q/Ts,0,1);b=-L.dir*lerp(.30,.85,ez(k))*clamp(len*.8,.4,1)}else{const w=q-Ts;b=Math.sin(w*f)*(1.25*Math.exp(-w*1.5)+(big?0:.55*Math.pow(Math.max(0,Math.sin(w*2.1)),3)*(1-u*.5)))}if(L.D.ray||L.D.flat)b*=.45;fishU.uBd.value=lerp(fishU.uBd.value,b,.45);fishU.uBr.value=.5+.5*Math.sin(s*5.5);fishU.uLit.value=(LITUP[L.c.sp]||0)*(q<Tl?1:Math.max(0,1-u))}

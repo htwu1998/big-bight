@@ -6,5 +6,5 @@ function heroFit(){const s=HERO.s,W=G.W,H=G.H,card=$('catch').firstElementChild,
 function heroDraw(dt){const s=HERO.s,t=G.t,q=HERO.t+=dt;if(HERO.w!==G.W||HERO.h!==G.H||q<.7){HERO.w=G.W;HERO.h=G.H;heroFit()}
  // a slow drift around you, starting a touch close and easing out
  const e=1-Math.exp(-q*2.6),d=HERO.d*lerp(.86,1,e),a=s.ca+(calmUI.matches?0:Math.sin(q*.33)*.16),ty=s.water?s.ty+.12:s.yb+1.30,cy=ty+(s.water?.5+d*.10:.12);photoCam.position.set(s.tx+Math.sin(a)*d,cy,s.tz+Math.cos(a)*d);photoCam.lookAt(s.tx,ty,s.tz);photoCam.userData.focus=Math.max(.6,photoCam.position.distanceTo(V3(s.tx,ty,s.tz))+(s.water?2.6:.25));photoCam.userData.blur=s.water?.004:.0085;
- fishU.uPh.value=t*(s.water?4:2.2);fishU.uAm.value=(s.water?.05:.012)+.05*Math.exp(-q*1.4);if(s.fy0===undefined){s.fy0=s.fm.position.y;s.my0=s.me.position.y}const kick=Math.exp(-q*2)*Math.sin(q*19)*.012;s.fm.position.y=s.fy0+(s.water?.05*Math.sin(t*1.3):kick);paint(photoCam)}
+ const hk=heldFish(t,s.len||.6,q<=dt);if(s.water)fishU.uAm.value+=.03;if(s.fy0===undefined){s.fy0=s.fm.position.y;s.my0=s.me.position.y}const kick=Math.exp(-q*2)*Math.sin(q*19)*.012;s.fm.position.y=s.fy0+(s.water?.05*Math.sin(t*1.3):kick+.010*hk*Math.sin(t*17));paint(photoCam)}
 function heroOff(){if(!HERO.on)return;HERO.on=0;photoCam.userData.focus=0;HERO.s.back();HERO.s=null;photoCam.clearViewOffset();G.fm=null}

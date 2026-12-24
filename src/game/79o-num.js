@@ -25,7 +25,7 @@ start(){const g=MG.g,s=MG.sc3=new THREE.Scene();s.add(g);s.environment=envRT?.te
  for(let i=0;i<5;i++)fish3d(NSP[1+i]);MG.me=this.mk(6,'me');MG.me.g.position.set(0,0,0);this.sea(0,1);this.boss();for(let i=0;i<15;i++)this.spawn(1)},
  mk(v,kind){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const o={v,g,b,kind,sp:'',tag:numTag(),x:0,y:0,vx:0,vy:0,f:0,p:0,ph:Math.random()*6,ln:1,t:0};g.add(o.tag);MG.g.add(g);this.body(o);return o},
  // the fish itself, drawn nose first and centred on its middle
- body(o){const k=o.kind==='boss'?NBOSS[MG.st%NBOSS.length]:nsOf(o.v);if(o.sp===k)return;o.sp=k;o.b.clear();const m=fish3d(k).clone(),D=fish3d(k).userData;m.position.x=D.len/2-(D.bill?D.bill*1.2:0);m.visible=true;m.scale.setScalar(1);m.rotation.set(0,0,0);m.traverse(q=>{q.userData={...q.userData,keep:1};if(q.isMesh)q.frustumCulled=false});o.b.add(m);o.h=D.h},
+ body(o){const k=o.kind==='boss'?NBOSS[MG.st%NBOSS.length]:nsOf(o.v);if(o.sp===k)return;o.sp=k;o.b.clear();const m=swimClone(k),D=fish3d(k).userData;m.position.x=D.len/2-(D.bill?D.bill*1.2:0);m.visible=true;m.scale.setScalar(1);m.rotation.set(0,0,0);m.traverse(q=>{q.userData={...q.userData,keep:1};if(q.isMesh)q.frustumCulled=false});o.b.add(m);o.h=D.h},
  sea(i,now){const c=NSEA[i%NSEA.length];['a','b','c'].forEach((k,j)=>MG['t'+k]=new THREE.Color(c[j]));if(now)for(const k of 'abc')MG.bg[k].value.copy(MG['t'+k])},
  goal:()=>[60,700,9e3,14e4,25e5][MG.st]??25e5*Math.pow(20,MG.st-4),
  boss(){const v=this.goal(),b=this.mk(v,'boss');b.x=MG.x>0?-NW*.75:NW*.75;b.y=-1;b.big=1;MG.boss=b;MG.f.push(b)},
@@ -34,11 +34,11 @@ start(){const g=MG.g,s=MG.sc3=new THREE.Scene();s.add(g);s.environment=envRT?.te
  cam(c,a){MG.asp=a;c.fov=a<.75?62:42;c.near=.3;c.far=90},
  clock:()=>'♥'.repeat(Math.max(0,MG.hp))+'♡'.repeat(3-Math.max(0,MG.hp)),score:()=>nFmt(MG.vs),
  fin(){MG.ui=0},down(){},
- tick(dt,idle){dt=Math.min(dt,.05);const w=MG.tt,c=MG.cam;MG.ku.value=w;MG.bg.t.value=w;fishU.uPh.value=w*7;fishU.uAm.value=.045;
+ tick(dt,idle){dt=Math.min(dt,.05);const w=MG.tt,c=MG.cam;MG.ku.value=w;MG.bg.t.value=w;MG.dt=dt;fishU.uPh.value=w*7;fishU.uAm.value=.045;
   for(const k of 'abc')MG.bg[k].value.lerp(MG['t'+k],1-Math.exp(-dt*1.4));MG.sc3.fog.color.copy(MG.bg.c.value).lerp(MG.bg.b.value,.35);
   const me=MG.me;let tx=0,ty=0;if(!idle&&MG.dn&&MG.hp>0){_ray.setFromCamera({x:MG.px*2-1,y:1-MG.py*2},c);const o=_ray.ray.origin,d=_ray.ray.direction,k=-o.z/d.z,x=o.x+d.x*k-MG.x,y=o.y+d.y*k-MG.y,l=Math.hypot(x,y),m=clamp((l-.25)/1.8,0,1);tx=x/(l||1)*m;ty=y/(l||1)*m}
   const V=8.2,k=1-Math.exp(-dt*(tx||ty?6:2.2));MG.vx=lerp(MG.vx,tx*V,k);MG.vy=lerp(MG.vy,ty*V*.85,k);MG.x=clamp(MG.x+MG.vx*dt,-NW,NW);MG.y=clamp(MG.y+MG.vy*dt,-NH,NH);if(Math.abs(MG.vx)>.5)MG.dir=Math.sign(MG.vx);
-  const pose=(o,vx,vy,ln)=>{const f=(o.dir??1)<0?1:0;o.f=lerp(o.f,f,1-Math.exp(-dt*9));o.p=lerp(o.p,clamp(Math.atan2(vy,Math.abs(vx)+1.2),-.7,.7),1-Math.exp(-dt*7));o.ln=lerp(o.ln,ln,1-Math.exp(-dt*4));o.b.rotation.set(0,o.f*Math.PI,0,'YXZ');o.b.rotation.z=o.p*(1)*(1-2*o.f*0);o.b.scale.setScalar(o.ln*(1+(o.pop||0)*.22));o.pop=Math.max(0,(o.pop||0)-dt*4);o.g.position.set(o.x,o.y+.05*Math.sin(w*2+o.ph),0);const tg=clamp(.80+o.ln*.26,1.02,1.9);o.tag.position.set(0,o.ln*o.h*.46+tg*.40,1.2);o.tag.scale.set(tg*1.55,tg*.63,1)};
+  const pose=(o,vx,vy,ln)=>{const f=(o.dir??1)<0?1:0;o.f=lerp(o.f,f,1-Math.exp(-dt*9));o.p=lerp(o.p,clamp(Math.atan2(vy,Math.abs(vx)+1.2),-.7,.7),1-Math.exp(-dt*7));o.ln=lerp(o.ln,ln,1-Math.exp(-dt*4));o.b.rotation.set(0,o.f*Math.PI,0,'YXZ');o.b.rotation.z=o.p*(1)*(1-2*o.f*0);o.b.scale.setScalar(o.ln*(1+(o.pop||0)*.22));o.pop=Math.max(0,(o.pop||0)-dt*4);{const m=o.b.children[0],q=m?.userData.own;if(q){const e=clamp(Math.hypot(vx,vy)/(3+o.ln*2),0,1);o.sph=(o.sph??Math.random()*6)+dt*6.283*(.8+e*2.6)/Math.sqrt(clamp(o.ln*.7,.6,2.5));q.uPh.value=o.sph;q.uAm.value=lerp(.035,.095,e);q.uBd.value=lerp(q.uBd.value,clamp((f-o.f)*1.6,-1,1),1-Math.exp(-dt*12));q.uBr.value=.5+.5*Math.sin(w*4+o.ph)}}o.g.position.set(o.x,o.y+.05*Math.sin(w*2+o.ph),0);const tg=clamp(.80+o.ln*.26,1.02,1.9);o.tag.position.set(0,o.ln*o.h*.46+tg*.40,1.2);o.tag.scale.set(tg*1.55,tg*.63,1)};
   me.x=MG.x;me.y=MG.y;me.dir=MG.dir||1;MG.imm=Math.max(0,MG.imm-dt);pose(me,MG.vx,MG.vy,2.0+Math.min(.5,MG.st*.1));me.b.visible=!(MG.imm>0&&Math.sin(w*26)>.2);
   MG.vs=Math.abs(MG.v-MG.vs)<1?MG.v:lerp(MG.vs,MG.v,1-Math.exp(-dt*9));tagSet(me.tag,nFmt(MG.vs),'me');const sc=nFmt(MG.vs);if(MG.ui!==sc){MG.ui=sc;$('ms').textContent=sc}
   MG.ct-=dt;if(MG.ct<0)MG.combo=0;
