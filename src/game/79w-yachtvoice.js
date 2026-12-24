@@ -1,0 +1,15 @@
+// ───────── Voices on the yacht ───────── recorded lines for the guard and the people aboard, kept in their own file and fetched when you board
+Object.assign(VL,{
+ y_guard_1:['guard','Hold it there. Everyone gets checked before boarding.','站住。上船之前，每个人都要检查。'],y_guard_2:['guard','Hold still, checking.','别动，检查中。'],y_guard_3:['guard','You’re clean.','检查通过，没有问题。'],y_guard_4:['guard','One reminder: no audio or video recording on board. Keep your phone and camera put away.','提醒你一句：船上不准录音，也不准录像。手机和相机请收好。'],y_guard_5:['guard','You’re good to go. Have fun.','可以上船了，玩得开心。'],y_guard_6:['guard','Then have a good day.','那就请回吧。'],
+ y_f4_1:['f4','Sit for a while. The sea is so calm today.','坐一会儿吧，今天海特别平。'],y_f4_2:['f4','Welcome. What would you like?','欢迎，想喝点什么？'],y_f4_3:['f4','Enjoy. Come back when you’re ready for another.','慢用，喝完再来找我。'],y_f4_4:['f4','Look, the brightest one there is Jupiter.','你看，那颗最亮的，是木星。']});
+// they join the other voices once those are in
+const YVO={lang:'',in:null,at:{}};
+function yvLoad(){if(!voxOn())return;const l=vLang();voxLoad().then(()=>{if(YVO.lang===l&&VOX.d?.y_guard_1||l!=='zh')return;YVO.lang=l;fetch(`voice/yacht-${l}.json`).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{if(VOX.lang===l&&VOX.d)Object.assign(VOX.d,d)}).catch(e=>{YVO.lang='';console.warn('yacht voices did not load',e)})})}
+document.head.append(Object.assign(document.createElement('style'),{textContent:'#pys{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:min(560px,calc(100% - 32px));padding:9px 16px;border-radius:12px;background:rgba(7,24,34,.82);color:#f4efe2;font:600 18px/1.35 Barlow,"PingFang SC","Noto Sans SC",sans-serif;pointer-events:none;text-align:center}@media(max-width:700px){#pys{bottom:calc(218px + env(safe-area-inset-bottom,0px))}}'}));
+function yvSay(k){vx(k,{pri:0});$('pys')?.remove();const e=el('div','',vText(k));e.id='pys';e.setAttribute('role','status');$('miniv').append(e);clearTimeout(YVO.tm);YVO.tm=setTimeout(()=>e.remove(),3600)}
+// who speaks as you come up to them, and as you leave. Each line waits a minute and a half before it is said again
+const YVN=[{x:3.0,y:PYD.d1,z:10.9,r:2.6,on:()=>'y_f4_2',off:()=>'y_f4_3'},{x:.5,y:PYD.d3,z:8,r:2.7,on:()=>PY.hr>17.6||PY.hr<6?'y_f4_4':'y_f4_1'}];
+function yvTick(dt){YVO.t=(YVO.t||0)+dt;const free=PY.ws&&!PY.gate&&!PYV.q&&!JS.on;let h=null;if(free)for(const n of YVN)if(Math.abs(YWK.y-n.y)<.6&&Math.hypot(YWK.x-n.x,YWK.z-n.z)<n.r+(YVO.in===n?.8:0))h=n;if(!free||h===YVO.in)return;const was=YVO.in,say=f=>{const k=f?.();if(!k||YVO.t<(YVO.at[k]||0))return 0;YVO.at[k]=YVO.t+90;yvSay(k);return 1};YVO.in=h;if(h){h.s=YVO.t;say(h.on)}else if(was&&YVO.t-was.s>3.5)say(was.off)}
+{const P=PLAY.partyyacht,st=P.start,tk=P.tick,fr=pyFree;P.start=function(){YVO.in=null;YVO.at={};st.call(this);yvLoad()};P.tick=function(dt){tk.call(this,dt);if(PY.on)yvTick(dt)};pyFree=()=>{$('pys')?.remove();fr()};
+ // fetch them as soon as Nick mentions the ship, so the guard’s first words are ready
+ const iv=pyInvite;pyInvite=()=>{yvLoad();iv()}}
