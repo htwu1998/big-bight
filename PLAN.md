@@ -46,7 +46,7 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 **Cloud session**
 
 - [x] Automatic checks on every push: build, fight rules, a normal trip, the reel button, the view from every spot on every boat, and all nine mini games, in Chrome and in Safari's engine. About 7 minutes. Results are under Actions on GitHub
-- [ ] Money and pacing: simulated, new boat prices and catch prices are on the Claude copy for Nick to try, not on `main` yet
+- [x] Money and pacing: cheaper boats, bigger boats sell fish for more, tuna over 80 lb need the cabin boat or bigger. Simulated: cabin boat in about 2 to 3.5 hours of play, yacht about 11 more
 
 **Friends session**
 
