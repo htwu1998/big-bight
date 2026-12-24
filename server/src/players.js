@@ -3,7 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', BIG = 3e5, HOUR = 36e5;      // no I, L, O, 0 or 1. Largest save, one hour
-const NEW_PER_HOUR = 12, WRONG_PER_HOUR = 30;                              // new accounts from one network, wrong UIDs for one name
+const NEW_PER_HOUR = 60, WRONG_PER_HOUR = 30;                              // new accounts from one network, wrong UIDs for one name
 const TAKEN = new Set(['admin', 'administrator', 'moderator', 'support', 'system', 'official', 'bigbight', 'big-bight', '开竿', '官方', '客服', '管理员', 'you', '你']);
 
 export const cleanName = v => String(v ?? '').normalize('NFKC').replace(/[\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, '').trim();
