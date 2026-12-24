@@ -64,7 +64,7 @@ function pyHull(K,far){const C=PYC,{d1,d2,d3,top}=PYD;
  // a wall right across, cut to the hull. x0 leaves the middle open
  const bulk=(z,y0,y1,x0,k,c)=>{for(const s of [-1,1])K.grid(k,6,4,(u,v)=>{const y=lerp(y0,y1,v);return[s*lerp(x0,pyHalf(z,y)-.04,u),y,z]},c)};
  // transom, bathing platform, the garage and steps up to the main deck
- K.grid('gel',12,4,(u,v)=>{const y=lerp(-1.3,1.12,v),w=pyHalf(24.6,y);return[lerp(-w,w,u),y,24.6]},C.gel);const floor=(k,z0,z1,w,y,c,n=40)=>K.grid(k,n,1,(u,v)=>{const z=lerp(z1,z0,u),h=w(z);return[lerp(-h,h,v),y,z]},c);
+ K.grid('gel',12,4,(u,v)=>{const y=lerp(-1.3,1.12,v),w=pyHalf(24.6,y);return[lerp(-w,w,u),y,24.6]},C.gel);/* dark bottom paint below the waterline */K.grid('gel',12,4,(u,v)=>{const y=lerp(-1.32,.03,v),w=pyHalf(24.6,y)+.01;return[lerp(-w,w,u),y,24.615]},'#10303f');const floor=(k,z0,z1,w,y,c,n=40)=>K.grid(k,n,1,(u,v)=>{const z=lerp(z1,z0,u),h=w(z);return[lerp(-h,h,v),y,z]},c);
  floor('teak',17.4,24.5,z=>pyHalf(z,1)-.06,1.0,C.teak,10);bulk(17.5,.95,d1,0,'gel',C.gel);K.box('tint',4.4,1.15,.04,0,1.72,17.6,'#0b1217');K.box('glow',4.5,.03,.03,0,2.34,17.62,'#bfe9ff');
  for(const s of [-1,1])for(let i=0;i<6;i++){K.box('gel',1.35,.27*(6-i),.34,s*3.35,1+.135*(6-i),17.75+i*.34,C.gel);K.box('teak',1.3,.03,.32,s*3.35,1+.27*(6-i)+.012,17.75+i*.34,C.teak);K.box('glow',1.1,.02,.012,s*3.35,1+.27*(6-i)-.05,17.925+i*.34,'#ffe2b0')}
  for(const x of [-2.6,-.9,.9,2.6])K.box('glow',.5,.05,.04,x,.25,24.63,'#6fd8ff');

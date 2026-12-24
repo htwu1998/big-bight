@@ -215,7 +215,10 @@ if (games.some(want)) {
     const at = () => ev(() => { const r = $('wk').querySelector('i').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); let [x, y] = await at();
     await down(x, y); await move(x, y - 50); await until(() => !!$('jsb'), 'the jet skis to be in reach'); await up(); await tap('#jsb button'); await until(() => JS.on && JS.me, 'the jet ski'); await drawn('on the jet ski');
     [x, y] = await at(); await down(x, y); await move(x, y - 50); await until(() => JS.me.v > 4, 'the jet ski to speed up'); const h = await ev(() => JS.me.h); await move(x + 45, y - 30); await until(h => Math.abs(nrm(JS.me.h - h)) > .5, 'the jet ski to turn', 60000, h);
-    await move(x, y + 55); await until(() => JS.me.v < .5, 'the jet ski to brake'); await up(); await tap('#mq', 450); await until(() => !JS.on && PY.ws, 'to be back on the yacht'); await sleep(500); await tap('#mq'); await until(() => !PY.on && !MG.on, 'to be off the yacht');
+    await move(x, y + 55); await until(() => JS.me.v < .5, 'the jet ski to brake'); await up(); await tap('#mq', 450); await until(() => !JS.on && PY.ws, 'to be back on the yacht'); await sleep(500);
+    // a line over the stern, back to the party, and off
+    await until(() => !!$('acb'), 'the way to fish off the stern'); await tap('#acb .go'); await until(() => G.on && G.boat === 'pyacht' && G.mode === 'idle' && !G.pause, 'to fish off the yacht'); await drawn('off the stern'); await sleep(500);
+    await tap('#bspot'); await until(() => PY.on && PY.ws && !G.on && !PY.gate, 'to be back at the party'); await sleep(500); await tap('#mq'); await until(() => !PY.on && G.on && G.boat === 'pyacht', 'to be fishing again'); await ev(() => { S.trip = null; openMapNow(); });
   });
   await part('tuna', async () => {
     await enter('tuna'); await down(W * .5, H * .55); await drag(8); await drawn('chasing tuna'); await up();
