@@ -17,7 +17,7 @@ function ynHear(){const L=ynAll(),T=PY.on?PY.back?.trip:S.trip;
  const pay=L.find(p=>pz(p).n%10!==9);if(pay&&T&&!T.yt){T.yt=1;T.yb=nameOf(pay);save();if(PY.on){say(tr(`${T.yb} paid for everybody`,`${T.yb} 买了门票，请大家上船`))}else{feed(tr(`${T.yb} bought the ticket. Come aboard, everybody!`,`${T.yb} 买了门票，请大家上船！`));YN.ask=T.yb}}
  if(!PY.on)return;const seen=new Set();for(const p of L){seen.add(p.peer);const q=pz(p);let m=YN.m.get(p.peer);if(!m){m={g:null,lk:'',nm:'',fresh:1,ph:0,v:0};YN.m.set(p.peer,m);if(!YLD.on)say(tr(`${nameOf(p)} is on the yacht`,`${nameOf(p)} 也上游艇了`));ynChips()}m.q=q;m.t=ynRead(q);m.nm2=nameOf(p)+(q.aw?tr(' (away)','（离开）'):'')}
  for(const [k,m] of YN.m)if(!seen.has(k)){m.g?.removeFromParent();if(m.g)freeP(m.g);YN.m.delete(k);say(tr(`${m.nm2} left the yacht`,`${m.nm2} 下船了`));ynChips()}
- mjHear?.(L)}
+ mjHear(L)}
 // a button by name takes you straight to them
 function ynChips(){const b=$('pyb');if(!b)return;b.querySelectorAll('[data-fr]').forEach(e=>e.remove());let at=b.querySelector('#pyh')?.nextSibling||b.firstChild;for(const [k,m] of YN.m){const e=el('button','',tr(`Find ${m.nm2||nameOf({presence:m.q})}`,`去找 ${m.nm2||nameOf({presence:m.q})}`));e.dataset.fr=k;e.style.background='#0f7f8f';e.onclick=()=>{snd.click();const t=YN.m.get(k)?.t;if(!t||t.k>7||PY.gate||JS.on||AC.on)return;const a=t.h,[q]=wkNear(t.x-Math.sin(a)*1.3,t.y,t.z-Math.cos(a)*1.3);if(!q)return;const f=$('pyf');f.classList.add('on');setTimeout(()=>{f.classList.remove('on');if(!PY.on||AC.on)return;[YWK.x,YWK.y,YWK.z]=q;YWK.ey=YWK.y;YWK.at=null;YWK.yaw=Math.atan2(-(t.x-q[0]),-(t.z-q[2]));YWK.pit=0;wkSet()},170)};b.insertBefore(e,at)}}
 // how a friend looks from outside: walking, on a chair, on a stool, lying down
@@ -33,5 +33,3 @@ function ynTick(dt){if(!YN.m.size)return;const me=[YWK.x,YWK.y,YWK.z];for(const 
 {const P=PLAY.partyyacht,tk=P.tick,st=P.start;P.tick=function(dt){tk.call(this,dt);if(PY.on&&!JS.on)ynTick(Math.min(dt,.06))};P.start=function(){st.call(this);ynChips()};
  // ask once there is no fish on the line
  setInterval(()=>{if(!YN.ask)return;if(!M.bt||!G.on){if(!PY.on&&!YF.on&&!YLD.on)YN.ask='';return}if(!pyvOk()||G.mode!=='idle'||G.walk||G.moving||PYV.q||open||G.pause||CO.now||document.hidden||YF.on||YLD.on||FRE?.self)return;const n=YN.ask;YN.ask='';if(!ynAll().length)return;pyTalk([['Nick',tr(`${n} bought tickets for all of us. The yacht is right there. Shall we?`,`${n} 给大家都买了门票，游艇就在那儿，一起去？`),[tr('Go aboard','上船'),tr('Keep fishing','继续钓鱼')]]],k=>{if(k===0)pyBoard();else say(tr('Turn to the yacht whenever you want to go. It’s paid','想去的时候转过来看着游艇就行，票已经买好了'))})},500)}
-// stand-in until the card room file says what to do with it
-let mjHear=null;
