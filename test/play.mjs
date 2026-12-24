@@ -1,0 +1,194 @@
+// Plays the built game the way a person would: a normal trip, then all nine mini games, with touch.
+//   sh src/build.sh && node test/play.mjs            Chrome's engine
+//   node test/play.mjs webkit                        Safari's engine
+//   node test/play.mjs chromium traps num            only some parts
+// Needs once: npm i --no-save playwright && npx playwright install --with-deps chromium webkit
+// DIR=folder tests another build. CHROME=path uses an installed Chrome. Pictures of failures land in test/out.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const DIR = path.resolve(process.env.DIR || path.join(here, '..')), OUT = path.join(here, 'out');
+const [eng = 'chromium', ...only] = process.argv.slice(2);
+const pw = createRequire(process.env.PW || import.meta.url)('playwright');
+const want = k => !only.length || only.includes(k);
+const W = 844, H = 390, sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const TYPES = {html: 'text/html', js: 'text/javascript', json: 'application/json', jpg: 'image/jpeg', webp: 'image/webp', png: 'image/png', webmanifest: 'application/manifest+json'};
+const missing = [];
+const srv = http.createServer((q, r) => {
+  const f = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html';
+  fs.readFile(path.join(DIR, f), (e, d) => {
+    if (e) { if (f !== 'favicon.ico') missing.push(f); r.writeHead(404); return r.end(); }
+    r.writeHead(200, {'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream'}); r.end(d);
+  });
+}).listen(0, '127.0.0.1');
+await new Promise(r => srv.once('listening', r));
+
+const results = [];
+let page, cdp, errors = [];
+const check = (ok, what) => { if (!ok) throw new Error(what); };
+const ev = (f, a) => page.evaluate(f, a);
+async function until(f, what, ms = 60000, a) {
+  await page.waitForFunction(f, a, {timeout: ms, polling: 100}).catch(() => { throw new Error('gave up waiting: ' + what); });
+}
+async function part(name, f) {
+  if (!want(name)) return;
+  const t = Date.now(); errors = []; missing.length = 0; let bad = '';
+  try { await f(); check(!errors.length, 'errors on the page: ' + errors.slice(0, 3).join(' / ')); check(!missing.length, 'files not found: ' + missing.slice(0, 5).join(', ')); }
+  catch (e) { bad = String(e.message).split('\n')[0].slice(0, 400); fs.mkdirSync(OUT, {recursive: true}); await page.screenshot({path: path.join(OUT, `${eng}-${name}.png`), timeout: 60000}).catch(() => {}); }
+  results.push([name, bad]); console.log(`${bad ? 'FAIL' : 'ok  '} ${name} ${Math.round((Date.now() - t) / 1000)}s${bad ? '  ' + bad : ''}`);
+}
+
+// ── one finger. Chrome gets real touch events; Safari's engine here only takes a pointer
+const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: pts.map(([x, y]) => ({x, y, id: 0}))});
+const down = async (x, y) => { if (cdp) return touch('touchStart', [[x, y]]); await page.mouse.move(x, y); await page.mouse.down(); };
+const move = (x, y) => cdp ? touch('touchMove', [[x, y]]) : page.mouse.move(x, y);
+const up = () => cdp ? touch('touchEnd', []) : page.mouse.up();
+async function tap(q) {
+  await until(q => { const e = document.querySelector(q); return e && e.getClientRects().length; }, q + ' to show', 30000, q);
+  const [x, y, by] = await ev(q => { const e = document.querySelector(q); e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, h = document.elementFromPoint(x, y); return [x, y, e.contains(h) ? '' : h ? h.id || h.className || h.tagName : 'nothing']; }, q);
+  check(!by, `${q} is covered by ${by}`); await down(x, y); await sleep(60); await up(); await sleep(300);
+}
+const drag = async (n = 10) => { for (let i = 0; i < n; i++) { await move(W * (.5 + .2 * Math.sin(i / 2)), H * (.55 - .15 * Math.cos(i / 2))); await sleep(110); } };
+
+// ── is the 3D picture really being drawn, and is it a new picture?
+let titlePic;
+const look = () => ev(() => {
+  const n = R3.info.render.frame; if (MG.on) miniTick(.016); else if (G.on) draw3(.016); else titleTick(.016, 1);
+  const c = document.createElement('canvas'); c.width = 48; c.height = 24; const x = c.getContext('2d'); x.drawImage(R3.domElement, 0, 0, 48, 24);
+  const d = x.getImageData(0, 0, 48, 24).data, px = []; for (let i = 0; i < d.length; i += 4) px.push(d[i], d[i + 1], d[i + 2]);
+  return {passes: R3.info.render.frame - n, px};
+});
+const apart = (a, b) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
+async function drawn(where) {
+  const p = await look(), avg = p.px.reduce((s, v) => s + v, 0) / p.px.length;
+  check(p.passes > 0, `${where}: the 3D scene is not drawn`);
+  check(p.px.some(v => Math.abs(v - avg) > 12), `${where}: the picture is one flat color`);
+  if (titlePic) check(apart(p.px, titlePic) > 6, `${where}: still shows the title picture`);
+  return p.px;
+}
+
+const browser = await pw[eng].launch(eng === 'chromium' ? {executablePath: process.env.CHROME, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']} : {});
+async function open(save) {
+  await page?.context().close(); titlePic = null;
+  const c = await browser.newContext({viewport: {width: W, height: H}, hasTouch: true, isMobile: true, serviceWorkers: 'block'}); page = await c.newPage();
+  page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && !/Failed to load resource|ERR_|fonts\./.test(m.text()) && errors.push(m.text().slice(0, 300)));
+  await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); cdp = eng === 'chromium' ? await c.newCDPSession(page) : null;
+  await page.addInitScript(s => { try { if (!localStorage.getItem('big-bight-save')) localStorage.setItem('big-bight-save', s); } catch {} }, JSON.stringify({v: 1, film: 0, cash: 3000, pts: 2500, place: 'catalina', hour: 10, month: 8, sky: 'clear', snd: 1, casts: 40, tips: {off: 1}, ...save}));
+  await page.goto(`http://127.0.0.1:${srv.address().port}/`);
+}
+async function ready() {
+  await until(() => typeof PPL !== 'undefined' && PPL.ok && POV.ok, 'the people and boats to load', 120000);
+  await until(() => TT.on && !document.querySelector('#tmini').hidden, 'the title menu'); await sleep(800); titlePic = (await look()).px;
+}
+const money = async () => { const c = await ev(() => S.cash); check(Number.isFinite(c), 'the wallet is not a number: ' + c); return c; };
+
+// ───────── a normal trip, on the settings everybody starts with ─────────
+if (['title', 'trip', 'reel', 'depths', 'boats'].some(want)) {
+  await open({});
+  if (!want('title')) await ready();
+  await part('title', async () => { await ready(); titlePic = null; await drawn('title'); });
+  await part('trip', async () => {
+    await ev(() => titleOut(1)); await tap('#sail'); for (let i = 0; i < 4 && await ev(() => !G.on); i++) { await tap('#pgo'); await sleep(900); }
+    await until(() => G.on && !RIDE.on, 'the boat to reach the spot'); await until(() => /idle|ready|aim/.test(G.mode) || G.mode, 'the rod'); await sleep(600); await drawn('on the boat');
+    const [x, y] = await ev(() => { const r = $('act').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await down(x, y); await sleep(1300); await up(); await until(() => G.mode === 'sink', 'the cast to land', 90000);
+    // this simple angler never walks with the fish, so it loses one in ten around the hull. Give it three tries
+    let end; for (let n = 0; n < 3 && end?.[0] !== 'card'; n++) {
+    await ev(n => { if (n) { lostOff(); G.lock = 0; G.D = 150; G.L = {h: 60, d: 60, still: 0}; G.E = rigEnd(); G.mode = 'sink'; } G.bite = {k: 'yellowtail', w: 14, st: 'take', t: 0, win: 60}; ui(); }, n); await down(x, y); await sleep(400); await up(); await until(() => G.mode === 'fight' && G.F, 'the hook to set');
+    await drawn('fighting a fish');
+    // fight without the picture, so it does not depend on how fast this machine draws
+    end = await ev(() => { G.lion = null; for (let i = 0; i < 15000 && G.F; i++) { const F = G.F; CUES[F.mood][1] && F.ten / F.q.B < .7 ? G.hold || press() : release(); step(1 / 30); } release(); for (let i = 0; i < 900 && G.mode !== 'card' && G.mode !== 'idle'; i++) step(1 / 30); return [G.mode, G.catch?.w, G.catch?.cash]; });
+    }
+    check(end[0] === 'card' && end[1] > 0, 'the fish never reached the boat: ' + JSON.stringify(end)); check(Number.isFinite(end[2]), 'the fish has no price');
+    await tap('#keep'); await money(); await tap('#back'); if (await ev(() => !$('coach').hidden)) await tap('#coach .go.alt'); await until(() => !G.on, 'the trip to end');
+  });
+  const fishing = () => ev(() => { if (TT.on) titleOut(1); if (open) closePanel(1); openFish(); });
+  const sinking = () => ev(() => { G.lock = 0; G.walk = null; G.bite = null; G.F = null; G.mode = 'sink'; G.hold = G.latch = false; G.D = 120; G.L = {h: 30, d: 60, still: 0}; G.E = rigEnd(); G.free = false; G.quiet = -99; ui(); });
+  const mid = q => ev(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q);
+  await part('reel', async () => {
+    await fishing(); await sleep(900);
+    // the words inside the button are redrawn on every press, so press right on them
+    for (let i = 0; i < 3; i++) { await sinking(); await down(...await mid('#actt small')); await sleep(350); check(await ev(() => G.hold), 'pressing Reel does nothing'); await up(); await sleep(350); check(!await ev(() => G.hold), 'Reel stays on after the finger lifts'); }
+    await ev(() => { G.mode = 'idle'; G.lock = 0; G.bite = null; ui(); walkTo((G.st + 1) % BOATS[G.boat].st.length); G.walk.T = 1.5; }); await down(...await mid('#act')); await until(() => !G.walk && G.mode === 'wind', 'a press during a walk to count', 30000); await up(); await sleep(300); check(!await ev(() => G.hold), 'the cast is stuck on');
+    const e = await ev(() => { window.requestAnimationFrame = () => 0; const o = [], go = s => { for (let i = 0; i < s * 30; i++) { G.bite = null; G.quiet = -99; G.L.d = Math.max(G.L.d, 60); step(1 / 30); } }, was = RIG().reel; RIG().reel = Object.keys(REELS).find(k => REELS[k].type === 'power'); G.q = rigStats(); G.lock = 0; G.mode = 'sink'; G.D = 120; G.L = {h: 30, d: 90, still: 0}; G.E = rigEnd(); G.hold = G.latch = false; press(); go(.1); release(); go(.4); o.push(G.hold); press(); go(1); o.push(G.hold); release(); go(.1); o.push(!G.hold); RIG().reel = was; G.q = rigStats(); return o; });
+    check(e.every(Boolean), 'electric reel: tap runs, hold reels, lift stops: ' + e);
+  });
+  await part('depths', async () => {
+    const bad = await ev(() => { window.requestAnimationFrame = () => 0; const o = []; for (const P of Object.keys(PLACES)) { enter(P); for (const z of [0, 1, 2, 3]) for (let i = 0; i < 6; i++) { G.zone = z; G.here = presence(); G.D = zoneFt() * (.75 + .35 * i * .137); G.mode = 'sink'; G.L = {h: 20, d: i * 7.77, still: 0}; G.E = rigEnd(); DP.k = ''; depthUi(); chips(); const s = $('dep').textContent + $('hud').textContent; if (/\d\.\d{2}|\d\.\d* ft/.test(s)) o.push(P + ': ' + s.match(/\S*\d\.\d+/)[0]); } } return o; });
+    check(!bad.length, 'depths with decimals: ' + bad.slice(0, 3).join(', '));
+  });
+  await part('boats', async () => {
+    const bad = await ev(async () => {
+      window.requestAnimationFrame = () => 0; enter('catalina'); await Promise.all(HULLS.map(k => new Promise(r => hullLoad(k, r)))); const real = R3.render; R3.render = () => {}; const rc = new THREE.Raycaster(), o = []; rc.far = 6;
+      const shut = () => { draw3(.05); boatG.updateMatrixWorld(true); cam.updateMatrixWorld(true); let n = 0, t = 0; for (let i = -4; i <= 4; i++) for (let j = -1; j <= 4; j++) { t++; rc.setFromCamera(new THREE.Vector2(i * .22, j * .22), cam); const h = rc.intersectObject(boatG, true).find(h => h.object.visible && !h.object.isSkinnedMesh); if (h && h.distance < 2.2) n++; } return n / t; };
+      for (const k of HULLS) { G.boat = k; buildBoat(k); if (W3.bk !== k) o.push(k + ' is not the boat on screen'); BOATS[k].st.forEach((s, i) => { stand(i); for (const v of views()) { G.yaw = G.yawT = v.y; G.pit = 0; for (let q = 0; q < 6; q++) step(1 / 30); const n = shut(); if (n > .25) o.push(`${k}, ${s.n}: ${Math.round(n * 100)}% blocked`); } }); }
+      R3.render = real; return o;
+    });
+    check(!bad.length, 'the boat is in the way: ' + bad.slice(0, 4).join(', '));
+  });
+}
+
+// ───────── all nine mini games, one after another without reloading, so leftovers show ─────────
+const QUICK = {
+  num: () => { MG.hp = 0; }, net: () => { MG.left = 0; miniEnd(); }, pool: () => { MG.T = MG.t + .1; }, squid: () => { MG.T = MG.t + .1; }, scoop: () => { MG.T = MG.t + .1; },
+  run: () => PLAY.run.done.call(PLAY.run, MG.fin = MG.fin || {got: 0}),
+};
+const games = [...Object.keys(QUICK), 'lobster', 'traps', 'tuna'];
+if (games.some(want)) {
+  await open({gfx: 2, lang: 'zh'}); await ready();
+  const parts = () => ev(() => [...$('miniv').querySelectorAll('[id]')].filter(e => !e.closest('#mres') && (!e.closest('[hidden]') || e.closest('[hidden]') === $('miniv'))).map(e => e.id)), clean = await parts();
+  const enter = async k => {
+    await ev(() => { if (MG.on) miniOut(); if (open) closePanel(1); if (!TT.on) titleIn(); }); await sleep(400); await tap('#tmini'); await tap(`[data-mini="${k}"]`);
+    await until(k => MG.on && MG.k === k, k + ' to open', 30000, k); await sleep(900);
+    const old = (await parts()).filter(i => i === 'nptr' && k !== 'num'); check(!old.length, 'left on screen by an earlier game: ' + old);
+  };
+  const left = async () => { const s = await ev(() => [!!MG.on, !!IN.m1]); check(!s[0], 'the game did not close'); check(!s[1], 'a finger is stuck'); const more = (await parts()).filter(i => !clean.includes(i)); check(!more.length, 'left on screen: ' + more); await money(); };
+  for (const k of Object.keys(QUICK)) await part(k, async () => {
+    await enter(k); await down(W * .5, H * .55); await drag(); check(await ev(() => MG.dn), 'does not feel the finger'); await drawn(k);
+    // the finger is still down when time runs out, as it would be in play
+    await ev(QUICK[k]); await sleep(1200); await up(); await until(() => !$('mres').hidden, 'the score card'); await tap('#mot'); await sleep(400); await left();
+  });
+  const pull = async () => { for (let i = 0; i < 80 && await ev(() => LB.st) === 'pull'; i++) { await down(W * .6, H * .25); await move(W * .6, H * .5); await sleep(60); await move(W * .6, H * .8); await sleep(60); await up(); } };
+  const sort = async () => {
+    await until(() => LB.st === 'sort' && LB.sort, 'the lobsters on deck'); await drawn('sorting lobsters');
+    for (let i = 0; i < 14; i++) { const s = await ev(() => LB.st !== 'sort' || $('msort').hidden ? 'over' : LB.sort && LB.sort.i < LB.sort.L.length ? LB.sort.L[LB.sort.i] >= LEGAL : 'wait');
+      if (s === 'over') { check(i, 'there was nothing to sort'); return; } if (s === 'wait') { await sleep(300); continue; }
+      const was = await ev(() => LB.sort.i); await tap(s ? '#mkeep' : '#mtoss'); await until(n => LB.st !== 'sort' || !LB.sort || LB.sort.i !== n || $('msort').hidden, 'the next lobster', 20000, was); await sleep(700); }
+  };
+  await part('lobster', async () => {
+    await enter('lobster'); for (const [x, y] of [[.2, .45], [.35, .6], [.5, .4], [.65, .55], [.8, .42]]) { await down(W * x, H * y); await sleep(60); await up(); await sleep(200); }
+    await tap('#mdip'); await until(() => LB.st === 'pull', 'the nets to soak'); await sleep(500); await drawn('pulling a hoop net'); await pull(); check(await ev(() => LB.st) !== 'pull', 'the net never came up');
+    if (await ev(() => LB.st === 'sort')) await sort(); await ev(() => miniOut()); await left();
+  });
+  await part('traps', async () => {
+    await enter('traps'); await drawn('running the trap line'); await until(() => LB.st === 'cruise' && LB.buoy.visible && !LB.got && Math.abs(LB.bz - LB.zz) < .4, 'a buoy alongside', 60000);
+    await down(W * .6, H * .5); await sleep(60); await up();
+    // a slow machine can miss the buoy, so the hook itself may be given
+    if (!await ev(() => !!LB.got)) await ev(() => { LB.bz = LB.zz; PLAY.traps.down?.(MG.px, MG.py); }); await until(() => LB.got || LB.st !== 'cruise', 'the hook to catch the buoy', 20000);
+    await sort(); await ev(() => { LB.T = .1; }); await until(() => !$('mres').hidden, 'the score card'); await tap('#mdn'); await sleep(500); await left();
+  });
+  await part('tuna', async () => {
+    await enter('tuna'); await down(W * .5, H * .55); await drag(8); await drawn('chasing tuna'); await up();
+    // the rest without the picture: find a school, fly the kite, fight, land and settle up
+    const r = await ev(() => {
+      window.requestAnimationFrame = () => 0; const draw = R3.render; R3.render = () => {}; const go = (s, f) => { for (let i = 0; i < s * 30; i++) { f && f(); if (MG.on) miniTick(1 / 30); else if (G.on) step(1 / 30); } };
+      MG.wait = 0; TC.x0 = .5; const steer = s => { MG.px = TC.x0 + Math.max(-.3, Math.min(.3, nrm(s.b - TC.h) * .5)); }, near = () => TC.sch.filter(q => q.up).sort((a, b) => a.D - b.D)[0];
+      for (let k = 0; k < 90; k++) { const s = near(); if (!s) { go(1); continue; } if (s.D < 95) break; go(.5, () => { MG.dn = s.D > 75 ? 1 : 0; steer(s); }); }
+      const s = near(); if (!s) return ['no school']; TC.wa = s.b; s.T = 90; for (let k = 0; k < 60 && !TC.rdy; k++) go(.3, () => { MG.dn = s.D > 42 && TC.v < 3 ? 1 : 0; steer(s); }); go(.1, () => { MG.dn = 0; }); if (!TC.rdy) return ['never in reach'];
+      PLAY.tuna.act(); go(1); const K = G.K; let t = 0; while (G.K && K.st === 'fly' && t < 60) { go(.1, () => { G.hold = K.h + K.v * .25 < .2; }); t += .1; } G.hold = true; t = 0; while (G.K && t < 8) { go(.1); t += .1; } if (!G.F) return ['no bite', K.st, G.mode];
+      G.lion = null; t = 0; while (G.mode === 'fight' && t < 500) { go(.2, () => { const F = G.F; if (!F) return; if (canSkip()) return skipReel(); G.hold = !!(CUES[F.mood][1] && F.ten / F.q.B < .7); }); t += .2; }
+      const lost = G.mode === 'idle'; for (let i = 0; i < 80 && G.mode !== 'card' && !lost; i++) go(.5); const c = G.catch?.cash; if (!lost && G.mode === 'card') { settle(1); go(1.5); } R3.render = draw; return [lost ? 'lost' : 'landed', c, S.cash];
+    });
+    check(/landed|lost/.test(r[0]), 'the chase stopped: ' + r.join(', ')); if (r[0] === 'landed') check(Number.isFinite(r[1]) && Number.isFinite(r[2]), 'the tuna has no price: ' + r.join(', ')); await money();
+  });
+}
+
+const bad = results.filter(r => r[1]);
+if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${eng === 'webkit' ? 'Safari’s engine' : 'Chrome'}\n\n| Part | Result |\n|---|---|\n${results.map(r => `| ${r[0]} | ${r[1] ? '❌ ' + r[1].replace(/\|/g, '/') : '✅'} |`).join('\n')}\n`);
+console.log(bad.length ? `${bad.length} of ${results.length} failed` : `all ${results.length} passed`);
+await browser.close(); process.exit(bad.length ? 1 : 0);

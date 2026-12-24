@@ -198,6 +198,8 @@ html:lang(zh-CN) #tname h1{font-family:'Ma Shan Zheng','STKaiti','KaiTi',cursive
 .spots{background:#cfe3ec;border-radius:14px;overflow:hidden;margin-bottom:8px}.spots svg{display:block;width:100%;height:clamp(190px,30vh,270px)}.spots g[data-spot]{cursor:pointer}.lock{opacity:.62}.row .tag{font-weight:700;color:#0b6478}
 .note{font-size:15px;color:var(--soft);max-width:66ch;margin-top:12px}
 .lead{display:grid;gap:6px}.lead .row{grid-template-columns:34px 1fr auto}.lead .row>b{font:700 23px/1 var(--cond)}
+/* a phone held sideways is short: small windows start at the bottom edge so they never run off the top */
+@media(max-height:480px){.pop,#picker{bottom:10px;max-height:calc(100% - 20px);max-height:calc(100dvh - 20px)}#deck{max-width:356px}#plan{height:158px}}
 </style>
 <section id="catch" class="view" hidden role="dialog" aria-label="Your catch"><article><div id="tags"></div><h2 id="cname"></h2><p id="cw"></p><div class="rec" id="crec"></div><p id="cfact"></p><button id="snapb"><svg class="i" viewBox="0 0 24 24"><path d="M3 8.500h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13.500" r="3.600"/></svg><span data-zh="和鱼合影">Take a photo with it</span></button><div id="cbtn"><button class="go alt" id="letgo"></button><button class="go" id="keep"></button></div></article></section>
 <section id="panel" class="view" hidden role="dialog" aria-label="Menu"><header id="phead"><h2 id="ptitle"></h2><button class="pill" id="pclose">Close</button></header><div id="pbody"></div><footer id="pfoot" hidden><button class="go" id="pgo"></button></footer></section>

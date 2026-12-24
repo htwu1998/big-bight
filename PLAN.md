@@ -11,7 +11,7 @@ Two Claude sessions work on this game: one on Nick's Mac, one in the cloud. This
 2. The Mac session works on a branch named `mac/<topic>` and pushes that. It does not push to `main`.
 3. Do not commit `index.html`, `version.json` or `files.json` on a branch. They are built from `src/` at release time.
 4. The cloud session puts a branch on the Claude test copy, Nick plays it, and then it goes to `main`, which is the public game.
-5. A branch is ready when its automatic checks are green. They run on GitHub on every push once the first cloud item below is ticked. Until then, run `node --test test/*.test.mjs`.
+5. A branch is ready when its automatic checks are green. By hand: `sh src/build.sh`, then `node --test test/*.test.mjs` for the fight rules and `node test/play.mjs` for the whole game. The top of `test/play.mjs` says what it needs.
 6. If you need a change in a file the other session owns, add it under "Requests" below instead of editing the file.
 
 ## Who owns which files
@@ -32,7 +32,7 @@ A new file belongs to whoever adds it. Both sessions add it to the list in `src/
 
 **Mac session**
 
-- [ ] Push the latest bug fix as `mac/bug-fix`
+- [x] Bug fixes from the Mac's findings (reel button, side views, deck map, stripes): rebuilt and released by the cloud session on Dec 23. Pull `main` instead of pushing the Mac's version
 - [ ] Play on a plugged-in iPhone and report frame rate, memory, heat, two-finger control and sound
 - [ ] Fix what that turns up in its own files
 - [ ] Water, sky and islands
