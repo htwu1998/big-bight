@@ -62,6 +62,40 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 - All nine mini games pass on every push
 - A friend can join a boat from the public link without signing in
 
+## Party yacht
+
+A yacht trip with no fishing. You walk the decks and join whatever is going on. In code it is `partyyacht`, because `party` is already the 80-foot fishing boat. Work happens on `mac/party-yacht`.
+
+- [x] **Yacht model:** drawn in code (`73c-partyyacht`), after a reference the user chose, in the style of our other boats
+- [x] **Clothes:** staff wear a red hooded holiday uniform (`75f-santa`); guests wear swimsuits with a wrap, sundresses, or trunks and an island shirt (`75g-yachtwear`), on the game's own anglers. A Renderpeople scan was offered and left out: its terms forbid files the public can download Two cooks wear whites, an apron and a tall hat; five guests outside wear the holiday outfit
+- [x] **Music:** slow midnight jazz written for the yacht and played by the browser (`79r-lounge`), only while on board. The user pointed at a YouTube mix for the mood; none of its audio is used
+- [x] **Look around:** 25 places on the yacht you can jump between (`79p-yacht`). The tables are only scenery so far
+- [x] **Off Catalina:** the yacht lies at anchor off to one side while you fish there. You can turn right round on your boat, and Nick only speaks once you have turned and the yacht is in view; there is no button. `79t-invite`. Boarding costs $500 each time (`PYFEE`)
+- [x] **Guard:** checks you at the stern and tells you no audio or video recording on board (`79u-walk`)
+- [x] **Walk around:** stick, drag, or W A S D, all decks and stairs. Walls come from the model itself, so a new table or wall needs no extra work (`79u-walk`)
+- [x] **Two jet skis** behind the stern: `73e-jetski` (models), `79s-jetski` (riding, wake, spray, Nick alongside)
+- [x] **Other boats:** your own boat stays where you left it and 3 or 4 empty ones lie at anchor, same places seen from both sides (`79v-traffic`). They are scenery, not real players
+- [x] **Dance floor:** the five guests in two-piece swimwear dance in the middle, on one shared beat, feet lifted and set down. The stern bench, wheel and shade stay, empty
+- [x] **Rooms:** the galley rebuilt (`73f-yachtrooms`): range, hood, tiles, ovens, fridge, island, coffee side, a real window in the hull. Walnut, carpet, lamps, pictures, plants and shelves in the casino, card room and bridge
+- [x] **Guard:** walks to his post step by step; each foot stays put until it is lifted
+- [x] **Two decks, evenly filled:** nine things to do on each. Pool and pinball moved to the upper deck aft, the dining table took their place below. The side walkway now lets you reach the foredeck on foot
+- [x] **Dinner:** a table by the galley (`79x-dining`): 18 dishes with 3D plates. Fish kept on this trip before boarding costs 10% of the price, one dish per 2 lb, up to 6 per fish. The fish still counts at the scale
+- [x] **Strength:** 0 to 100 per trip (`80b-stamina`), shown with the weather. Fights, casts and hours lower it. Under 45, reeling slows by up to 35% and casts shorten by up to 20%. Standing idle brings it back to 40. Dishes restore 15 to 50; past 70 full, more food makes you sleepy and costs strength
+- [ ] **Voices:** guard and one guest recorded in Chinese (`79w-yachtvoice`, `voice/yacht-zh.json`). The rest are being made; lines are in `游艇台词.html`
+- [ ] **Boat and guests:** walking the decks, dusk and night light, music, men and women in party clothes who talk, dance and drink. All adults
+- [ ] **First activities:** playable pool, a barbecue you cook on, something to see through the telescope
+- [ ] **Card room:** Sichuan mahjong, Dou Dizhu, Guandan and Texas hold'em against the guests
+- [ ] **Casino room:** roulette, craps, slots, pinball and Casino Hold'em, brought over from Rick's casino page
+- [ ] **Galley and board games:** cooking shares its food and heat with the barbecue
+- [ ] **Later:** bring a cat or a dog
+
+Every table uses play chips only, never real money. One player first; friends on the same boat wait for the cloud session's online work.
+
+## Fishing kayak
+
+- [x] A 10-foot sit-on-top, free from the start, for the sea and the lakes: `26c-kayak` (numbers), `73d-kayak` (model), `79q-kayak` (hooks)
+- [ ] Sit in the chair and paddle: the angler stands for now when seen from outside
+
 ## Later
 
 - The iPhone app, which needs Xcode on the Mac, then Android
@@ -70,6 +104,8 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 
 Write them as: what is needed, in which file, and why.
 
-None open.
-
-For the cloud session to know: the friends session changed two of its files for the new address, `82-offline.js` (bigbight.app keeps an offline copy too) and the save page in `79-title.js` (a moving code).
+- Nothing open for the yacht: it shows up under "More trips" by itself
+- `80b-stamina` wraps `step`, `cast`, `fightStep` and `chips`, so it must load after `80-ui`. Strength lives in `S.trip` as `en` and `fu`
+- `80-ui`: how far you can turn comes from `lookMax()` in `79t-invite` (a full circle with no line out). Please keep it
+- Small edits the Mac session made in cloud files for the kayak, please keep them when merging: `26b-fleet` (hulls, myHull, wearOfBoat), `52-save` (a save code keeps the kayak), `54-ocean` (wind does not shorten its range), `80-ui` (trip panel offers it on lakes), `79-title` (names it under Start). For the yacht: `80-ui` (`kindOf` leaves taps on `#pytalk`, `#wk`, `#dnm` and `#dnb` alone, or the talk can not be tapped on)
+- For the cloud session to know: the friends session changed two of its files for the new address, `82-offline` (bigbight.app keeps an offline copy too) and the save page in `79-title` (a moving code)

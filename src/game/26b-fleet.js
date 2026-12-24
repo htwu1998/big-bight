@@ -17,7 +17,7 @@ express:{len:37,price:18000,sell:1.3,reach:[130,160],soft:.46,box:900,hunt:.07,b
 sport:{len:39,price:30000,sell:1.4,reach:[140,170],soft:.56,box:1200,hunt:.08,real:'Contender 39 ST, Yellowfin 39',eng:[['Triple 400 hp','三机 400 马力',0,2.4,.40,.08,'60 miles an hour with your hat in your pocket.','时速 60 英里，帽子先收好。'],['Quad 425 hp','四机 425 马力',10500,3.1,.32,.12,'Over 70 miles an hour. First boat on every bird pile.','时速超过 70 英里，每群鸟你都第一个到。']],gyro:5300,tower:6300},
 yacht:{len:50,price:75000,sell:1.75,reach:[260,300],soft:.28,box:2500,hunt:.14,bunk:6,mate:90,real:'Viking 48 Convertible, Hatteras GT50',eng:[['Twin 900 hp diesels','双柴油机 900 马力',0,3.4,.50,.05,'A cruising speed of 28 knots and beds for six.','巡航 28 节，能睡六个人。'],['Twin 1,200 hp diesels','双柴油机 1,200 马力',14000,4.2,.42,.09,'36 knots, in a boat with a kitchen.','带厨房的船，还能跑 36 节。']],gyro:6000,tower:7500}};
 // your current boat out of the ones you own. Lakes get the skiff, because it is the one that fits on a trailer
-const hulls=()=>HULLS.filter(k=>k==='skiff'||(S.fl?.own||[]).includes(k)),myHull=P=>{const k=S.fl?.use;return P&&!P.sea||!hulls().includes(k)?'skiff':k};
+const hulls=()=>HULLS.filter(k=>k==='skiff'||k==='kayak'||(S.fl?.own||[]).includes(k)),myHull=P=>{const k=S.fl?.use;return P&&!P.sea&&k!=='kayak'||!hulls().includes(k)?'skiff':k};
 const hasMate=k=>!!(BOATS[k].crew||BOATS[k].mate);
 const BDEF={hull:0,eng:0,cool:0,radar:0,tower:0,top:1,deck:0,vin:1,gyro:0,name:''},BDEFK={cabin:{hull:1},express:{hull:0,deck:1,vin:0},sport:{hull:2,vin:0},yacht:{hull:0,deck:1,vin:0}};
 const boatSet=(k=G?.on&&own(G.boat)?G.boat:myHull())=>({...BDEF,...BDEFK[k],...(k==='skiff'?S.bt:S.bts?.[k]),kind:k});
@@ -27,6 +27,6 @@ const engOf=(k=G?.on&&own(G.boat)?G.boat:myHull())=>{const r=engRow(k);return r?
 const sellOf=(k=G.boat)=>own(k)&&G.P?.sea?FLEET[k].sell||1:1;
 const coolCap=(k=G?.on&&own(G.boat)?G.boat:myHull())=>k==='skiff'?COOL[boatSet(k).cool]||150:FLEET[k].box;
 const softOf=(k,b=boatSet(k))=>FLEET[k].soft*(b.gyro?.68:1);
-const wearOfBoat=(k=myHull())=>k==='skiff'?S.wear||0:S.bts?.[k]?.wear||0,setWear=(k,v)=>{if(k==='skiff')S.wear=v;else S.bts={...S.bts,[k]:{...S.bts?.[k],wear:v}}};
+const wearOfBoat=(k=myHull())=>k==='kayak'?0:k==='skiff'?S.wear||0:S.bts?.[k]?.wear||0,setWear=(k,v)=>{if(k==='skiff')S.wear=v;else S.bts={...S.bts,[k]:{...S.bts?.[k],wear:v}}};
 // models for the bigger boats load the first time one is needed
 const FLOAD={};function hullLoad(k,then){if(k==='skiff'||POV.d[k])return then?.();(FLOAD[k]||(FLOAD[k]=packGet(`pov/${k}.json`).then(d=>{POV.d[k]=d}).catch(e=>{delete FLOAD[k];console.warn('boat did not load',e);throw e}))).then(()=>then?.(),()=>{/* a bad signal must not leave you standing on the wrong boat: ask again */if(then)setTimeout(()=>{if(W3.bk===k)hullLoad(k,then)},4000)})}

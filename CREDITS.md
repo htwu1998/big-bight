@@ -13,6 +13,7 @@ One line for everything in the game that was not made for it from scratch. "Made
 | Font | Ma Shan Zheng | Ma ShanZheng | https://fonts.google.com/specimen/Ma+Shan+Zheng | OFL 1.1 | December 2026 |
 | Coastline | Natural Earth and U.S. Census outlines | Natural Earth, U.S. Census Bureau | https://www.naturalearthdata.com and https://www.census.gov | Public domain | December 2026 |
 | Fish, boats, rods, reels, lures, harbor, land, water and sky | Made for this game | | `src/` | | December 2026 |
+| Yacht music | Made for this game, synthesized in the browser | | `src/game/79r-lounge.js` | | December 2026 |
 | Sound effects | Made for this game, synthesized in the browser | | `src/game/51-sound.js` | | December 2026 |
 
 ## Facts
