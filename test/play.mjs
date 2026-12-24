@@ -147,7 +147,7 @@ if (want('captains') || want('spots')) {
     const k = await ev(() => dayCaps()[0]); await tap(`[data-cap="${k}"]`); await tap('#pgo'); await until(() => G.on && S.trip?.cap, 'the captain to take the boat out');
     check(await ev(k => S.trip.cap.k === k && G.P.sp.i === S.trip.cap.st[0].i, k), 'wrong captain, or not at the first stop'); await until(() => !$('capb').hidden && $('capb').innerText.length > 20, 'the captain to say the plan'); check(await ev(() => S.spot.clemente === 2), 'the captain changed the spot you had picked for your own boat');
     await ev(() => capHush()); await tap('#bspot'); check(await ev(() => !!$('mini') && document.querySelectorAll('[data-rq]').length > 4), 'the route page'); const from = await ev(() => { CPS[S.trip.cap.k].yes = 9; return G.P.sp.i; });
-    await tap('[data-rq="move"]'); await until(i => G.P.sp.i !== i && !G.moving, 'the boat to move when asked', 60000, from); check(await ev(() => S.trip.cap.n === 1 && S.trip.cap.ask === 'y'), 'the request was not counted'); await drawn('at the second stop');
+    await ev(() => { window.dice = Math.random; Math.random = () => .01; }); await tap('[data-rq="move"]'); await ev(() => { Math.random = window.dice; }); await until(i => G.P.sp.i !== i && !G.moving, 'the boat to move when asked', 60000, from); check(await ev(() => S.trip.cap.n === 1 && S.trip.cap.ask === 'y'), 'the request was not counted'); await drawn('at the second stop');
     await ev(() => { G.out = S.trip.len + .1; }); await until(() => !G.on && open === 'review', 'the captain to head home', 60000); check(await ev(() => /route with/.test($('pbody').textContent)), 'the route is missing from the review'); await money(); await ev(() => closePanel(1));
   });
 }

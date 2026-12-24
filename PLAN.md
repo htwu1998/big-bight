@@ -103,6 +103,7 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Home harbor is Marina del Rey:** the ride out opens from the air over the marina, with the hotel on the mole, both basins and the two towers (`79l-film`, `mdrTown`)
 - [x] **Hands that work:** the barman lifts bottle and glass and pours, dealers draw, throw and turn the cards, guests push their own chips (`79x2-hands`). Glasses and the bottle stay on the bar (`79y3-drinks`)
 - [x] **Row at the bottom of the yacht:** only names what you have walked up to (`79x3-near`)
+- [x] **Santa Monica Pier:** a place to walk and watch other people fish (`79z4-pier`, under More trips): forearms on the rail, spinning rods, cast, bite, fight, fish in the bucket. Rails, benches, lamps, buckets and people are solid
 - [x] **Dolphins:** a new model (`54b-events`), and pods by your boat, along the yacht and beside the jet ski in daylight (`79z2-dolphins`)
 - [x] **Back to fishing:** the top left button says so when you came from a trip, and the bathing platform has a button too
 - [x] **View and stick:** look speed, slide direction, stick size and side, under Settings and on the yacht (`80c-view`)
