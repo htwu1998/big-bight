@@ -2,13 +2,14 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
 
 const PORT = 8791, AT = `localhost:${PORT}`, SITE = 'https://htwu1998.github.io', wait = ms => new Promise(r => setTimeout(r, ms));
 let srv, n = 0;
 const codeOf = () => { let c = '', x = Date.now() % 1e6 * 100 + n++; for (let i = 0; i < 5; i++) { c += 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]; x = Math.floor(x / 31); } return c; };
 before(async () => {
-  srv = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', '0', '--persist-to', `/tmp/boat-test-${process.pid}`], { stdio: 'ignore', detached: true });
+  srv = spawn('npx', ['wrangler', 'dev', '--cwd', '..', '--port', PORT, '--inspector-port', '0', '--persist-to', `/tmp/boat-test-${process.pid}`], { cwd: fileURLToPath(new URL('..', import.meta.url)), stdio: 'ignore', detached: true });
   for (let i = 0; i < 80; i++) { try { if ((await fetch(`http://${AT}/`)).ok) return; } catch { } await wait(500); }
   throw Error('the server did not start');
 });
