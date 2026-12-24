@@ -25,7 +25,7 @@ function pyAtlas(){if(pyAT)return pyAT;const N=512,c=canv(N*4,N*2),x=c.getContex
 function pyMat(k){const D=THREE.DoubleSide,vc={vertexColors:true},p=(o,x)=>pm('py'+k,{...vc,...o},x);return{
  plast:()=>p({roughness:.46,envMapIntensity:.85,side:D}),mesh:()=>p({normalMap:povTex('cord_n.jpg',1),roughness:.9,envMapIntensity:.5}),
  gel:()=>POV.m.pygel||yrCut(p({roughness:.15,envMapIntensity:1.1,side:D})),teak:()=>p({map:povTex('pad.jpg'),normalMap:povTex('pad_n.jpg',1),roughness:.62,envMapIntensity:.7,side:D}),steel:()=>p({metalness:1,roughness:.13,envMapIntensity:1.45}),
- tint:()=>p({roughness:.05,metalness:.1,envMapIntensity:1.6,side:D}),vinyl:()=>p({roughness:.55,envMapIntensity:.8}),ceil:()=>p({roughness:.9,envMapIntensity:.5,emissive:'#85786a',emissiveIntensity:.62,side:D}),matte:()=>p({roughness:.8,envMapIntensity:.6}),gloss:()=>p({roughness:.14,envMapIntensity:1.15}),
+ tint:()=>p({roughness:.05,metalness:.1,envMapIntensity:1.6,side:D}),vinyl:()=>p({roughness:.55,envMapIntensity:.8}),ceil:()=>p({roughness:.9,envMapIntensity:.5,emissive:'#85786a',emissiveIntensity:.62,side:D}),matte:()=>p({roughness:.8,envMapIntensity:.6}),hullb:()=>p({roughness:.8,envMapIntensity:.6}),tintl:()=>p({roughness:.05,metalness:.1,envMapIntensity:1.6,side:D}),gloss:()=>p({roughness:.14,envMapIntensity:1.15}),
  walnut:()=>p(YRM.walnut(D)),ceilw:()=>p(YRM.ceilw(D)),stars:()=>ycStarM(),marble:()=>p(YRM.marble(D)),tilef:()=>p(YRM.tilef(D)),carpA:()=>p(YRM.carpA(D)),carpB:()=>p(YRM.carpB(D)),art:()=>p(YRM.art(D)),
  felt:()=>p({map:pyAtlas(),roughness:.92,envMapIntensity:.5}),scr:()=>p({map:pyAtlas(),emissive:'#fff',emissiveMap:pyAtlas(),emissiveIntensity:.85,roughness:.2}),
  glow:()=>POV.m.pyglow||(POV.m.pyglow=Object.assign(new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:true}),{userData:{keep:1}})),
@@ -48,12 +48,12 @@ class PYKit{constructor(){this.p={}}
   const G2=new THREE.BufferGeometry();G2.setAttribute('position',new THREE.BufferAttribute(P,3));G2.setAttribute('normal',new THREE.BufferAttribute(N,3));G2.setAttribute('color',new THREE.BufferAttribute(C,3));G2.setAttribute('uv',new THREE.BufferAttribute(U,2));G2.setAttribute('sh',new THREE.BufferAttribute(H,1));const m=add(g,G2,pyMat(k));m.userData.keep=1;m.userData.kit=1;if(k==='glass')m.renderOrder=6;else if(k!=='glow'){m.castShadow=true;m.receiveShadow=k!=='ceil'&&k!=='ceilw'}out[k]=m}return out}}
 const PYC={gel:'#f3f2ec',navy:'#12405a',orange:'#ff6a1c',teak:'#c9a274',dark:'#12181d',seat:'#e9e4d8',seat2:'#1d3a52',wood:'#8a6a50',steel:'#dfe5e8',warm:'#ffd9a0',felt:'#0f5a44',stone:'#cfc9bc'};
 // ── hull and decks ──
-function pyHull(K){const C=PYC,{d1,d2,d3,top}=PYD;
+function pyHull(K,far){const C=PYC,{d1,d2,d3,top}=PYD;
  for(const s of [-1,1]){const band=(k,c,y0,y1,nv)=>K.grid(k,72,nv,(u,v)=>{const q=1-Math.pow(1-u,1.15);let z=0,y=0;const f=typeof y1==='function';y=f?lerp(y0,4,v):lerp(y0,y1,v);for(let i=0;i<5;i++){z=lerp(PYD.stern,pyBow(y),q);if(f)y=lerp(y0,y1(z),v)}return[s*pyHalf(z,y),y,z]},c);
-  band('matte','#1d2a33',-1.4,.12,6);band('gloss',C.navy,.12,.42,1);band('gloss',C.orange,.42,.5,1);band('gel',C.gel,.5,pySheer,12);
+  band('hullb','#1d2a33',-1.4,.12,6);band('gloss',C.navy,.12,.42,1);band('gloss',C.orange,.42,.5,1);band('gel',C.gel,.5,pySheer,12);
   // dark glass let into the topsides, following the curve
   const pane=(z0,z1,y0,y1,rake0=0,rake1=0,o=.02,k='tint')=>K.grid(k,20,3,(u,v)=>{const y=lerp(y0,y1,v),z=lerp(z0+rake0*v,z1+rake1*v,u);return[s*(pyHalf(z,y)+o),y,z]},'#0b1217');
-  pane(12.6,-9.5,1.35,1.95,-1.1,.9);pane(-6.4,-7.95,3.55,4.75,-1.3,0);pane(-7.95,-12.95,3.55,4.75,0,0,.02,'glass');pane(-12.95,-18.4,3.55,4.75,0,1.6);for(const z of [-12.5,-14.6,-16.7])K.cyl('tint',.17,.17,.03,s*(pyHalf(z,1.65)+.01),1.65,z,'#0b1217',18,0,Math.PI/2);
+  pane(12.6,-4.4,1.35,1.95,-1.1,0,.02,'tintl');pane(-4.4,-9.5,1.35,1.95,0,.9);pane(-6.4,-7.95,3.55,4.75,-1.3,0);pane(-7.95,-12.95,3.55,4.75,0,0,.02,'glass');pane(-12.95,-18.4,3.55,4.75,0,1.6);for(const z of [-12.5,-14.6,-16.7])K.cyl('tint',.17,.17,.03,s*(pyHalf(z,1.65)+.01),1.65,z,'#0b1217',18,0,Math.PI/2);
   K.grid('steel',60,1,(u,v)=>{const z=lerp(17.8,-22.6,u),y=2.36+v*.045;return[s*(pyHalf(z,y)+.03),y,z]},C.steel);
   // rail cap along the top edge
   K.grid('teak',80,1,(u,v)=>{const z=lerp(24.5,-24.6,u);return[s*Math.max(0,pyHalf(z,pySheer(z))+.05-v*.24),pySheer(z)+.035,z]},C.teak);K.grid('gel',80,1,(u,v)=>{const z=lerp(24.5,-24.6,u);return[s*Math.max(0,pyHalf(z,pySheer(z))+.05),pySheer(z)+.035-v*.07,z]},C.gel);
@@ -68,7 +68,7 @@ function pyHull(K){const C=PYC,{d1,d2,d3,top}=PYD;
  for(const s of [-1,1])for(let i=0;i<6;i++){K.box('gel',1.35,.27*(6-i),.34,s*3.35,1+.135*(6-i),17.75+i*.34,C.gel);K.box('teak',1.3,.03,.32,s*3.35,1+.27*(6-i)+.012,17.75+i*.34,C.teak);K.box('glow',1.1,.02,.012,s*3.35,1+.27*(6-i)-.05,17.925+i*.34,'#ffe2b0')}
  for(const x of [-2.6,-.9,.9,2.6])K.box('glow',.5,.05,.04,x,.25,24.63,'#6fd8ff');
  // decks: teak on top, a rounded white edge, lights underneath
- floor('teak',-20.5,17.5,z=>pyHalf(z,d1)-.05,d1,C.teak);floor('teak',-23.4,-4.6,z=>Math.max(0,pyHalf(z,d2)-.05),d2,C.teak);
+ if(far)floor('teak',-20.5,17.5,z=>pyHalf(z,d1)-.05,d1,C.teak);else{const [a,b,c,d]=YL.s1,w=z=>pyHalf(z,d1)-.05;floor('teak',-20.5,c,w,d1,C.teak,36);floor('teak',d,17.5,w,d1,C.teak,3);for(const [p,q] of [[z=>-w(z),()=>a],[()=>b,w]])K.grid('teak',6,1,(u,v)=>{const z=lerp(d,c,u);return[lerp(p(z),q(z),v),d1,z]},C.teak)}floor('teak',-23.4,-4.6,z=>Math.max(0,pyHalf(z,d2)-.05),d2,C.teak);
  const slab=(z0,z1,w,y,t,k='gel',c=C.gel,tk=1)=>{if(tk)floor('teak',z0,z1,z=>w(z)-.12,y,C.teak);const E=[],n=56;for(let i=0;i<=n;i++){const z=lerp(z0,z1,1-Math.pow(1-i/n,1.7));E.push([w(z),z])}for(const s of [-1,1])K.grid(k,n,4,(u,v)=>{const [h,z]=E[Math.round(u*n)],q=[[-.16,.02],[.03,.02],[.06,-t*.35],[-.02,-t],[-.3,-t]][Math.round(v*4)];return[s*(h+q[0]),y+q[1],z]},c);const he=w(z1),hs=w(z0);for(const [z,h,d] of [[z1,he,1],[z0,hs,-1]])K.grid(k,14,4,(u,v)=>{const q=[[-.16,.02],[.03,.02],[.06,-t*.35],[-.02,-t],[-.3,-t]][Math.round(v*4)];return[lerp(-h,h,u)*(1+q[0]/h),y+q[1],z+d*q[0]]},c);K.grid('ceil',30,1,(u,v)=>{const z=lerp(z0,z1,u),h=w(z)-.1;return[lerp(-h,h,v),y-t+.01,z]},'#e6e3da')};
  slab(-5.2,15.4,pyW2,d2,.36);slab(-9.8,10.7,pyW3,d3,.32);slab(-6.9,3.7,pyWT,top,.2,'tint',C.dark,0);
  for(const s of [-1,1]){K.box('glow',.05,.02,18,s*3.95,d2-.365,5.6,'#ffe2b0');K.box('glow',.05,.02,13.5,s*3.45,d3-.325,2.5,'#ffe2b0');K.box('glow',.04,.02,8,s*2.2,top-.205,-1.6,'#ffe2b0')}
@@ -151,7 +151,7 @@ function pyRooms(K,far){const C=PYC,{d1,d2,d3}=PYD;
  // slots along the starboard glass
  for(let i=0;i<4;i++){const x=3.12,z=.95-i*.82;K.cush('gloss',.62,.78,.7,x,d1+.39,z,'#1b1416');K.cush('gloss',.5,1.0,.7,x+.06,d1+1.28,z,'#2a1218');K.pic('scr',4,.62,.62,x-.2,d1+1.2,z,Math.PI/2*-1,1.35);K.box('gloss',.34,.06,.66,x-.26,d1+.82,z,'#23181b',0,0,-.18);for(let b=0;b<4;b++)K.cyl('glow',.022,.022,.02,x-.32,d1+.852,z-.2+b*.13,['#ff3d3d','#ffd23d','#3dff8a','#ffffff'][b],12);K.box('glow',.05,.2,.6,x-.2,d1+1.66,z,['#ff5a3c','#ffb020','#35d0c0','#ff3d7f'][i]);pyStool(K,x-.95,d1,z,.6,'#5a1a22')}
  pyDine(K);
- if(!far){pyGalley(K);pyDecor(K);pyCeilings(K)}
+ if(!far){pyGalley(K);pyDecor(K);pyCeilings(K);pyHatch(K);pyLowerCabins(K);pyLowerSea(K)}
  // ── card room, upper deck ──
  const tbl=(x,z,w,l,c)=>{K.cyl('gloss',.09,.3,.68,x,d2+.34,z,C.wood,20);K.cush('gloss',w,.08,l,x,d2+.71,z,C.wood,0,0,.035);K.box('matte',w-.14,.012,l-.14,x,d2+.752,z,c)};
  // Sichuan mahjong: 108 tiles, four walls and four hands

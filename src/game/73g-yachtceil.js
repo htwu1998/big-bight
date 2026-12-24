@@ -9,7 +9,10 @@ void main(){vec2 p=vP;float u=dot(p,normalize(vec2(.55,1.)))-.0,v=dot(p,normaliz
 vec3 c=mix(vec3(.003,.007,.022),vec3(.008,.017,.050),ns(p*.6))+band*n*n*vec3(.085,.080,.150)+band*pow(n,4.)*vec3(.22,.13,.10);
 c+=star(p,9.,.0034,.75,0.)*.9+star(p+3.1,19.,.0018,.35+.45*band,20.)*.7+star(p+9.7,2.6,.0068,.5,50.)*1.6;
 float T=uT/7.,g=floor(T),f=fract(T)*9.;if(f<1.){vec2 a=vec2(h1(vec2(g,1.))*4.-2.,h1(vec2(g,2.))*15.-1.),d=normalize(vec2(h1(vec2(g,3.))-.5,.6)),q=p-a-d*f*1.9;float l=-dot(q,d),e=abs(dot(q,vec2(-d.y,d.x)));c+=vec3(.9,.95,1.)*step(0.,l)*smoothstep(.7,0.,l)*smoothstep(.006,.0,e)*sin(f*3.14);}
-gl_FragColor=vec4(c,1.);}`}),{userData:{keep:1}}));
+gl_FragColor=vec4(c,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`}),{userData:{keep:1}}));
 const ycStars=(K,x,y,z,w,l)=>K.put('stars',new THREE.PlaneGeometry(w,l).rotateX(Math.PI/2),'#ffffff',at4(x,y,z));
 // a field of boards running fore and aft, cut to the shape w(z) and left out inside the holes [x0,x1,z0,z1]
 function ycBoards(K,y,z0,z1,w,o={}){const p=o.p||.142,g=.014,X=Math.max(w(z0),w(z1),w((z0+z1)/2)),n=Math.floor(X/p),N=60,H=o.holes||[],T=['#ffffff','#f1e2d2','#fff4e6','#e6d3c0','#f8ead9'];

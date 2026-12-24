@@ -69,7 +69,7 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Yacht model:** drawn in code (`73c-partyyacht`), after a reference the user chose, in the style of our other boats
 - [x] **Clothes:** staff wear a red hooded holiday uniform (`75f-santa`); guests wear swimsuits with a wrap, sundresses, or trunks and an island shirt (`75g-yachtwear`), on the game's own anglers. A Renderpeople scan was offered and left out: its terms forbid files the public can download Two cooks wear whites, an apron and a tall hat; five guests outside wear the holiday outfit
 - [x] **Music:** slow midnight jazz written for the yacht and played by the browser (`79r-lounge`), only while on board. The user pointed at a YouTube mix for the mood; none of its audio is used
-- [x] **Look around:** 25 places on the yacht you can jump between (`79p-yacht`). 
+- [x] **Look around:** 30 places on the yacht you can jump between (`79p-yacht`). 
 - [x] **Off Catalina:** the yacht lies at anchor off to one side while you fish there. You can turn right round on your boat, and Nick only speaks once you have turned and the yacht is in view; there is no button. `79t-invite`. Boarding costs $500 each time (`PYFEE`)
 - [x] **Guard:** checks you at the stern and tells you no audio or video recording on board (`79u-walk`)
 - [x] **Walk around:** stick, drag, or W A S D, all decks and stairs. Walls come from the model itself, so a new table or wall needs no extra work (`79u-walk`)
@@ -90,6 +90,8 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Bar bottles:** Moutai and Grey Goose, drawn in code (`79y3-drinks`)
 - [x] **Ceilings:** boarded walnut with recessed lamps, speakers and lit trays on every deck, and a star ceiling over the dance floor and the casino tables, with a Milky Way and shooting stars (`73g-yachtceil`)
 - [x] **Night aboard:** the light button goes round day, sunset and night (`79u-walk`). Fishing trips already run through day and night by themselves
+- [x] **Below deck:** stairs down to a hall, two guest cabins and the owner's suite, and under the waterline a lounge with glass sides, fish, kelp and night lamps (`73h-yachtlower`, `79z-below`). Beds bring strength back to 100 and move the clock to 7:30 or 21:30 without using up the trip. The mirror in the suite shows your own angler
+- [x] **Back to fishing:** the top left button says so when you came from a trip, and the bathing platform has a button too
 - [x] **View and stick:** look speed, slide direction, stick size and side, under Settings and on the yacht (`80c-view`)
 - [x] **Cash and bait:** choose how much cash to take on a trip; the rest is in `S.bank` until you are back. Bait has a limit per trip and can not be bought at sea, except on the yacht (`81b-purse`)
 - [ ] **Voices:** guard and one guest recorded in Chinese (`79w-yachtvoice`, `voice/yacht-zh.json`). The rest are being made; lines are in `游艇台词.html`
