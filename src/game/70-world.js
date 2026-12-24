@@ -22,6 +22,8 @@ function initWorld(cv){try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:true,
  U.tN.value=noiseT=makeNoise();U.tW.value=rippleT=makeRipple();landT=new THREE.DataTexture(new Uint8Array(512*4),512,1);landT.magFilter=landT.minFilter=THREE.LinearFilter;landT.wrapS=THREE.RepeatWrapping;U.tLand.value=landT;
  scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0xcfe0e4,.0004);cam=new THREE.PerspectiveCamera(60,1,.05,9000);rig=new THREE.Group();rig.add(cam);scene.add(rig);cam.rotation.order='YXZ';
  sunL=new THREE.DirectionalLight(0xffffff,3);hemi=new THREE.HemisphereLight(0xbfd9e8,0x3a5a60,1);scene.add(sunL,sunL.target,hemi);const dl=W3.deckL=new THREE.PointLight(0xffe2b8,0,9,1.6);dl.position.set(.5,3.5,1.1);rig.add(dl);shadowsOn();
+ // the light for the final pose stays in the scene, dark until it is needed: every shader is built for a number of lights, so adding one later rebuilds them all in one frame
+ W3.poseL=new THREE.DirectionalLight(0xfff3e0,0);scene.add(W3.poseL,W3.poseL.target);
  skyM=new THREE.ShaderMaterial({uniforms:U,side:THREE.BackSide,depthWrite:false,vertexShader:`varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix*modelMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,
   fragmentShader:SKYF+`varying vec3 vD;float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}void main(){vec3 d=normalize(vD);vec3 c=sky(d);float s=dot(d,uSun);c+=uSunC*(smoothstep(.99985,.99995,s)*18.+pow(max(s,0.),900.)*1.6)*(1.-uGrey);
   if(uNight>.02&&d.y>0.){vec2 g=vec2(atan(d.x,d.z)*70.,d.y*110.);vec2 i=floor(g);float r=hs(i);vec2 q=fract(g)-.5-.35*(vec2(hs(i+3.),hs(i+7.))-.5);c+=vec3(.9,.95,1.)*step(.965,r)*smoothstep(.11,.0,length(q))*uNight*(.5+.5*sin(uT*2.+r*90.))*(1.-uGrey);
@@ -31,7 +33,9 @@ function initWorld(cv){try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:true,
   #include <colorspace_fragment>
   }`});
  const dome=new THREE.Mesh(new THREE.SphereGeometry(5000,32,20),skyM);dome.frustumCulled=false;dome.renderOrder=-10;scene.add(dome);
- skyScene=new THREE.Scene();const d2=new THREE.Mesh(new THREE.SphereGeometry(50,24,16),skyM);d2.frustumCulled=false;skyScene.add(d2);const fl=new THREE.Mesh(new THREE.CircleGeometry(50,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x17404c,toneMapped:false}));fl.position.y=-.4;skyScene.add(fl);skyScene.userData.fl=fl;pmrem=new THREE.PMREMGenerator(R3);
+ skyScene=new THREE.Scene();const d2=new THREE.Mesh(new THREE.SphereGeometry(50,24,16),skyM);d2.frustumCulled=false;skyScene.add(d2);const fl=new THREE.Mesh(new THREE.CircleGeometry(50,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x17404c,toneMapped:false}));fl.position.y=-.4;skyScene.add(fl);skyScene.userData.fl=fl;
+ // three.js makes and drops this material on every sky update. One that stays alive keeps its shader, so the clock no longer costs a hitch every few seconds
+ {const k=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial({name:'PMREM.Background',side:THREE.BackSide,depthWrite:false,depthTest:false}));k.scale.setScalar(1e-6);k.frustumCulled=false;k.renderOrder=-99;skyScene.add(k)}pmrem=new THREE.PMREMGenerator(R3);
  // the sea: rings that get wider with distance
  const rings=110,seg=128,pos=[],ix=[];for(let r=0;r<=rings;r++){const d=r?0.7*Math.pow(1.086,r)-0.2+r*.12:0;for(let s=0;s<=seg;s++){const a=s/seg*Math.PI*2;pos.push(Math.cos(a)*d,0,Math.sin(a)*d)}}for(let r=0;r<rings;r++)for(let s=0;s<seg;s++){const a=r*(seg+1)+s,b=a+seg+1;ix.push(a,a+1,b,b,a+1,b+1)}
  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));sg.setIndex(ix);

@@ -48,12 +48,20 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 - [x] Automatic checks on every push: build, fight rules, a normal trip, the reel button, the view from every spot on every boat, and all nine mini games, in Chrome and in Safari's engine. About 7 minutes. Results are under Actions on GitHub
 - [x] Money and pacing: cheaper boats, bigger boats sell fish for more, tuna over 80 lb need the cabin boat or bigger. Simulated: cabin boat in about 2 to 3.5 hours of play, yacht about 11 more
 
+- [x] Party boat captains and spots with character, on `main` since Dec 24. `54c-luck.js`: what a spot is known for (`FAME` in `26-spots.js`), its luck for the day, schools that thin out, and the chart that fills in. `79p-captain.js`: five captains, their routes, changes of plan and the one request. Their voices are `voice/en-cap.json` and `voice/zh-cap.json`
+- [x] Reel sound (`51d-reel.js`), on `main` since Dec 24: winding, drag, free spool and motor, built from measurements of three real reel recordings on Freesound (118973 and 347840, CC0; 328060 by GuntherDorksen, CC BY 3.0). None of their audio is in the game. `reelNow()` says what the reel is doing; the old ticks in `51-sound.js` and `78-play.js` are gone
+- [ ] Next for captains: overnight trips that visit two islands, and the same route for friends on one boat
+
 **Friends session**
 
 - [x] Pull `main` first: the reel button, boat spots and views changed late on Dec 23
 - [x] The boat server (`server/`) and joining by code (`src/game/76a-net.js`), reviewed by the cloud session, tested with three copies of the game on one boat, and on `main`. It stays hidden in the public game until `LIVE=1` in `76a-net.js`
 - [x] bigbight.app: the game and the boat server from one Cloudflare project, and moving saves with photos from the GitHub address (`82b-move.js`). Off until `LIVE=1` in `76a-net.js`. Do not set a custom domain in GitHub Pages: old saves could then never be reached
-- [ ] Connect the project in Cloudflare, check bigbight.app, set `LIVE=1`, and try it on real phones
+- [x] bigbight.app is live from Cloudflare, with the game and the boat server. Every push to `main` updates it
+- [x] The boat code shows as soon as you pick "Friends can join" (`netWant` in `76a-net.js`), and every way of leaving the dock opens the boat (`netCast`, called from `openFish`)
+- [x] Accounts: a username and a UID, no email (`82c-account.js`, `server/src/players.js`). They hook in through `cloud` in `50-state.js`. Only on bigbight.app
+- [x] Jet ski, at Nick's request in the Mac session's files (`79s-jetski`, `79u-walk`): it rides with the same stick you walk with, and the buttons along the top sit above the walking layer, which used to cover "Leave the yacht". `node test/play.mjs chromium jetski` checks both
+- [ ] Try friends mode and accounts on real phones, then set `LIVE=1` in `76a-net.js` so the GitHub address sends people to bigbight.app
 - [ ] Party boat for 15: a new deck layout, simpler models for people far away, and matching with strangers
 
 **Done when**
@@ -98,9 +106,9 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Hands that work:** the barman lifts bottle and glass and pours, dealers draw, throw and turn the cards, guests push their own chips (`79x2-hands`). Glasses and the bottle stay on the bar (`79y3-drinks`)
 - [x] **Row at the bottom of the yacht:** only names what you have walked up to (`79x3-near`)
 - [x] **Santa Monica Pier:** a place to walk and watch other people fish (`79z4-pier`, under More trips): forearms on the rail, spinning rods, cast, bite, fight, fish in the bucket. Rails, benches, lamps, buckets and people are solid
-- [x] **Jet ski controls:** throttle, brake and reverse, a steering pad, gear and speed on screen, a floating sign and big buttons at the stern (`79s-jetski`)
+- [x] **Jet ski controls:** the walking stick from the cloud session stays, and a throttle and a brake button join it on the other side (`79s-jetski`): the engine builds up and coasts, reverse is a gear, gear and speed on screen, a floating sign and big buttons at the stern, and you slide off a hull instead of sticking to it
 - [x] **The big outdoor store:** the chain shop is now a log hall with a gun wall, pellets by the tin and a fish tank (`81c-airgun`, hooks in `81-shops`)
-- [x] **Air guns:** five styles, three pellet sizes, aim and fire from the boat to send off seals and sea lions, alone or for a friend (`81c-airgun`). Shots travel in the shout field `sh` as numbers from 1e9 up, `md` 5 = a sea lion is on my fish, 6 = holding a gun, so the server did not change. A save code (version 12) keeps guns and pellets
+- [x] **Air guns:** five styles, three pellet sizes, aim and fire from the boat to send off seals and sea lions, alone or for a friend (`81c-airgun`). Shots travel in the shout field `sh` as numbers from 1e9 up, `md` 5 = a sea lion is on my fish, 6 = holding a gun, so the server did not change. A save code (version 13, after the spot notes of version 12) keeps guns and pellets
 - [x] **Dolphins:** a new model (`54b-events`), and pods by your boat, along the yacht and beside the jet ski in daylight (`79z2-dolphins`)
 - [x] **Back to fishing:** the top left button says so when you came from a trip, and the bathing platform has a button too
 - [x] **View and stick:** look speed, slide direction, stick size and side, under Settings and on the yacht (`80c-view`)

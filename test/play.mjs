@@ -48,10 +48,10 @@ const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', {type, touchPo
 const down = async (x, y) => { if (cdp) return touch('touchStart', [[x, y]]); await page.mouse.move(x, y); await page.mouse.down(); };
 const move = (x, y) => cdp ? touch('touchMove', [[x, y]]) : page.mouse.move(x, y);
 const up = () => cdp ? touch('touchEnd', []) : page.mouse.up();
-async function tap(q) {
+async function tap(q, hold = 60) {
   await until(q => { const e = document.querySelector(q); return e && e.getClientRects().length; }, q + ' to show', 30000, q);
   const [x, y, by] = await ev(q => { const e = document.querySelector(q); e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, h = document.elementFromPoint(x, y); return [x, y, e.contains(h) ? '' : h ? h.id || h.className || h.tagName : 'nothing']; }, q);
-  check(!by, `${q} is covered by ${by}`); await down(x, y); await sleep(60); await up(); await sleep(300);
+  check(!by, `${q} is covered by ${by}`); await down(x, y); await sleep(hold); await up(); await sleep(300);
 }
 const drag = async (n = 10) => { for (let i = 0; i < n; i++) { await move(W * (.5 + .2 * Math.sin(i / 2)), H * (.55 - .15 * Math.cos(i / 2))); await sleep(110); } };
 
@@ -117,6 +117,11 @@ if (['title', 'trip', 'reel', 'depths', 'boats'].some(want)) {
     await ev(() => { G.mode = 'idle'; G.lock = 0; G.bite = null; ui(); walkTo((G.st + 1) % BOATS[G.boat].st.length); G.walk.T = 1.5; }); await down(...await mid('#act')); await until(() => !G.walk && G.mode === 'wind', 'a press during a walk to count', 30000); await up(); await sleep(300); check(!await ev(() => G.hold), 'the cast is stuck on');
     const e = await ev(() => { window.requestAnimationFrame = () => 0; const o = [], go = s => { for (let i = 0; i < s * 30; i++) { G.bite = null; G.quiet = -99; G.L.d = Math.max(G.L.d, 60); step(1 / 30); } }, was = RIG().reel; RIG().reel = Object.keys(REELS).find(k => REELS[k].type === 'power'); G.q = rigStats(); G.lock = 0; G.mode = 'sink'; G.D = 120; G.L = {h: 30, d: 90, still: 0}; G.E = rigEnd(); G.hold = G.latch = false; press(); go(.1); release(); go(.4); o.push(G.hold); press(); go(1); o.push(G.hold); release(); go(.1); o.push(!G.hold); RIG().reel = was; G.q = rigStats(); return o; });
     check(e.every(Boolean), 'electric reel: tap runs, hold reels, lift stops: ' + e);
+    // the sound follows the reel: winding, a fish taking line, a free spool, and quiet when nothing turns
+    const n = await ev(() => { S.snd = 1; snd.on(); const o = [], run = snd.ctx?.state === 'running', see = (t, k) => { snd.frame(.03); if (!reelNow()[k]) o.push('no ' + t); if (run && !Object.keys(REEL).length) o.push(t + ' is silent'); }, quiet = t => { const r = reelNow(); snd.frame(.03); if (r.turn || r.out || r.free || r.motor || Object.keys(REEL).length) o.push('sound while ' + t); };
+      for (const k of Object.keys(REELS)) { RIG().reel = k; G.q = rigStats(); const w = REELS[k].type === 'power' ? 'motor' : 'turn'; Object.assign(G, {mode: 'sink', F: null, bite: null, stuck: null, free: false, hold: true, pause: false, bot: false}); see(k + ' winding in', w); G.hold = false; quiet(k + ' is still'); G.free = true; G.fallV = 6; see(k + ' dropping', 'free'); G.free = false;
+        G.mode = 'fight'; G.F = newFight('yellowtail', 18, G.q, 60, 60, 150, 0); G.F.v = 9; see(k + ' drag', 'out'); G.F.v = -2; G.hold = true; see(k + ' winding on a fish', w); G.pause = true; quiet('paused'); G.pause = false; G.F = null; G.mode = 'idle'; G.hold = false; quiet('done'); } return o; });
+    check(!n.length, 'reel sound: ' + n.slice(0, 4).join(', '));
   });
   await part('depths', async () => {
     const bad = await ev(() => { window.requestAnimationFrame = () => 0; const o = []; for (const P of Object.keys(PLACES)) { enter(P); for (const z of [0, 1, 2, 3]) for (let i = 0; i < 6; i++) { G.zone = z; G.here = presence(); G.D = zoneFt() * (.75 + .35 * i * .137); G.mode = 'sink'; G.L = {h: 20, d: i * 7.77, still: 0}; G.E = rigEnd(); DP.k = ''; depthUi(); chips(); const s = $('dep').textContent + $('hud').textContent; if (/\d\.\d{2}|\d\.\d* ft/.test(s)) o.push(P + ': ' + s.match(/\S*\d\.\d+/)[0]); } } return o; });
@@ -133,12 +138,31 @@ if (['title', 'trip', 'reel', 'depths', 'boats'].some(want)) {
   });
 }
 
+// ───────── the party boat: a captain with a plan, and spots that differ ─────────
+if (want('captains') || want('spots')) {
+  await open({boat: 'party', len: 1, rides: 2, place: 'clemente', cash: 5000, spot: {clemente: 2}}); await ready();
+  await part('spots', async () => {
+    const bad = await ev(() => {
+      const o = [], over = []; for (const id in SPOTS) { const L = SPOTS[id].map((s, i) => { const P = placeAt(id, i), m = {}; let t = 0; for (const z of [0, 1, 2]) for (const k in P.fish) if (!SP[k].protect) { const v = P.fish[k] * reach(k, s, P); m[k] = Math.max(m[k] || 0, v); } for (const k in m) t += m[k]; for (const k in m) m[k] /= t; if (!t) o.push(`${id} ${s.k} is empty`); if (s.kind !== 'deep' && s.fam.length === 1 && m[s.fam[0]] < .33) o.push(`${id} ${s.k} is not full of ${s.fam[0]}: ${m[s.fam[0]]}`); return s.kind === 'deep' ? 0 : m; }).filter(Boolean); for (let a = 0; a < L.length; a++) for (let b = 0; b < a; b++) { let x = 0; for (const k in L[a]) x += Math.min(L[a][k], L[b][k] || 0); over.push(x); } for (let n = 0; n < 40; n++) { const l = luckPlan(id, n * 977); if (!l.includes(2)) o.push(id + ' has no good spot today'); } }
+      const av = over.reduce((a, b) => a + b, 0) / over.length; if (av > .72) o.push('spots are too alike: ' + av.toFixed(2)); return o; });
+    check(!bad.length, bad.slice(0, 4).join(', '));
+  });
+  await part('captains', async () => {
+    await ev(() => { titleOut(1); panel('trip'); }); await sleep(700); check(await ev(() => document.querySelectorAll('[data-cface]').length === 3), 'three captains should be at the dock');
+    const k = await ev(() => dayCaps()[0]); await tap(`[data-cap="${k}"]`); await tap('#pgo'); await until(() => G.on && S.trip?.cap, 'the captain to take the boat out');
+    check(await ev(k => S.trip.cap.k === k && G.P.sp.i === S.trip.cap.st[0].i, k), 'wrong captain, or not at the first stop'); await until(() => !$('capb').hidden && $('capb').innerText.length > 20, 'the captain to say the plan'); check(await ev(() => S.spot.clemente === 2), 'the captain changed the spot you had picked for your own boat');
+    await ev(() => capHush()); await tap('#bspot'); check(await ev(() => !!$('mini') && document.querySelectorAll('[data-rq]').length > 4), 'the route page'); const from = await ev(() => { CPS[S.trip.cap.k].yes = 9; return G.P.sp.i; });
+    await ev(() => { window.dice = Math.random; Math.random = () => .01; }); await tap('[data-rq="move"]'); await ev(() => { Math.random = window.dice; }); await until(i => G.P.sp.i !== i && !G.moving, 'the boat to move when asked', 60000, from); check(await ev(() => S.trip.cap.n === 1 && S.trip.cap.ask === 'y'), 'the request was not counted'); await drawn('at the second stop');
+    await ev(() => { G.out = S.trip.len + .1; }); await until(() => !G.on && open === 'review', 'the captain to head home', 60000); check(await ev(() => /route with/.test($('pbody').textContent)), 'the route is missing from the review'); await money(); await ev(() => closePanel(1));
+  });
+}
+
 // ───────── all nine mini games, one after another without reloading, so leftovers show ─────────
 const QUICK = {
   num: () => { MG.hp = 0; }, net: () => { MG.left = 0; miniEnd(); }, pool: () => { MG.T = MG.t + .1; }, squid: () => { MG.T = MG.t + .1; }, scoop: () => { MG.T = MG.t + .1; },
   run: () => PLAY.run.done.call(PLAY.run, MG.fin = MG.fin || {got: 0}),
 };
-const games = [...Object.keys(QUICK), 'lobster', 'traps', 'tuna'];
+const games = [...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna'];
 if (games.some(want)) {
   await open({gfx: 2, lang: 'zh'}); await ready();
   const parts = () => ev(() => [...$('miniv').querySelectorAll('[id]')].filter(e => !e.closest('#mres') && (!e.closest('[hidden]') || e.closest('[hidden]') === $('miniv'))).map(e => e.id)), clean = await parts();
@@ -172,6 +196,16 @@ if (games.some(want)) {
     // a slow machine can miss the buoy, so the hook itself may be given
     if (!await ev(() => !!LB.got)) await ev(() => { LB.bz = LB.zz; PLAY.traps.down?.(MG.px, MG.py); }); await until(() => LB.got || LB.st !== 'cruise', 'the hook to catch the buoy', 20000);
     await sort(); await ev(() => { LB.T = .1; }); await until(() => !$('mres').hidden, 'the score card'); await tap('#mdn'); await sleep(500); await left();
+  });
+  // aboard the yacht, out on a jet ski with the walking stick, back, and off the yacht again, all by touch
+  await part('jetski', async () => {
+    await ev(() => { S.cash = 5000; if (MG.on) miniOut(); if (open) closePanel(1); if (!TT.on) titleIn(); miniIn('partyyacht'); }); await until(() => PY.on && PY.g && PPL.ok, 'the yacht');
+    // the guard is not what this is about
+    await ev(() => { PY.gate = 0; PY.scan = null; PYV.q?.remove(); PYV.q = null; $('pytalk')?.remove(); const g = PY.cr.find(c => c.d[7].nm === 'guard'); if (g) { g.d[1] = 99; if (g.g) g.g.position.x = 99; } pyGo(PYSTOPS.findIndex(s => s.k === 'ski'), 1); });
+    const at = () => ev(() => { const r = $('wk').querySelector('i').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); let [x, y] = await at();
+    await down(x, y); await move(x, y - 50); await until(() => !!$('jsb'), 'the jet skis to be in reach'); await up(); await tap('#jsb button'); await until(() => JS.on && JS.me, 'the jet ski'); await drawn('on the jet ski');
+    [x, y] = await at(); await down(x, y); await move(x, y - 50); await until(() => JS.me.v > 4, 'the jet ski to speed up'); const h = await ev(() => JS.me.h); await move(x + 45, y - 30); await until(h => Math.abs(nrm(JS.me.h - h)) > .5, 'the jet ski to turn', 60000, h);
+    await move(x, y + 55); await until(() => JS.me.v < .5, 'the jet ski to brake'); await up(); await tap('#mq', 450); await until(() => !JS.on && PY.ws, 'to be back on the yacht'); await sleep(500); await tap('#mq'); await until(() => !PY.on && !MG.on, 'to be off the yacht');
   });
   await part('tuna', async () => {
     await enter('tuna'); await down(W * .5, H * .55); await drag(8); await drawn('chasing tuna'); await up();
