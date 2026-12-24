@@ -19,7 +19,7 @@ function skiRide(k){if(JS.on||!PY.on)return;const [x,z,h]=jsPark[k],n=1-k,[nx,nz
 const skiNick=()=>PYL(1,{top:3,bot:0,boot:1,print:5,shirt:3,pants:4});
 function skiUi(){$('ms').textContent=Math.round(JS.me.v*2.237)+' mph';$('mq').textContent=tr('Back to the yacht','回游艇')}
 function skiStop(){if(!JS.on)return;JS.on=0;snd.engine(0,0,0);for(const o of [JS.me,JS.nk]){if(o.p){o.p.removeFromParent();freeP(o.p)}o.g.removeFromParent();o.w.removeFromParent();o.w.geometry.dispose();o.w.material.dispose();o.f.geometry.dispose();o.f.material.dispose()}JSP.m.removeFromParent();JS.me=JS.nk=null;clearBits();U.uOff.value.set(0,0);if(landG)landG.position.set(0,0,0);if(PY.g)PY.g.position.set(0,0,0);$('mc').textContent=''}
-function skiEnd(){skiStop();setLight(PY.hr,{wind:1.5,wdir:.7,rain:0,cover:.4,fog:0,swell:.12},MG.P);$('pyb').style.display='';pyGo(JS.back,1)}
+function skiEnd(){skiStop();pyLight(PY.hr);$('pyb').style.display='';pyGo(JS.back,1)}
 // push off the yacht, the rocks and the shore
 function skiHit(o){let hit=0;if(o.z>-26&&o.z<26){const w=pyHalf(clamp(o.z,-24,24.5),.4)+.85;if(Math.abs(o.x)<w){const e=26-o.z;if(e<w-Math.abs(o.x))o.z=26;else o.x=(o.x<0?-1:1)*w;hit=1}}for(const [x,z,r] of JS.rk){const dx=o.x-x,dz=o.z-z,d=Math.hypot(dx,dz)||1;if(d<r+1.1){o.x=x+dx/d*(r+1.1);o.z=z+dz/d*(r+1.1);hit=1}}return hit}
 function skiMove(o,dt,th,st,t){const C=JSK[o.k],q0=o.v/C.v;o.v+=(th?C.g*(1-q0*q0)*(o.air?0:1):-(1.1+o.v*.42))*dt;o.v=Math.max(0,o.v);const q=o.v/C.v;o.st=lerp(o.st,st,1-Math.exp(-dt*6));if(!o.air)o.h=nrm(o.h+o.st*dt*(.35+1.35*Math.min(1,o.v/8))*(1-.35*q));o.v*=1-Math.abs(o.st)*.22*dt;o.x+=Math.sin(o.h)*o.v*dt;o.z-=Math.cos(o.h)*o.v*dt;
