@@ -3,7 +3,7 @@
   "name": "big-bight",
   "main": "server/src/boat.js",
   "compatibility_date": "2026-12-01",
-  "routes": [{ "pattern": "bigbight.app", "custom_domain": true }],
+  // bigbight.app is connected to this project in the Cloudflare dashboard, under Domains
   "workers_dev": true,
   // the game itself: site.sh copies it here before every deploy. Files are served without starting the server, so they are free
   "build": { "command": "sh server/site.sh" },

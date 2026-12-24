@@ -17,7 +17,7 @@ A saved game with its photos can wait on the server under an eight-letter code, 
 
 1. In the Cloudflare dashboard, open Workers & Pages, choose Create application, then GitHub, and pick this repository.
 2. Set the project name to `big-bight`. Leave the root directory and the build command empty, and the deploy command as `npx wrangler deploy`. The settings are in `wrangler.jsonc` in the top folder.
-3. Deploy. `site.sh` copies the built game into `public/`, and the domain in `wrangler.jsonc` is connected by itself. It has to be in the same Cloudflare account. Every push to `main` deploys again.
+3. Deploy. `site.sh` copies the built game into `public/`, and the domain is connected once in the dashboard, on the project's Domains page. Every push to `main` deploys again.
 4. Check that https://bigbight.app opens the game and https://bigbight.app/boats says the server is running. Then set `LIVE=1` in `src/game/76a-net.js`. The old GitHub address then shows friends mode and offers to move saves over.
 
 Keep the GitHub address running, without a custom domain in its Pages settings. Saves live in the browser under that address, and it is the only place they can be moved from.
