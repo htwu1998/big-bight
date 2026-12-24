@@ -1,0 +1,32 @@
+// ───────── Hands that do the work ───────── a dealer, the barman or a guest at the table takes hold of a thing and moves it. c is one of PY.cr, s is L or R, at gives the spot in the ship's own space every frame, null lets go
+// d = where the fingers point and n = where the palm faces, seen by the person: x is their right, −z is ahead. b and a = how far the wrist stays behind and off the thing
+const cwOf=(k,pose='deal',x)=>PY.cr?.find(c=>c.g?.userData.rig&&c.d[0]===k&&c.d[5]===pose&&(x===undefined||Math.abs(c.d[1]-x)<.2));
+function cwHand(c,s,at,o={}){if(!c)return;const W=c.cw||(c.cw={h:{},sh:V3(),sit:c.d[5]==='sit'});c.g.userData.rig.cw=c;c.hot=1.2;const h=W.h[s]||(W.h[s]={k:0});if(!at){h.at=null;h.idle=o.idle??h.idle;return}h.at=at;h.o=o}
+const cwFree=(c,s)=>{if(c?.cw)for(const q of s||'LR')if(c.cw.h[q])c.cw.h[q].at=null};
+// from the ship's space to the person's own
+const _cwM=new THREE.Matrix4(),cwIn=(c,p)=>{c.g.updateMatrix();return V3(...p).applyMatrix4(_cwM.copy(c.g.matrix).invert())};
+const CWD={c:.55,th:.35,v:16,a:.03,b:.095};
+function cwWant(c,s,h){const k=s==='L'?-1:1,o={...CWD,...h.o},d=V3(...(typeof o.d==='function'?o.d():o.d||[-k*.2,-.25,-1])).normalize(),n=V3(...(typeof o.n==='function'?o.n():o.n||[-k*.1,-1,-.15])).normalize();const at=cwIn(c,h.at()),S=V3(k*.17,c.cw.sit?1.02:1.38,-.08),f=at.sub(S);f.clampLength(0,.80);f.add(S);return{p:f.addScaledVector(d,-o.b).addScaledVector(n,-o.a),d,n,o}}
+function cwTick(dt){for(const c of PY.cr||[]){const W=c.cw;if(!W||!c.g)continue;const r=c.g.userData.rig,sh=V3();let on=0;for(const s of 'LR'){let h=W.h[s];if(!h)continue;const f=h.at||h.idle?.at;if(f){const q=cwWant(c,s,h.at?h:{at:f,o:h.idle});if(!h.p)h.p=r.p[r.i(s+' Hand')].clone();h.p.lerp(q.p,1-Math.exp(-dt*q.o.v));h.d=(h.d||q.d.clone()).lerp(q.d,1-Math.exp(-dt*14));h.n=(h.n||q.n.clone()).lerp(q.n,1-Math.exp(-dt*14));h.c=lerp(h.c??q.o.c,q.o.c,1-Math.exp(-dt*12));h.th=q.o.th;h.k=Math.min(1,h.k+dt*5);
+   // the shoulders go along when the arm alone is too short
+   const S=V3((s==='L'?-1:1)*.17,W.sit?1.02:1.40,-.05),v=h.p.clone().sub(S),m=v.length()-.50;if(m>0)sh.addScaledVector(v.normalize(),m);if(h.at)on=1}else{h.k=Math.max(0,h.k-dt*3.5);if(!h.k)h.p=null}}
+  W.sh.lerp(sh.clampLength(0,.20),1-Math.exp(-dt*8));if(on)c.hot=.8;if(c.hot>0){c.hot-=dt;if(c.g.visible)c.pose(r,c.t)}}}
+function cwOver(r){const c=r.cw,W=c.cw;let go=0;for(const s of 'LR'){const h=W.h[s];if(!h?.p||!h.k)continue;go=1;const k=s==='L'?-1:1,e=smooth3(0,1,h.k),T=r.p[r.i(s+' Hand')].clone().lerp(h.p,e),d=V3(-k*.25,-.12,-1).lerp(h.d,e),n=V3(-k*.1,-1,-.1).lerp(h.n,e);r.reach(s+' UpperArm',s+' Forearm',s+' Hand',T,V3(k*.9,-.7,.35));r.hand(s,d,n,lerp(.35,h.c,e),lerp(.25,h.th,e))}if(go)r.done()}
+for(const p in PYPOSE){const f=PYPOSE[p];PYPOSE[p]=(r,t)=>{f(r,t);if(r.cw)cwOver(r)}}
+// ── the dealers ── the card comes out of the shoe with the left hand, goes over to the right and is thrown from there. Upstairs the deck lies in the left hand
+const hdC=()=>HE.on==='t'?cwOf('texas'):HE.on==='c'?cwOf('holdem'):null,HDP={c:.28,th:.15,v:22,a:.022,b:.13},hdOn=g=>()=>[g.position.x,g.position.y,g.position.z];
+async function hdDeal(g,p,o={}){const c=hdC();if(!c||!c.g.visible)return heFly(g,p,o);cwHand(c,'L',hdOn(g),HDP);if(HE.mid){cwHand(c,'R',()=>HE.mid,HDP);await acWait(.12);snd.hiss(.05,3200,.08,.9);await acTw(g,{x:HE.mid[0],y:HE.mid[1],z:HE.mid[2]},.17);cwHand(c,'L',()=>HE.dk,HDP)}else{cwFree(c,'L');cwHand(c,'R',()=>HE.dk,HDP);await acWait(.15)}cwHand(c,'R',hdOn(g),HDP);await heFly(g,p,{d:.32,...o});const q=g.position.toArray();cwHand(c,'R',()=>q,HDP)}
+// a card on the table is turned over by hand
+async function hdTurn(g){const c=hdC();if(!c||!c.g.visible)return heTurn(g);cwHand(c,'R',hdOn(g),HDP);await acWait(.2);const t=heTurn(g);cwHand(c,'R',hdOn(g),{...HDP,a:.035,n:()=>{const u=clamp(1-Math.abs(g.rotation.z)/Math.PI,0,1);return[-.1-1.1*Math.sin(Math.PI*u),-1,-.15]}});await t}
+// chips and used cards are pushed with a flat hand
+async function hdPush(g,p,d,c=hdC(),s='R'){if(c?.g.visible){cwHand(c,s,hdOn(g),{...HDP,a:.045,b:.10});await acWait(.2)}await heMove(g,p,d)}
+const hdRest=()=>{const c=hdC();cwFree(c)};
+const hdGuest=i=>cwOf('texas','sit',i===1?.77:1.75);
+// upstairs the dealer always has the deck in the left hand, and squares it up while waiting
+const HDK=[2.36,PYD.d2+.796+.085,-1.67];
+function hdDeck(){const c=cwOf('texas');if(!c||c.deck)return;c.deck=1;const r=c.g.userData.rig,H=r.hL,D=H.d.clone().normalize(),N=H.n.clone().addScaledVector(D,-H.n.dot(D)).normalize(),T=V3().crossVectors(D,N),G=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(.085,.020,.119),new THREE.MeshStandardMaterial({color:'#f6f2e6',roughness:.6})),q=new THREE.PlaneGeometry(.085,.119).rotateX(-Math.PI/2),u=q.attributes.uv;for(let j=0;j<4;j++)u.setXY(j,(.012+u.getX(j)*.976)/13,1-(5-.01-u.getY(j)*.98)/5);const f=new THREE.Mesh(q,heMat());f.position.y=.0106;for(const m of [b,f]){m.castShadow=true;G.add(m)}G.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(T,N,V3().crossVectors(T,N)));G.position.copy(D).multiplyScalar(.095).addScaledVector(N,.034);r.b[r.i('L Hand')].add(G);
+ cwHand(c,'L',null,{idle:{at:()=>HDK,d:[.35,-.05,-1],n:[.12,1,.1],c:.5,th:.5,a:.034,b:.095,v:9}});cwHand(c,'R',null,{idle:{at:()=>{const t=c.t%7,w=t<2.6?Math.abs(Math.sin(t*4.2))*.03:0;return[HDK[0]-.01,HDK[1]+.012+w,HDK[2]-.015]},d:[-.55,-.1,-1],n:[-.35,-1,0],c:.5,th:.4,a:.030,b:.10,v:9}})}
+// the shoe on the casino table: black, a slope at the mouth, the cards lying in it
+const HSH=[-.10,-.38];
+{const r=pyRooms;pyRooms=(K,far)=>{r(K,far);if(far)return;const s=new THREE.Shape();s.moveTo(-.12,0);s.lineTo(.10,0);s.lineTo(.10,.018);s.lineTo(.02,.095);s.lineTo(-.12,.105);const M=at4(-2.45+HSH[0],PYD.d1+.858,-.5+HSH[1]);for(const x of [-.075,.067])K.put('gloss',new THREE.ExtrudeGeometry(s,{depth:.008,bevelEnabled:false}).rotateY(-Math.PI/2).translate(x+.008,0,0),'#15181b',M.clone());K.box('gloss',.15,.004,.22,-2.45+HSH[0],PYD.d1+.860,-.51+HSH[1],'#15181b');const e=new THREE.BoxGeometry(.134,.075,.13);K.put('matte',e,'#efe9d8',at4(-2.45+HSH[0],PYD.d1+.904,-.535+HSH[1]));K.put('gloss',new THREE.BoxGeometry(.150,.106,.006),'#15181b',at4(-2.45+HSH[0],PYD.d1+.911,-.62+HSH[1]));K.put('steel',new THREE.CylinderGeometry(.018,.018,.13,16).rotateZ(Math.PI/2),'#c9ced1',at4(-2.45+HSH[0],PYD.d1+.905,-.475+HSH[1]))}}
+{const P=PLAY.partyyacht,tk=P.tick;P.tick=function(dt){tk.call(this,dt);if(PY.on&&!JS.on){hdDeck();cwTick(Math.min(dt,.06))}}}

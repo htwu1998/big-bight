@@ -91,6 +91,13 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Ceilings:** boarded walnut with recessed lamps, speakers and lit trays on every deck, and a star ceiling over the dance floor and the casino tables, with a Milky Way and shooting stars (`73g-yachtceil`)
 - [x] **Night aboard:** the light button goes round day, sunset and night (`79u-walk`). Fishing trips already run through day and night by themselves
 - [x] **Below deck:** stairs down to a hall, two guest cabins and the owner's suite, and under the waterline a lounge with glass sides, fish, kelp and night lamps (`73h-yachtlower`, `79z-below`). Beds bring strength back to 100 and move the clock to 7:30 or 21:30 without using up the trip. The mirror in the suite shows your own angler
+- [x] **Avalon:** the front of Catalina redrawn from photographs (`71b-avalon`): the bay, the Casino, the pier, the ferry mole, the town, moored boats, lights at night
+- [x] **Avalon harbor:** dense moorings, the yacht club on piles with its tower, and the jet ski may ride into the bay (`71b-avalon`, `79z3-boats`); plain boats turn into detailed ones when you are close
+- [x] **Boats under way:** a ferry, sailboats, cruisers and skiffs with wakes, who give way and wave (`79z3-boats`)
+- [x] **Home harbor is Marina del Rey:** the ride out opens from the air over the marina, with the hotel on the mole, both basins and the two towers (`79l-film`, `mdrTown`)
+- [x] **Hands that work:** the barman lifts bottle and glass and pours, dealers draw, throw and turn the cards, guests push their own chips (`79x2-hands`). Glasses and the bottle stay on the bar (`79y3-drinks`)
+- [x] **Row at the bottom of the yacht:** only names what you have walked up to (`79x3-near`)
+- [x] **Dolphins:** a new model (`54b-events`), and pods by your boat, along the yacht and beside the jet ski in daylight (`79z2-dolphins`)
 - [x] **Back to fishing:** the top left button says so when you came from a trip, and the bathing platform has a button too
 - [x] **View and stick:** look speed, slide direction, stick size and side, under Settings and on the yacht (`80c-view`)
 - [x] **Cash and bait:** choose how much cash to take on a trip; the rest is in `S.bank` until you are back. Bait has a limit per trip and can not be bought at sea, except on the yacht (`81b-purse`)
