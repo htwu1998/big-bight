@@ -42,7 +42,7 @@ function warm(roots,o={}){return new Promise(ok=>{const s=o.s||scene,M=[],seen=n
  const tx=[...T];let P=null,n=0;(function run(){if(R3.getContext().isContextLost())return ok();const t0=performance.now(),rt=R3.getRenderTarget(),sh=sunL.castShadow;
   if(M.length){R3.setRenderTarget(o.rt===undefined?glowOn()?GLOW.rt:null:o.rt);if(o.sh!==undefined)sunL.castShadow=!!o.sh;while(M.length&&(o.sh!==undefined||performance.now()-t0<4)){const q=M.shift();try{R3.compile({traverse:f=>f(q),traverseVisible(){}},o.c||cam,s)}catch{}}sunL.castShadow=sh;R3.setRenderTarget(rt)}
   else if(tx.length)try{R3.initTexture(tx.shift())}catch{}
-  else{P=P||R3.info.programs.filter(p=>!had.has(p));const i=P.findIndex(p=>n>240||p.isReady());if(i>=0)try{P.splice(i,1)[0].getUniforms()}catch{}n++;if(!P.length)return ok()}
+  else{P=(P||R3.info.programs.filter(p=>!had.has(p))).filter(p=>p.program);const i=P.findIndex(p=>n>240||p.isReady());if(i>=0)try{P.splice(i,1)[0].getUniforms()}catch{}n++;if(!P.length)return ok()}
   requestAnimationFrame(run)})()})}
 // shadows on or off: both kinds of shader are ready before the switch
 let sunShT=0;function sunShade(on){const n=++sunShT;if(sunL.castShadow===!!on)return;warm([scene],{sh:on}).then(()=>{if(n===sunShT)sunL.castShadow=!!on})}
