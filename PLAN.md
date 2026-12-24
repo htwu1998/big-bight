@@ -49,6 +49,7 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 - [x] Money and pacing: cheaper boats, bigger boats sell fish for more, tuna over 80 lb need the cabin boat or bigger. Simulated: cabin boat in about 2 to 3.5 hours of play, yacht about 11 more
 
 - [x] Party boat captains and spots with character, on `main` since Dec 24. `54c-luck.js`: what a spot is known for (`FAME` in `26-spots.js`), its luck for the day, schools that thin out, and the chart that fills in. `79p-captain.js`: five captains, their routes, changes of plan and the one request. Their voices are `voice/en-cap.json` and `voice/zh-cap.json`
+- [ ] Reel sound (`51d-reel.js`, branch `cloud/reel-sound`, on the Claude copy for Nick to try): winding, drag, free spool and motor, built from measurements of three real reel recordings on Freesound (118973 and 347840, CC0; 328060 by GuntherDorksen, CC BY 3.0). None of their audio is in the game. `reelNow()` says what the reel is doing; the old ticks in `51-sound.js` and `78-play.js` are gone
 - [ ] Next for captains: overnight trips that visit two islands, and the same route for friends on one boat
 
 **Friends session**
