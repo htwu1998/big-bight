@@ -121,6 +121,13 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **View and stick:** look speed, slide direction, stick size and side, under Settings and on the yacht (`80c-view`)
 - [x] **Cash and bait:** choose how much cash to take on a trip; the rest is in `S.bank` until you are back. Bait has a limit per trip and can not be bought at sea, except on the yacht (`81b-purse`)
 - [x] **Fishing off the yacht:** from the bathing platform, on the same trip (`81d-yachtfish`). To the fishing code the yacht is one more boat, `pyacht`. The $500 fare is paid once per trip (`S.trip.yt`)
+- [x] **Hold'em, look direction, jump-back:** real betting rounds and the flop dealt in turn (`79y2-holdem`), look the way your finger goes or the other way (`80c-view`), the top left button gets you up from a table first (`81e-stay`)
+- [x] **Menu, wristband, crossing:** Makkie Mua's 53 desserts as pages (names from makkiemua.com, the prices are ours), a wristband once paid (`81f-band`), a ride across and a loading picture (`81g-ride`)
+- [x] **Furniture you can use, stars, bridge:** `81h-lounge`, `81i-stars`, and the new helm
+- [x] **Fishing screen:** signs and numbers (`81j-hud`), rod away to walk, look far, drink and take a selfie (`81k-free`), the backpack (`81l-pack`)
+- [x] **Friends:** boats you were on are remembered and joined with one tap, everybody's boat keeps its code (`81m-friends`). A shared boat goes to the yacht on one ticket and its people see each other there (`81n-crewyacht`: `md` 7, position packed in the fields the server already lets through). Fishing off the stern is off while a boat is shared
+- [x] **Mahjong:** Sichuan rules (`81o-mjrules`, tested in `test/mahjong.test.mjs`), one to four friends, house guests in the empty chairs (`81p-mahjong`). Every phone plays the same game from one seed; `sh` carries the game's number and the last six answers, `r` the seat, stake and who left. Nothing random may enter the rules
+- [x] **Roulette, craps, pool, pinball:** `81q-roulette`, `81r-dice`, `81s-pool`, `81t-pinball`. One zero, ordinary odds. Bests are `S.pool` and `S.pinb`
 - [ ] **Voices:** guard and one guest recorded in Chinese (`79w-yachtvoice`, `voice/yacht-zh.json`). The rest are being made; lines are in `游艇台词.html`
 - [ ] **Boat and guests:** walking the decks, dusk and night light, music, men and women in party clothes who talk, dance and drink. All adults
 - [ ] **First activities:** playable pool, a barbecue you cook on, something to see through the telescope
