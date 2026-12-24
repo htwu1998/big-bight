@@ -12,7 +12,7 @@ const boatFix=b=>{const m={hull:6,eng:2,cool:2,radar:2,tower:1,top:1,deck:3,vin:
 const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const sum16=b=>{let h=0x811c9dc5;for(const x of b)h=Math.imul(h^(x+1),16777619)>>>0;return(h^h>>>16)&0xffff};
 function saveCode(s=S){s=unrented(s);const b=[],w=(v,n)=>{for(let i=n-1;i>=0;i--)b.push(Math.floor(v/2**i)%2)},num=v=>{v=Math.max(0,Math.round(+v||0));const g=[];do{g.unshift(v%16);v=Math.floor(v/16)}while(v);g.forEach((x,i)=>{w(+(i<g.length-1),1);w(x,4)})},ix=(l,k,n)=>w(Math.max(0,CODE[l].indexOf(k)),n),many=(l,a)=>{a=[...new Set(a)].filter(k=>CODE[l].includes(k));w(a.length,6);a.forEach(k=>ix(l,k,6))};
- w(11,4);num(s.cash);num(s.pts);num(s.casts);num(s.rides);ix('pl',s.place,5);w(s.month%12,4);w(Math.round(s.hour*10)%240,8);ix('sk',s.sky,4);w(+(s.boat!=='skiff'),1);
+ w(11,4);num(s.cash+(s.bank||0));num(s.pts);num(s.casts);num(s.rides);ix('pl',s.place,5);w(s.month%12,4);w(Math.round(s.hour*10)%240,8);ix('sk',s.sky,4);w(+(s.boat!=='skiff'),1);
  const c=Object.entries(s.caught).filter(([k])=>CODE.sp.includes(k));w(c.length,7);for(const [k,o] of c){ix('sp',k,7);num(o.n);num(o.best*100);ix('pl',o.at,5)}many('pl',Object.keys(s.sig));
  w(+!!s.own.finder,1);many('lu',s.own.lures);many('ro',s.own.rods);many('re',s.own.reels);many('li',s.own.lines);for(const t of ['sea','lake','deep'])ix('lu',s.lure[t],6);
  for(const t of ['sea','lake','deep']){const r=s.rig[t];ix('ro',r.rod,6);ix('re',r.reel,6);ix('li',r.line,4);num(r.lb);ix('kn',r.knot,4);ix('jo',r.join,4);w(clamp(Math.round(r.drag*100),0,127),7);w(clamp(Math.round((r.cond??1)*100),0,100),7)}

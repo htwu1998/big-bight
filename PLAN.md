@@ -69,7 +69,7 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Yacht model:** drawn in code (`73c-partyyacht`), after a reference the user chose, in the style of our other boats
 - [x] **Clothes:** staff wear a red hooded holiday uniform (`75f-santa`); guests wear swimsuits with a wrap, sundresses, or trunks and an island shirt (`75g-yachtwear`), on the game's own anglers. A Renderpeople scan was offered and left out: its terms forbid files the public can download Two cooks wear whites, an apron and a tall hat; five guests outside wear the holiday outfit
 - [x] **Music:** slow midnight jazz written for the yacht and played by the browser (`79r-lounge`), only while on board. The user pointed at a YouTube mix for the mood; none of its audio is used
-- [x] **Look around:** 25 places on the yacht you can jump between (`79p-yacht`). The tables are only scenery so far
+- [x] **Look around:** 30 places on the yacht you can jump between (`79p-yacht`). 
 - [x] **Off Catalina:** the yacht lies at anchor off to one side while you fish there. You can turn right round on your boat, and Nick only speaks once you have turned and the yacht is in view; there is no button. `79t-invite`. Boarding costs $500 each time (`PYFEE`)
 - [x] **Guard:** checks you at the stern and tells you no audio or video recording on board (`79u-walk`)
 - [x] **Walk around:** stick, drag, or W A S D, all decks and stairs. Walls come from the model itself, so a new table or wall needs no extra work (`79u-walk`)
@@ -81,15 +81,28 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Two decks, evenly filled:** nine things to do on each. Pool and pinball moved to the upper deck aft, the dining table took their place below. The side walkway now lets you reach the foredeck on foot
 - [x] **Dinner:** a table by the galley (`79x-dining`): 18 dishes with 3D plates. Fish kept on this trip before boarding costs 10% of the price, one dish per 2 lb, up to 6 per fish. The fish still counts at the scale
 - [x] **Strength:** 0 to 100 per trip (`80b-stamina`), shown with the weather. Fights, casts and hours lower it. Under 45, reeling slows by up to 35% and casts shorten by up to 20%. Standing idle brings it back to 40. Dishes restore 15 to 50; past 70 full, more food makes you sleepy and costs strength
+- [x] **Your own arms and things to do:** `79y-aboard` holds what the tables and bars share: sitting down, your arms and hands, moving things, the buttons that come up when you stand near something. Leaving in the middle pays out whatever you had already won
+- [x] **Slots:** two kinds, two machines each. Lucky Catch (`79y1-slots`, three fish reels: about 46% of pulls win, about 99% comes back) and Lucky Hot Pot (`79y1b-hotpot`, the steamed-bun machine from Rick's casino page with its own pictures: about 55% of pulls pay something, about 99.6% comes back). `hpTry(n)` simulates the second one
+- [x] **Hold'em:** Casino Hold'em against the dealer and Texas hold'em against two guests (`79y2-holdem`)
+- [x] **Bars:** two bars with ordinary drinks and four Chinese baijiu (`79y3-drinks`). Drink makes the view sway, then turn; too much and you pass out for an hour, and 45% of the time somebody takes some of your cash
+- [x] **Upstairs:** both flights of steps work on foot and with a button, binoculars at the rail, and a bait seller aft on the upper deck. The island now lies off the starboard quarter (`PYISLE`), in sight from the bar, the casino and upstairs
+- [x] **Guests:** four in bikinis on a square sofa on the foredeck, five new dancers each in an outfit of her own, one in the hot tub, one by the rail. `ywFace` gives every woman aboard her own version of the seven heads, with her own hair and skin tones. Outfits, hair and accessories follow photos the user sent; the faces are original and are not copies of real people
+- [x] **Bar bottles:** Moutai and Grey Goose, drawn in code (`79y3-drinks`)
+- [x] **Ceilings:** boarded walnut with recessed lamps, speakers and lit trays on every deck, and a star ceiling over the dance floor and the casino tables, with a Milky Way and shooting stars (`73g-yachtceil`)
+- [x] **Night aboard:** the light button goes round day, sunset and night (`79u-walk`). Fishing trips already run through day and night by themselves
+- [x] **Below deck:** stairs down to a hall, two guest cabins and the owner's suite, and under the waterline a lounge with glass sides, fish, kelp and night lamps (`73h-yachtlower`, `79z-below`). Beds bring strength back to 100 and move the clock to 7:30 or 21:30 without using up the trip. The mirror in the suite shows your own angler
+- [x] **Back to fishing:** the top left button says so when you came from a trip, and the bathing platform has a button too
+- [x] **View and stick:** look speed, slide direction, stick size and side, under Settings and on the yacht (`80c-view`)
+- [x] **Cash and bait:** choose how much cash to take on a trip; the rest is in `S.bank` until you are back. Bait has a limit per trip and can not be bought at sea, except on the yacht (`81b-purse`)
 - [ ] **Voices:** guard and one guest recorded in Chinese (`79w-yachtvoice`, `voice/yacht-zh.json`). The rest are being made; lines are in `游艇台词.html`
 - [ ] **Boat and guests:** walking the decks, dusk and night light, music, men and women in party clothes who talk, dance and drink. All adults
 - [ ] **First activities:** playable pool, a barbecue you cook on, something to see through the telescope
-- [ ] **Card room:** Sichuan mahjong, Dou Dizhu, Guandan and Texas hold'em against the guests
-- [ ] **Casino room:** roulette, craps, slots, pinball and Casino Hold'em, brought over from Rick's casino page
+- [ ] **Card room:** Sichuan mahjong, Dou Dizhu and Guandan against the guests
+- [ ] **Casino room:** roulette, craps and pinball, brought over from Rick's casino page
 - [ ] **Galley and board games:** cooking shares its food and heat with the barbecue
 - [ ] **Later:** bring a cat or a dog
 
-Every table uses play chips only, never real money. One player first; friends on the same boat wait for the cloud session's online work.
+Every table uses the cash you earn in the game, never real money. One player first; friends on the same boat wait for the cloud session's online work.
 
 ## Fishing kayak
 
@@ -107,5 +120,6 @@ Write them as: what is needed, in which file, and why.
 - Nothing open for the yacht: it shows up under "More trips" by itself
 - `80b-stamina` wraps `step`, `cast`, `fightStep` and `chips`, so it must load after `80-ui`. Strength lives in `S.trip` as `en` and `fu`
 - `80-ui`: how far you can turn comes from `lookMax()` in `79t-invite` (a full circle with no line out). Please keep it
-- Small edits the Mac session made in cloud files for the kayak, please keep them when merging: `26b-fleet` (hulls, myHull, wearOfBoat), `52-save` (a save code keeps the kayak), `54-ocean` (wind does not shorten its range), `80-ui` (trip panel offers it on lakes), `79-title` (names it under Start). For the yacht: `80-ui` (`kindOf` leaves taps on `#pytalk`, `#wk`, `#dnm` and `#dnb` alone, or the talk can not be tapped on)
+- Small edits the Mac session made in cloud files for the kayak, please keep them when merging: `26b-fleet` (hulls, myHull, wearOfBoat), `52-save` (a save code keeps the kayak), `54-ocean` (wind does not shorten its range), `80-ui` (trip panel offers it on lakes), `79-title` (names it under Start). For the yacht: `80-ui` (`kindOf` leaves taps on `#pytalk`, `#wk`, `#dnm`, `#dnb`, `#acm` and `#acb` alone, or the talk can not be tapped on)
+- More small edits for cash, bait and the view: `52-save` (a save code counts `S.bank` as cash), `80-ui` (the trip panel shows `purseHtml()` and saves `data-set="carry"`, dragging uses `vwK`, `vwX` and `vwY`, one line under Catalina). `81b-purse` wraps `tripStart`, `closeTrip`, `openMapNow`, `rowItem`, `storeAct` and `shopBuy`, so it must load after `81-shops`
 - For the cloud session to know: the friends session changed two of its files for the new address, `82-offline` (bigbight.app keeps an offline copy too) and the save page in `79-title` (a moving code)
