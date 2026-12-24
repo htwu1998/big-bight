@@ -1,0 +1,56 @@
+# Builds the game from src/ and plays it, on every push to any branch
+name: Checks
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rules:
+    name: Build and fight rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: sh src/build.sh
+      - run: node --test test/*.test.mjs
+  play:
+    name: Play in ${{ matrix.name }}, ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        part: [fishing, quick games, long games]
+        include:
+          - engine: chromium
+            name: Chrome
+          - engine: webkit
+            name: Safari's engine
+          - part: fishing
+            run: title trip reel depths boats
+          - part: quick games
+            run: num net pool squid scoop run
+          - part: long games
+            run: lobster traps tuna
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: sh src/build.sh
+      - run: npm i --no-save --no-package-lock playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node test/play.mjs ${{ matrix.engine }} ${{ matrix.run }}
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-${{ matrix.engine }}-${{ strategy.job-index }}
+          path: test/out
+          if-no-files-found: ignore
