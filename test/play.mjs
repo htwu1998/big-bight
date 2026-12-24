@@ -105,7 +105,7 @@ if (['title', 'trip', 'reel', 'depths', 'boats'].some(want)) {
     end = await ev(() => { G.lion = null; for (let i = 0; i < 15000 && G.F; i++) { const F = G.F; CUES[F.mood][1] && F.ten / F.q.B < .7 ? G.hold || press() : release(); step(1 / 30); } release(); for (let i = 0; i < 900 && G.mode !== 'card' && G.mode !== 'idle'; i++) step(1 / 30); return [G.mode, G.catch?.w, G.catch?.cash]; });
     }
     check(end[0] === 'card' && end[1] > 0, 'the fish never reached the boat: ' + JSON.stringify(end)); check(Number.isFinite(end[2]), 'the fish has no price');
-    await tap('#keep'); await money(); await tap('#back'); if (await ev(() => !$('coach').hidden)) await tap('#coach .go.alt'); await until(() => !G.on, 'the trip to end');
+    await tap('#keep'); await money(); await tap('#back'); await until(() => !G.on || !$('coach').hidden, 'the question before heading in'); if (await ev(() => !$('coach').hidden)) await tap('#coach .go.alt'); await until(() => !G.on, 'the trip to end');
   });
   const fishing = () => ev(() => { if (TT.on) titleOut(1); if (open) closePanel(1); openFish(); });
   const sinking = () => ev(() => { G.lock = 0; G.walk = null; G.bite = null; G.F = null; G.mode = 'sink'; G.hold = G.latch = false; G.D = 120; G.L = {h: 30, d: 60, still: 0}; G.E = rigEnd(); G.free = false; G.quiet = -99; ui(); });
