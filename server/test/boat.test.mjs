@@ -2,13 +2,14 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
 
 const PORT = 8791, AT = `localhost:${PORT}`, SITE = 'https://htwu1998.github.io', wait = ms => new Promise(r => setTimeout(r, ms));
 let srv, n = 0;
 const codeOf = () => { let c = '', x = Date.now() % 1e6 * 100 + n++; for (let i = 0; i < 5; i++) { c += 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]; x = Math.floor(x / 31); } return c; };
 before(async () => {
-  srv = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', '0', '--persist-to', `/tmp/boat-test-${process.pid}`], { stdio: 'ignore', detached: true });
+  srv = spawn('npx', ['wrangler', 'dev', '--cwd', '..', '--port', PORT, '--inspector-port', '0', '--persist-to', `/tmp/boat-test-${process.pid}`], { cwd: fileURLToPath(new URL('..', import.meta.url)), stdio: 'ignore', detached: true });
   for (let i = 0; i < 80; i++) { try { if ((await fetch(`http://${AT}/`)).ok) return; } catch { } await wait(500); }
   throw Error('the server did not start');
 });
@@ -70,4 +71,20 @@ test('junk, floods and strangers are turned away', async () => {
 });
 test('a ping is answered without waking the boat', async () => {
   const c = codeOf(), a = await sail(c, { make: 1 }); a.say('ping'); await wait(150); assert.ok(a.raw.includes('pong')); a.say({ bye: 1 });
+});
+
+// ── moving a saved game ──
+const bag = (path = '', o = {}) => fetch(`http://${AT}/bag${path}`, { ...o, headers: { Origin: SITE, ...o.headers } });
+test('a saved game with photos moves once, and only for the game', async () => {
+  const big = JSON.stringify({ v: 1, save: { v: 1, cash: 5 }, photos: Array.from({ length: 24 }, (_, i) => ({ id: i, j: 'data:image/jpeg;base64,' + 'Ab9/'.repeat(5e4) + i })) });
+  const r = await bag('', { method: 'POST', body: big }), { code } = await r.json(); assert.match(code, /^[a-hj-km-np-z2-9]{8}$/); assert.equal(r.headers.get('access-control-allow-origin'), SITE);
+  assert.equal(await (await bag('/' + code)).text(), big, 'every byte arrives'); assert.equal((await bag('/' + code)).status, 200, 'still there until it is safely saved');
+  assert.equal((await bag('/' + code, { headers: { Origin: 'https://elsewhere.example' } })).status, 403);
+  assert.equal((await fetch(`http://${AT}/bag/${code}`)).status, 200, 'the game at the same address sends no Origin');
+  assert.equal((await bag(`/${code}/done`, { method: 'POST' })).status, 200); assert.equal((await bag('/' + code)).status, 404);
+  assert.equal((await bag('/zzzzzzzz')).status, 404); assert.equal((await bag('', { method: 'POST', body: 'x'.repeat(17e6) })).status, 413);
+});
+test('the game itself is served from the same address', async () => {
+  const home = await fetch(`http://${AT}/`); assert.match(await home.text(), /<title>Big Bight/); assert.match(await (await fetch(`http://${AT}/boats`)).text(), /running/);
+  const sw = await (await fetch(`http://${AT}/sw.js`)).text(); assert.ok(sw.includes("fetch(at(''),{cache"));
 });

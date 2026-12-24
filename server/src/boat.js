@@ -1,5 +1,6 @@
 // The boat server. Each boat code is one small object that passes along who is aboard, where they stand and what they caught.
 // Every phone runs its own fish. Nothing is kept after a boat goes home.
+// It also carries a saved game from one device or address to another: see Bag at the end.
 import { DurableObject } from 'cloudflare:workers';
 
 const CODE = /^[a-hj-km-np-z2-9]{5}$/;                        // no i, l, o, 0 or 1: they are easy to misread
@@ -9,17 +10,19 @@ const SEATS = 15, BIG = 2500, FAST = 25;                      // most seats, lon
 const NOBOAT = 4404, TAKEN = 4409, FULL = 4429, ELSEWHERE = 4410, RUDE = 4400;
 
 // say why, then close. The words arrive at once, while closing a line can take seconds
+const known = (from, req, env) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(from) || from === new URL(req.url).origin || (env.SITES || '').split(/\s+/).includes(from);
 const hangUp = (ws, no) => { try { ws.send(JSON.stringify({ no })); ws.close(no, 'no'); } catch { } };
 
 export default {
   async fetch(req, env) {
     const p = new URL(req.url).pathname;
-    if (p === '/') return new Response('The Big Bight boat server is running.\n');
+    if (p === '/' || p === '/boats') return new Response('The Big Bight boat server is running.\n');
+    if (p === '/bag' || p.startsWith('/bag/')) return bags(req, env, p);
     const code = p.match(/^\/boat\/([a-z0-9]+)$/)?.[1];
     if (!code || !CODE.test(code)) return new Response('No such page.\n', { status: 404 });
     if (req.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('This address is for the game.\n', { status: 426 });
     const from = req.headers.get('Origin') || '';
-    if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(from) && !(env.SITES || '').split(/\s+/).includes(from)) return new Response('Not from the game.\n', { status: 403 });
+    if (!known(from, req, env)) return new Response('Not from the game.\n', { status: 403 });
     return env.BOAT.getByName(code).fetch(req);
   }
 };
@@ -132,4 +135,43 @@ export class Boat extends DurableObject {
   // news is gathered for a moment, so fifteen people make one message instead of fifteen
   tell(id, o) { if (this.crew.size < 2) return; Object.assign(this.news[id] ||= {}, o); this.due ||= setTimeout(() => { const u = this.news; this.news = {}; this.due = null; this.all(JSON.stringify({ u })); }, 60); }
   all(s) { for (const p of this.crew.values()) if (p.ws && !p.off) try { p.ws.send(s); } catch { } }
+}
+
+// ── moving bags ── a saved game and its photos, waiting under an eight-letter code for the other device to pick up.
+// A bag is thrown away once it has been picked up, or after an hour.
+const ABC = 'abcdefghjkmnpqrstuvwxyz23456789', HOUR = 36e5, MOST = 16e6, PIECE = 15e5;
+async function bags(req, env, p) {
+  // the game at this same address sends no Origin with a plain GET. Another site's page always sends one
+  const from = req.headers.get('Origin') || (req.method === 'GET' ? new URL(req.url).origin : '');
+  const h = { 'Access-Control-Allow-Origin': from, 'Vary': 'Origin', 'Cache-Control': 'no-store' }, say = (o, status = 200) => Response.json(o, { status, headers: h });
+  if (!known(from, req, env)) return new Response('Not from the game.\n', { status: 403 });
+  if (req.method === 'POST' && p === '/bag') {
+    if (+(req.headers.get('Content-Length') || 0) > MOST) return say({ no: 'big' }, 413);
+    const code = [...crypto.getRandomValues(new Uint8Array(8))].map(b => ABC[b % 31]).join('');
+    const r = await env.BAG.getByName(code).pack(req.body); return r ? say({ code }) : say({ no: 'big' }, 413);
+  }
+  const [, code, done] = p.match(/^\/bag\/([a-hj-km-np-z2-9]{8})(\/done)?$/) || [];
+  if (!code) return say({ no: 'code' }, 404);
+  const bag = env.BAG.getByName(code);
+  if (done && req.method === 'POST') { await bag.empty(); return say({ ok: 1 }); }
+  if (done || req.method !== 'GET') return say({ no: 'code' }, 405);
+  const body = await bag.open(); return body ? new Response(body, { headers: { ...h, 'Content-Type': 'application/json' } }) : say({ no: 'gone' }, 404);
+}
+export class Bag extends DurableObject {
+  async pack(body) {
+    if (!body) return false; const kv = this.ctx.storage.kv; let n = 0, all = 0, hold = [], held = 0;
+    const put = () => { const a = new Uint8Array(held); let o = 0; for (const x of hold) { a.set(x, o); o += x.length; } kv.put('p' + String(n++).padStart(3, '0'), a); hold = []; held = 0; };
+    for await (let x of body) {
+      all += x.length; if (all > MOST) { this.empty(); return false; }
+      while (held + x.length >= PIECE) { const k = PIECE - held; hold.push(x.subarray(0, k)); held += k; x = x.subarray(k); put(); }
+      if (x.length) { hold.push(x); held += x.length; }
+    }
+    if (held) put(); if (!n) return false; kv.put('n', n); await this.ctx.storage.setAlarm(Date.now() + HOUR); return true;
+  }
+  open() {
+    const kv = this.ctx.storage.kv, n = kv.get('n'); if (!n) return null; let i = 0;
+    return new ReadableStream({ type: 'bytes', pull(c) { if (i >= n) { c.close(); c.byobRequest?.respond(0); return; } c.enqueue(new Uint8Array(kv.get('p' + String(i++).padStart(3, '0')))); } });
+  }
+  async empty() { await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); }
+  alarm() { return this.empty(); }
 }

@@ -51,8 +51,9 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 **Friends session**
 
 - [x] Pull `main` first: the reel button, boat spots and views changed late on Dec 23
-- [x] The boat server (`server/`) and joining by code (`src/game/76a-net.js`), reviewed by the cloud session, tested with three copies of the game on one boat, and on `main`. It stays hidden in the public game until `BOATS_AT` has an address
-- [ ] Put the server on Cloudflare's free plan, fill in `BOATS_AT`, and try it on real phones
+- [x] The boat server (`server/`) and joining by code (`src/game/76a-net.js`), reviewed by the cloud session, tested with three copies of the game on one boat, and on `main`. It stays hidden in the public game until `LIVE=1` in `76a-net.js`
+- [x] bigbight.app: the game and the boat server from one Cloudflare project, and moving saves with photos from the GitHub address (`82b-move.js`). Off until `LIVE=1` in `76a-net.js`. Do not set a custom domain in GitHub Pages: old saves could then never be reached
+- [ ] Connect the project in Cloudflare, check bigbight.app, set `LIVE=1`, and try it on real phones
 - [ ] Party boat for 15: a new deck layout, simpler models for people far away, and matching with strangers
 
 **Done when**
@@ -118,3 +119,4 @@ Write them as: what is needed, in which file, and why.
 - `80-ui`: how far you can turn comes from `lookMax()` in `79t-invite` (a full circle with no line out). Please keep it
 - Small edits the Mac session made in cloud files for the kayak, please keep them when merging: `26b-fleet` (hulls, myHull, wearOfBoat), `52-save` (a save code keeps the kayak), `54-ocean` (wind does not shorten its range), `80-ui` (trip panel offers it on lakes), `79-title` (names it under Start). For the yacht: `80-ui` (`kindOf` leaves taps on `#pytalk`, `#wk`, `#dnm`, `#dnb`, `#acm` and `#acb` alone, or the talk can not be tapped on)
 - More small edits for cash, bait and the view: `52-save` (a save code counts `S.bank` as cash), `80-ui` (the trip panel shows `purseHtml()` and saves `data-set="carry"`, dragging uses `vwK`, `vwX` and `vwY`, one line under Catalina). `81b-purse` wraps `tripStart`, `closeTrip`, `openMapNow`, `rowItem`, `storeAct` and `shopBuy`, so it must load after `81-shops`
+- For the cloud session to know: the friends session changed two of its files for the new address, `82-offline` (bigbight.app keeps an offline copy too) and the save page in `79-title` (a moving code)

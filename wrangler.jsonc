@@ -1,0 +1,16 @@
+{
+  // The game at bigbight.app, and the boat server for playing with friends. See server/README.md. This file sits in the top folder because that is where Cloudflare builds from
+  "name": "big-bight",
+  "main": "server/src/boat.js",
+  "compatibility_date": "2026-12-01",
+  // bigbight.app is connected to this project in the Cloudflare dashboard, under Domains
+  "workers_dev": true,
+  // the game itself: site.sh copies it here before every deploy. Files are served without starting the server, so they are free
+  "build": { "command": "sh server/site.sh" },
+  "assets": { "directory": "./server/public" },
+  "durable_objects": { "bindings": [{ "name": "BOAT", "class_name": "Boat" }, { "name": "BAG", "class_name": "Bag" }] },
+  // "sqlite" is the kind of storage the free plan includes. Only ever add a new tag here, never change an old one
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Boat"] }, { "tag": "v2", "new_sqlite_classes": ["Bag"] }],
+  // web pages that may use this server, separated by spaces. Its own address and localhost always may
+  "vars": { "SITES": "https://bigbight.app https://htwu1998.github.io capacitor://localhost" }
+}
