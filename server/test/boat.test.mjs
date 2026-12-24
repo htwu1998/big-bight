@@ -124,5 +124,5 @@ test('names, sizes, strangers and too many new accounts', async () => {
   assert.equal((await me('new', { name: '钓鱼的小李' + Math.floor(Math.random() * 1e6) })).status, 200); const name = nm(), { uid } = await me('new', { name });
   assert.equal((await me('save', { name, uid, rev: 0, save: 'hello' })).no, 'what'); assert.equal((await me('save', { name, uid, rev: 0, save: { v: 1, x: 'y'.repeat(4e5) } })).status, 413);
   assert.equal((await me('in', { name, uid }, { headers: { Origin: 'https://elsewhere.example' } })).status, 403);
-  let ok = 0; for (let i = 0; i < 16; i++) ok += (await me('new', { name: nm() }, { ip: '10.9.9.9' })).status === 200; assert.equal(ok, 12);
+  let ok = 0; for (let i = 0; i < 64; i++) ok += (await me('new', { name: nm() }, { ip: '10.9.9.9' })).status === 200; assert.equal(ok, 60);
 });

@@ -61,6 +61,7 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 - [x] The boat code shows as soon as you pick "Friends can join" (`netWant` in `76a-net.js`), and every way of leaving the dock opens the boat (`netCast`, called from `openFish`)
 - [x] Accounts: a username and a UID, no email (`82c-account.js`, `server/src/players.js`). They hook in through `cloud` in `50-state.js`. Only on bigbight.app
 - [x] Jet ski, at Nick's request in the Mac session's files (`79s-jetski`, `79u-walk`): it rides with the same stick you walk with, and the buttons along the top sit above the walking layer, which used to cover "Leave the yacht". `node test/play.mjs chromium jetski` checks both
+- [ ] First run (`82d-license.js`): a new player fills in a fishing license at the tackle shop: username, sex, build. Signing makes the account, and the UID is printed on the card. They start in a tee, shorts and boots, and dress on the angler page. `#license` shows the scene to anyone without touching their save. For Nick to try first
 - [ ] Try friends mode and accounts on real phones, then set `LIVE=1` in `76a-net.js` so the GitHub address sends people to bigbight.app
 - [ ] Party boat for 15: a new deck layout, simpler models for people far away, and matching with strangers
 

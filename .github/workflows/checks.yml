@@ -49,7 +49,7 @@ jobs:
           - engine: webkit
             name: Safari's engine
           - part: fishing
-            run: title trip reel depths boats spots captains
+            run: license title trip reel depths boats spots captains
           - part: quick games
             run: num net pool squid scoop run
           - part: long games
