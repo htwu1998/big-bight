@@ -9,6 +9,7 @@ On iPhone or iPad, use Share, then Add to Home Screen, to play without the brows
 ## What is here
 
 - `index.html`, `three.min.js`, `people/`, `fish/`, `pov/`: the game itself. GitHub Pages serves these as they are.
+- `sw.js`, `files.json`: the offline copy. `*.pk` are the 3D files packed small by `src/pack3d.py`; the `.json` next to each is the plain version for older browsers.
 - `src/`: the source. `sh src/build.sh` puts it together into `index.html` again.
 
 ## Ways to fish
@@ -32,6 +33,7 @@ On iPhone or iPad, use Share, then Add to Home Screen, to play without the brows
 - Trophy pages: your best of each species, what it took, and the state record with its place, year and source
 - Voices: a captain, a deckhand, two regulars at the rail and your own angler, in English and Chinese. Text and voices have separate language settings, and both can change in the middle of a trip
 - Landing a fish: the view goes up over the rail, color glows up from the deep, and the gaff or net swings it aboard. Small fish come up on the line, giants stay alongside
+- Works offline: after the first visit the GitHub page keeps its own copy, opens fast and runs with no signal
 - Hint levels: everything, fewer, or none. With none you fish by the rod tip and the sound of the drag, for up to 20% more points. The reel or hold cue and the line pull bar have their own switches
 - Surprises: diving birds, kelp paddies, dolphins with tuna, whales, squid at night, red tide, fog banks, radio tips and more
 

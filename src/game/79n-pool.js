@@ -93,6 +93,6 @@ start(){const g=MG.g,s=MG.sc3=new THREE.Scene(),R=seeded(Date.now()&0xffffff);s.
  eaten(o,p,T,idle){this.grow(p,T.v);if(!p.me||idle)return;MG.n+=T.v;MG.got++;MG.bigT=Math.max(MG.bigT,o.ti);MG.combo++;MG.ct=1.1;MG.pend+=T.v;const sc=[0,2,4,7,9,12,14,16,19,21,24];snd.tone(330*Math.pow(2,sc[Math.min(10,MG.combo%11)]/12)*(T.r>2?.5:1),.10,T.r>2?'triangle':'sine',.10);if(T.r>2.2){MG.sh=.18;snd.splash(1);buzz(35)}
   const t=this.top(p.R1);if(t>MG.tiers){MG.tiers=t;$('mc').textContent=tr(`You can swallow ${WPT[t].s[0]} now`,`现在能吞${WPT[t].s[1]}了`);clearTimeout(MG.ch2);MG.ch2=setTimeout(()=>{if(MG.on&&MG.k==='pool'&&!MG.over)$('mc').textContent=''},2200);snd.tone(880,.18,'triangle',.12,1320)}
   if(T.k==='light')say(tr('You swallowed the lighthouse!','你把灯塔都吞了！'));miniUi()},
- draw(c){const e=R3.toneMappingExposure;R3.toneMappingExposure=1;R3.render(MG.sc3,c);R3.toneMappingExposure=e},
+ scene3(c){const e=R3.toneMappingExposure;R3.toneMappingExposure=1;R3.render(MG.sc3,c);R3.toneMappingExposure=e},
  end(){hush();const pay=Math.min(200,Math.round(MG.n/45));S.cash+=pay;miniEnd([MG.got?tr(`${MG.got} things swallowed. The biggest: ${WPT[MG.bigT].s[0]}.`,`一共吞了 ${MG.got} 样东西，最大的是${WPT[MG.bigT].s[1]}。`):tr('Nothing swallowed this time.','这次什么都没吞到。'),pay?tr(`${money(pay)} added to your wallet.`,`钱包多了 ${money(pay)}。`):''].filter(Boolean))}};
 MICO.pool=ic('<path d="M41 24c0 9-8 16-17 16S8 34 8 25s7-14 15-14 13 5 13 12-5 11-11 11-9-4-9-9 4-8 8-8 7 3 7 6-2 5-5 5"/>');

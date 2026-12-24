@@ -19,4 +19,16 @@ open(R+'index.html','w').write(s);open(R+'version.json','w').write('{"v":"'+re.s
 shutil.copy(O+'three.min.js',R+'three.min.js')
 for d in ('people','fish','pov','voice'):
     shutil.copytree(O+d,R+d,dirs_exist_ok=True)
+# what the offline copy needs to know: every file and a fingerprint of it
+import hashlib,json
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sw.js'),R+'sw.js');fp={}
+for d,ds,fs in os.walk(R):
+    ds[:]=[x for x in ds if x not in('.git','src','test')]
+    for f in fs:
+        p=os.path.relpath(os.path.join(d,f),R)
+        if p in('index.html','version.json','files.json','sw.js') or p.endswith('.md') or p.startswith('.'):continue
+        # the plain 3D file is only for old browsers, so it is not kept
+        if p.endswith('.json') and os.path.exists(R+p[:-5]+'.pk'):continue
+        fp[p]=hashlib.sha1(open(R+p,'rb').read()).hexdigest()[:8]
+open(R+'files.json','w').write(json.dumps(fp,separators=(',',':'),sort_keys=True))
 print(len(s),sum(len(f) for _,_,f in os.walk(R) if '.git' not in _))
