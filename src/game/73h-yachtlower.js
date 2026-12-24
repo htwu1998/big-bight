@@ -47,7 +47,8 @@ function pyLowerCabins(K){const y=PYD.dL,T=YL.T,H=(z,h=y)=>pyHalf(z,h),h=T-y,q=o
  // desk, and the frame of the tall glass
  K.box('walnut',.60,.05,1.5,3.35,y+.74,2.75);for(const z of [2.05,3.45])K.box('walnut',.52,.72,.05,3.38,y+.36,z);pyChair(K,2.72,y,2.75,-Math.PI/2,'#b8632f');K.cyl('gloss',.05,.035,.15,3.45,y+.84,2.3,'#2b5f73',20);for(let i=0;i<7;i++){const a=i*2.4;K.tube('matte',[3.45,y+.90,2.3],[3.45+Math.cos(a)*.06,y+1.06,2.3+Math.sin(a)*.06],.003,'#3d7f46');K.ball('matte',.022,3.45+Math.cos(a)*.06,y+1.07,2.3+Math.sin(a)*.06,['#f7f0e2','#ff8a4a','#e8b84a'][i%3],8)}
  {const [x,z,w,g]=YL.mir,Y=y+.06+g/2;for(const s of [-1,1]){K.box('steel',.05,g+.10,.05,x+s*(w/2+.025),Y,z,BRASS);K.box('steel',w,.05,.05,x,Y+s*(g/2+.025),z,BRASS);K.box('glow',.02,g*.8,.02,x+s*(w/2+.10),Y,z-.0,'#fff0d8')}K.box('matte',w+.04,g+.04,.02,x,Y,z+.022,'#15181b')}}
-function pyLowerSea(K){const y=PYD.dB,T=-.05,{W,z0,z1}=YL,[a,b,c,d]=YL.s2,h=T-y,X=v=>()=>v;
+// the lounge hangs deeper than the keel. From outside it is closed in by a dark belly, which steps aside with the rest of the lower hull
+function pyLowerSea(K){K.box('hullb',6.10,2.25,11.6,0,-1.47,11.1,'#1d2a33');const y=PYD.dB,T=-.05,{W,z0,z1}=YL,[a,b,c,d]=YL.s2,h=T-y,X=v=>()=>v;
  ylFlat(K,'carpB',z0,z1,X(-W),X(W),y);ylFlat(K,'walnut',c,d+.1,X(a),X(b),y,'#e2cdb8');ylStair(K,(a+b)/2,c+.05,d,y,PYD.dL);
  ylFlat(K,'ceil',z0,z1,X(-W),X(W),T,'#2a3a48');ycStars(K,0,T-.012,(z0+z1)/2,W*2-.7,z1-z0-.7);yrTray(K,0,T-.004,(z0+z1)/2,W*2-.6,z1-z0-.6);
  // glass sides between slim posts, on a low walnut wall lit from below

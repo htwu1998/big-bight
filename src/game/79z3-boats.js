@@ -1,0 +1,59 @@
+// ───────── Boats under way ───────── what you meet out there from the yacht and the jet ski: sailboats, cruisers, two fishing boats and the Avalon ferry
+// Everything is in metres from the yacht. Each boat goes round its own closed course, laid clear of the yacht, the rocks, the shore and the boats at anchor
+const TM={L:[],f:0};
+const TMK={
+ ferry:{L:34,B:7.6,v:15,dr:1.1},sail:{L:10.6,B:3.2,v:3.6,dr:.5,sail:1,h:[0,1.07,3.86,.65]},cruiser:{L:11.6,B:3.8,v:9.5,dr:.6},
+ skiff:{L:7.3,B:2.5,v:12.5,dr:.3,h:HELM.skiff},cabin:{L:7.7,B:2.7,v:10.5,dr:.35}};
+const tmMat=()=>TM.vm||=(m=>(m.userData.keep=1,m))(vmat({roughness:.42})),tmFoam=()=>TM.fm||=(m=>{m.userData.keep=1;m.uniforms.uRun={value:0};return m})((RIDE.run??={value:0},rushMat()));
+// ── the ones made here ──
+function tmFerry(g){const w='#f4f6f6',bl='#1f5596',gl='#14202a',K=new AvKit(),M=(q,m)=>{const o=new THREE.Mesh(q,m);g.add(o);return o};
+ M(loftHull(34,[[.10,1.0,2.6,4.7],[1.7,.1,1.6,4.0],[2.9,-.6,.9,3.4],[3.6,-.8,.7,3.1],[3.8,-.8,.7,3.0],[3.7,-.7,.7,3.0]],[bl,w,'#cfd6d8']),tmMat());
+ // two decks of seats, each with a front that leans back and a band of windows
+ const deck=(W,h,z0,z1,rk,y,c,lit=0,gr=0)=>{const s=new THREE.Shape([[z0,0],[z1,0],[z1-.3,h],[z0+rk,h]].map(q=>new THREE.Vector2(...q))),q=new THREE.ExtrudeGeometry(s,{depth:W,bevelEnabled:false});q.translate(0,0,-W/2);q.rotateY(-Math.PI/2);K.put(q,c,at4(0,y,0),lit)};
+ deck(6.7,2.7,-9.5,14,3.0,3.05,w,.12);deck(6.76,1.15,-8.1,12.6,1.27,3.95,gl,1.6);deck(6.0,2.5,-4.5,10.5,2.2,5.75,w,.12);deck(6.06,1.0,-3.6,9.2,.9,6.6,gl,1.6);deck(4.2,2.0,-3.0,1.6,1.1,8.25,w,.1);deck(4.26,.85,-2.6,.9,.47,8.95,gl,.6);
+ for(const s of [-1,1]){K.box(.05,.55,30,s*3.80,2.35,1.6,bl);for(let i=0;i<9;i++)K.box(.10,1.1,.10,s*3.36,6.2,10.4+i*.42-1.2*(i>8),'#dfe3e4');K.box(.06,.06,5.2,s*3.3,6.75,12.0,'#dfe3e4');K.box(.05,.05,9,s*2.6,8.95,6.0,'#dfe3e4');for(let i=0;i<6;i++)K.box(.05,.7,.05,s*2.6,8.6,1.8+i*1.7,'#dfe3e4');for(let z=11;z<14.5;z+=1.2)K.box(1.6,.45,.45,s*1.7,5.98,z,'#2f6db0')}
+ K.box(3.2,.12,.12,0,11.9,.4,'#dfe3e4');K.cyl(.09,.14,3.8,0,11.9,.4,'#e6e9ea',6);K.box(2.2,.22,.3,0,12.6,.4,w);for(const s of [-1,1])K.cyl(.30,.36,1.5,s*2.1,8.9,9.4,'#30383d',10);K.box(.04,1.0,1.6,0,5.4,16.4,'#a8323a');
+ M(K.geo(),avPaint())}
+function tmSail(g,i){const P=[],C=[],N=lin(i?'#f7f0df':'#fafaf6'),tri=(a,b,c,bl,n=9)=>{const at=(u,v)=>{const p=a.clone().lerp(b,v).lerp(c.clone().lerp(b,v),u);p.x+=bl*Math.sin(Math.PI*Math.pow(u,.75))*Math.pow(1-v,.7)*(.35+v*1.2);return p};for(let j=0;j<n;j++)for(let k=0;k<n;k++){const q=[at(k/n,j/n),at((k+1)/n,j/n),at(k/n,(j+1)/n),at((k+1)/n,(j+1)/n)];for(const e of [0,1,2,2,1,3]){P.push(q[e].x,q[e].y,q[e].z);const s=j%3===0?.93:1;C.push(N.r*s,N.g*s,N.b*s)}}};
+ tri(V3(0,2.85,-.92),V3(0,14.7,-.98),V3(.55,2.9,3.1),.62);tri(V3(0,1.75,-4.85),V3(0,13.9,-1.25),V3(1.05,2.35,.55),.70);const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('color',new THREE.Float32BufferAttribute(C,3));q.computeVertexNormals();
+ TM.sm||=(m=>(m.userData.keep=1,m))(vmat({roughness:.85,side:THREE.DoubleSide,envMapIntensity:.9}));g.add(new THREE.Mesh(sailGeo(),tmMat()),new THREE.Mesh(q,TM.sm))}
+// red to port, green to starboard, white behind and at the masthead
+function tmLamps(g,k,{L,B}){const y={ferry:4.4,sail:1.55,cruiser:2.1,skiff:1.35,cabin:1.6}[k],t={ferry:14,sail:15.3,cruiser:4.95,skiff:2.6,cabin:3.4}[k],r=k==='ferry'?.22:.075,K=new AvKit(),b=(c,x,Y,z)=>K.put(new THREE.SphereGeometry(r,8,6),c,at4(x,Y,z),6);b('#ff2a1c',-B*.26,y,-L*.36);b('#30ff9a',B*.26,y,-L*.36);b('#ffffff',0,y*.9,L*.48);b('#ffffff',0,t,k==='sail'?-1.05:.4);g.add(new THREE.Mesh(K.geo(),avPaint()))}
+// white water along the hull, from the stem back past the stern
+function tmBow({L,B}){const n=18,P=[],A=[],ix=[];for(const s of [-1,1])for(let i=0;i<n;i++){const u=i/(n-1),z=lerp(-L*.40,L*.56,u),x=B*.47*Math.min(1,Math.pow(u*2.6+.02,.6)),w=B*(.05+.34*u),h=B*.17*Math.sin(Math.PI*Math.min(1,u*1.7+.12)),f=smooth3(0,.08,u)*(1-smooth3(.70,1,u));P.push(s*x*.96,.04+h,z,s*(x+w*.5),.05+h*.7,z,s*(x+w),-.05,z+w*.4);A.push(.75*f,f,0);if(i){const b=(s<0?0:n*3)+(i-1)*3;for(const j of [0,1])ix.push(b+j,b+j+1,b+j+3,b+j+3,b+j+1,b+j+4)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('a',new THREE.Float32BufferAttribute(A,1));g.setIndex(ix);const m=new THREE.Mesh(g,tmFoam());m.renderOrder=5;return m}
+function tmWake(){const m=wakeMesh();m.material.dispose();m.material=tmFoam();return m}
+// ── courses ──
+// how far from the beach, for a place given from the yacht
+const tmShore=(x,z)=>{const c=Math.cos(PYISLE),s=Math.sin(PYISLE);return avD(x*c-z*s)+(x*s+z*c)};
+const tmClear=(x,z,w,rk)=>Math.hypot(x,Math.max(0,Math.abs(z)-26))>58+w&&tmShore(x,z)>85&&!rk.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+16+w);
+function tmRocks(){const L=[];landG.updateMatrixWorld(true);landG.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.geometry.attributes.a)return;o.geometry.computeBoundingSphere();const b=o.geometry.boundingSphere,r=b.radius*Math.max(o.scale.x,o.scale.z);if(r<1.2||r>150)return;const c=b.center.clone().applyMatrix4(o.matrixWorld);if(c.y-r<1)L.push([c.x,c.z,r*.92])});for(const o of PY.tf||[])L.push([o.x,o.z,14]);return L}
+// points every few metres, so a boat keeps its speed all the way round
+function tmTrack(P){const c=new THREE.CatmullRomCurve3(P.map(([x,z])=>V3(x,0,z)),true,'centripetal');c.arcLengthDivisions=600;const l=c.getLength(),n=Math.ceil(l/4),q=c.getSpacedPoints(n);q.pop();return{l:l,p:q.map(v=>[v.x,v.z])}}
+function tmCourse(k,R,rk){const K=TMK[k],w=K.B;if(k==='ferry'){for(let i=0;i<60;i++){const z=(R()<.5?-1:1)*(120+R()*110),T=tmTrack([[-1150,z*2.2],[-420,z*1.25],[0,z],[270,z-20],[395,z-65],[420,z-120],[360,z-150],[180,z-90],[0,z-42],[-420,z*1.25-60],[-1150,z*2.2-90],[-1260,z*2.2-45]]);if(T.p.every(([x,Z])=>tmClear(x,Z,w,rk)))return T}return null}
+ for(let i=0;i<260;i++){const a=R()*6.283,d=110+R()*200,A=K.sail?60+R()*70:95+R()*95,B=A*(.42+R()*.22),h=R()*6.283,X=Math.sin(a)*d,Z=-Math.cos(a)*d,rv=R()<.5?-1:1,P=[];for(let j=0;j<10;j++){const t=j/10*6.283*rv,e=1+.13*Math.sin(t*3+a),x=Math.cos(t)*A*e,z=Math.sin(t)*B*e;P.push([X+x*Math.cos(h)-z*Math.sin(h),Z+x*Math.sin(h)+z*Math.cos(h)])}if(P.some(p=>Math.hypot(...p)>430))continue;const T=tmTrack(P);if(T.p.every(([x,z])=>tmClear(x,z,w,rk)))return T}return null}
+function tmAt(o,s){const {l,p}=o.T,n=p.length,f=((s%l+l)%l)/l*n,i=f|0,a=p[i%n],b=p[(i+1)%n],t=f-i;return[lerp(a[0],b[0],t),lerp(a[1],b[1],t)]}
+function tmPut(){const R=seeded((TF.key||1)*17+5),rk=tmRocks();TM.L=[];TM.f=0;['ferry','sail','cruiser','skiff','sail','cabin','cruiser'].forEach((k,i)=>{const T=tmCourse(k,R,rk);if(!T)return;const K=TMK[k],o={k,K,T,s:R()*T.l,v:K.v,q:1,tr:[],tt:0,rl:0,i,g:new THREE.Group(),b:new THREE.Group()};if(k==='ferry')o.s=T.l*(R()<.5?.18:.62);
+  k==='ferry'?tmFerry(o.b):k==='sail'?tmSail(o.b,i>3):k==='cruiser'?o.b.add(new THREE.Mesh(cruiserGeo(),tmMat())):o.b.add(tfBoat(k,{hull:k==='skiff'?4:2,eng:0,vin:0,tower:0,radar:0,name:''}));tmLamps(o.b,k,K);o.g.rotation.order='YXZ';o.b.rotation.order='YXZ';o.g.add(o.b,o.fm=tmBow(K));o.g.traverse(m=>{m.userData.keep=1;if(m.isMesh)m.castShadow=false});
+  if(K.h&&PPL.ok){const h=K.h,p=o.p=person(PYL([2,6,4][i%3],{top:3,bot:0,boot:1,print:i%6,shirt:[7,2,5][i%3],pants:i%5}),'stand',{small:1});p.position.set(h[0],h[1],h[2]);bodyHelm(p.userData.rig,0,0,h[3]);o.b.add(p)}
+  o.w=tmWake();const [x,z]=tmAt(o,o.s),[X,Z]=tmAt(o,o.s+3);o.x=x;o.z=z;o.h=Math.atan2(X-x,-(Z-z));PY.g.add(o.g,o.w);TM.L.push(o)})}
+// is this spot on top of a boat under way?
+const tmHit=(x,z,r,f)=>{for(const o of TM.L){const {L,B}=o.K;if(Math.abs(x-o.x)+Math.abs(z-o.z)>L+r+12)continue;const s=Math.sin(o.h),c=-Math.cos(o.h),n=Math.ceil(L/B),R=B*.52;for(let i=0;i<n;i++){const e=lerp(-L/2+R*.7,L/2-R*.8,n>1?i/(n-1):.5),X=o.x+s*e,Z=o.z+c*e,d=Math.hypot(x-X,z-Z);if(d<R+r)return f?f(X,Z,R+r,d||1,o):1}}return 0};
+function tmWave(o,t,on){const r=o.p.userData.rig;bodyHelm(r,Math.sin(t*.7+o.i)*.10,0,o.K.h[3]);if(on){r.reach('R UpperArm','R Forearm','R Hand',V3(.42+.12*Math.sin(t*7),1.86,-.12),V3(1,-.2,.2));r.hand('R',V3(.1*Math.sin(t*7),1,0),V3(0,0,-1),.1,.2);r.done()}}
+function tmTick(dt){dt=Math.min(dt,.06);const t=U.uT.value,O=U.uOff.value,me=JS.on&&JS.me,F=TM.f++;tmFoam().uniforms.uRun.value+=dt*7;avNear(!!me&&tmShore(me.x,me.z)<340);for(const o of TM.L){const K=o.K,D=Math.hypot(o.x-O.x,o.z-O.y),s=Math.sin(o.h),c=-Math.cos(o.h);
+  // give way to whoever is right ahead: you, Nick, and the boats before this one on the list
+  let go=1;const ah=(x,z,w)=>{const a=(x-o.x)*s+(z-o.z)*c,b=Math.abs((x-o.x)*c-(z-o.z)*s);if(a>0&&a<K.L*.5+10+o.v*2.2&&b<K.B*.5+w)go=Math.min(go,.10)};if(me){ah(JS.me.x,JS.me.z,3);ah(JS.nk.x,JS.nk.z,3)}for(const p of TM.L){if(p===o)break;ah(p.x,p.z,p.K.L*.5+4)}
+  o.v+=(K.v*go-o.v)*(1-Math.exp(-dt*(go<1?1.3:.35)));o.s+=o.v*dt;const [x,z]=tmAt(o,o.s),[X,Z]=tmAt(o,o.s+Math.max(4,K.L*.5)),h=Math.atan2(X-x,-(Z-z)),dh=nrm(h-o.h);o.h=nrm(o.h+dh*(1-Math.exp(-dt*2.2)));o.x=x;o.z=z;const q=o.v/K.v,sp=o.v/Math.max(12,K.v);
+  const f=1-smooth3(120,900,D),lx=x-O.x,lz=z-O.y,e=K.L*.3,a=waveAt(lx+s*e,lz+c*e,t)*f,b=waveAt(lx-s*e,lz-c*e,t)*f,big=clamp(9/K.L,.25,1);o.g.position.set(x,(a+b)*.5*.75*big+(K.sail?0:.10*sp),z);const turn=clamp(dh*1.4,-.22,.22);o.rl=lerp(o.rl,K.sail?-.21+.03*Math.sin(t*.8+o.i):tmBank(o,turn,q),1-Math.exp(-dt*1.6));o.g.rotation.set((K.sail||o.k==='ferry'?.004:.052*q)+clamp((a-b)/(e*2),-.16,.16)*big,-o.h,0);o.b.rotation.z=o.rl+.016*Math.sin(t*1.2+o.i)*big;
+  o.fm.visible=D<420&&sp>.12;o.fm.scale.set(1,K.sail?.35:.35+.75*q,1);if(o.p){o.p.visible=D<95;if(o.p.visible&&(F+o.i)%3===0){if(D<34&&me)o.hi=t+1.6;tmWave(o,t,o.hi>t)}}
+  // the track behind it, laid down in the yacht's frame
+  o.tt-=dt;if(o.tt<=0){o.tt=K.L*(K.sail?.30:.20)/Math.max(1.5,o.v);o.tr.unshift([x-s*K.L*.42,z-c*K.L*.42,o.h,q,t]);if(o.tr.length>40)o.tr.pop()}o.w.visible=D<520;if(o.w.visible&&(F+o.i)%(D<120?1:3)===0)tmTrail(o,t,O,f)}}
+const tmBank=(o,turn,q)=>o.k==='ferry'?turn*.25:-turn*q;
+function tmTrail(o,t,O,f){const p=o.w.geometry.attributes.position,a=o.w.geometry.attributes.a,K=o.K,n=40,N=o.tr.length,s=Math.sin(o.h),c=-Math.cos(o.h),k=K.sail?.42:1;if(!N)return;for(let i=0;i<n;i++){const h=i?o.tr[Math.min(i-1,N-1)]:[o.x-s*K.L*.42,o.z-c*K.L*.42,o.h,o.v/K.v,t],u=i/(n-1),W=K.B*.42+(t-h[4])*(K.sail?.22:.62)*h[3],m=i>=N?0:Math.pow(1-u,1.15)*Math.min(1,h[3]*1.4)*k,C=Math.cos(h[2]),S=Math.sin(h[2]);for(let j=0;j<5;j++){const e=[-1.2,-.85,0,.85,1.2][j],x=h[0]+C*W*e,z=h[1]+S*W*e;p.setXYZ(i*5+j,x,waveAt(x-O.x,z-O.y,t)*f+.07+(j===1||j===3?.16*h[3]*(1-u)*k:0),z);a.setX(i*5+j,(j===0||j===4?0:j===2?.95-.55*u:.85)*m)}}p.needsUpdate=a.needsUpdate=true}
+{const P=PLAY.partyyacht,st=P.start,tk=P.tick,fr=pyFree,sh=skiHit;P.start=function(){st.call(this);if(PY.on&&PY.g)tmPut()};P.tick=function(dt){tk.call(this,dt);if(PY.on)tmTick(dt)};
+ pyFree=()=>{for(const o of TM.L)if(o.p){o.p.removeFromParent();freeP(o.p)}TM.L=[];fr()};
+ skiHit=o=>{let h=sh(o);if(tmShore(o.x,o.z)<60)h=tmBeach(o)||h;return tmHit(o.x,o.z,1.1,(X,Z,r,d)=>{o.x=X+(o.x-X)/d*r;o.z=Z+(o.z-Z)/d*r;return 1})||h}}
+// ── into Avalon harbor ── the jet ski may leave the open water for the bay. The sand stops it, and so do the moored boats, the pier, the mole and the breakwater
+const tmIsle=(x,z)=>{const c=Math.cos(PYISLE),s=Math.sin(PYISLE);return[x*c-z*s,x*s+z*c]},tmSea=(x,z)=>{const c=Math.cos(PYISLE),s=Math.sin(PYISLE);return[x*c+z*s,-x*s+z*c]};
+const skiBay=(x,z)=>{const [X,Z]=tmIsle(x,z);return Math.abs(X)<470&&Z<-300};
+function tmBeach(o){const d=tmShore(o.x,o.z)-4;if(d>0)return 0;const e=2,gx=(tmShore(o.x+e,o.z)-tmShore(o.x-e,o.z))/(2*e),gz=(tmShore(o.x,o.z+e)-tmShore(o.x,o.z-e))/(2*e),l=gx*gx+gz*gz||1;o.x-=gx/l*d;o.z-=gz/l*d;return 1}
+{const rd=skiRide;skiRide=k=>{rd(k);if(JS.on)for(const [x,z,r] of AVX.hit){const [X,Z]=tmSea(x,z);JS.rk.push([X,Z,r])}}}
