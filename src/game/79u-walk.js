@@ -25,8 +25,9 @@ function wkTick(dt){dt=Math.min(dt,.06);const K=YWK.k,f=clamp((K.f?1:0)-(K.b?1:0
 const wkKey={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',KeyD:'r',ArrowLeft:'q',KeyQ:'q',ArrowRight:'e',KeyE:'e',ShiftLeft:'s',ShiftRight:'s'};
 for(const [n,v] of [['keydown',1],['keyup',0]])addEventListener(n,e=>{const k=wkKey[e.code];if(!k)return;if(!v){YWK.k[k]=0;return}if(!PY.on||!PY.ws||PY.gate||JS.on||open)return;YWK.k[k]=1;e.preventDefault()});
 addEventListener('blur',()=>{YWK.k={}});
-// ── daylight or sunset ──
-function pyLight(h){PY.hr=h;setLight(h,{wind:1.5,wdir:.7,rain:0,cover:.4,fog:0,swell:.12},MG.P);PY.hm=hemi.intensity;const b=$('pyh');if(b)b.textContent=h>17.6||h<6?tr('Daylight','换成白天'):tr('Sunset','换成日落')}
+// ── daylight, sunset or night ── one button goes round them; pyNext is what comes after the hour it is now
+function pyLight(h){PY.hr=h;setLight(h,{wind:1.5,wdir:.7,rain:0,cover:.4,fog:0,swell:.12},MG.P);if(pyNext(h)[1]===0){hemi.color.set('#8d7f78');hemi.groundColor.set('#4a4446');hemi.intensity*=1.5}PY.hm=hemi.intensity;const b=$('pyh');if(b)b.textContent=[tr('Daylight','换成白天'),tr('Sunset','换成日落'),tr('Night','换成夜晚')][pyNext(h)[1]]}
+const pyNext=h=>h>=19.6||h<6?[15.6,0]:h>17.6?[21.8,2]:[18.3,1];
 // ── the guard ──
 PYCREW.unshift(['beach',.12,0,22.55,180,'guard',2,{shirt:11,pants:7,top:4,bot:1,hat:4,eyes:0,build:2,hair:3,nm:'guard'}]);
 let noRec=null;function noRecTex(){if(noRec)return noRec;const c=canv(512,384),x=c.getContext('2d');x.fillStyle='#fbf8ee';x.fillRect(0,0,512,384);x.strokeStyle='#c4322b';x.lineWidth=14;x.strokeRect(10,10,492,364);x.fillStyle='#15181a';const ring=(cx,f)=>{x.save();x.translate(cx,130);f();x.strokeStyle='#c4322b';x.lineWidth=13;x.beginPath();x.arc(0,0,78,0,7);x.moveTo(-55,-55);x.lineTo(55,55);x.stroke();x.restore()};ring(150,()=>{x.beginPath();x.roundRect(-46,-26,62,52,9);x.fill();x.beginPath();x.moveTo(20,-6);x.lineTo(46,-24);x.lineTo(46,24);x.lineTo(20,6);x.fill()});ring(362,()=>{x.beginPath();x.roundRect(-15,-48,30,60,15);x.fill();x.strokeStyle='#15181a';x.lineWidth=7;x.beginPath();x.arc(0,-4,27,.1,3.04);x.moveTo(0,24);x.lineTo(0,42);x.moveTo(-18,43);x.lineTo(18,43);x.stroke()});x.textAlign='center';x.font='800 50px "PingFang SC","Noto Sans SC",sans-serif';x.fillText('禁止录音录像',256,283);x.font='700 36px "Barlow Condensed",sans-serif';x.fillText('NO AUDIO OR VIDEO RECORDING',256,338);noRec=new THREE.CanvasTexture(c);noRec.colorSpace=THREE.SRGBColorSpace;noRec.anisotropy=4;return noRec}
@@ -50,7 +51,7 @@ const YWkit=o=>{for(const k in YRUV)if(o.material===POV.m['py'+k])return k};
 // ── hooks ──
 {const P=PLAY.partyyacht,st=P.start,tk=P.tick,dn=P.down,mv=P.move;
  P.start=function(){PY.gate=0;PY.scan=null;PY.ws=null;YWK.at=null;YWK.k={};YWK.mv=[0,0];YWK.j=YWK.l=null;YWK.nm=null;st.call(this);const M2=[];PY.g.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&!PY.sk.some(s=>s===o.parent)&&(YRUV[YWkit(o)]||!o.material.map?.isCanvasTexture))M2.push(o)});wkGrid(M2);wkReach();const sg=add(PY.g,new THREE.PlaneGeometry(.56,.42),new THREE.MeshStandardMaterial({map:noRecTex(),roughness:.5,side:THREE.DoubleSide}),-1.15,2.42,23.98);sg.userData.keep=1;
-  const h=el('button','');h.id='pyh';h.onclick=()=>{snd.click();pyLight(PY.hr>17.6||PY.hr<6?15.6:18.3)};$('pyb').prepend(h);pyLight(PY.h0??MINI.partyyacht.hour);pyGate()};
+  const h=el('button','');h.id='pyh';h.onclick=()=>{snd.click();pyLight(pyNext(PY.hr)[0])};$('pyb').prepend(h);pyLight(PY.h0??MINI.partyyacht.hour);pyGate()};
  P.tick=function(dt){if(PY.on&&!JS.on){PY.scan?.(dt);const c=PY.cr.find(c=>c.d[7].nm==='guard');if(c?.g&&c.away!==undefined&&c.away<1)gdWalk(c,dt);if(PY.ws&&!PY.gate)wkTick(dt)}tk.call(this,dt);if(PY.ws&&!JS.on&&PY.hr<17.6&&PY.hr>6&&(PY.ws.p[2]>9||PY.ws.p[2]<-13||PY.ws.p[1]>8.5))W3.deckL.intensity=0};
  P.down=function(){if(!PY.ws)dn.call(this)};P.move=function(){if(!PY.ws)mv.call(this)};
  const go=pyGo;pyGo=(i,now)=>{go(i,now);const f=()=>{if(PY.on&&!JS.on)wkAt(i)};now?f():setTimeout(f,175)};const fr=pyFree;pyFree=()=>{PY.ws=null;PY.gate=0;PY.scan=null;if(MG.on&&PYV.q){PYV.q.remove();PYV.q=null}$('wk')?.remove();fr()};

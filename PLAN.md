@@ -88,7 +88,8 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Upstairs:** both flights of steps work on foot and with a button, binoculars at the rail, and a bait seller aft on the upper deck. The island now lies off the starboard quarter (`PYISLE`), in sight from the bar, the casino and upstairs
 - [x] **Guests:** four in bikinis on a square sofa on the foredeck, five new dancers each in an outfit of her own, one in the hot tub, one by the rail. `ywFace` gives every woman aboard her own version of the seven heads, with her own hair and skin tones. Outfits, hair and accessories follow photos the user sent; the faces are original and are not copies of real people
 - [x] **Bar bottles:** Moutai and Grey Goose, drawn in code (`79y3-drinks`)
-- [x] **Ceilings:** boarded walnut with recessed lamps, speakers and lit trays on every deck, a panel of small stars over the dance floor (`73g-yachtceil`)
+- [x] **Ceilings:** boarded walnut with recessed lamps, speakers and lit trays on every deck, and a star ceiling over the dance floor and the casino tables, with a Milky Way and shooting stars (`73g-yachtceil`)
+- [x] **Night aboard:** the light button goes round day, sunset and night (`79u-walk`). Fishing trips already run through day and night by themselves
 - [x] **View and stick:** look speed, slide direction, stick size and side, under Settings and on the yacht (`80c-view`)
 - [x] **Cash and bait:** choose how much cash to take on a trip; the rest is in `S.bank` until you are back. Bait has a limit per trip and can not be bought at sea, except on the yacht (`81b-purse`)
 - [ ] **Voices:** guard and one guest recorded in Chinese (`79w-yachtvoice`, `voice/yacht-zh.json`). The rest are being made; lines are in `游艇台词.html`
