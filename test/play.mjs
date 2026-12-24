@@ -98,7 +98,7 @@ if (want('license')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].some(want)) {
+if (['title', 'friends', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title'); });
@@ -116,6 +116,19 @@ if (['title', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].some(want))
     }
     check(end[0] === 'card' && end[1] > 0, 'the fish never reached the boat: ' + JSON.stringify(end)); check(Number.isFinite(end[2]), 'the fish has no price');
     await tap('#keep'); await money(); await tap('#back'); await until(() => !G.on || !$('coach').hidden, 'the question before heading in'); if (await ev(() => !$('coach').hidden)) await tap('#coach .go.alt'); await until(() => !G.on, 'the trip to end');
+  });
+  await part('friends', async () => {
+    if (await ev(() => TT.on)) await tap('#tfri'); else await ev(() => { if (G.on) goHome(); if (open) closePanel(1); panel('friends'); }); await until(() => open === 'friends' && !!$('bcode'), 'the page to join a boat');
+    // letter by letter, the way a person types it. Lower case, a space, and a letter that codes never use
+    await tap('.hull'); await page.keyboard.type('k7 o'); check(await ev(() => $('frn').innerText.replace(/\s/g, '') === 'K7' && /never use/.test($('nst').textContent)), 'typing a code: ' + await ev(() => $('frn').innerText + '|' + $('nst').textContent));
+    check(await ev(() => $('pbody').querySelector('.fr2 .go').disabled), 'Join is on before the code is whole'); await page.keyboard.type('mzq'); await until(() => NET.want === 'k7mzq' || /k7mzq/i.test($('nst')?.textContent || '') || !!$('nst')?.textContent, 'the fifth letter to join by itself');
+    // a whole invite works in the same place
+    await ev(() => { frStop(); const i = $('bcode'); window.gotCode = ''; const j = frJoin; frJoin = c => { window.gotCode = codeIn(c); frJoin = j; }; i.value = 'Come fish https://bigbight.app/#boat-ab23c now'; i.oninput(); }); await until(() => window.gotCode === 'ab23c', 'a pasted link to be read');
+    // opening a boat leads to the plan, with the code on the bow
+    await ev(() => { frStop(); [...document.querySelectorAll('.frp .go')].find(b => /Open a boat/.test(b.textContent)).click(); }); await until(() => open === 'trip' && $('tcode') && /^[A-Z2-9]{5}$/.test($('tcode').innerText.replace(/\s/g, '')) && $('tcode').innerText.replace(/\s/g, '') === codeUp(), 'a boat code on the trip page');
+    // every line of the plan opens, one at a time, and says what is picked
+    for (const k of await ev(() => [...document.querySelectorAll('[data-pl]')].map(b => b.dataset.pl).filter(k => k !== 'rig'))) { await ev(k => { FPL.open = ''; renderPanel(); document.querySelector(`[data-pl="${k}"]`).click(); }, k); check(await ev(k => { const L = document.querySelectorAll('.fpx'); return L.length === 1 && L[0].textContent.length > 8 && !!L[0].closest(`[data-fp0="${k}"]`) && [...document.querySelectorAll('.fph b')].every(b => b.textContent && !/undefined|NaN|null/.test(b.textContent)); }, k), 'the plan line ' + k); }
+    await ev(() => { M.want = 0; netHome(); FPL.open = ''; closePanel(1); });
   });
   const fishing = () => ev(() => { if (TT.on) titleOut(1); if (open) closePanel(1); openFish(); });
   const sinking = () => ev(() => { G.lock = 0; G.walk = null; G.bite = null; G.F = null; G.mode = 'sink'; G.hold = G.latch = false; G.D = 120; G.L = {h: 30, d: 60, still: 0}; G.E = rigEnd(); G.free = false; G.quiet = -99; ui(); });
@@ -186,7 +199,7 @@ if (want('captains') || want('spots')) {
     check(!bad.length, bad.slice(0, 4).join(', '));
   });
   await part('captains', async () => {
-    await ev(() => { titleOut(1); panel('trip'); }); await sleep(700); check(await ev(() => document.querySelectorAll('[data-cface]').length === 3), 'three captains should be at the dock');
+    await ev(() => { titleOut(1); panel('trip'); }); await sleep(500); await tap('[data-pl="boat"]'); await sleep(700); check(await ev(() => document.querySelectorAll('[data-cface]').length === 3), 'three captains should be at the dock');
     const k = await ev(() => dayCaps()[0]); await tap(`[data-cap="${k}"]`); await tap('#pgo'); await until(() => G.on && S.trip?.cap, 'the captain to take the boat out');
     check(await ev(k => S.trip.cap.k === k && G.P.sp.i === S.trip.cap.st[0].i, k), 'wrong captain, or not at the first stop'); await until(() => !$('capb').hidden && $('capb').innerText.length > 20, 'the captain to say the plan'); check(await ev(() => S.spot.clemente === 2), 'the captain changed the spot you had picked for your own boat');
     await ev(() => capHush()); await tap('#bspot'); check(await ev(() => !!$('mini') && document.querySelectorAll('[data-rq]').length > 4), 'the route page'); const from = await ev(() => { CPS[S.trip.cap.k].yes = 9; return G.P.sp.i; });
