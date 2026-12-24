@@ -33,7 +33,7 @@ const roughOf=w=>clamp((peakWind(w)-12)/17+Math.max(0,w.swell-6)*.07,0,1);
 const seaTag=w=>{const p=peakWind(w);return p>=34?tr('Gale warning','大风警报'):p>=21||w.swell>=8?tr('Small craft advisory','小艇警告'):''};
 // how far the skiff can run and still get home in this
 const calmReach=(k=myHull())=>{const r=FLEET[k].reach;return r[clamp(boatSet(k).eng|0,0,r.length-1)]};
-function reachOf(id=S.place,k=myHull()){const m=calmReach(k),b=boatSet(k);if(!PLACES[id].sea)return m;const w=wxFor(id),r=roughOf(w),f=(1-.68*r*softOf(k,b))*(w.fog>.3&&!b.radar?.85:1);return Math.round(m*Math.min(1,f))}
+function reachOf(id=S.place,k=myHull()){const m=calmReach(k),b=boatSet(k);if(!PLACES[id].sea||k==='kayak')return m;const w=wxFor(id),r=roughOf(w),f=(1-.68*r*softOf(k,b))*(w.fog>.3&&!b.radar?.85:1);return Math.round(m*Math.min(1,f))}
 const farm=()=>Math.max(...Object.values(MILES));
 const tooFar=(id,k=myHull())=>!!PLACES[id].sea&&MILES[id]>reachOf(id,k);
 // party boats stay tied up in a real blow
