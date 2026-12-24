@@ -1,14 +1,15 @@
 # Plan for the next iteration
 
-Two Claude sessions work on this game: one on Nick's Mac, one in the cloud. This file says who does what, so they stop colliding. Read it before starting, and update the status lists when something is finished.
+Three Claude sessions work on this game: one on Nick's Mac, and two in the cloud. This file says who does what, so they stop colliding. Read it before starting, and update the status lists when something is finished.
 
 - **Mac session:** how the game looks, and how it runs on a real phone
 - **Cloud session:** how the game plays, testing, and releases
+- **Friends session** (cloud, the hosting thread): the boat server, joining by code, hosting and the domain
 
 ## Rules
 
 1. Pull `main` before starting anything.
-2. The Mac session works on a branch named `mac/<topic>` and pushes that. It does not push to `main`.
+2. The Mac session works on a branch named `mac/<topic>`, and the friends session on `cloud/friends`. Neither pushes to `main`.
 3. Do not commit `index.html`, `version.json` or `files.json` on a branch. They are built from `src/` at release time.
 4. The cloud session puts a branch on the Claude test copy, Nick plays it, and then it goes to `main`, which is the public game.
 5. A branch is ready when its automatic checks are green. By hand: `sh src/build.sh`, then `node --test test/*.test.mjs` for the fight rules and `node test/play.mjs` for the whole game. The top of `test/play.mjs` says what it needs.
@@ -24,9 +25,13 @@ Two Claude sessions work on this game: one on Nick's Mac, one in the cloud. This
 **Cloud session**
 
 - `voice/`, `test/`, `.github/`, and the build scripts in `src/`
-- Everything else in `src/game/`: the page, data, ocean years, tackle, saves, sound and voices, fights, friends, sonar, trips, mini games, menus, shops and offline play
+- Everything else in `src/game/`: the page, data, ocean years, tackle, saves, sound and voices, fights, sonar, trips, mini games, menus, shops and offline play
 
-A new file belongs to whoever adds it. Both sessions add it to the list in `src/make.sh`.
+**Friends session**
+
+- `76-mates`, the server's own folder, and the "Fish together" part of `80-ui` (the function `together`). For anything else in `80-ui`, or a new deck layout for the party boat, use "Requests"
+
+A new file belongs to whoever adds it. Every session adds it to the list in `src/make.sh`.
 
 ## This iteration
 
@@ -41,8 +46,12 @@ A new file belongs to whoever adds it. Both sessions add it to the list in `src/
 **Cloud session**
 
 - [x] Automatic checks on every push: build, fight rules, a normal trip, the reel button, the view from every spot on every boat, and all nine mini games, in Chrome and in Safari's engine. About 7 minutes. Results are under Actions on GitHub
-- [ ] Friends on the same boat from the public link. Today this works only on the Claude copy. It needs a small online service, so Nick chooses from the options first
 - [ ] Money and pacing: simulate many trips, then fix prices and progress that feel off
+
+**Friends session**
+
+- [ ] Pull `main` first: the reel button, boat spots and views changed late on Dec 23
+- [ ] Friends on the same boat from the public link, by code. Today this works only on the Claude copy
 
 **Done when**
 
