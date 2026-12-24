@@ -133,6 +133,25 @@ if (['title', 'trip', 'reel', 'depths', 'boats'].some(want)) {
   });
 }
 
+// ───────── the party boat: a captain with a plan, and spots that differ ─────────
+if (want('captains') || want('spots')) {
+  await open({boat: 'party', len: 1, rides: 2, place: 'clemente', cash: 5000, spot: {clemente: 2}}); await ready();
+  await part('spots', async () => {
+    const bad = await ev(() => {
+      const o = [], over = []; for (const id in SPOTS) { const L = SPOTS[id].map((s, i) => { const P = placeAt(id, i), m = {}; let t = 0; for (const z of [0, 1, 2]) for (const k in P.fish) if (!SP[k].protect) { const v = P.fish[k] * reach(k, s, P); m[k] = Math.max(m[k] || 0, v); } for (const k in m) t += m[k]; for (const k in m) m[k] /= t; if (!t) o.push(`${id} ${s.k} is empty`); if (s.kind !== 'deep' && s.fam.length === 1 && m[s.fam[0]] < .33) o.push(`${id} ${s.k} is not full of ${s.fam[0]}: ${m[s.fam[0]]}`); return s.kind === 'deep' ? 0 : m; }).filter(Boolean); for (let a = 0; a < L.length; a++) for (let b = 0; b < a; b++) { let x = 0; for (const k in L[a]) x += Math.min(L[a][k], L[b][k] || 0); over.push(x); } for (let n = 0; n < 40; n++) { const l = luckPlan(id, n * 977); if (!l.includes(2)) o.push(id + ' has no good spot today'); } }
+      const av = over.reduce((a, b) => a + b, 0) / over.length; if (av > .72) o.push('spots are too alike: ' + av.toFixed(2)); return o; });
+    check(!bad.length, bad.slice(0, 4).join(', '));
+  });
+  await part('captains', async () => {
+    await ev(() => { titleOut(1); panel('trip'); }); await sleep(700); check(await ev(() => document.querySelectorAll('[data-cface]').length === 3), 'three captains should be at the dock');
+    const k = await ev(() => dayCaps()[0]); await tap(`[data-cap="${k}"]`); await tap('#pgo'); await until(() => G.on && S.trip?.cap, 'the captain to take the boat out');
+    check(await ev(k => S.trip.cap.k === k && G.P.sp.i === S.trip.cap.st[0].i, k), 'wrong captain, or not at the first stop'); await until(() => !$('capb').hidden && $('capb').innerText.length > 20, 'the captain to say the plan'); check(await ev(() => S.spot.clemente === 2), 'the captain changed the spot you had picked for your own boat');
+    await ev(() => capHush()); await tap('#bspot'); check(await ev(() => !!$('mini') && document.querySelectorAll('[data-rq]').length > 4), 'the route page'); const from = await ev(() => { CPS[S.trip.cap.k].yes = 9; return G.P.sp.i; });
+    await tap('[data-rq="move"]'); await until(i => G.P.sp.i !== i && !G.moving, 'the boat to move when asked', 60000, from); check(await ev(() => S.trip.cap.n === 1 && S.trip.cap.ask === 'y'), 'the request was not counted'); await drawn('at the second stop');
+    await ev(() => { G.out = S.trip.len + .1; }); await until(() => !G.on && open === 'review', 'the captain to head home', 60000); check(await ev(() => /route with/.test($('pbody').textContent)), 'the route is missing from the review'); await money(); await ev(() => closePanel(1));
+  });
+}
+
 // ───────── all nine mini games, one after another without reloading, so leftovers show ─────────
 const QUICK = {
   num: () => { MG.hp = 0; }, net: () => { MG.left = 0; miniEnd(); }, pool: () => { MG.T = MG.t + .1; }, squid: () => { MG.T = MG.t + .1; }, scoop: () => { MG.T = MG.t + .1; },

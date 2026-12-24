@@ -48,6 +48,9 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 - [x] Automatic checks on every push: build, fight rules, a normal trip, the reel button, the view from every spot on every boat, and all nine mini games, in Chrome and in Safari's engine. About 7 minutes. Results are under Actions on GitHub
 - [x] Money and pacing: cheaper boats, bigger boats sell fish for more, tuna over 80 lb need the cabin boat or bigger. Simulated: cabin boat in about 2 to 3.5 hours of play, yacht about 11 more
 
+- [ ] Party boat captains and spots with character, on `cloud/captains` and the Claude copy for Nick to try, not on `main` yet. `54c-luck.js`: what a spot is known for (`FAME` in `26-spots.js`), its luck for the day, schools that thin out, and the chart that fills in. `79p-captain.js`: five captains, their routes, changes of plan and the one request. Their voices are `voice/en-cap.json` and `voice/zh-cap.json`
+- [ ] Next for captains: overnight trips that visit two islands, and the same route for friends on one boat
+
 **Friends session**
 
 - [x] Pull `main` first: the reel button, boat spots and views changed late on Dec 23

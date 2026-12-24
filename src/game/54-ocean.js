@@ -16,7 +16,7 @@ const ocMul=(k,e=OCEAN().e)=>WARMF[k]?Math.max(.25,1+WARMF[k]*(e>0?e:e*.9)):COLD
 // every fish at a spot today, with the ocean and whatever is going on around the boat worked in
 let FKEY='',FCACHE={};
 function fishOf(P){const e=OCEAN().e,ev=G.on&&P===G.P&&S.trip?EVX():null,key=ocKey()+(ev?ev.id:'');if(key!==FKEY){FKEY=key;FCACHE={}}const q=P.id+P.sp?.i;if(FCACHE[q])return FCACHE[q];const f={};for(const k in P.fish)f[k]=P.fish[k]*(P.sea?ocMul(k,e):1);
- if(P.sea&&!P.deep)for(const k in VIS){const v=(VIS[k][P.id]||0)*(VKIND[P.sp?.kind]?.[k]??1)*visE(k,e);if(v>.02)f[k]=Math.max(f[k]||0,v)}
+ if(P.sea&&!P.deep)for(const k in VIS){const v=(VIS[k][P.id]||0)*(VKIND[P.sp?.kind]?.[k]??1)*visE(k,e)*(P.sp?.fam?.length?.5:1);if(v>.02)f[k]=Math.max(f[k]||0,v)}
  if(ev){for(const k in ev.add)if(!f[k]&&(!onlyVis(k)||e>0))f[k]=ev.add[k];for(const k in ev.mul)if(f[k])f[k]*=ev.mul[k];if(ev.top)for(const k in f)if(!isBottom(k))f[k]*=ev.top;if(ev.all)for(const k in f)f[k]*=ev.all}
  return FCACHE[q]=f}
 // what makes this year different here, in words
