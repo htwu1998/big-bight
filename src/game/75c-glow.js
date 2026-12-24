@@ -21,8 +21,9 @@ function glowMake(W,H){GLOW.rt?.dispose();GLOW.b?.forEach(b=>b.dispose());GLOW.a
  void main(){vec4 t=texture2D(tC,v);vec3 c=t.rgb;vec2 q=v-.5;float r=dot(q,q);
   // edges and texture brought back up after smoothing, held back where it would ring
   {vec3 e=cz(c),n=cz(texture2D(tC,v+vec2(0.,px.y)).rgb),s=cz(texture2D(tC,v-vec2(0.,px.y)).rgb),a=cz(texture2D(tC,v+vec2(px.x,0.)).rgb),b=cz(texture2D(tC,v-vec2(px.x,0.)).rgb),mn=min(e,min(min(n,s),min(a,b))),mx=max(e,max(max(n,s),max(a,b))),w=-sqrt(clamp(min(mn,1.-mx)/max(mx,1e-4),0.,1.))*shp;vec3 o=clamp((e+(n+s+a+b)*w)/(1.+4.*w),0.,.995);c=o/(1.-max(o.r,max(o.g,o.b)));}
-  if(dfo>0.){float k=smoothstep(fz*1.03,fz*1.5,lz(v));c=mix(c,texture2D(tF,v).rgb,k);}
-  {float a=texture2D(tO,v).r,l=max(c.r,max(c.g,c.b));a=mix(a,1.,smoothstep(.55,1.8,l)*.45);c*=mix(vec3(a),vec3(pow(a,.82),a,a),.6);}
+  // the last pixel before something sharp keeps its own smoothed edge, or every outline would turn to steps
+  if(dfo>0.){float k=smoothstep(fz*1.03,fz*1.5,lz(v));for(int i=0;i<8;i++){float t=float(i)*.7854;k=min(k,smoothstep(fz*1.03,fz*1.5,lz(v+vec2(cos(t),sin(t))*px*1.3)));}c=mix(c,texture2D(tF,v).rgb,k);}
+  {float a=texture2D(tO,v).r,l=max(c.r,max(c.g,c.b));a=mix(a,1.,smoothstep(.55,1.8,l)*.45);if(dfo>0.)a=mix(a,1.,.5);c*=mix(vec3(a),vec3(pow(a,.82),a,a),.6);}
 c+=texture2D(tA,v).rgb*(.16+.16*neon+.20*night)+texture2D(tB,v).rgb*(.12+.34*neon+.16*night);c=aces(c);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,(1.05+.13*neon)*gP.x)*gT;c=clamp((c-.42)*gP.y+.42,0.,1.);
   c=mix(c,c*vec3(.88,.97,1.16)+vec3(.0,.008,.022)*neon,(1.-smoothstep(0.,.45,l))*(.25+.75*neon));c=mix(c,c*vec3(1.06,1.,.93),smoothstep(.4,1.,l)*neon);c=mix(c,c*c*(3.-2.*c),.06+.16*neon);c*=1.-r*(.22+.38*neon);gl_FragColor=vec4(toS(clamp(c,0.,1.))+(hh(gl_FragCoord.xy+sd)-.5)*.012,1.);}`,{tC:{value:null},tA:{value:null},tB:{value:null},tO:{value:null},tF:{value:null},tD:{value:null},uPj:{value:new THREE.Vector4()},uOf:{value:new THREE.Vector2()},px:{value:new THREE.Vector2()},fz:{value:3},dfo:{value:0},shp:{value:.13},gT:{value:new THREE.Vector3(1,1,1)},gP:{value:new THREE.Vector2(1,1)},ex:{value:1},neon:{value:0},night:{value:0},sd:{value:0}})}
 const _gs2=new THREE.Vector2();let whT=null;const whiteT=()=>{if(!whT){whT=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);whT.needsUpdate=true}return whT};
