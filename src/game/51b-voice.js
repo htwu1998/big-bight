@@ -1,6 +1,9 @@
 // ───────── Voices ───────── a captain on the speaker, a deckhand, two regulars at the rail, and you
 const VOX={d:null,lang:'',buf:{},ch:{},cur:null,last:{},was:{}},voxOn=()=>!!S.snd&&S.vox!==0;
-const vLang=()=>LANG==='zh'?'zh':'en',vText=k=>VL[k]?.[vLang()==='zh'?2:1]||'';
+// what they speak, which need not be what is on the screen. Unset, it follows the screen
+const vLang=()=>S.vlang==='zh'||S.vlang==='en'?S.vlang:LANG==='zh'?'zh':'en';
+// the written line under the film is in the language on the screen, whatever is being spoken
+const vText=k=>VL[k]?.[LANG==='zh'?2:1]||'';
 function voxLoad(){const l=vLang();if(!voxOn())return Promise.resolve(0);if(VOX.lang===l&&VOX.p)return VOX.p;VOX.lang=l;VOX.buf={};VOX.d=null;return VOX.p=fetch(`voice/${l}.json`).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{if(VOX.lang===l)VOX.d=d;return 1}).catch(e=>{console.warn('voices did not load',e);VOX.p=null;VOX.lang='';return 0})}
 // how each voice reaches you: over the deck speaker, over the radio, from down the rail, or right here
 function voxCh(fx){if(VOX.ch[fx])return VOX.ch[fx];const c=snd.ctx,i=c.createGain(),bq=(t,f,q=.7,g=0)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.gain.value=g;return b},link=(...n)=>{for(let j=1;j<n.length;j++)n[j-1].connect(n[j])},crush=k=>{const w=c.createWaveShaper(),a=new Float32Array(1024);for(let j=0;j<1024;j++){const x=j/511.5-1;a[j]=Math.tanh(x*k)/Math.tanh(k)}w.curve=a;return w},echo=(from,t,fb,wet)=>{const d=c.createDelay(.6),g=c.createGain(),w=c.createGain(),l=bq('lowpass',2200);d.delayTime.value=t;g.gain.value=fb;w.gain.value=wet;link(from,d,l,w,snd.out);link(l,g,d)};let e;

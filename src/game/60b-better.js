@@ -44,7 +44,7 @@ function actWords(){const a=lureAct(),n=nmLure();if(!lureMv())return'';if(a.off<
 const nmLure=()=>{const E=G.E||rigEnd(),M={iron:['The iron','铁板'],jig:['The jig','铁板'],popper:['The popper','波爬'],plastic:['The swimbait','软饵'],flyer:['The flyer','飞鱼饵'],spoon:['The spoon','勺形饵'],swim:['The swimbait','泳饵'],crank:['The crankbait','小胖子']}[E.f]||['It','饵'];return tr(M[0],M[1])};
 function setSpeed(v){S.rs=clamp(v,0,2);snd.click();save();spdUi()}
 function spdUi(){const e=$('spd'),on=G.on&&G.mode==='sink'&&!!lureMv()&&!power();if(e.hidden===on)e.hidden=!on;if(!on)return;const v=rspd();[...e.querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i===v));const a=HL()<2?actWords():'',s=$('spdw'),t=a?a[1]:'';if(s.textContent!==t)s.textContent=t;const c='a'+(a?a[0]:1);if(s.className!==c)s.className=c}
-const fallTxt=fs=>tr(`${fs<10?fs.toFixed(1):Math.round(fs)} ft/s`,`每秒 ${fs<10?fs.toFixed(1):Math.round(fs)} 英尺`);
+const fallN=fs=>Math.max(1,Math.round(fs)),fallTxt=fs=>{const n=fallN(fs);return tr(`${n} ft/s`,`每秒 ${n} 英尺`)};
 // a flash at the rod tip when it is time to set the hook
 let tipF=null;function tipFlash(tip){const b=G.mode==='sink'&&G.bite,on=b&&b.st==='take'&&showCue()&&!W3.pic;if(!on){if(tipF)tipF.visible=false;return}if(!tipF){tipF=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,250,225,1)','rgba(255,150,40,.55)'),blending:THREE.AdditiveBlending,depthTest:false,transparent:true,fog:false}));tipF.renderOrder=30;scene.add(tipF)}tipF.visible=true;tipF.position.copy(tip);const d=tip.distanceTo(cam.position),p=.5+.5*Math.sin(b.t*17);tipF.scale.setScalar(d*(.10+.09*p)*(b.t<.25?1.5:1));tipF.material.opacity=.55+.4*p}
 // the store says the same thing the water will

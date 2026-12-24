@@ -18,7 +18,7 @@ On iPhone or iPad, use Share, then Add to Home Screen, to play without the brows
 - Three tackle shops on land: a harbor bait shack, an inland chain store and a San Diego pro shop. Walk the sections, take gear off the shelf and turn it, compare real gear like it, buy it and rig it. Each has its own prices and a perk
 - Tuna chase: run to breaking fish and fly a kite over them
 - Lobster night: hoop nets with a seven-lobster limit, or a shift on a licensed trap boat
-- Quick games: cast net, squid light, bait barge, pier run
+- Quick games: cast net, squid light, bait barge, pier run, a whirlpool that swallows the harbor, and a number fish that eats smaller numbers
 
 ## What changes from trip to trip
 
@@ -30,7 +30,7 @@ On iPhone or iPad, use Share, then Add to Home Screen, to play without the brows
 - Lures have a right speed: three reel speeds, and stop-and-go, twitching or lift-and-drop each suit different lures
 - A 24-hour bite graph for every spot that shifts with the season and the weather
 - Trophy pages: your best of each species, what it took, and the state record with its place, year and source
-- Voices: a captain, a deckhand, two regulars at the rail and your own angler, in English and Chinese
+- Voices: a captain, a deckhand, two regulars at the rail and your own angler, in English and Chinese. Text and voices have separate language settings, and both can change in the middle of a trip
 - Landing a fish: the view goes up over the rail, color glows up from the deep, and the gaff or net swings it aboard. Small fish come up on the line, giants stay alongside
 - Hint levels: everything, fewer, or none. With none you fish by the rod tip and the sound of the drag, for up to 20% more points. The reel or hold cue and the line pull bar have their own switches
 - Surprises: diving birds, kelp paddies, dolphins with tuna, whales, squid at night, red tide, fog banks, radio tips and more

@@ -70,7 +70,7 @@ function lsDraw(dt){const L=LAN,s=G.t,q=L.t=G.land,{len,D,fm,way,Ts,Tl,cap:c}=L,
   L.ta=L.ta===undefined?a:lerp(L.ta,a,1-Math.exp(-dt*13));
   // turn from lying along the hull to hanging under the hook
   const t2=ez(u/.34),dn=V3(0,Math.sin(L.ta),Math.cos(L.ta)).negate(),X0=V3(dir,.10,-.06);X.copy(X0).multiplyScalar(1-t2).addScaledVector(dn,t2);Y.set(-.10*L.cs*t2,1-t2,0).addScaledVector(V3(0,.12,-1),t2);if(way==='net'){X.copy(X0).multiplyScalar(1-t2).addScaledVector(V3(.25*dir,-1,-.15),t2);Y.set(0,1-t2,-t2)}am=lerp(.15,.035,ez(u*1.3));sp=lerp(22,7,u)}
- fishU.uPh.value=(L.ph=(L.ph||0)+dt*sp);fishU.uAm.value=am*(way==='swing'?.8:1);X.z*=-1;Y.z*=-1;P.z*=-1;X.normalize();const nose=P.clone().addScaledVector(X,len*hs);fishTurn(fm,X,Y);fm.position.copy(nose);
+ fishU.uPh.value=(L.ph=(L.ph||0)+dt*sp);fishU.uAm.value=am*(way==='swing'?.8:1);X.z*=-1;Y.z*=-1;P.z*=-1;X.normalize();const nose=P.clone().addScaledVector(X,len*hs);if(D.flat){const f=q<Tl?1:1-ez(u/.34),a=V3().crossVectors(V3(0,1,0),X),b=V3(L.fl??1,0,0);Y.copy(a.lengthSq()>1e-4?a.normalize():b).multiplyScalar(f).addScaledVector(b,1-f)}fishTurn(fm,X,Y);fm.position.copy(nose);
  if(D.ray&&q<Tl)fm.rotation.x*=.4;
  // ── the pole and whoever holds it ──
  const G0=L.gf,H=V3(),A=V3(),top=Math.max(c+.30,L.dk+.92);if(way!=='swing'){const t=q-Ts,net=way==='net',far=.26+hh*.4;
