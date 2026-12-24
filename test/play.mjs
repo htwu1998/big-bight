@@ -162,7 +162,7 @@ if (['title', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].some(want))
     const none = await pic([]); check(none > 25, 'the dock with no fish is an empty panel: ' + none.toFixed(0)); await fishing(); await sleep(700); const some = await pic([{k: 'yellowtail', w: 18, kept: 1, cash: 40, pts: 90}]); check(some > 12, 'the dock does not show the catch: ' + some.toFixed(0));
   });
   await part('depths', async () => {
-    const bad = await ev(() => { window.requestAnimationFrame = () => 0; const o = []; for (const P of Object.keys(PLACES)) { enter(P); for (const z of [0, 1, 2, 3]) for (let i = 0; i < 6; i++) { G.zone = z; G.here = presence(); G.D = zoneFt() * (.75 + .35 * i * .137); G.mode = 'sink'; G.L = {h: 20, d: i * 7.77, still: 0}; G.E = rigEnd(); DP.k = ''; depthUi(); chips(); const s = $('dep').textContent + $('hud').textContent; if (/\d\.\d{2}|\d\.\d* ft/.test(s)) o.push(P + ': ' + s.match(/\S*\d\.\d+/)[0]); } } return o; });
+    const bad = await ev(() => { window.requestAnimationFrame = () => 0; const o = []; for (const P of Object.keys(PLACES)) { enter(P); for (const z of [0, 1, 2, 3]) for (let i = 0; i < 6; i++) { G.zone = z; G.here = presence(); G.D = zoneFt() * (.75 + .35 * i * .137); G.mode = 'sink'; G.L = {h: 20, d: i * 7.77, still: 0}; G.E = rigEnd(); DP.k = ''; depthUi(); chips(); /* a space between any two pieces of text, or 7.0 lb and 59 ft read as 7.059 */ const txt = q => { const w = document.createTreeWalker($(q), 4), a = []; while (w.nextNode()) a.push(w.currentNode.data); return a.join(' '); }, s = txt('dep') + ' ' + txt('hud'), m = s.match(/\S*\d\.\d{2,}|\d\.\d* +ft/); if (m) o.push(P + ': ' + m[0]); } } return o; });
     check(!bad.length, 'depths with decimals: ' + bad.slice(0, 3).join(', '));
   });
   await part('boats', async () => {
@@ -246,7 +246,16 @@ if (games.some(want)) {
     const at = () => ev(() => { const r = $('wk').querySelector('i').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); let [x, y] = await at();
     await down(x, y); await move(x, y - 50); await until(() => !!$('jsb'), 'the jet skis to be in reach'); await up(); await tap('#jsb button'); await until(() => JS.on && JS.me, 'the jet ski'); await drawn('on the jet ski');
     [x, y] = await at(); await down(x, y); await move(x, y - 50); await until(() => JS.me.v > 4, 'the jet ski to speed up'); const h = await ev(() => JS.me.h); await move(x + 45, y - 30); await until(h => Math.abs(nrm(JS.me.h - h)) > .5, 'the jet ski to turn', 60000, h);
-    await move(x, y + 55); await until(() => JS.me.v < .5, 'the jet ski to brake'); await up(); await tap('#mq', 450); await until(() => !JS.on && PY.ws, 'to be back on the yacht'); await sleep(500); await tap('#mq'); await until(() => !PY.on && !MG.on, 'to be off the yacht');
+    await move(x, y + 55); await until(() => JS.me.v < .5, 'the jet ski to brake'); await up(); await tap('#mq', 450); await until(() => !JS.on && PY.ws, 'to be back on the yacht'); await sleep(500);
+    // a hand of mahjong and a spin of the wheel. The tables' clock runs on by itself here: at a frame or two a second a deal would take minutes
+    await ev(() => { window.tableClock = setInterval(() => { for (let i = 0; i < 4; i++) if (PY.on && AC.on) PLAY.partyyacht.tick(.05); }, 60); });
+    await ev(() => { Object.assign(YWK, {x: -.6, z: 3.7, y: PYD.d2, ey: PYD.d2}); }); await until(() => AC.near && /mahjong|川麻/i.test($('acb')?.textContent || ''), 'the mahjong table to be in reach'); await tap('#acb button'); await until(() => MJT.s === 0, 'a chair at the table'); await sleep(600); await tap('#acb button');
+    await until(() => MJT.ask?.w === 'que', 'the deal', 60000); await sleep(300); await tap('#acb button'); await until(() => MJT.g.river.flat().length > 0 || MJT.ask?.w === 'turn', 'the game to go on', 60000); await drawn('at mahjong'); await tap('#mq'); await until(() => !AC.on, 'to get up');
+    await ev(() => { Object.assign(YWK, {x: -.6, z: 5.6, y: PYD.d1, ey: PYD.d1}); }); await until(() => /roulette|轮盘/i.test($('acb')?.textContent || ''), 'the roulette table to be in reach'); await tap('#acb button'); await until(() => !!$('rlb'), 'the betting board'); await sleep(600); await tap('#rlb button.g'); await tap('#acb button'); await until(() => RL.hist.length > 0 && !RL.st, 'the ball to land', 60000); await drawn('at roulette'); await tap('#mq'); await until(() => !AC.on, 'to leave the table');
+    await ev(() => { clearInterval(window.tableClock); pyGo(PYSTOPS.findIndex(s => s.k === 'ski'), 1); });
+    // a line over the stern, back to the party, and off
+    await until(() => !!$('acb'), 'the way to fish off the stern'); await tap('#acb .go'); await until(() => G.on && G.boat === 'pyacht' && G.mode === 'idle' && !G.pause, 'to fish off the yacht'); await drawn('off the stern'); await sleep(500);
+    await tap('#bspot'); await until(() => PY.on && PY.ws && !G.on && !PY.gate, 'to be back at the party'); await sleep(500); await tap('#mq'); await tap('#pygo'); await until(() => !PY.on && G.on && G.boat === 'pyacht', 'to be fishing again'); await ev(() => { S.trip = null; openMapNow(); });
   });
   await part('tuna', async () => {
     await enter('tuna'); await down(W * .5, H * .55); await drag(8); await drawn('chasing tuna'); await up();

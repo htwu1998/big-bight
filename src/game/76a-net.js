@@ -5,6 +5,8 @@ const NET={at:window.claude?'':/^(localhost|127\.0\.0\.1)$/.test(location.hostna
 const netOk=()=>!!NET.at,ABC='abcdefghjkmnpqrstuvwxyz23456789',newCode=()=>[...crypto.getRandomValues(new Uint8Array(5))].map(b=>ABC[b%31]).join('');
 const codeIn=s=>String(s||'').toLowerCase().replace(/^.*#boat-/,'').replace(/[^a-z0-9]/g,'').slice(0,5),codeOk=c=>/^[a-hj-km-np-z2-9]{5}$/.test(c),codeUp=()=>NET.code.toUpperCase();
 const netKey=(()=>{let k='';return()=>{if(k)return k;const K='big-bight-key';try{k=sessionStorage.getItem(K)||''}catch{}if(k.length<16){k=newCode()+newCode()+newCode()+newCode();try{sessionStorage.setItem(K,k)}catch{}}return k}})();
+// your own boat keeps one code for good, so friends find it again next time. The key lets you back on it after the browser was closed
+const myBoatKey=()=>{if(!S.bk||S.bk.length<16){S.bk=newCode()+newCode()+newCode()+newCode();save()}return S.bk},myCode=()=>{if(!codeOk(S.bc||'')){S.bc=newCode();save()}return S.bc};
 const inviteUrl=()=>(LIVE&&/github\.io$/.test(location.hostname)?NEW_HOME+'/':location.href.split(/[?#]/)[0])+'#boat-'+NET.code;
 // the same shape the Claude version hands out, so the rest of the game cannot tell them apart
 const netRoom={peers:()=>NET.list,presence(o){NET.me=o;if(o.bt){const first=!NET.board;NET.board=1;netSend();if(first)netNews()}else if(NET.board)netQuit();return Promise.resolve()}};
@@ -19,7 +21,7 @@ function netOpen(code,host,max=4){netDrop();Object.assign(NET,{code,host,max,cre
 function netDrop(){clearTimeout(NET.tm);const w=NET.ws;NET.ws=null;NET.up=0;NET.sent={};if(w){w.onclose=w.onmessage=null;try{w.close(1000)}catch{}}}
 function netQuit(){netPut({bye:1});netDrop();Object.assign(NET,{code:'',board:0,want:'',crew:new Map(),list:[]});NET.hear?.();inviteChip()}
 function netDial(){clearTimeout(NET.tm);if(!NET.code)return;const old=NET.ws;NET.ws=null;if(old){old.onclose=old.onmessage=null;try{old.close()}catch{}}
- let w;try{w=new WebSocket(`${NET.at}/boat/${NET.code}?key=${netKey()}&make=${NET.host}&max=${NET.max}`)}catch{return netLost()}
+ let w;try{w=new WebSocket(`${NET.at}/boat/${NET.code}?key=${NET.host&&NET.code===S.bc?myBoatKey():netKey()}&make=${NET.host}&max=${NET.max}`)}catch{return netLost()}
  NET.ws=w;w.onclose=()=>{if(NET.ws===w){NET.ws=null;netLost()}};setTimeout(()=>{if(NET.ws===w&&w.readyState===0)w.close()},9000);
  w.onmessage=e=>{NET.heard=Date.now();if(e.data==='pong')return;let d;try{d=JSON.parse(e.data)}catch{return}if(d.no)return netNo(d.no);
   if(d.hi){const again=NET.since&&NET.board;Object.assign(NET,{up:1,id:d.hi,n:0,since:0,sent:{},crew:new Map(Object.entries(d.crew||{}).map(([i,p])=>[+i,p]))});if(NET.host&&d.max!==NET.max)netPut({max:NET.max});if(again)feed(tr('Back in touch with your boat','已重新连上你的船'));netNews();netSend();return}

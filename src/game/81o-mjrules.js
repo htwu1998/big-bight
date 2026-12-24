@@ -1,0 +1,47 @@
+// ───────── Sichuan mahjong, the rules ───────── 108 tiles in three suits, no honours. Give up one suit, pong and kong but never chow, and play on until three have won or the wall is empty.
+// Everything here follows from the seed and the answers alone, so phones that get the same answers play the same game. A tile is 0 to 107: four of each of 27 kinds, wan, bamboo, dots
+const mjK=t=>t>>2,mjS=k=>k/9|0;
+function mjRnd(a){a|=0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// one suit on its own: the most half-made sets for every number of sets, without and with a pair put aside
+const MJC=new Map();
+function mjSuit(c,s){let key=0;for(let i=0;i<9;i++)key=key*5+c[s*9+i];const hit=MJC.get(key);if(hit)return hit;const a=c.slice(s*9,s*9+9),R=[[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1]];(function go(i,m,t,p){while(i<9&&!a[i])i++;if(i>8||m>4){if(m<5)R[p][m]=Math.max(R[p][m],Math.min(t,4));return}
+  const two=(j,k,f)=>{a[j]--;a[k]--;f();a[j]++;a[k]++};if(a[i]>2){a[i]-=3;go(i,m+1,t,p);a[i]+=3}if(i<7&&a[i+1]&&a[i+2]){a[i]--;a[i+1]--;a[i+2]--;go(i,m+1,t,p);a[i]++;a[i+1]++;a[i+2]++}
+  if(a[i]>1){if(!p)two(i,i,()=>go(i,m,t,1));if(t<4)two(i,i,()=>go(i,m,t+1,p))}if(t<4){if(i<8&&a[i+1])two(i,i+1,()=>go(i,m,t+1,p));if(i<7&&a[i+2])two(i,i+2,()=>go(i,m,t+1,p))}a[i]--;go(i,m,t,p);a[i]++})(0,0,0,0);if(MJC.size>40000)MJC.clear();MJC.set(key,R);return R}
+// how many tiles away from winning. 0 is ready, -1 is won. n = sets already on the table
+function mjFar(c,n){const need=4-n;let B=[[0,-1,-1,-1,-1],[-1,-1,-1,-1,-1]];for(let s=0;s<3;s++){const R=mjSuit(c,s),N=[[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1]];for(let p=0;p<2;p++)for(let m=0;m<=need;m++)if(B[p][m]>=0)for(let q=0;q+p<2;q++)for(let k=0;k+m<=need;k++)if(R[q][k]>=0)N[p+q][m+k]=Math.max(N[p+q][m+k],B[p][m]+R[q][k]);B=N}
+ let f=9;for(let p=0;p<2;p++)for(let m=0;m<=need;m++)if(B[p][m]>=0)f=Math.min(f,2*(need-m)-Math.min(B[p][m],need-m)-p);if(!n){let q=0;for(let i=0;i<27;i++)q+=c[i]>>1;f=Math.min(f,6-q)}return f}
+const mjCnt=h=>{const c=Array(27).fill(0);for(const t of h)c[mjK(t)]++;return c},mjPig=(c,q)=>{for(let i=q*9;i<q*9+9;i++)if(c[i])return true;return false};
+const mjWin=(c,n,q)=>!mjPig(c,q)&&mjFar(c,n)===-1;
+// what would complete these 13
+function mjWaits(c,n,q){const o=[];if(mjPig(c,q)||mjFar(c,n)!==0)return o;for(let k=0;k<27;k++)if(mjS(k)!==q&&c[k]<4){c[k]++;if(mjFar(c,n)===-1)o.push(k);c[k]--}return o}
+// what a winning hand is worth: each doubling has a name
+function mjFan(G,s,c,o={}){const M=G.meld[s],L=[],all=c.slice();for(const m of M)all[m.k]+=m.t==='p'?3:4;const suits=new Set();all.forEach((v,k)=>v&&suits.add(mjS(k)));const n=c.reduce((a,b)=>a+b,0),seven=!M.length&&c.every(v=>v%2===0),trip=!seven&&c.every(v=>v===0||v===3||v===2)&&c.filter(v=>v===2).length===1;if(suits.size===1)L.push(['One suit','清一色',2]);if(seven)L.push(['Seven pairs','七对',2]);if(trip)L.push(['All triplets','对对胡',1]);if(trip&&n===2)L.push(['Last pair alone','金钩钓',1]);const g=all.filter(v=>v===4).length;if(g)L.push(['Four of a kind','根',g]);if(o.self)L.push(['Own draw','自摸',1]);if(o.kong)L.push(o.self?['After a kong','杠上开花',1]:['On a kong discard','杠上炮',1]);if(o.rob)L.push(['Robbing a kong','抢杠胡',1]);if(G.wi>=108)L.push(['Last tile','海底',1]);const f=Math.min(4,L.reduce((a,b)=>a+b[2],0));return{f,L,x:2**f}}
+// ── a new game ── hum = which seats are people
+function mjNew(seed){const r=mjRnd(seed),W=Array.from({length:108},(_,i)=>i);for(let i=107;i>0;i--){const j=r()*(i+1)|0;[W[i],W[j]]=[W[j],W[i]]}return{seed,W,wi:0,hand:[[],[],[],[]],meld:[[],[],[],[]],river:[[],[],[],[]],que:[-1,-1,-1,-1],won:[null,null,null,null],d:[0,0,0,0],dealer:r()*4|0,turn:-1,got:-1,last:-1,step:0,nw:0}}
+const mjSort=(G,s)=>G.hand[s].sort((a,b)=>(mjS(mjK(a))===G.que[s])-(mjS(mjK(b))===G.que[s])||a-b);
+const mjTake=(G,s,k,n)=>{const o=[];for(let i=0;i<n;i++){const j=G.hand[s].findIndex(t=>mjK(t)===k);o.push(...G.hand[s].splice(j,1))}return o};
+function mjPay(G,from,to,x){G.d[from]-=x;G.d[to]+=x}
+// ── what the house guests do ── the hand that is closest to winning, and most tiles that help. Now and then they miss something
+function mjSeen(G,s){const c=mjCnt(G.hand[s]);for(let i=0;i<4;i++){for(const t of G.river[i])c[mjK(t)]++;for(const m of G.meld[i])c[m.k]+=m.t==='p'?3:4}return c}
+function mjThink(G,s,what,o,st){const r=mjRnd(G.seed*31+st*7919+s),c=mjCnt(G.hand[s]),n=G.meld[s].length,q=G.que[s];
+ if(what==='que'){const L=[0,1,2].map(u=>{let v=0;for(let i=0;i<9;i++){const x=c[u*9+i];v+=x+(x>1?x*.6:0)+(x&&i<8&&c[u*9+i+1]?.35:0)}return v});return L.indexOf(Math.min(...L))}
+ if(what==='turn'){if(o.hu)return 108;for(let i=0;i<o.kong.length;i++){const k=o.kong[i],d=c.slice();d[k]=0;const own=c[k]===4;if(mjFar(d,n+(own?1:0))<=mjFar(c,n))return 109+i}
+  if(mjPig(c,q)){const L=G.hand[s].filter(t=>mjS(mjK(t))===q);return L[r()*L.length|0]}const see=mjSeen(G,s);let best=null,bf=99;const slip=r()<.10,E=[];for(let k=0;k<27;k++)if(c[k]){c[k]--;const f=mjFar(c,n);if(f<=bf){if(f<bf){bf=f;E.length=0}E.push(k)}c[k]++}let bu=-1;for(const k of E){c[k]--;let u=r()*.5;if(!slip)for(let j=0;j<27;j++)if(mjS(j)!==q&&see[j]<4){let near=0;for(let e=-2;e<3;e++)if(j+e>=0&&j+e<27&&mjS(j+e)===mjS(j)&&c[j+e])near=1;if(!near)continue;c[j]++;if(mjFar(c,n)<bf)u+=4-see[j];c[j]--}c[k]++;if(u>bu){bu=u;best=k}}return G.hand[s].find(t=>mjK(t)===best)}
+ if(o.hu)return 123;const k=o.k,f=mjFar(c,n);if(o.kong){const d=c.slice();d[k]=0;if(mjFar(d,n+1)<=f)return 122}if(o.pong){const d=c.slice();d[k]-=2;const e=mjFar(d,n+1);if(e<f||e===f&&f>1&&r()<.22)return 121}return 120}
+// ── the game itself ── ask(seat, what, options) answers with a number: 0 to 107 discards that tile, 108 wins, 109+ makes kong number so, 120 pass, 121 pong, 122 kong, 123 win. show(what, …) waits until the table has caught up
+async function mjPlay(G,ask,show){const on=()=>[0,1,2,3].filter(s=>!G.won[s]),next=p=>{for(let i=1;i<5;i++){const q=(p+i)%4;if(!G.won[q])return q}return p},ck=(s,w,o)=>ask(s,w,o,G.step++);
+ for(let i=0;i<53;i++)G.hand[i<52?(G.dealer+i)%4:G.dealer].push(G.W[G.wi++]);for(let s=0;s<4;s++)mjSort(G,s);await show('deal');
+ const Q=await Promise.all([0,1,2,3].map(s=>ck(s,'que',{})));Q.forEach((q,s)=>{G.que[s]=clamp(q|0,0,2);mjSort(G,s)});await show('que');
+ const win=async(L,t,from,o)=>{for(const s of L){const c=mjCnt(G.hand[s]);if(!o.self)c[mjK(t)]++;const v=mjFan(G,s,c,o),pay=o.self?on().filter(x=>x!==s):[from];G.nw++;for(const x of pay)mjPay(G,x,s,v.x);G.won[s]={n:G.nw,t,self:!!o.self,v,from,got:v.x*pay.length,own:G.hand[s].includes(t)}}await show('win',L,t,from)};
+ let p=G.dealer,draw=0,kong=0,fresh=1;for(let guard=0;guard<600;guard++){if(on().length<2)break;G.turn=p;if(draw){if(G.wi>=108)break;const t=G.W[G.wi++];mjSort(G,p);G.hand[p].push(t);G.got=t;await show('draw',p,t)}else G.got=-1;
+  const H=G.hand[p],c=mjCnt(H),q=G.que[p],can=draw||fresh,o={hu:can&&mjWin(c,G.meld[p].length,q),kong:[]};if(can&&G.wi<108)for(let k=0;k<27;k++)if(mjS(k)!==q&&(c[k]===4||c[k]===1&&G.meld[p].some(m=>m.t==='p'&&m.k===k)))o.kong.push(k);fresh=0;
+  let a=await ck(p,'turn',o);if(a===108&&o.hu){await win([p],G.got<0?H[H.length-1]:G.got,p,{self:1,kong});p=next(p);draw=1;kong=0;continue}
+  if(a>=109&&a<120&&o.kong[a-109]!==undefined){const k=o.kong[a-109];if(c[k]===4){const T=mjTake(G,p,k,4);G.meld[p].push({t:'a',k,T});for(const x of on())if(x!==p)mjPay(G,x,p,2);mjSort(G,p);await show('kong',p,k)}
+   else{const m=G.meld[p].find(m=>m.t==='p'&&m.k===k),[t]=mjTake(G,p,k,1),R=[];m.T.push(t);await show('kong',p,k);for(const s of on())if(s!==p&&mjS(k)!==G.que[s]){const d=mjCnt(G.hand[s]);d[k]++;if(mjWin(d,G.meld[s].length,G.que[s]))R.push(s)}const A=await Promise.all(R.map(s=>ck(s,'say',{k,t,hu:1,rob:1}))),L=R.filter((s,i)=>A[i]===123).sort((x,y)=>(x-p+4)%4-(y-p+4)%4);if(L.length){m.T.pop();await win(L,t,p,{rob:1});p=next(L[L.length-1]);draw=1;kong=0;continue}m.t='x';for(const x of on())if(x!==p)mjPay(G,x,p,1);await show('pay')}draw=1;kong=1;continue}
+  if(!H.includes(a)||mjPig(c,q)&&mjS(mjK(a))!==q)a=mjThink(G,p,'turn',{hu:0,kong:[]},G.step);const t=a,k=mjK(t);H.splice(H.indexOf(t),1);mjSort(G,p);G.river[p].push(t);G.last=t;await show('put',p,t);
+  const R=[];for(let i=1;i<4;i++){const s=(p+i)%4;if(G.won[s]||mjS(k)===G.que[s])continue;const d=mjCnt(G.hand[s]),o={k,t,from:p,pong:d[k]>1,kong:d[k]>2&&G.wi<108};d[k]++;o.hu=mjWin(d,G.meld[s].length,G.que[s]);if(o.hu||o.pong)R.push([s,o])}const A=await Promise.all(R.map(([s,o])=>ck(s,'say',o))),hu=R.filter(([,o],i)=>A[i]===123&&o.hu).map(([s])=>s);
+  if(hu.length){G.river[p].pop();await win(hu,t,p,{kong});p=next(hu[hu.length-1]);draw=1;kong=0;continue}
+  const i=R.findIndex(([,o],i)=>A[i]===122&&o.kong||A[i]===121&&o.pong);if(i>=0){const s=R[i][0],four=A[i]===122;G.river[p].pop();const T=mjTake(G,s,k,four?3:2);T.push(t);G.meld[s].push({t:four?'k':'p',k,T,from:p});if(four)mjPay(G,p,s,2);await show(four?'kong':'pong',s,k);p=s;draw=four?1:0;kong=four?1:0;continue}
+  p=next(p);draw=1;kong=0}
+ // the wall is empty: whoever still holds the suit they gave up pays most, whoever is not ready pays those who are
+ const L=on();G.end=L.length>1?L.map(s=>{const c=mjCnt(G.hand[s]),w=mjWaits(c,G.meld[s].length,G.que[s]);let x=0;for(const k of w){c[k]++;x=Math.max(x,mjFan({...G,wi:0},s,c).x);c[k]--}return{s,pig:mjPig(c,G.que[s]),w,x}}):[];for(const a of G.end)for(const b of G.end){if(a.pig&&!b.pig)mjPay(G,a.s,b.s,16);else if(!a.pig&&!a.x&&b.x)mjPay(G,a.s,b.s,b.x)}G.turn=-1;await show('end');return G}

@@ -120,6 +120,7 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Back to fishing:** the top left button says so when you came from a trip, and the bathing platform has a button too
 - [x] **View and stick:** look speed, slide direction, stick size and side, under Settings and on the yacht (`80c-view`)
 - [x] **Cash and bait:** choose how much cash to take on a trip; the rest is in `S.bank` until you are back. Bait has a limit per trip and can not be bought at sea, except on the yacht (`81b-purse`)
+- [x] **Fishing off the yacht:** from the bathing platform, on the same trip (`81d-yachtfish`). To the fishing code the yacht is one more boat, `pyacht`. The $500 fare is paid once per trip (`S.trip.yt`)
 - [ ] **Voices:** guard and one guest recorded in Chinese (`79w-yachtvoice`, `voice/yacht-zh.json`). The rest are being made; lines are in `游艇台词.html`
 - [ ] **Boat and guests:** walking the decks, dusk and night light, music, men and women in party clothes who talk, dance and drink. All adults
 - [ ] **First activities:** playable pool, a barbecue you cook on, something to see through the telescope

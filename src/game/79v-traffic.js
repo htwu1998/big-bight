@@ -9,9 +9,9 @@ function tfFloat(L,ox,oz,t){for(const o of L||[]){const x=o.x+ox,z=o.z+oz,f=1-sm
 document.head.append(Object.assign(document.createElement('style'),{textContent:'#jso{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(34px + env(safe-area-inset-bottom,0px));min-height:52px;padding:0 22px;font-size:18px}#jso[hidden]{display:none}'}));
 // ── from the yacht and the jet skis ──
 {const P=PLAY.partyyacht,st=P.start,tk=P.tick;
- P.start=function(){st.call(this);const from=PY.h0!=null;PY.tf=tfPut(PY.g,from?G.boat:myHull(PLACES.catalina));$('jso')?.remove();const b=el('button','go',tr('Back to your boat','回自己的船'));b.id='jso';b.hidden=true;b.onpointerdown=e=>e.stopPropagation();b.onclick=()=>{snd.click();skiStop();P.quit()};$('miniv').append(b)};
+ P.start=function(){st.call(this);const from=PY.h0!=null;PY.tf=tfPut(PY.g,from&&G.boat!=='pyacht'?G.boat:myHull(PLACES.catalina));$('jso')?.remove();const b=el('button','go',tr('Back to your boat','回自己的船'));b.id='jso';b.hidden=true;b.onpointerdown=e=>e.stopPropagation();b.onclick=()=>{snd.click();skiStop();P.quit()};$('miniv').append(b)};
  P.tick=function(dt){tk.call(this,dt);if(!PY.on)return;tfFloat(PY.tf,PY.g.position.x,PY.g.position.z,U.uT.value);const o=PY.tf?.[0],b=$('jso');if(b)b.hidden=!(JS.on&&PY.back&&o?.me&&Math.hypot(JS.me.x-o.x,JS.me.z-o.z)<16)};
  const rd=skiRide;skiRide=k=>{rd(k);if(JS.on)for(const o of PY.tf||[]){const l=(BOATS[o.k]?.len||FLEET[o.k]?.len||24)*.305/2;for(const q of [-.62,0,.62])JS.rk.push([o.x-Math.sin(o.h)*l*q,o.z-Math.cos(o.h)*l*q,1.5+l*.08])}};
  const fr=pyFree;pyFree=()=>{PY.tf=null;$('jso')?.remove();fr()}}
 // ── the same boats from where you fish ──
-{const ps=pyvShow;pyvShow=()=>{ps();TF.at?.removeFromParent();const g=TF.at=new THREE.Group();g.position.set(TF.yx,0,TF.yz);TF.L=tfPut(g,null);scene.add(g)};const bl=buildLand;buildLand=P=>{TF.at?.removeFromParent();TF.at=TF.L=null;bl(P)};const dr=draw3;draw3=dt=>{if(TF.at?.parent)tfFloat(TF.L,TF.yx,TF.yz,U.uT.value);dr(dt)}}
+{const ps=pyvShow;pyvShow=()=>{ps();TF.at?.removeFromParent();const g=TF.at=new THREE.Group();g.position.set(TF.yx,0,TF.yz);TF.L=tfPut(g,null);scene.add(g)};const bl=buildLand;buildLand=P=>{TF.at?.removeFromParent();TF.at=TF.L=null;bl(P)};const dr=draw3;draw3=dt=>{if(TF.at?.parent)tfFloat(TF.L,TF.at.position.x,TF.at.position.z,U.uT.value);dr(dt)}}
