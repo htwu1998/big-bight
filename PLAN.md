@@ -40,7 +40,7 @@ A new file belongs to whoever adds it. Both sessions add it to the list in `src/
 
 **Cloud session**
 
-- [ ] Automatic checks on every push: build, fight rules, a normal trip, and all nine mini games in Chrome and in Safari's engine
+- [x] Automatic checks on every push: build, fight rules, a normal trip, the reel button, the view from every spot on every boat, and all nine mini games, in Chrome and in Safari's engine. About 7 minutes. Results are under Actions on GitHub
 - [ ] Friends on the same boat from the public link. Today this works only on the Claude copy. It needs a small online service, so Nick chooses from the options first
 - [ ] Money and pacing: simulate many trips, then fix prices and progress that feel off
 
