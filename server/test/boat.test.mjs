@@ -88,3 +88,39 @@ test('the game itself is served from the same address', async () => {
   const home = await fetch(`http://${AT}/`); assert.match(await home.text(), /<title>Big Bight/); assert.match(await (await fetch(`http://${AT}/boats`)).text(), /running/);
   const sw = await (await fetch(`http://${AT}/sw.js`)).text(); assert.ok(sw.includes("fetch(at(''),{cache"));
 });
+
+test('the code goes out before the boat does: friends wait at the dock', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1, max: 2 }), b = await sail(c); assert.equal(b.closed, 0);
+  a.say({ max: 6 }); await wait(100); const d = await sail(c); assert.equal(d.closed, 0, 'a bigger boat has more seats');
+  a.say({ zz: 1 }); await wait(300); a.say({ zz: 0 }); a.say({ bt: c, nm: 'Nick', tr: TRIP }); await wait(200); assert.equal(b.crew[a.id].tr.p, 'catalina', 'the one who opened it is still captain');
+  const e = codeOf(), h = await sail(e, { make: 1 }), w = await sail(e); h.say({ bye: 1 }); await wait(200); assert.equal(w.closed, 4404, 'nobody waits for a boat that is not coming');
+});
+
+// ── accounts ──
+const me = async (what, q, o = {}) => { const r = await fetch(`http://${AT}/me/${what}`, { method: 'POST', body: JSON.stringify(q), headers: { Origin: SITE, 'CF-Connecting-IP': o.ip || '10.0.0.1', ...o.headers } }); return { status: r.status, ...(r.headers.get('content-type')?.includes('json') ? await r.json() : {}) }; };
+const nm = () => 'T' + Math.random().toString(36).slice(2, 9);
+test('make an account, save, and pick it up on another phone', async () => {
+  const name = nm(), a = await me('new', { name }); assert.equal(a.status, 200); assert.match(a.uid, /^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){2}$/);
+  assert.equal((await me('new', { name: name.toUpperCase() })).no, 'taken', 'capitals do not make a new name');
+  assert.equal((await me('in', { name, uid: a.uid })).save, null, 'nothing saved yet');
+  const save = { v: 1, cash: 900, nick: '小李', caught: { calico: { n: 2, best: 3.1, at: 'catalina' } } }, s = await me('save', { name, uid: a.uid, rev: 0, save }); assert.equal(s.rev, 1);
+  const b = await me('in', { name: name.toLowerCase(), uid: a.uid.toLowerCase().replace(/-/g, ' ') }); assert.equal(b.name, name); assert.deepEqual(b.save, save); assert.equal(b.rev, 1);
+});
+test('two phones at once: the later one is told, and nothing is lost by accident', async () => {
+  const name = nm(), { uid } = await me('new', { name }); await me('save', { name, uid, rev: 0, save: { v: 1, cash: 1 } }); await me('save', { name, uid, rev: 1, save: { v: 1, cash: 2 } });
+  const c = await me('save', { name, uid, rev: 1, save: { v: 1, cash: 99 } }); assert.equal(c.status, 409); assert.equal(c.no, 'newer'); assert.equal(c.save.cash, 2); assert.equal(c.rev, 2);
+  assert.equal((await me('save', { name, uid, rev: 2, save: { v: 1, cash: 99 } })).rev, 3); assert.equal((await me('in', { name, uid })).save.cash, 99);
+});
+test('a wrong UID, a wrong name, a new UID, and leaving for good', async () => {
+  const name = nm(), { uid } = await me('new', { name }), no = await me('in', { name, uid: 'AAAA-BBBB-CCCC' }), none = await me('in', { name: nm(), uid }); assert.equal(no.status, 403); assert.deepEqual(no, none, 'looks the same');
+  const n = await me('uid', { name, uid }); assert.notEqual(n.uid, uid); assert.equal((await me('in', { name, uid })).status, 403); assert.equal((await me('in', { name, uid: n.uid })).status, 200);
+  for (let i = 0; i < 40; i++) await me('in', { name, uid: 'AAAA-BBBB-CCC2' }); assert.equal((await me('in', { name, uid: 'AAAA-BBBB-CCC2' })).status, 429); assert.equal((await me('in', { name, uid: n.uid })).status, 200, 'guessing never locks the owner out');
+  assert.equal((await me('gone', { name, uid: n.uid })).ok, 1); assert.equal((await me('in', { name, uid: n.uid })).status, 403); assert.equal((await me('new', { name })).status, 200, 'the name is free again');
+});
+test('names, sizes, strangers and too many new accounts', async () => {
+  for (const name of ['', 'a', 'a b', '<b>x', 'x'.repeat(17), '..', 'admin', '客服', '\u202eboss!']) assert.ok((await me('new', { name })).status >= 400, name);
+  assert.equal((await me('new', { name: '钓鱼的小李' + Math.floor(Math.random() * 1e6) })).status, 200); const name = nm(), { uid } = await me('new', { name });
+  assert.equal((await me('save', { name, uid, rev: 0, save: 'hello' })).no, 'what'); assert.equal((await me('save', { name, uid, rev: 0, save: { v: 1, x: 'y'.repeat(4e5) } })).status, 413);
+  assert.equal((await me('in', { name, uid }, { headers: { Origin: 'https://elsewhere.example' } })).status, 403);
+  let ok = 0; for (let i = 0; i < 16; i++) ok += (await me('new', { name: nm() }, { ip: '10.9.9.9' })).status === 200; assert.equal(ok, 12);
+});
