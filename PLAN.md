@@ -50,8 +50,10 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 
 **Friends session**
 
-- [ ] Pull `main` first: the reel button, boat spots and views changed late on Dec 23
-- [ ] Friends on the same boat from the public link, by code. Today this works only on the Claude copy
+- [x] Pull `main` first: the reel button, boat spots and views changed late on Dec 23
+- [x] The boat server (`server/`) and joining by code (`src/game/76a-net.js`), tested with simulated players. It stays hidden in the public game until `BOATS_AT` has an address
+- [ ] Put the server on Cloudflare's free plan, fill in `BOATS_AT`, and try it on real phones
+- [ ] Party boat for 15: a new deck layout, simpler models for people far away, and matching with strangers
 
 **Done when**
 
@@ -67,4 +69,5 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 
 Write them as: what is needed, in which file, and why.
 
-- None yet
+- Already done on `cloud/friends`, because Nick asked for it in the friends session: the new name, **Big Bight: California Fishing** and **开竿：加州钓鱼记**. It touches `10-page.html`, the page title in `80-ui.js`, `site.py`, the manifest and the README. The page title, the crew page, the trip page and the start of `80-ui.js` also have small changes for joining by code
+- From the friends session, in `.github/workflows/checks.yml`: run the server's own tests too (`cd server && npm install && npm test`)

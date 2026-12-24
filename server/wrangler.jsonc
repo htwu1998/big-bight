@@ -1,0 +1,11 @@
+{
+  // The boat server for playing with friends. See README.md in this folder
+  "name": "big-bight",
+  "main": "src/boat.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": { "bindings": [{ "name": "BOAT", "class_name": "Boat" }] },
+  // "sqlite" is the kind of storage the free plan includes
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Boat"] }],
+  // web pages that may use this server, separated by spaces. localhost always may
+  "vars": { "SITES": "https://htwu1998.github.io capacitor://localhost" }
+}
