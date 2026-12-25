@@ -59,7 +59,7 @@ const drag = async (n = 10) => { for (let i = 0; i < n; i++) { await move(W * (.
 // ── is the 3D picture really being drawn, and is it a new picture?
 let titlePic;
 const look = () => ev(() => {
-  const n = R3.info.render.frame; if (RIDE.on) filmTick(.016, 1); else if (MG.on) miniTick(.016); else if (G.on) draw3(.016); else titleTick(.016, 1);
+  const n = R3.info.render.frame; if (SH.on) shopTick(.016); else if (RIDE.on) filmTick(.016, 1); else if (MG.on) miniTick(.016); else if (G.on) draw3(.016); else titleTick(.016, 1);
   const c = document.createElement('canvas'); c.width = 48; c.height = 24; const x = c.getContext('2d'); x.drawImage(R3.domElement, 0, 0, 48, 24);
   const d = x.getImageData(0, 0, 48, 24).data, px = []; for (let i = 0; i < d.length; i += 4) px.push(d[i], d[i + 1], d[i + 2]);
   return {passes: R3.info.render.frame - n, px};
@@ -290,7 +290,7 @@ const QUICK = {
   num: () => { MG.hp = 0; }, net: () => { MG.left = 0; miniEnd(); }, pool: () => { MG.T = MG.t + .1; }, squid: () => { MG.T = MG.t + .1; }, scoop: () => { MG.T = MG.t + .1; },
   run: () => PLAY.run.done.call(PLAY.run, MG.fin = MG.fin || {got: 0}),
 };
-const games = [...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna'];
+const games = [...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna', 'dive', 'shop'];
 if (games.some(want)) {
   await open({gfx: 2, lang: 'zh'}); await ready();
   const parts = () => ev(() => [...$('miniv').querySelectorAll('[id]')].filter(e => !e.closest('#mres') && (!e.closest('[hidden]') || e.closest('[hidden]') === $('miniv'))).map(e => e.id)), clean = await parts();
@@ -303,7 +303,7 @@ if (games.some(want)) {
   for (const k of Object.keys(QUICK)) await part(k, async () => {
     await enter(k); await down(W * .5, H * .55); await drag(); check(await ev(() => MG.dn), 'does not feel the finger'); await drawn(k);
     // the number fish swims the way the finger slides, wherever on the screen it lies, and turns as soon as the finger does. A mouse, which is all Safari's engine has here, leads the fish to where it points
-    if (k === 'num') { const go = async (dx, dy) => { await up(); await ev(() => { MG.x = MG.y = MG.vx = MG.vy = 0; MG.imm = 9; }); const [X, Y, q] = cdp ? [W * .3, H * .75, 12] : [W * .5, H * .5, Math.min(W, H) * .07]; await down(X, Y); for (let i = 1; i < 6; i++) { await move(X + dx * i * q, Y + dy * i * q); await sleep(40); } await sleep(700); return ev(() => [MG.x, MG.y]); };
+    if (k === 'num') { const go = async (dx, dy) => { await up(); await ev(() => { MG.x = MG.y = MG.vx = MG.vy = 0; MG.imm = 9; }); const [X, Y, q] = cdp ? [W * .3, H * .75, 12] : [W * .5, H * .5, Math.min(W, H) * .07]; await down(X, Y); for (let i = 1; i < 6; i++) { await move(X + dx * i * q, Y + dy * i * q); await sleep(40); } /* a slow machine swims slowly too */for (let i = 0; i < 40; i++) { await sleep(200); if (await ev(([a, b]) => MG.x * a - MG.y * b > .45, [dx, dy])) break; } return ev(() => [MG.x, MG.y]); };
       const r = await go(1, 0), l = await go(-1, 0), u = await go(0, -1); check(r[0] > .4 && l[0] < -.4 && u[1] > .4, `the fish does not follow the finger: right ${r}, left ${l}, up ${u}`); if (cdp) check(await ev(() => !$('nstk').hidden), 'the stick under the finger is missing'); }
     // the finger is still down when time runs out, as it would be in play
     await ev(QUICK[k]); await sleep(1200); await up(); await until(() => !$('mres').hidden, 'the score card'); await tap('#mot'); await sleep(400); await left();
@@ -327,6 +327,33 @@ if (games.some(want)) {
     // a slow machine can miss the buoy, so the hook itself may be given
     if (!await ev(() => !!LB.got)) await ev(() => { LB.bz = LB.zz; PLAY.traps.down?.(MG.px, MG.py); }); await until(() => LB.got || LB.st !== 'cruise', 'the hook to catch the buoy', 20000);
     await sort(); await ev(() => { LB.T = .1; }); await until(() => !$('mres').hidden, 'the score card'); await tap('#mdn'); await sleep(500); await left();
+  });
+  // every shop from its card: the door shows at once, the room opens, a thing comes off the shelf, and nothing is left behind
+  await part('shop', async () => {
+    await until(() => POV.d.lures && POV.d.rods && PPL.ok, 'the tackle to load', 90000);
+    for (const k of ['bait', 'chain', 'pro']) {
+      await ev(() => panel('shops')); check(await ev(async k => { const m = document.querySelector(`[data-shop=${k}] img`); await m.decode().catch(() => 0); return m.naturalWidth > 100; }, k), 'no picture of the ' + k + ' shop');
+      await ev(k => document.querySelector(`[data-shop=${k}]`).click(), k); check(await ev(() => SH.on && !$('shw').hidden && !$('shopv').hidden), 'the door of the ' + k + ' shop did not show');
+      await until(() => SH.on && !SH.wait && $('shw').hidden, 'the ' + k + ' shop to open', 90000); await drawn('the ' + k + ' shop');
+      const r = await ev(() => { const n = SH.items.length, tags = SH.items.filter(q => q.tag).length, kinds = new Set(SH.items.map(q => q.sec)).size; shopTo(SHOPS[SH.k].sec.findIndex((c, i) => SH.items.some(q => q.sec === i && q.kind !== 'bait'))); const it = SH.items.find(q => q.sec === SH.ix); shopPick(it); return [n, tags, kinds, !!$('shb').querySelector('h3')]; });
+      check(r[0] > 9 && r[1] > 5 && r[2] > 3 && r[3], 'the shelves of ' + k + ' are wrong: ' + r); await sleep(400); await ev(() => { shopBack(); shopOut(); }); check(await ev(() => !SH.on && !SH.s && $('shopv').hidden && !$('mapv').hidden), 'still inside after leaving');
+    }
+    // back out while the lights are still off
+    await ev(() => { shopIn('chain'); $('shwx').click(); }); await sleep(600); check(await ev(() => !SH.on && $('shopv').hidden && !Object.keys(SHJ).length), 'leaving at the door does not work');
+  });
+  // over the side: swim, look, shoot a bass put in front of the gun, bring it in, come up, go home with it
+  await part('dive', async () => {
+    await enter('dive'); await until(() => DV.f.length > 10 && DV.mk >= DV.f.length, 'the fish to load', 90000); await down(W * .2, H * .6); await up(); await sleep(300); await drawn('diving');
+    const at = () => ev(() => [DV.p.x, DV.p.y, DV.p.z, DV.yaw, DV.pit]); let a = await at();
+    if (cdp) { await down(W * .2, H * .6); await move(W * .2, H * .6 - 60); /* a slow machine swims slowly too */await until(a => Math.hypot(DV.p.x - a[0], DV.p.y - a[1], DV.p.z - a[2]) > .4, 'the left thumb to swim', 40000, a); await up(); let b = await at(); check(await ev(() => !DV.in.stick), 'the swim stick is stuck'); a = b;
+      await down(W * .6, H * .4); for (let i = 1; i < 7; i++) { await move(W * .6 - i * 8, H * .4 + i * 10); await sleep(30); } await until(a => DV.yaw > a[3] + .1 && DV.pit < a[4] - .1, 'the right thumb to look around', 20000, a); await up(); }
+    else await move(W * .5, H * .5); // a mouse steers by where it points, so it rests in the middle
+    await sleep(300);
+    await ev(() => { const f = DV.f.find(f => f.k === 'calico' && !f.gone); window.tf = f; f.w = 4; f.len = dvLen('calico', 4) * .0254; f.sp = 0; DV.p.set(0, -4, -3); DV.v.set(0, 0, 0); DV.yaw = 0; DV.pit = 0; DV.air = 1; DV.ld = 1; f.p.set(0, -4, -5.4); f.v.set(0, 0, 0); f.yaw = 0; f.pt = 0; f.al = -99; f.bt = 0; f.g = f.p.clone(); f.t = 99; f.gr = null; });
+    const press = async q => { const r = !cdp ? [W * .5, H * .5] : await ev(q => { const r = $(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q); await down(...r); };
+    await press('dvf'); await until(() => !!(DV.F || DV.s?.back || tf.gone), 'the shaft to fly', 20000); await up(); check(await ev(() => !!DV.F || tf.gone), 'a shot from eight feet missed');
+    await ev(() => { if (DV.F) DV.F.e = 0; }); await press('dvf'); await until(() => DV.bag.length === 1, 'the fish to come in', 40000); await up(); check(await ev(() => !DV.bag[0].s), 'a legal bass was called short');
+    const cash = await ev(() => S.cash); await ev(() => { DV.p.y = -.33; MG.t = DV.T; }); await until(() => !$('mres').hidden, 'the score card'); check(await ev(() => S.cash) > cash, 'the fish was not paid for'); await tap('#mot'); await sleep(400); await left(); check(await ev(() => !DVS.s && !$('dvh')), 'the reef is still loaded');
   });
   // the starter kit, a thing dragged to another cell, what stays home, and the way back
   await part('backpack', async () => {

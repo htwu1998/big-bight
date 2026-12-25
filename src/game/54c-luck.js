@@ -6,7 +6,9 @@ function luckPlan(id,seed){const R=seeded((seed|0)+strSeed(id)*31+7),L=SPOTS[id]
 const dayOn=(P=G.P)=>G.on&&P===G.P&&S.trip?.luck&&S.trip.id===P?.id&&!TC.on?S.trip:null;
 const useOf=(i,T=S.trip)=>{const a=T.sp||(T.sp={});return a[i]||(a[i]=[0,0,0,0])}; // hours here, your fish, the boat's fish, how hard it has been fished
 const luckOf=(i=G.P?.sp.i)=>S.trip?.luck?.[i]??1,thinOf=(i=G.P?.sp.i)=>{const u=S.trip?.sp?.[i]?.[3]||0,c=LUCK[luckOf(i)].cap;return clamp((u-c*.35)/c,0,1)};
-const luckW=P=>dayOn(P)?LUCK[luckOf()].w*(1-.35*thinOf()):1,biteK=()=>{const T=dayOn();return T?LUCK[luckOf()].r*(1-.55*thinOf())*(T.bet===0?.75:1):1};
+const luckW=P=>dayOn(P)?LUCK[luckOf()].w*(1-.35*thinOf()):1,biteK=()=>luckK()*tideK();
+// how good the day itself is, before the tide
+function luckK(){const T=dayOn();return T?LUCK[luckOf()].r*(1-.55*thinOf())*(T.bet===0?.75:1):1}
 function boatFish(mine,k,w){const T=dayOn();if(!T)return;const u=useOf(G.P.sp.i);u[mine?1:2]++;u[3]+=mine?1:.12;if(mine&&k)chartIt(G.P.id,G.P.sp.i,k,w)}
 function luckStart(T,seed){T.luck=luckPlan(T.id,seed);T.sp={};LKD.at=G.out;LKD.said={}}
 // time passes: this spot gets fished, the others rest

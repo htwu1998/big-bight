@@ -42,7 +42,7 @@ const inches=(k,w)=>SP[k].inch*Math.cbrt(w);
 const CLIME={catalina:[58.8,70.3,8],clemente:[58.6,69.6,11],nicolas:[56.6,66,16],cortes:[58.2,68.4,13],sbi:[57.4,68.4,10],anacapa:[56.8,66.8,9],santacruz:[56.8,66,11],santarosa:[56.8,64.2,17],sanmiguel:[56,61.7,20],coronados:[59,70.9,8],castaic:[52,78,9],bigbear:[39,71,8],sanvicente:[55,80,6],crowley:[39,66,12],tahoe:[41.9,68,9],clearlake:[46,79,8]};
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const tempAt=(id,m)=>{const [a,b]=CLIME[id];return(a+b)/2-(b-a)/2*Math.cos((m-1.2)/12*Math.PI*2)+(PLACES[id].sea?OCEAN().dt:0)};
-const SKIES={auto:'Forecast',clear:'Clear and calm',layer:'Marine layer',wind:'Windy',rain:'Rain',storm:'Storm'};
+const SKIES={auto:'Forecast',clear:'Clear and calm',layer:'Marine layer',wind:'Windy',rain:'Rain',storm:'Storm',real:'Today, for real'};
 const COMPASS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 // a day's weather: numbers are simulated from the season, the place and the chosen sky
 function makeWeather(id,m,kind,R=Math.random,R2=Math.random){const P=PLACES[id],rnd=(a,b)=>a+R2()*(b-a),base=CLIME[id][2],winter=Math.max(0,Math.cos(m/12*6.283)),north=['tahoe','clearlake','crowley'].includes(id);if(kind==='auto'){const q=R(),wet=(north?.3:.2)*winter*(1+.6*Math.max(0,OCEAN().e))+.015,gl=P.sea?(m===4||m===5?.5:m===6?.35:.18)+(P.fog?.25:0):.06,bl=base/70;kind=q<wet*.3?'storm':q<wet?'rain':q<wet+gl?'layer':q<wet+gl+bl?'wind':'clear'}
