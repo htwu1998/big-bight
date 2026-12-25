@@ -4,9 +4,9 @@ let PFINE=0;const HD={on:{},n:0},hdOk=()=>S.gfx!==2;
 const hdSkip=n=>matchMedia('(pointer:coarse)').matches&&/^[bf]\d.*_n$/.test(n);
 function hdTex(t){const n=t?.userData?.n;if(!n||HD.on[n]||!hdOk()||hdSkip(n)||!/^(h_|o_|b\d|f1)/.test(n)||n==='f17t')return;HD.on[n]=1;const im=new Image();HD.n++;const end=()=>{if(!--HD.n)hdReady()};im.onload=()=>{const put=()=>{t.dispose();t.image=im;t.anisotropy=8;t.needsUpdate=true;t.userData.hd=1;end()};
  // the small picture must have arrived first, or it would land on top of the sharp one
- const w=()=>t.userData.small?put():setTimeout(w,80);w()};im.onerror=()=>{HD.on[n]=0;end()};im.src='people/hd/'+PPL.d.tex[n]}
+ const w=()=>t.userData.small?put():setTimeout(w,80);w()};im.onerror=()=>{HD.on[n]=0;end()};late().then(()=>{im.src='people/hd/'+PPL.d.tex[n]})}
 // how shiny each part of a face is: lips, nose and forehead
-const FSHN={};function shineTex(h,u){if(!hdOk()||FSHN[h])return;const t=FSHN[h]=new THREE.Texture(),im=new Image();t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;im.onload=()=>{t.image=im;t.needsUpdate=true;u.t.value=t;u.k.value=1};im.onerror=()=>{delete FSHN[h]};im.src=`people/hd/h_${h}_s.jpg`}
+const FSHN={};function shineTex(h,u){if(!hdOk()||FSHN[h])return;const t=FSHN[h]=new THREE.Texture(),im=new Image();t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;im.onload=()=>{t.image=im;t.needsUpdate=true;u.t.value=t;u.k.value=1};im.onerror=()=>{delete FSHN[h]};late().then(()=>{im.src=`people/hd/h_${h}_s.jpg`})}
 function hdUp(g){if(!hdOk())return;g.traverse(o=>{for(const m of [].concat(o.material||[])){hdTex(m.map);hdTex(m.normalMap);if(m.userData.shine)shineTex(m.userData.shineOf,m.userData.shine)}})}
 let hdT=0;function hdReady(){clearTimeout(hdT);hdT=setTimeout(()=>{avatar();if(open==='me')renderPanel()},120)}
 // ── a rounder mesh ── points that share a place are one point, so a seam in the picture never becomes a crack in the shape
