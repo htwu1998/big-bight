@@ -354,7 +354,9 @@ if (['depart', 'pier', 'olympic'].some(want)) {
   await part('olympic', async () => {
     const c = await money(); await ev(() => miniIn('star')); await until(() => MS.on && MS.ride, 'the boat to the Olympic'); await drawn('on the way to the Olympic'); await tap('#msb .go'); await until(() => !MS.ride && MS.cr.length > 12, 'the deck and its people', 120000); check(await ev(c => S.cash === c - 30, c), 'the ticket costs something else'); await sleep(500); await drawn('on the Olympic');
     for (const [k, x, z] of [['claw0', -2.7, 11.8], ['show', 0, -13.6], ['helm', 0, -25], ['dine', 0, 35.6]]) { await ev(([x, z]) => { PR.x = x; PR.z = z; msNear(1); }, [x, z]); check(await ev(() => document.querySelectorAll('#msb button').length > 0), 'nothing to do at ' + k); }
-    await ev(() => { PR.x = -2.7; PR.z = 11.8; msClaw(0); }); await until(() => MS.act?.k === 'claw', 'the claw machine'); await tap('#msb .go'); await until(() => /Try again|Again|One more/i.test($('msb').textContent), 'the claw to come back up', 120000); await ev(() => { msAct(null); miniOut(); }); await sleep(400);
+    await ev(() => { PR.x = -2.7; PR.z = 11.8; msClaw(0); }); await until(() => MS.act?.k === 'claw', 'the claw machine'); await tap('#msb .go');
+    // the claw needs five seconds of its own clock, and a frame here can take two real ones, so the clock runs on by itself as at the yacht's tables
+    await ev(() => { window.tableClock = setInterval(() => { for (let i = 0; i < 6; i++) if (MS.act?.k === 'claw') PLAY.star.tick(.05); }, 60); }); await until(() => /Try again|Again|One more/i.test($('msb').textContent), 'the claw to come back up', 120000); await ev(() => { clearInterval(window.tableClock); msAct(null); miniOut(); }); await sleep(400);
   });
 }
 
