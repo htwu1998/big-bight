@@ -1,5 +1,5 @@
 // ───────── Languages. tr(english, chinese) picks a phrase; the tables below swap the names in the data ─────────
-let LANG='en';const tr=(e,z)=>LANG==='zh'?z:e;const I18=[];const reg=(o,f,z)=>I18.push([o,f,o[f],z]);
+let LANG='en';let UNI=0;const tr=(e,z)=>{const s=LANG==='zh'?z:e;return UNI?uT(s):s};const I18=[];const reg=(o,f,z)=>I18.push([o,f,o[f],z]);
 // Fish names follow the Simplified Chinese guides from California's OEHHA where they exist, then local anglers' usage
 const ZH={sp:{
 calico:['海带鲈','住在海藻林里，能活到 30 岁。上钩后要马上把它的头拉转，不然它会用海藻缠断你的线。'],
