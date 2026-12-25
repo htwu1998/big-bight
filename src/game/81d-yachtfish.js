@@ -6,7 +6,7 @@ Object.assign(BOATS,{pyacht:{n:'Party yacht',sea:1,d:'Fish off the bathing platf
 reg(BOATS.pyacht,'n','派对游艇');reg(BOATS.pyacht,'d','站在亲水平台上钓鱼。');LENS.pyacht=LENS.skiff;
 for(const [o,f,e,z] of I18)if(o===BOATS.pyacht||BOATS.pyacht.st.includes(o))o[f]=tr(e,z);
 const fyOn=()=>G.on&&G.boat==='pyacht';
-function fyBuild(){const o=new THREE.Group(),g=new THREE.Group(),K=new PYKit();pyHull(K);pyRooms(K);K.build(g);g.traverse(q=>q.userData.keep=1);g.rotation.y=-PYISLE;o.add(g);o.userData.fy=g;shady(o);const L=PYCREW.filter(d=>d[2]===1&&d[5]==='dance');FY.cr=[[PYCREW.find(d=>d[7].nm==='guard'),-1.5,21.9,172],[L[0],1.15,20.9,60],[L[3],2.05,20.75,-70]].map(([d,x,z,h],i)=>({d:['beach',x,0,z,h,...d.slice(5)],t:i*1.7,g:null}));return o}
+function fyBuild(){const o=new THREE.Group(),g=new THREE.Group(),K=new PYKit();pyHull(K);pyRooms(K);K.build(g);g.traverse(q=>q.userData.keep=1);g.rotation.y=-PYISLE;o.add(g);o.userData.fy=g;shady(o);const L=PYCREW.filter(d=>d[2]===1&&d[5]==='dance');FY.cr=[[PYCREW.find(d=>d[7].nm==='guard'),-1.5,21.9,172],[L[0],1.15,20.9,60],[L[1],2.05,20.75,-70]].map(([d,x,z,h],i)=>({d:['beach',x,0,z,h,...d.slice(5)],t:i*1.7,g:null}));return o}
 function fyFree(){for(const c of FY.cr)if(c.g){c.g.removeFromParent();freeP(c.g)}FY.cr=[];const g=boatG?.userData.fy;if(g){rig.remove(boatG);g.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh)o.geometry.dispose()});boatG=null;[W3.deckL.distance,W3.deckL.decay]=FY.l}}
 {const bb=buildBoat;buildBoat=k=>{fyFree();if(k!=='pyacht')return bb(k);if(boatG){rig.remove(boatG);boatFree(boatG)}W3.bk=k;W3.scan=W3.wet=null;boatG=fyBuild();rig.add(boatG);const D=W3.deckL;FY.l??=[D.distance,D.decay];D.distance=17;D.decay=.8};
  // the people on the platform come aboard one at a time, and move only while you can see them

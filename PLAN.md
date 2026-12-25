@@ -138,7 +138,9 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [ ] **Voices:** guard and one guest recorded in Chinese (`79w-yachtvoice`, `voice/yacht-zh.json`). The rest are being made; lines are in `游艇台词.html`
 - [ ] **Boat and guests:** walking the decks, dusk and night light, music, men and women in party clothes who talk, dance and drink. All adults
 - [ ] **First activities:** playable pool, a barbecue you cook on, something to see through the telescope
-- [ ] **Card room:** Sichuan mahjong, Dou Dizhu and Guandan against the guests
+- [x] **Guandan:** two decks, a partner across the table, tribute and levels from 2 to the ace (`81o1-gdrules`, tested in `test/guandan.test.mjs`; `81p1-guandan`). Against the house guests only; it has no shared seed, so friends cannot sit in yet
+- [x] **The floor:** five people share four places to dance and the sofa (`81h1-turns`). One of them is a bought model with her own skeleton (`81h3-belly`, `people/belly`). A selfie aboard is `81k4-yachtselfie`; the fridge you reach into is `81h2-fridge`; pictures over the bed are `photo/` and `YPH`
+- [ ] **Card room:** Dou Dizhu against the guests; its table is only for show so far
 - [ ] **Casino room:** roulette, craps and pinball, brought over from Rick's casino page
 - [ ] **Galley and board games:** cooking shares its food and heat with the barbecue
 - [ ] **Later:** bring a cat or a dog
