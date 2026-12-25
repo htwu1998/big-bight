@@ -11,7 +11,7 @@ Three Claude sessions work on this game: one on Nick's Mac, and two in the cloud
 1. Pull `main` before starting anything.
 2. The Mac session works on a branch named `mac/<topic>`, and the friends session on `cloud/friends`. Neither pushes to `main`.
 3. Do not commit `index.html`, `version.json` or `files.json` on a branch. They are built from `src/` at release time.
-4. The cloud session puts a branch on the Claude test copy, Nick plays it, and then it goes to `main`, which is the public game.
+4. The cloud session puts finished work on the Claude test copy and, once its checks are green, on `main`, which is the public game. It waits only when Nick says to hold.
 5. A branch is ready when its automatic checks are green. By hand: `sh src/build.sh`, then `node --test test/*.test.mjs` for the fight rules and `node test/play.mjs` for the whole game. The top of `test/play.mjs` says what it needs.
 6. If you need a change in a file the other session owns, add it under "Requests" below instead of editing the file.
 
