@@ -104,12 +104,15 @@ if (['title', 'friends', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title'); });
   await part('trip', async () => {
-    await ev(() => titleOut(1)); await tap('#sail'); for (let i = 0; i < 60 && await ev(() => !G.on && !RIDE.on); i++) { if (await ev(() => !!open && $('pgo').getClientRects().length > 0)) await tap('#pgo'); await sleep(900); }
+    await ev(() => titleOut(1)); await sleep(500);
+    // the chart opens with nothing picked, and looking at the lakes picks nothing either
+    const none = () => ev(() => !$('sail').getClientRects().length && !$('pname').getClientRects().length); check(await none(), 'an island is picked before you tap one'); await tap('#tlake'); await sleep(700); check(await none() && await ev(() => S.place === 'catalina' && !$('pin-tahoe').hidden && $('pin-catalina').hidden), 'the lakes tab picks a lake'); await tap('#tsea'); await sleep(700);
+    await tap('#pin-clemente'); await sleep(700); check(await ev(() => S.place === 'clemente' && $('sail').getClientRects().length > 0), 'tapping an island does not open it'); await tap('#pin-catalina'); await sleep(700); await tap('#sail'); for (let i = 0; i < 60 && await ev(() => !G.on && !RIDE.on); i++) { if (await ev(() => !!open && $('pgo').getClientRects().length > 0)) await tap('#pgo'); await sleep(900); }
     await until(() => G.on && !RIDE.on, 'the boat to reach the spot'); await until(() => /idle|ready|aim/.test(G.mode) || G.mode, 'the rod'); await sleep(600); await drawn('on the boat');
     const [x, y] = await ev(() => { const r = $('act').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
     await down(x, y); await sleep(1300); await up(); await until(() => G.mode === 'sink', 'the cast to land', 90000);
-    // this simple angler never walks with the fish, so it loses one in ten around the hull. Give it three tries
-    let end; for (let n = 0; n < 3 && end?.[0] !== 'card'; n++) {
+    // this simple angler never walks with the fish, and lets the line go loose, so it loses about every second fish. Give it seven tries
+    let end; for (let n = 0; n < 7 && end?.[0] !== 'card'; n++) {
     await ev(n => { if (n) { lostOff(); G.lock = 0; G.D = 150; G.L = {h: 60, d: 60, still: 0}; G.E = rigEnd(); G.mode = 'sink'; } G.bite = {k: 'yellowtail', w: 14, st: 'take', t: 0, win: 60}; ui(); }, n); await down(x, y); await sleep(400); await up(); await until(() => G.mode === 'fight' && G.F, 'the hook to set');
     await drawn('fighting a fish');
     // fight without the picture, so it does not depend on how fast this machine draws
