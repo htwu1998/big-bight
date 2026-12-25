@@ -7,7 +7,7 @@ function wkFit(x,z,y,r=.19){const {c,h,X,Y,Z,nx,nz,ny,g}=YWK,col=(x,z)=>{const a
 // on the two flights of steps the next treads are allowed to reach the knee
 const wkStair=(x,z)=>x>-3.0&&x<-2.1&&z>14.9&&z<18||x>1.85&&x<2.75&&z>10.2&&z<13.7||x>3.05&&x<4.05&&z>12.8&&z<16.9||x>-2.95&&x<-1.85&&z>12.8&&z<16.9;
 // everywhere you can get to on foot from the stern
-function wkReach(){if(YWK.R)return;const c=YWK.c,R=YWK.R=[],S2=new Set(),st=[[.12,24,1],[0,12,PYD.dL],[1.9,12,PYD.dB]];while(st.length){const [x,z,y0]=st.pop(),y=wkFit(x,z,y0);if(y===null)continue;const k=Math.round(x/c)+','+Math.round(z/c)+','+Math.round(y/.5);if(S2.has(k))continue;S2.add(k);R.push([x,y,z]);st.push([x+c,z,y],[x-c,z,y],[x,z+c,y],[x,z-c,y])}}
+function wkReach(){if(YWK.R)return;const c=YWK.c,R=YWK.R=[],S2=new Set(),st=[[.12,24,1],[0,12,PYD.dL],[1.9,12,PYD.dB]];while(st.length){const [x,z,y0]=st.pop(),y=wkFit(x,z,y0);if(y===null)continue;const k=Math.round(x/c)+','+Math.round(z/c)+','+Math.round(y/.5);if(S2.has(k))continue;S2.add(k);R.push([x,y,z]);for(const [a,b] of [[c,0],[-c,0],[0,c],[0,-c]]){const y1=wkFit(x+a,z+b,y);if(y1!==null&&wkFit(x,z,y1)!==null)st.push([x+a,z+b,y])}}}
 function wkNear(x,y,z){let b=null,bd=1e9;for(const q of YWK.R){const d=(q[0]-x)**2+(q[2]-z)**2+4*(q[1]-y)**2;if(d<bd){bd=d;b=q}}return[b,Math.sqrt(bd)]}
 function wkAt(i){const s=PYSTOPS[i];if(s.out||!YWK.R){PY.ws=null;YWK.nm=null;miniUi();wkUi();skiBar();return}const [q]=wkNear(s.p[0],s.p[1]-1.62,s.p[2]);if(!q)return;[YWK.x,YWK.y,YWK.z]=q;YWK.ey=YWK.y;YWK.at=[s,YWK.x,YWK.z];const dx=s.t[0]-q[0],dz=s.t[2]-q[2];YWK.yaw=Math.atan2(-dx,-dz);YWK.pit=clamp(Math.atan2(s.t[1]-q[1]-1.62,Math.hypot(dx,dz)),-.5,.4);wkSet();wkUi();skiBar()}
 // where you are, in the form the rest of the yacht code reads
@@ -19,8 +19,17 @@ function wkUi(){let w=$('wk');if(!PY.on){w?.remove();return}if(!w){w=el('div');w
   w.onpointermove=e=>{e.stopPropagation();if(e.pointerId===YWK.j)stick(e);else if(YWK.l?.[0]===e.pointerId){const k=3.0/Math.max(520,Math.min(innerWidth,1100))*vwK()*(AC.look?.4:1);YWK.yaw+=(e.clientX-YWK.l[1])*k*vwX();YWK.pit=clamp(YWK.pit+(e.clientY-YWK.l[2])*k*vwY(),-1.1,1.1);YWK.l[1]=e.clientX;YWK.l[2]=e.clientY}};
   w.onpointerup=w.onpointercancel=w.onlostpointercapture=e=>{e.stopPropagation();if(e.pointerId===YWK.j){YWK.j=null;YWK.mv=[0,0];b.style.transform=''}else if(YWK.l?.[0]===e.pointerId)YWK.l=null}}
  w.hidden=!(PY.ws||JS.on)||!!PY.gate;w.classList.toggle('ski',!!JS.on);const p=$('pyb');if(p&&!JS.on)p.style.display=PY.gate?'none':''}
+// one step, and only where you could also step back, so there is no ledge or gap to get stuck in
+function wkStep(x0,z0,y0,x,z){const y=wkFit(x,z,y0);return y===null||wkFit(x0,z0,y)===null&&wkFit(x0,z0,y0)!==null?null:y}
+const wkMan=(x,z,y,x0,z0)=>PY.cr.some(c=>{const p=c.g?.visible&&!c.gone&&c.g.position;return p&&Math.abs(p.y-y)<.9&&Math.hypot(p.x-x,p.z-z)<Math.min(.42,Math.hypot(p.x-x0,p.z-z0))});
+const wkShut=()=>{for(let i=0;i<16;i++)if(wkStep(YWK.x,YWK.z,YWK.y,YWK.x+Math.cos(i*.3927)*.10,YWK.z+Math.sin(i*.3927)*.10)!==null)return false;return true};
+function wkOut(){let b=null,d=9;for(const q of YWK.R||[]){const e=(q[0]-YWK.x)**2+(q[2]-YWK.z)**2+6*(q[1]-YWK.y)**2;if(e<d&&!wkMan(q[0],q[2],q[1],99,99)){d=e;b=q}}return b}
 function wkTick(dt){dt=Math.min(dt,.06);const K=YWK.k,f=clamp((K.f?1:0)-(K.b?1:0)-YWK.mv[1],-1,1),s=clamp((K.r?1:0)-(K.l?1:0)+YWK.mv[0],-1,1);YWK.yaw+=((K.q?1:0)-(K.e?1:0))*1.9*dt;const v=(K.s?3.6:2.1)*dt,sn=Math.sin(YWK.yaw),cs=Math.cos(YWK.yaw),d=Math.max(1,Math.hypot(f,s));let dx=(-sn*f+cs*s)/d*v,dz=(-cs*f-sn*s)/d*v,go=0;
- if(f||s){for(const [a,b] of [[dx,dz],[dx,0],[0,dz]]){if(!a&&!b)continue;const x=YWK.x+a,z=YWK.z+b,y=wkFit(x,z,YWK.y);if(y===null)continue;if(PY.cr.some(c=>c.g&&Math.abs(c.g.position.y-y)<.9&&Math.hypot(c.g.position.x-x,c.g.position.z-z)<Math.min(.48,Math.hypot(c.g.position.x-YWK.x,c.g.position.z-YWK.z))))continue;YWK.x=x;YWK.z=z;YWK.y=y;go=1;break}}
+ if(f||s){const go1=(a,b)=>{if(!a&&!b)return 0;const x=YWK.x+a,z=YWK.z+b,y=wkStep(YWK.x,YWK.z,YWK.y,x,z);if(y===null||(YWK.sk||0)<.45&&wkMan(x,z,y,YWK.x,YWK.z))return 0;YWK.x=x;YWK.z=z;YWK.y=y;return 1};go=go1(dx,dz)||go1(dx,0)||go1(0,dz);
+  // round a corner: a little to one side or the other of where you push
+  for(const a of [.45,-.45,.9,-.9]){if(go)break;const c=Math.cos(a),q=Math.sin(a);go=go1((dx*c-dz*q)*c,(dx*q+dz*c)*c)}
+  // nobody can shut you in: after half a second people let you by, and from a spot with no way out you step to the nearest open deck
+  YWK.sk=go?Math.max(0,(YWK.sk||0)-dt*.6):(YWK.sk||0)+dt;if(!go&&YWK.sk>.8&&wkShut()){const q=wkOut();if(q){[YWK.x,YWK.y,YWK.z]=q;YWK.sk=0}}}else YWK.sk=0;
  YWK.w=lerp(YWK.w||0,go,1-Math.exp(-dt*8));const p0=YWK.ph||0;YWK.ph=p0+dt*(K.s?11:7.5)*go;if((YWK.ph/Math.PI|0)!==(p0/Math.PI|0))snd.hiss(.05,420,.05,.9);YWK.bob=Math.sin(YWK.ph*2)*.018*YWK.w;YWK.ey=lerp(YWK.ey??YWK.y,YWK.y,1-Math.exp(-dt*11));const near=skiNear();wkSet();if(near!==skiNear())skiBar()}
 const wkKey={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',KeyD:'r',ArrowLeft:'q',KeyQ:'q',ArrowRight:'e',KeyE:'e',ShiftLeft:'s',ShiftRight:'s'};
 for(const [n,v] of [['keydown',1],['keyup',0]])addEventListener(n,e=>{const k=wkKey[e.code];if(!k)return;if(!v){YWK.k[k]=0;return}if(!PY.on||!PY.ws||PY.gate||JS.on||open)return;YWK.k[k]=1;e.preventDefault()});
@@ -47,14 +56,14 @@ function pyGate(){const g=()=>PY.cr?.find(c=>c.d[7].nm==='guard'),N=tr('Guard','
 const wkTurn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 function gdWalk(c,dt){const g=c.g,r=g.userData.rig,H=g.scale.x;if(!r)return;dt=Math.min(dt,.05);const W=c.wk||(c.wk={n:0,v:0,w:0,a:0,f:null,sw:null,last:'R',to:[-1.5,21.9],end:-172*Math.PI/180}),p=g.position,dx=W.to[0]-p.x,dz=W.to[1]-p.z,D=Math.hypot(dx,dz),face=W.n<2?Math.atan2(-dx,-dz):W.end,e=wkTurn(g.rotation.y,face);
  // heading and speed ease in and out
- W.w+=clamp(clamp(e*5,-2.6,2.6)-W.w,-9*dt,9*dt);g.rotation.y+=W.w*dt;if(W.n===0&&Math.abs(e)<.9)W.n=1;const want=W.n===1?Math.min(1.12,Math.sqrt(2*1.5*D))*clamp(1.25-Math.abs(e),0,1):0;W.v+=clamp(want-W.v,-3*dt,1.9*dt);if(W.n===1){const k=Math.min(D,W.v*dt);if(D>1e-4){p.x+=dx/D*k;p.z+=dz/D*k}if(D<.012){W.n=2;W.v=0}}
+ W.w+=clamp(clamp(e*5,-2.6,2.6)-W.w,-9*dt,9*dt);g.rotation.y+=W.w*dt;if(W.n===0&&Math.abs(e)<.9)W.n=1;const want=W.n===1?Math.min(1.12,Math.sqrt(2*1.5*D))*clamp(1.25-Math.abs(e),0,1)*(W.hold?0:1):0;if(W.n===1&&D<.42&&W.via?.length){W.to=W.via.shift();return gdWalk(c,0)}W.v+=clamp(want-W.v,-3*dt,1.9*dt);if(W.n===1){const k=Math.min(D,W.v*dt);if(D>1e-4){p.x+=dx/D*k;p.z+=dz/D*k}if(D<.012){W.n=2;W.v=0}}
  const th=g.rotation.y,vx=D>1e-3?dx/D*W.v:0,vz=D>1e-3?dz/D*W.v:0,home=(s,lead)=>{const k=s==='L'?-1:1,J=r.J[r.i(s+' Foot')],a=th+W.w*lead,x=(J.x+k*lerp(.10,.03,W.a))*H,z=J.z*H;return[p.x+x*Math.cos(a)+z*Math.sin(a)+vx*lead,p.z-x*Math.sin(a)+z*Math.cos(a)+vz*lead,a-k*.12]};
  if(!W.f)W.f={L:home('L',0),R:home('R',0)};const off=s=>{const h=home(s,0),f=W.f[s];return Math.hypot(h[0]-f[0],h[1]-f[1])+Math.abs(wkTurn(f[2],h[2]))*.22},T=.40;
  if(!W.sw){const n=W.last==='L'?'R':'L',s=off(n)>.035?n:off(W.last)>.05?W.last:null;if(s){W.sw=s;W.u=0;W.s0=[...W.f[s]]}}
- if(W.sw){W.u=Math.min(1,W.u+dt/T);const k=smooth3(0,1,W.u),h=home(W.sw,T*(1-W.u)+T*.5),a=W.s0;W.f[W.sw]=[lerp(a[0],h[0],k),lerp(a[1],h[1],k),a[2]+wkTurn(a[2],h[2])*k];if(W.u>=1){W.last=W.sw;W.sw=null;snd.hiss(.045,380,.035,.9)}}
+ if(W.sw){W.u=Math.min(1,W.u+dt/T);const k=smooth3(0,1,W.u),h=home(W.sw,T*(1-W.u)+T*.5),a=W.s0;W.f[W.sw]=[lerp(a[0],h[0],k),lerp(a[1],h[1],k),a[2]+wkTurn(a[2],h[2])*k];if(W.u>=1){W.last=W.sw;W.sw=null;if(!c.wp)snd.hiss(.045,380,.035,.9)}}
  W.a+=clamp((W.n===1&&D>.15?1:0)-W.a,-3.2*dt,3.2*dt);r.wa=smooth3(0,1,W.a);
  const loc=s=>{const [x,z,h]=W.f[s],X=(x-p.x)/H,Z=(z-p.z)/H,on=W.sw===s,u=W.u;return[X*Math.cos(th)-Z*Math.sin(th),on?Math.sin(Math.PI*u)*.075:0,X*Math.sin(th)+Z*Math.cos(th),wkTurn(th,h),on?(u<.45?-.45*Math.sin(u/.45*Math.PI):.20*Math.sin((u-.45)/.55*Math.PI))*r.wa:0]};r.ft={L:loc('L'),R:loc('R')};
- if(W.n===2&&!W.sw&&Math.abs(e)<.03&&Math.abs(W.w)<.16&&off('L')<.05&&off('R')<.05&&W.a<=0){c.away=1;r.wa=0}bodyGuard(r,c.t)}
+ if(W.n===2&&!W.sw&&Math.abs(e)<.03&&Math.abs(W.w)<.16&&off('L')<.05&&off('R')<.05&&W.a<=0){c.away=1;r.wa=0}(c.wp||bodyGuard)(r,c.t)}
 const YWkit=o=>{for(const k in YRUV)if(o.material===POV.m['py'+k])return k};
 // ── hooks ──
 {const P=PLAY.partyyacht,st=P.start,tk=P.tick,dn=P.down,mv=P.move;
