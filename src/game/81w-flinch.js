@@ -1,6 +1,5 @@
 // ───────── Mind where that points ───────── swing the gun across somebody and they jump: the rod goes in the holder, hands go up, or arms over the head. The gun will not fire while a person is in the way, and on a boat with a deckhand it gets taken off you if you keep at it
 const FLN={tg:null,n:0,nt:0,hold:0,ban:0,sh:0,at:0};
-Object.assign(SPW,{xm0:['m',2,.95,1.16],xm1:['m',1,1.06,1.14],xm2:['m',0,.88,1.12],xf0:['f',0,1.10,1.14],xf1:['f',1,1.02,1.16],xf2:['f',2,.95,1.12]});
 const FLS={
  hit:[['Whoa, whoa! Point that somewhere else!','哎哎哎！枪别对着我！'],['Don’t shoot! I’m not a seal!','别开枪！我不是海豹！'],['Are you crazy? Put it down!','你疯了？快放下！'],['Hands are up! Hands are up!','我举手了！我举手了！'],['Hey! Watch where you’re pointing that!','喂！看着点枪口！']],
  more:[['Again? Are you serious?','又来？有完没完！'],['I said put it down!','叫你放下，听见没有！'],['Somebody take that thing off them!','谁快把那枪拿走！']],

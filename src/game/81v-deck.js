@@ -1,6 +1,6 @@
 // ───────── A working deck ───────── every fish you keep leaves blood and scales where it came over the rail, and a big one kicks the gear about. Put the rod away, set things back on their feet, and take the hose to it
 const DKW={b:null,g:null,dt:0,pr:[],hs:null,on:0,flow:0,fx:null,gl:-1,dirty:0,full:0};
-const dkwUse=()=>G.on&&G.boat!=='kayak'&&G.boat!=='pyacht'&&!!boatG&&!!BOATS[G.boat],dkwT=()=>{const T=S.trip;return T?T.ms||(T.ms={b:[],n:0,d:[],k:0}):DKW.lo||(DKW.lo={b:[],n:0,d:[],k:0})};
+const dkwUse=()=>G.on&&G.boat!=='kayak'&&G.boat!=='pyacht'&&G.boat!=='smpier'&&!!boatG&&!!BOATS[G.boat],dkwT=()=>{const T=S.trip;return T?T.ms||(T.ms={b:[],n:0,d:[],k:0}):DKW.lo||(DKW.lo={b:[],n:0,d:[],k:0})};
 // ── the floor ── a fine net laid over every plank you can stand on. Four numbers live in each knot: how much of the blood is still there, how much is loose in the water, how wet, how much foam
 function dkwFree(){if(DKW.g){DKW.g.removeFromParent();DKW.g.traverse(o=>{if(o.isMesh||o.isPoints){o.geometry.dispose();if(!o.material.userData.keep)o.material.dispose()}});DKW.art?.dispose();DKW.tex?.dispose()}Object.assign(DKW,{g:null,b:null,pr:[],dirty:0,full:0,m:null})}
 function dkwMap(){if(DKW.b===boatG&&DKW.bk===W3.bk&&DKW.fk===FMP.k&&FMP.b===boatG)return 1;dkwFree();freMap();DKW.b=boatG;DKW.bk=W3.bk;DKW.fk=FMP.k;const F=FMP,dk=BOATS[G.boat].deck,ny=F.ny,lo=Math.floor((dk-.32-F.y0)/F.s),hi=Math.ceil((dk+.62-F.y0)/F.s),ky=new Float32Array(F.nx*F.nz).fill(NaN);let a0=1e9,a1=-1,b0=1e9,b1=-1;
