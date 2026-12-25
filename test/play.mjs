@@ -40,7 +40,7 @@ async function part(name, f) {
   if (!want(name)) return;
   const t = Date.now(); errors = []; missing.length = 0; let bad = '';
   try { await f(); check(!errors.length, 'errors on the page: ' + errors.slice(0, 3).join(' / ')); check(!missing.length, 'files not found: ' + missing.slice(0, 5).join(', ')); }
-  catch (e) { bad = String(e.message).split('\n')[0].slice(0, 400); fs.mkdirSync(OUT, {recursive: true}); await page.screenshot({path: path.join(OUT, `${eng}-${name}.png`), timeout: 60000}).catch(() => {}); }
+  catch (e) { bad = String(e.message).split('\n')[0].slice(0, 400); if (errors.length && !bad.startsWith('errors on')) bad += ' | errors on the page: ' + errors.slice(0, 3).join(' / ').slice(0, 500); fs.mkdirSync(OUT, {recursive: true}); await page.screenshot({path: path.join(OUT, `${eng}-${name}.png`), timeout: 60000}).catch(() => {}); }
   results.push([name, bad]); console.log(`${bad ? 'FAIL' : 'ok  '} ${name} ${Math.round((Date.now() - t) / 1000)}s${bad ? '  ' + bad : ''}`);
 }
 
@@ -59,7 +59,7 @@ const drag = async (n = 10) => { for (let i = 0; i < n; i++) { await move(W * (.
 // ── is the 3D picture really being drawn, and is it a new picture?
 let titlePic;
 const look = () => ev(() => {
-  const n = R3.info.render.frame; if (MG.on) miniTick(.016); else if (G.on) draw3(.016); else titleTick(.016, 1);
+  const n = R3.info.render.frame; if (RIDE.on) filmTick(.016, 1); else if (MG.on) miniTick(.016); else if (G.on) draw3(.016); else titleTick(.016, 1);
   const c = document.createElement('canvas'); c.width = 48; c.height = 24; const x = c.getContext('2d'); x.drawImage(R3.domElement, 0, 0, 48, 24);
   const d = x.getImageData(0, 0, 48, 24).data, px = []; for (let i = 0; i < d.length; i += 4) px.push(d[i], d[i + 1], d[i + 2]);
   return {passes: R3.info.render.frame - n, px};
@@ -122,12 +122,18 @@ if (want('tutor')) {
 if (['title', 'friends', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].some(want)) {
   await open({});
   if (!want('title')) await ready();
-  await part('title', async () => { await ready(); titlePic = null; await drawn('title'); });
+  await part('title', async () => { await ready(); titlePic = null; await drawn('title');
+    // every way in is on the screen, none covers another, and the clock keeps to its corner
+    const v = page.viewportSize(); for (const [w, h] of [[390, 664], [952, 538], [844, 390], [820, 1180], [v.width, v.height]]) { await page.setViewportSize({ width: w, height: h }); await sleep(500);
+      const bad = await ev(() => { const P = [...document.querySelectorAll('#tmenu>button,#topt>button,#tclk')].map(e => [e.id, e.getBoundingClientRect()]).filter(q => q[1].width), o = []; P.forEach(([n, r], i) => { if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) o.push(n + ' is off the screen'); P.slice(0, i).forEach(([m, q]) => r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1 && o.push(n + ' on ' + m)); }); return P.length < 8 ? 'buttons are missing' : o.join(', '); }); check(!bad, `the start screen at ${w}x${h}: ${bad}`); } });
   await part('trip', async () => {
     await ev(() => titleOut(1)); await sleep(500);
     // the chart opens with nothing picked, and looking at the lakes picks nothing either
     const none = () => ev(() => !$('sail').getClientRects().length && !$('pname').getClientRects().length); check(await none(), 'an island is picked before you tap one'); await tap('#tlake'); await sleep(700); check(await none() && await ev(() => S.place === 'catalina' && !$('pin-tahoe').hidden && $('pin-catalina').hidden), 'the lakes tab picks a lake'); await tap('#tsea'); await sleep(700);
-    await tap('#pin-clemente'); await sleep(700); check(await ev(() => S.place === 'clemente' && $('sail').getClientRects().length > 0), 'tapping an island does not open it'); await tap('#pin-catalina'); await sleep(700); await tap('#sail'); for (let i = 0; i < 60 && await ev(() => !G.on && !RIDE.on); i++) { if (await ev(() => !!open && $('pgo').getClientRects().length > 0)) await tap('#pgo'); await sleep(900); }
+    // on a wide screen the chart has the full height, and no name sits on a button, on another name or off the edge
+    { const v = page.viewportSize(); for (const [w, h] of [[952, 538], [844, 390], [1180, 820], [v.width, v.height]]) { await page.setViewportSize({ width: w, height: h }); await sleep(500); await ev(() => moveChart(1)); await sleep(300);
+      const bad = await ev(() => { const R = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1, P = [...document.querySelectorAll('.pin:not([hidden]) b')].map(e => [e.textContent, R(e)]), B = ['bar2', 'card', 'ava', 'cash1'].map(i => [i, R($(i))]), o = []; P.forEach(([n, r], i) => { if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) o.push(n + ' is off the screen'); if (wideMap()) for (const [m, q] of B) if (hit(r, q)) o.push(n + ' on ' + m); P.slice(0, i).forEach(([m, q]) => hit(r, q) && o.push(n + ' on ' + m)); }); return o.join(', '); }); check(!bad, `the chart at ${w}x${h}: ${bad}`); } }
+    await tap('#pin-clemente'); await sleep(700); check(await ev(() => S.place === 'clemente' && $('sail').getClientRects().length > 0), 'tapping an island does not open it'); const still = () => until(() => { const g = goalView(); return Math.abs(vb.s - g.s) < 1e-6 && Math.abs(vb.y - g.y) < .01; }, 'the chart to come to rest', 20000); await still(); await tap('#pin-catalina'); await sleep(700); await still(); await tap('#sail'); for (let i = 0; i < 60 && await ev(() => !G.on && !RIDE.on); i++) { if (await ev(() => !!open && $('pgo').getClientRects().length > 0)) await tap('#pgo'); await sleep(900); }
     await until(() => G.on && !RIDE.on, 'the boat to reach the spot'); await until(() => /idle|ready|aim/.test(G.mode) || G.mode, 'the rod'); await sleep(600); await drawn('on the boat');
     const [x, y] = await ev(() => { const r = $('act').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
     await down(x, y); await sleep(1300); await up(); await until(() => G.mode === 'sink', 'the cast to land', 90000);
@@ -255,6 +261,9 @@ if (games.some(want)) {
   const left = async () => { const s = await ev(() => [!!MG.on, !!IN.m1]); check(!s[0], 'the game did not close'); check(!s[1], 'a finger is stuck'); const more = (await parts()).filter(i => !clean.includes(i)); check(!more.length, 'left on screen: ' + more); await money(); };
   for (const k of Object.keys(QUICK)) await part(k, async () => {
     await enter(k); await down(W * .5, H * .55); await drag(); check(await ev(() => MG.dn), 'does not feel the finger'); await drawn(k);
+    // the number fish swims the way the finger slides, wherever on the screen it lies, and turns as soon as the finger does. A mouse, which is all Safari's engine has here, leads the fish to where it points
+    if (k === 'num') { const go = async (dx, dy) => { await up(); await ev(() => { MG.x = MG.y = MG.vx = MG.vy = 0; MG.imm = 9; }); const [X, Y, q] = cdp ? [W * .3, H * .75, 12] : [W * .5, H * .5, Math.min(W, H) * .07]; await down(X, Y); for (let i = 1; i < 6; i++) { await move(X + dx * i * q, Y + dy * i * q); await sleep(40); } await sleep(700); return ev(() => [MG.x, MG.y]); };
+      const r = await go(1, 0), l = await go(-1, 0), u = await go(0, -1); check(r[0] > .4 && l[0] < -.4 && u[1] > .4, `the fish does not follow the finger: right ${r}, left ${l}, up ${u}`); if (cdp) check(await ev(() => !$('nstk').hidden), 'the stick under the finger is missing'); }
     // the finger is still down when time runs out, as it would be in play
     await ev(QUICK[k]); await sleep(1200); await up(); await until(() => !$('mres').hidden, 'the score card'); await tap('#mot'); await sleep(400); await left();
   });
@@ -327,7 +336,7 @@ if (games.some(want)) {
 
 // ───────── the dock, the bait barge, the pier and the ship off it ─────────
 if (['depart', 'pier', 'olympic'].some(want)) {
-  await open({film: 1, casts: 60}); await ready();
+  await open({film: 1, casts: 60}); await ready(); await until(() => canFilm(), 'the boat model, which comes after the hands and rods');
   await part('depart', async () => {
     // your own boat at the dock, a scoop of sardines on the way out, and then the ride. The picture is slow here, so only the taps are real time
     await ev(() => { titleOut(1); S.place = 'catalina'; S.boat = 'skiff'; S.bait = {sardine: 0, squid: 0}; RIDE.seen = {catalina: 1}; rideOut(); }); await until(() => RIDE.on && RIDE.n === 'dock' && !!$('depgo'), 'the boat at the dock'); await drawn('at the dock');

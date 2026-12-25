@@ -1,31 +1,30 @@
-// ───────── Start screen: your angler at first light, on the water where you left off ─────────
+// ───────── Start screen: your angler at golden hour, on the water where you left off. The name stands in the sky behind him (79-title draws it, 79b-golden has the light) ─────────
 const TT={on:0,t:0,cam:null,me:null,skip:0},calmUI=matchMedia('(prefers-reduced-motion: reduce)');
 function titleIn(){if(!R3||MG.on)return;if(!G.on&&!TT.on||TT.on)TT.t=TT.t||rnd(20);const id=S.place;let P=placeAt(id,spotIx(id));if(P.sp?.kind==='deep')P=placeAt(id,0);
  const key=id+P.sp?.i+myHull(P)+JSON.stringify(boatSet(myHull(P)))+JSON.stringify(lookOf(S.look))+STY.m+PPL.ok;if(TT.on&&TT.key===key){titleSize();return titleUi()}titleClear();Object.assign(TT,{on:1,key,P});W3.pic=null;G.on=false;
  $('mapv').hidden=true;$('fishv').hidden=$('titlev').hidden=false;document.body.classList.add('title');
  buildLand(P);const hk=TT.k=myHull(P);buildBoat(hk);boatG.visible=true;for(const o of [rodG,outer,lureMesh,W3.lion])if(o)o.visible=false;W3.gulls.forEach((g,i)=>g.visible=i<4);clearBits();rig.rotation.set(0,0,0);
- const me=TT.me=angler(1,S.look,7);{const s=TVW[hk]?.me;if(s){me.position.set(s[0],s[1],s[2]);me.rotation.y=-s[3]*Math.PI/180}else{me.position.set(.05,.77,-1.75);me.rotation.y=.12}}Object.assign(me.userData,{want:.34,wp:.98,az:-.16,r:15,pull:.34,pitch:.98});rig.add(me);
- if(!TT.cam){TT.cam=new THREE.PerspectiveCamera(40,1,.05,9000);TT.cam.rotation.order='YXZ'}TT.w={wind:5,wdir:.7,rain:0,cover:.5,fog:0,swell:P.sea?1.5:.1};setLight(TITLE_H,TT.w,P);G.lit=null;titleSize();titleUi()}
-const TITLE_H=18.45;
-// where you stand and where the camera floats for each of your boats: [distance wide, distance tall, height, look height, middle, angle]
-const TVW={cabin:{me:[.42,.62,2.0,78],v:[9.2,12.5,2.7,1.75,.2,.95]},express:{me:[.95,.80,2.5,82],v:[12.5,17,3.4,2.1,-.3,.95]},sport:{me:[.80,.70,2.1,80],v:[12.8,17.5,3.2,1.9,-.2,.95]},yacht:{me:[1.45,.89,3.4,82],v:[16,22,4.4,2.7,-.4,.95]}};
-function titleClear(){if(TT.me){TT.me.removeFromParent();freeP(TT.me);TT.me=null}}
+ const me=TT.me=angler(1,S.look,7);titleStand();Object.assign(me.userData,{want:.43,wp:.98,az:-.16,r:15,pull:.43,pitch:.98});rig.add(me);
+ if(!TT.cam){TT.cam=new THREE.PerspectiveCamera(40,1,.05,9000);TT.cam.rotation.order='YXZ'}TT.w={wind:5,wdir:.7,rain:0,cover:.5,fog:0,swell:P.sea?1.5:.1};TT.sun=goldSun();setLight(TT.sun.look,TT.w,TT.P0={...P,dh:0});G.lit=null;titleSize();titleUi()}
+// up in the bow. A bigger boat arrives a moment later than the page, and until then the skiff stands in for it
+function titleStand(){const k=TT.k,b=BOATS[k],s=b.st[k==='cabin'?2:0];/* swing round where a wheelhouse would stand in the picture. The cabin boat has the least room up front, so there you stand at the stern */TT.ao=POV.d[k]&&{cabin:1.25,yacht:.34}[k]||0;TT.me.rotation.y=-1.98+TT.ao;TT.me.position.set(...(k==='kayak'?TVW.kayak.me:k==='skiff'||!POV.d[k]?[.05,.77,-1.75]:[s.x,b.deck+(s.y||0),s.z]).slice(0,3))}
+// a spot on the back deck of each of your boats: x, height, z, and which way you face. The kayak only has the one place to stand
+const TVW={cabin:{me:[.42,.62,2.0,78]},express:{me:[.95,.80,2.5,82]},sport:{me:[.80,.70,2.1,80]},yacht:{me:[1.45,.89,3.4,82]}};
+function titleClear(){if(TT.me){TT.me.removeFromParent();freeP(TT.me);TT.me=null}goldOff()}
 function titleOut(map){if(!TT.on)return;titleClear();TT.on=0;TT.key='';document.body.classList.remove('title');$('titlev').hidden=true;$('fishv').hidden=true;W3.gulls.forEach(g=>g.visible=false);G.lit=null;if(map){$('mapv').hidden=false;choose(S.place,1);moveChart(1);chrome();boatBadge()}}
-function titleSize(){const w=cv.clientWidth,h=cv.clientHeight,c=TT.cam;if(!w||!h||!c)return;R3.setPixelRatio(Math.min(devicePixelRatio||1,w*h>700000?1.25:dprCap()));R3.setSize(w,h,false);const wide=w>=760||h<=560&&w>=600;c.aspect=w/h;c.fov=wide?38:w/h>.62?50:56;
- // keep the angler clear of the title and the buttons
- c.setViewOffset(w,h,wide?-w*.17:0,wide?-h*.02:h*.085,w,h);c.updateProjectionMatrix();TT.wide=wide;titleTick(0,1)}
+function titleSize(){const w=cv.clientWidth,h=cv.clientHeight,c=TT.cam;if(!w||!h||!c)return;R3.setPixelRatio(Math.min(devicePixelRatio||1,w*h>700000?1.25:dprCap()));R3.setSize(w,h,false);const wide=w>h&&w>=600;TT.wide=wide;goldFrame(c,w,h,wide);titleTick(0,1)}
 function titleTick(dt,force){TT.acc=(TT.acc||0)+dt;if(!force&&(TT.acc<.03||calmUI.matches))return;const s=force?0:TT.acc;TT.acc=0;const t=TT.t+=s,y0=waveAt(0,0,t),c=TT.cam;U.uT.value=t;
  rig.position.y=y0*.82;rig.rotation.x=clamp((waveAt(0,-1.8,t)-waveAt(0,1.8,t))/3.6*.42,-.07,.07);rig.rotation.z=clamp((waveAt(1.1,0,t)-waveAt(-1.1,0,t))/2.2*.34,-.05,.05);
- const u=TT.me.userData;u.want=.34+.05*Math.sin(t*.7)+.04*Math.sin(t*2.3);poseMate(TT.me,s,t);
+ const u=TT.me.userData;u.want=.42+.05*Math.sin(t*.7)+.04*Math.sin(t*2.3);poseMate(TT.me,s,t);
  W3.gulls.forEach((g,i)=>{if(i>3)return;const q=g.userData,a=t*q.s*.6+q.p;g.position.set(Math.sin(a)*q.r*.8-8,q.h+4+Math.sin(a*2.3)*1.5,-44-Math.cos(a)*q.r*.7);g.rotation.set(0,-a+Math.PI/2,.35);const f=Math.sin(t*5+q.p)*.22,p=g.geometry.attributes.position;p.setY(1,f+.08);p.setY(5,f+.08);p.needsUpdate=true});
- const V=TVW[TT.k]?.v,sw=Math.sin(t*.11)*.07;if(V){const d=TT.wide?V[0]:V[1],a=V[5]+sw;c.position.set(Math.sin(a)*d,V[2]+Math.sin(t*.17)*.14,V[4]+Math.cos(a)*d);c.lookAt(0,V[3],V[4])}else{const a=TT.wide?.74:.66,d=TT.wide?5.6:7;c.position.set(Math.sin(a+sw)*d,1.95+Math.sin(t*.17)*.12,-1.75+Math.cos(a+sw)*d);c.lookAt(0,1.75,-1.75)}if(W3.deckL)W3.deckL.position.set(1.2,2.6,.2);sunAt(0,1.4,-1);paint(c)}
+ const m=TT.me.position,a=(TT.wide?.624:.730)+TT.ao+Math.sin(t*.11)*.035,d=TT.wide?4.62:4.43;rig.updateMatrixWorld();const y=lerp(m.y,TT.me.getWorldPosition(TT.wp??=V3()).y,.75);c.position.set(m.x+Math.sin(a)*d,y+(TT.wide?.53:.58)+Math.sin(t*.17)*.05,m.z+Math.cos(a)*d);c.lookAt(m.x+.05,y+(TT.wide?1.13:1.25),m.z);goldTick(c,t);sunAt(0,1.4,-1);/* the sky already has its colors, so the evening finish only touches it */GLOW.nk=.12;paint(c);GLOW.nk=1}
 // ── what the buttons say ──
 const kfmt=n=>n>=1e4?'$'+Math.floor(n/1000).toLocaleString('en-US')+'k':money(n);
 const sinceLink=()=>{const l=peek(LINKED);return l&&l.e===(S.era||0)?Math.max(0,fishN()-l.n):-1};
 function titleUi(){if(!TT.on)return;$('tmenu').hidden=$('topt').hidden=false;const old=played(),P=PLACES[S.place],sp=SPOTS[S.place][spotIx(S.place)],B=BOATS[boatFor(P)],n=species(),N=Object.keys(SP).length;$('twho').hidden=!old;
  if(old){const a=$('avc'),c=$('tav');c.width=c.height=92;try{c.getContext('2d').drawImage(a,0,0,92,92)}catch{}$('twn').textContent=(tidy(S.nick)?tidy(S.nick)+tr(', ','，'):'')+rank(S.pts)[1];$('tws').textContent=tr(`${kfmt(S.cash)}, ${n} of ${N} species`,`${kfmt(S.cash)}，鱼种 ${n} / ${N}`)}
  $('tgt').textContent=old?tr('Continue','继续钓鱼'):tr('Start fishing','开始钓鱼');$('tgs').textContent=(old?`${P.s}${tr(', ','，')}${LANG==='zh'?sp.n:lcs(sp.n)}`:(myHull()==='kayak'?tr('Catalina Island, by kayak','卡塔利娜岛，钓鱼皮划艇'):tr('Catalina Island, from your own skiff','卡塔利娜岛，自己的小艇')))+(old&&B.crew?tr(`, party boat${seatOf(boatFor(P))?' '+money(seatOf(boatFor(P))):''}`,`，包船${seatOf(boatFor(P))?' '+money(seatOf(boatFor(P))):''}`):'');
- $('tmap').textContent=old?tr('Map','地图'):tr('Pick a place','选个地方');{const d=$('tmini');d.textContent='';d.append(tr('More trips','更多玩法'),el('small','',MINI.lobster?tr('Tuna, lobster, games','金枪鱼、龙虾、小游戏'):tr('Tuna chase, mini games','追金枪鱼、小游戏')))}{const d=$('tdock');d.textContent='';d.append(tr('My boat','我的船'),el('small','',boatLine()))}$('tsave').style.gridColumn='';const s=sinceLink(),b=$('tsave');b.textContent='';if(old)b.append(tr('Save link','存档链接'),el('small','',cloud?.ok?tr('Saved to your account','已存到你的账号'):s<0?tr('Not copied yet','还没复制过'):s?tr(`${s} new fish since`,`之后又钓了 ${s} 条`):tr('Up to date','已是最新')));else b.textContent=tr('I have a save','我有存档')}
+ $('tclk').textContent=TT.sun?.word||'';$('tmap').textContent=old?tr('Map','地图'):tr('Pick a place','选个地方');{const d=$('tmini');d.textContent='';d.append(tr('More trips','更多玩法'),el('small','',MINI.lobster?tr('Tuna, lobster, games','金枪鱼、龙虾、小游戏'):tr('Tuna chase, mini games','追金枪鱼、小游戏')))}{const d=$('tdock');d.textContent='';d.append(tr('My boat','我的船'),el('small','',boatLine()))}$('tsave').style.gridColumn='';const s=sinceLink(),b=$('tsave');b.textContent='';if(old)b.append(tr('Save link','存档链接'),el('small','',cloud?.ok?tr('Saved to your account','已存到你的账号'):s<0?tr('Not copied yet','还没复制过'):s?tr(`${s} new fish since`,`之后又钓了 ${s} 条`):tr('Up to date','已是最新')));else b.textContent=tr('I have a save','我有存档')}
 // ── save and restore ──
 let pend=null;
 function fromLink(){const h=location.hash;try{history.replaceState(null,'',location.pathname+location.search)}catch{}offer(h)}
