@@ -325,6 +325,30 @@ if (games.some(want)) {
   });
 }
 
+// ───────── the dock, the bait barge, the pier and the ship off it ─────────
+if (['depart', 'pier', 'olympic'].some(want)) {
+  await open({film: 1, casts: 60}); await ready();
+  await part('depart', async () => {
+    // your own boat at the dock, a scoop of sardines on the way out, and then the ride. The picture is slow here, so only the taps are real time
+    await ev(() => { titleOut(1); S.place = 'catalina'; S.boat = 'skiff'; S.bait = {sardine: 0, squid: 0}; RIDE.seen = {catalina: 1}; rideOut(); }); await until(() => RIDE.on && RIDE.n === 'dock' && !!$('depgo'), 'the boat at the dock'); await drawn('at the dock');
+    await tap('#depfast'); check(await ev(() => RIDE.dp.sp > 1.9), 'the loaders do not speed up'); await tap('#depgo'); await until(() => RIDE.n === 'bait' && RIDE.dp?.up, 'the bait barge', 120000); await drawn('at the bait barge');
+    const c = await money(); await tap('#dockp .go.alt'); check(await ev(c => S.bait.sardine === 30 && S.cash === c - 8, c), 'a scoop of sardines was not sold'); await tap('#depgo'); await until(() => RIDE.n !== 'bait' && !$('dockp'), 'the boat to leave the barge', 120000);
+    await tap('#fskip'); await until(() => G.on && !RIDE.on && G.boat === 'skiff', 'the fishing to start'); await sleep(400);
+    // skipping it all from the dock, and switching it off for good
+    await ev(() => { S.trip = null; openMapNow(); rideOut(); }); await until(() => RIDE.n === 'dock' && !!$('depgo'), 'the dock again'); await tap('#fskip'); await until(() => G.on && !RIDE.on && !$('dockp') && !RIDE.dp, 'the skip to work');
+    check(await ev(() => { S.prep = 0; const L = filmPlan().L; S.prep = 1; return !L.includes('dock') && !L.includes('bait'); }), 'the dock can not be switched off'); await ev(() => { S.trip = null; openMapNow(); });
+  });
+  await part('pier', async () => {
+    const c = await money(); await tap('#pin-monica'); await tap('#smc .go'); await until(() => G.on && G.boat === 'smpier' && G.mode === 'idle', 'to stand on the pier'); await drawn('fishing on the pier'); check(await ev(c => S.cash === c - 5, c), 'the pier costs something else'); check(await ev(() => $('gunb').hidden), 'a gun on a public pier');
+    await ev(() => { press(); }); await sleep(900); await ev(() => release()); await until(() => G.mode === 'sink', 'the cast off the pier to land', 90000); await ev(() => { S.trip = null; openMapNow(); }); check(await ev(() => S.place !== 'monica'), 'the chart is stuck on the pier');
+  });
+  await part('olympic', async () => {
+    const c = await money(); await ev(() => miniIn('star')); await until(() => MS.on && MS.ride, 'the boat to the Olympic'); await drawn('on the way to the Olympic'); await tap('#msb .go'); await until(() => !MS.ride && MS.cr.length > 12, 'the deck and its people', 120000); check(await ev(c => S.cash === c - 30, c), 'the ticket costs something else'); await sleep(500); await drawn('on the Olympic');
+    for (const [k, x, z] of [['claw0', -2.7, 11.8], ['show', 0, -13.6], ['helm', 0, -25], ['dine', 0, 35.6]]) { await ev(([x, z]) => { PR.x = x; PR.z = z; msNear(1); }, [x, z]); check(await ev(() => document.querySelectorAll('#msb button').length > 0), 'nothing to do at ' + k); }
+    await ev(() => { PR.x = -2.7; PR.z = 11.8; msClaw(0); }); await until(() => MS.act?.k === 'claw', 'the claw machine'); await tap('#msb .go'); await until(() => /Try again|Again|One more/i.test($('msb').textContent), 'the claw to come back up', 120000); await ev(() => { msAct(null); miniOut(); }); await sleep(400);
+  });
+}
+
 const bad = results.filter(r => r[1]);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${eng === 'webkit' ? 'Safari’s engine' : 'Chrome'}\n\n| Part | Result |\n|---|---|\n${results.map(r => `| ${r[0]} | ${r[1] ? '❌ ' + r[1].replace(/\|/g, '/') : '✅'} |`).join('\n')}\n`);
 console.log(bad.length ? `${bad.length} of ${results.length} failed` : `all ${results.length} passed`);
