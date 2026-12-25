@@ -19,7 +19,7 @@ s=s.replace(a,'''<style>
 '''+a)
 open(R+'index.html','w').write(s);open(R+'version.json','w').write('{"v":"'+re.search(r"const BUILD='([^']*)'",s).group(1)+'"}')
 shutil.copy(O+'three.min.js',R+'three.min.js');shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)),'preview.jpg'),R+'preview.jpg')
-for d in ('people','fish','pov','voice'):
+for d in ('people','fish','pov','voice','maps'):
     shutil.copytree(O+d,R+d,dirs_exist_ok=True)
 # what the offline copy needs to know: every file and a fingerprint of it
 import hashlib,json

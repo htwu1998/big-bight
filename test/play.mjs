@@ -92,7 +92,7 @@ const money = async () => { const c = await ev(() => S.cash); check(Number.isFin
 // ───────── the very first thing a new player sees: the fishing license ─────────
 if (want('license')) {
   await open({casts: 0, cash: 0, pts: 0, tips: {}}); await part('license', async () => {
-    await until(() => typeof LIC !== 'undefined' && LIC.on && PPL.ok && LIC.m, 'the license form', 120000); await tap('#lics'); check(await ev(() => !$('lice').hidden), 'no word about the missing name');
+    await until(() => typeof LIC !== 'undefined' && LIC.on && PPL.ok && !!LIC.m, 'the license form', 120000); await tap('#lics'); check(await ev(() => !$('lice').hidden), 'no word about the missing name');
     await ev(() => { const n = $('licn'); n.value = 'Tester' + Date.now() % 1e6; n.oninput(); }); await tap('[data-s="f"]'); await tap('[data-b="4"]'); check(await ev(() => $('licn').value.startsWith('Tester')), 'the name was lost');
     await tap('#lics'); await until(() => LIC.step === 'card', 'the finished license', 30000); const y0 = await ev(() => { $('licf').scrollIntoView({block: 'center'}); return $('licf').getBoundingClientRect().y; }); check(await ev(() => { const l = lookOf(S.look); return sexOf(l) === 'f' && l.build === 4 && S.nick.startsWith('Tester') && !!S.lic; }), 'the license was not saved'); await sleep(1500); check(Math.abs(await ev(() => $('licf').getBoundingClientRect().y) - y0) < 2, 'the card flying in let the page scroll, and the button moved');
     await tap('#licf'); await until(() => G.on && !LIC.on, 'to be on the water'); await ev(() => { coHide?.(); }).catch(() => {});
@@ -239,8 +239,49 @@ if (want('captains') || want('spots')) {
     await ev(() => { window.dice = Math.random; Math.random = () => .01; }); await tap('[data-rq="move"]'); await ev(() => { Math.random = window.dice; }); await until(i => G.P.sp.i !== i && !G.moving, 'the boat to move when asked', 60000, from); check(await ev(() => S.trip.cap.n === 1 && S.trip.cap.ask === 'y'), 'the request was not counted'); await drawn('at the second stop');
     // an overnight that goes on to a second island: the trip carries on, and comes home to where it started
     await ev(() => { const T = S.trip, p = 'catalina', q = {p, i: 1, h: 2}; T.log = [{k: 'calico', w: 4, kept: 1, cash: 9, pts: 30}]; T.cap.st = [...T.cap.st.slice(0, T.cap.n + 1), q]; G.mode = 'idle'; G.F = null; G.bite = null; window.was = [T.seed, G.out]; CP.mv = {...q, why: 'time', t: 0}; capGo(); });
-    await until(() => !G.moving && G.P.id === 'catalina' && G.on, 'the run to the second island', 60000); check(await ev(() => S.trip.id === 'catalina' && S.trip.from === 'clemente' && S.trip.log.length === 1 && G.out > was[1] + 1 && G.P.sp.i === 1 && !!S.trip.past.clemente && S.trip.luck.length === SPOTS.catalina.length), 'the trip did not carry over to the second island'); await drawn('at the second island'); await ev(() => capHush()); await tap('#bspot'); check(await ev(() => /San Clemente/.test($('pbody').textContent) && /Catalina/.test($('pbody').textContent)), 'the route page does not show both islands'); await ev(() => closePanel(1));
+    await until(() => !G.moving && G.P.id === 'catalina' && G.on, 'the run to the second island', 60000); check(await ev(() => S.trip.id === 'catalina' && S.trip.from === 'clemente' && S.trip.log.length === 1 && G.out > was[1] + 1 && G.P.sp.i === 1 && !!S.trip.past.clemente && S.trip.luck.length === SPOTS.catalina.length), 'the trip did not carry over to the second island'); await drawn('at the second island'); await ev(() => capHush()); await tap('#bspot'); check(await ev(() => /San Clemente/.test($('panel').textContent) && /Catalina/.test($('panel').textContent)), 'the route page does not show both islands'); await ev(() => closePanel(1));
     await ev(() => { G.out = S.trip.len + .1; }); await until(() => !G.on && open === 'review', 'the captain to head home', 60000); check(await ev(() => S.place === 'clemente' && /San Clemente and Catalina/.test($('pbody').textContent)), 'the trip did not come home to where it started'); check(await ev(() => /route with/.test($('pbody').textContent)), 'the route is missing from the review'); await money(); await ev(() => closePanel(1));
+  });
+}
+
+// ───────── the map: the chart you start from, and the page of spots in a trip ─────────
+if (want('maps')) {
+  await open({place: 'catalina', cash: 3000, hour: 10}); await ready();
+  await part('maps', async () => {
+    await ev(() => { titleOut(1); }); await sleep(1500); await until(() => AM.e.ca?.o && AM.e.ca.g.ok, 'the chart of the whole coast');
+    // the pictures and the names have to be on it, in every kind of map
+    const looks = sel => ev(sel => { const c = document.querySelector(sel), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 4 * 97) s.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); return s.size; }, sel);
+    for (const m of ['std', 'depth', 'wind', 'sat']) { await tap('#mapv [data-am="mode"]'); await tap(`#mapv [data-m="${m}"]`); await sleep(900); if (await ev(() => !!document.querySelector('#mapv .amm'))) await tap('#mapv .amm header button'); check(await looks('#mapv .amv') > 12, `the ${m} chart is empty`); }
+    await ev(() => { S.mp = 'std'; AMO.turn(); choose('catalina'); }); await sleep(900); await tap('#mapv [data-am="loc"]'); await until(() => AMO.pt?.some(p => p.id === 'catalina'), 'the spots of the island to show up close');
+    // every way between two spots stays on the water and is no silly detour
+    const bad = await ev(async () => { const o = []; for (const id of ['catalina', 'bigbear', 'cortes', 'tahoe']) { await amGet(id).p; SPOTS[id].forEach((s, i) => { if (!i) return; const W = amWay(id, 0, i), d = amMi(W), q = amMi([W[0], W[W.length - 1]]); if (!(d > 0) || d > q * 3.2 + 1) o.push(`${id} 1 to ${i + 1}: ${d}`); }); } return o; }); check(!bad.length, bad.join(', '));
+    await ev(() => openFish(0)); await until(() => G.on, 'the water'); await sleep(900); await ev(() => panel('spots')); await until(() => AM.e.catalina?.g.ok, 'the map of the island'); await sleep(700); check(await looks('#amc ~ .spots .amv, .spots .amv') > 12, 'the map of spots is empty');
+    const i = await ev(() => AMH.cur === 1 ? 2 : 1); await tap(`#mini .ams[data-i="${i}"]`); await sleep(900); check(await ev(i => AMH.sel === i && !$('amk').hidden && AMH.ways().length === 1, i), 'tapping a spot does not show it, or the way to it'); await drawn('a spot picked on the map');
+    await tap('.amgo'); await until(i => G.P.sp.i === i && !G.moving, 'the boat to go to the spot picked on the map', 60000, i);
+  });
+}
+
+// ───────── the yacht's bar: a drink, a talk with an answer you pick, something to eat, and a toast ─────────
+if (want('bar')) {
+  await open({place: 'catalina', cash: 5000, hour: 14}); await ready();
+  await part('bar', async () => {
+    await ev(() => { titleOut(1); miniIn('partyyacht'); }); await until(() => PY.on && PY.g && PPL.ok, 'the yacht'); await sleep(900);
+    await ev(() => { $('pytalk')?.remove(); PYV.q = null; PY.gate = 0; window.barClock = setInterval(() => { for (let i = 0; i < 4; i++) if (PY.on && AC.on) PLAY.partyyacht.tick(.05); }, 60); });
+    const btn = async t => { await until(t => [...document.querySelectorAll('#acb button')].some(b => b.textContent === t && !b.disabled), `the button “${t}”`, 60000, t); await ev(t => [...document.querySelectorAll('#acb button')].find(b => b.textContent === t).click(), t); };
+    const pick = async t => { await until(t => [...document.querySelectorAll('#acm button')].some(b => b.textContent.includes(t)), `“${t}” on the menu`, 20000, t); await ev(t => [...document.querySelectorAll('#acm button')].find(b => b.textContent.includes(t)).click(), t); };
+    const [en, zh] = [await ev(() => LANG !== 'zh'), 0], T = (e, z) => en ? e : z;
+    for (const i of [0, 1]) {
+      await ev(i => { const b = DKB[i]; YWK.x = b.x - b.f[0] * .35; YWK.y = YWK.ey = PYD[b.y]; YWK.z = b.z - b.f[1] * .35; dkSit(b); }, i); await until(() => DK.on && !DK.busy, 'a seat at the bar');
+      // somebody speaks first, and the answer you pick is remembered
+      await until(() => !!$('btk'), 'somebody to start a conversation', 60000); const id = await ev(() => Object.keys(BT.seen).at(-1)); check(await ev(() => document.querySelectorAll('#btk .as button').length > 1), 'no answers to pick from');
+      await ev(() => document.querySelector('#btk .as button').click()); await until(() => !$('btk') && !!$('pys'), 'an answer to what you said'); check(await ev(id => S.bt.a[id] === 0, id), 'what you said was not remembered');
+      await ev(() => { BT.shut = 1; }); await until(() => !$('btk'), 'the talk to end'); let c = await money();
+      await btn(T('Order a drink', '点酒')); await pick(i ? T('Margarita', '玛格丽特') : T('Draft beer', '扎啤')); await btn(T('Take a sip', '喝一口')); check(await ev(c => S.cash < c, c), 'the drink cost nothing'); await until(() => !DK.busy && DK.gl.left === 2, 'the first sip'); await drawn('at the bar');
+      await ev(() => { BT.shut = 1; btShut(); }); await btn(T('Cheers', '碰杯')); await until(() => !DK.busy && DK.gl.left === 1, 'the toast'); check(await ev(() => !(AC.o.ln > .001)), 'you did not sit back after the toast');
+      c = await money(); await btn(T('More', '更多')); await pick(T('Bar food', '下酒小吃')); await pick(T('Olives', '橄榄')); await btn(T('Have a bite', '吃一口')); check(await ev(c => S.cash === c - 6, c), 'the olives cost something else'); await until(() => !DK.busy, 'the bite');
+      await ev(() => acUp()); await until(() => !DK.on, 'to get up');
+    }
+    await ev(() => { clearInterval(window.barClock); miniOut(); }); await sleep(400);
   });
 }
 
@@ -305,7 +346,7 @@ if (games.some(want)) {
     // the guard is not what this is about
     await ev(() => { PY.gate = 0; PY.scan = null; PYV.q?.remove(); PYV.q = null; $('pytalk')?.remove(); const g = PY.cr.find(c => c.d[7].nm === 'guard'); if (g) { g.d[1] = 99; if (g.g) g.g.position.x = 99; } pyGo(PYSTOPS.findIndex(s => s.k === 'ski'), 1); });
     const at = () => ev(() => { const r = $('wk').querySelector('i').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); let [x, y] = await at();
-    await down(x, y); await move(x, y - 50); await until(() => !!$('jsb'), 'the jet skis to be in reach'); await up(); await tap('#jsb button'); await until(() => JS.on && JS.me, 'the jet ski'); await drawn('on the jet ski');
+    await down(x, y); await move(x, y - 50); await until(() => !!$('jsb'), 'the jet skis to be in reach'); await up(); await tap('#jsb button'); await until(() => JS.on && !!JS.me, 'the jet ski'); await drawn('on the jet ski');
     [x, y] = await at(); await down(x, y); await move(x, y - 50); await until(() => JS.me.v > 4, 'the jet ski to speed up'); const h = await ev(() => JS.me.h); await move(x + 45, y - 30); await until(h => Math.abs(nrm(JS.me.h - h)) > .5, 'the jet ski to turn', 60000, h);
     await move(x, y + 55); await until(() => JS.me.v < .5, 'the jet ski to brake'); await up(); await tap('#mq', 450); await until(() => !JS.on && PY.ws, 'to be back on the yacht'); await sleep(500);
     // a hand of mahjong and a spin of the wheel. The tables' clock runs on by itself here: at a frame or two a second a deal would take minutes
@@ -353,8 +394,10 @@ if (['depart', 'pier', 'olympic'].some(want)) {
   });
   await part('olympic', async () => {
     const c = await money(); await ev(() => miniIn('star')); await until(() => MS.on && MS.ride, 'the boat to the Olympic'); await drawn('on the way to the Olympic'); await tap('#msb .go'); await until(() => !MS.ride && MS.cr.length > 12, 'the deck and its people', 120000); check(await ev(c => S.cash === c - 30, c), 'the ticket costs something else'); await sleep(500); await drawn('on the Olympic');
-    for (const [k, x, z] of [['claw0', -2.7, 11.8], ['show', 0, -13.6], ['helm', 0, -25], ['dine', 0, 35.6]]) { await ev(([x, z]) => { PR.x = x; PR.z = z; msNear(1); }, [x, z]); check(await ev(() => document.querySelectorAll('#msb button').length > 0), 'nothing to do at ' + k); }
-    await ev(() => { PR.x = -2.7; PR.z = 11.8; msClaw(0); }); await until(() => MS.act?.k === 'claw', 'the claw machine'); await tap('#msb .go');
+    for (const [k, x, z] of [['claw0', -2.7, 13.7], ['show', 0, -13.6], ['helm', 0, -25], ['dine', 0, 35.6]]) { await ev(([x, z]) => { PR.x = x; PR.z = z; msNear(1); }, [x, z]); check(await ev(() => document.querySelectorAll('#msb button').length > 0), 'nothing to do at ' + k); }
+    // the way a player gets there: straight ahead from where the boat lets you off, and by the deck plan
+    await ev(() => { PR.x = -1.4; PR.z = 27.2; PR.yaw = .02; for (let i = 0; i < 400 && !/claw/.test(MS.near); i++) { PR.mv = [0, -1]; msWalk(.05); msNear(); } PR.mv = [0, 0]; }); check(await ev(() => /claw/.test(MS.near)), 'the claw machines are not straight ahead');
+    await ev(() => { PR.x = 0; PR.z = 34; msNear(1); }); await tap('#msgo'); await tap('#msg button'); await until(() => /claw/.test(MS.near), 'the deck plan to lead to the claw machines'); await sleep(700); await tap('#msb .go'); await until(() => MS.act?.k === 'claw', 'the claw machine'); await tap('#msb .go');
     // the claw needs five seconds of its own clock, and a frame here can take two real ones, so the clock runs on by itself as at the yacht's tables
     await ev(() => { window.tableClock = setInterval(() => { for (let i = 0; i < 6; i++) if (MS.act?.k === 'claw') PLAY.star.tick(.05); }, 60); }); await until(() => /Try again|Again|One more/i.test($('msb').textContent), 'the claw to come back up', 120000); await ev(() => { clearInterval(window.tableClock); msAct(null); miniOut(); }); await sleep(400);
   });

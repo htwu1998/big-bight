@@ -159,6 +159,8 @@ A second ship, off Santa Monica, for people who do not want to buy a boat first.
 - [x] **The ship:** three masts that turn, near-black hull, cream decks, lights at night (`84-star`). The look follows the sailing yacht Orient Express is building; no name or logo of theirs is used
 - [x] **The boat over:** a float beside the pier, a covered tender, $30 once per trip (`84c-startender`)
 - [x] **On deck:** pool and water slide, sails and wheel, light show and concert, spa, sunset dinner, claw machines and a hoop (`84a-stardeck`, `84b-starplay`)
+- [x] **The bars:** stone counter, lit shelves and labelled bottles (`73i-barfit`), 21 drinks in nine kinds of glass that fill and empty, fingers that close about what they hold (`79y3-drinks`), shaker, toasts, bar food, a round for everybody, tips (`79y4-barlife`)
+- [x] **Talk at the bar:** Ray, Mia and the bartender start a conversation, you pick the answer and they remember it (`S.bt`), and the napkin names the best bite within reach (`79y5-bartalk`, voices in `voice/bar-*.json`). News topics stay general, with a kind answer to either side
 - [ ] **Later:** cabins and an indoor bar below, friends aboard together
 
 ## Before you cast off
