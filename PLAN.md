@@ -151,6 +151,20 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 
 Every table uses the cash you earn in the game, never real money. One player first; friends on the same boat wait for the cloud session's online work.
 
+## The Olympic, and fishing from the pier
+
+A second ship, off Santa Monica, for people who do not want to buy a boat first. The yacht off Catalina is now the Avalon.
+
+- [x] **Santa Monica Pier:** $5 with ten sardines, no boat and no license (`83-shore`). It is a boat called `smpier` at a place called `monica`; both are hidden from every list, so keep them non-enumerable
+- [x] **The ship:** three masts that turn, near-black hull, cream decks, lights at night (`84-star`). The look follows the sailing yacht Orient Express is building; no name or logo of theirs is used
+- [x] **The boat over:** a float beside the pier, a covered tender, $30 once per trip (`84c-startender`)
+- [x] **On deck:** pool and water slide, sails and wheel, light show and concert, spa, sunset dinner, claw machines and a hoop (`84a-stardeck`, `84b-starplay`)
+- [ ] **Later:** cabins and an indoor bar below, friends aboard together
+
+## Before you cast off
+
+- [x] Your own boat at the dock, two people loading her, friends who typed the code standing beside her, then the bait barge (`85-depart`: two more shots at the head of `79l-film`). Every step can be skipped, and the settings have a switch (`S.prep`)
+
 ## Fishing kayak
 
 - [x] A 10-foot sit-on-top, free from the start, for the sea and the lakes: `26c-kayak` (numbers), `73d-kayak` (model), `79q-kayak` (hooks)
