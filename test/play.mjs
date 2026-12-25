@@ -59,7 +59,7 @@ const drag = async (n = 10) => { for (let i = 0; i < n; i++) { await move(W * (.
 // ── is the 3D picture really being drawn, and is it a new picture?
 let titlePic;
 const look = () => ev(() => {
-  const n = R3.info.render.frame; if (RIDE.on) filmTick(.016, 1); else if (MG.on) miniTick(.016); else if (G.on) draw3(.016); else titleTick(.016, 1);
+  const n = R3.info.render.frame; if (SH.on) shopTick(.016); else if (RIDE.on) filmTick(.016, 1); else if (MG.on) miniTick(.016); else if (G.on) draw3(.016); else titleTick(.016, 1);
   const c = document.createElement('canvas'); c.width = 48; c.height = 24; const x = c.getContext('2d'); x.drawImage(R3.domElement, 0, 0, 48, 24);
   const d = x.getImageData(0, 0, 48, 24).data, px = []; for (let i = 0; i < d.length; i += 4) px.push(d[i], d[i + 1], d[i + 2]);
   return {passes: R3.info.render.frame - n, px};
@@ -249,7 +249,7 @@ const QUICK = {
   num: () => { MG.hp = 0; }, net: () => { MG.left = 0; miniEnd(); }, pool: () => { MG.T = MG.t + .1; }, squid: () => { MG.T = MG.t + .1; }, scoop: () => { MG.T = MG.t + .1; },
   run: () => PLAY.run.done.call(PLAY.run, MG.fin = MG.fin || {got: 0}),
 };
-const games = [...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna', 'dive'];
+const games = [...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna', 'dive', 'shop'];
 if (games.some(want)) {
   await open({gfx: 2, lang: 'zh'}); await ready();
   const parts = () => ev(() => [...$('miniv').querySelectorAll('[id]')].filter(e => !e.closest('#mres') && (!e.closest('[hidden]') || e.closest('[hidden]') === $('miniv'))).map(e => e.id)), clean = await parts();
@@ -286,6 +286,19 @@ if (games.some(want)) {
     // a slow machine can miss the buoy, so the hook itself may be given
     if (!await ev(() => !!LB.got)) await ev(() => { LB.bz = LB.zz; PLAY.traps.down?.(MG.px, MG.py); }); await until(() => LB.got || LB.st !== 'cruise', 'the hook to catch the buoy', 20000);
     await sort(); await ev(() => { LB.T = .1; }); await until(() => !$('mres').hidden, 'the score card'); await tap('#mdn'); await sleep(500); await left();
+  });
+  // every shop from its card: the door shows at once, the room opens, a thing comes off the shelf, and nothing is left behind
+  await part('shop', async () => {
+    await until(() => POV.d.lures && POV.d.rods && PPL.ok, 'the tackle to load', 90000);
+    for (const k of ['bait', 'chain', 'pro']) {
+      await ev(() => panel('shops')); check(await ev(async k => { const m = document.querySelector(`[data-shop=${k}] img`); await m.decode().catch(() => 0); return m.naturalWidth > 100; }, k), 'no picture of the ' + k + ' shop');
+      await ev(k => document.querySelector(`[data-shop=${k}]`).click(), k); check(await ev(() => SH.on && !$('shw').hidden && !$('shopv').hidden), 'the door of the ' + k + ' shop did not show');
+      await until(() => SH.on && !SH.wait && $('shw').hidden, 'the ' + k + ' shop to open', 90000); await drawn('the ' + k + ' shop');
+      const r = await ev(() => { const n = SH.items.length, tags = SH.items.filter(q => q.tag).length, kinds = new Set(SH.items.map(q => q.sec)).size; shopTo(SHOPS[SH.k].sec.findIndex((c, i) => SH.items.some(q => q.sec === i && q.kind !== 'bait'))); const it = SH.items.find(q => q.sec === SH.ix); shopPick(it); return [n, tags, kinds, !!$('shb').querySelector('h3')]; });
+      check(r[0] > 9 && r[1] > 5 && r[2] > 3 && r[3], 'the shelves of ' + k + ' are wrong: ' + r); await sleep(400); await ev(() => { shopBack(); shopOut(); }); check(await ev(() => !SH.on && !SH.s && $('shopv').hidden && !$('mapv').hidden), 'still inside after leaving');
+    }
+    // back out while the lights are still off
+    await ev(() => { shopIn('chain'); $('shwx').click(); }); await sleep(600); check(await ev(() => !SH.on && $('shopv').hidden && !Object.keys(SHJ).length), 'leaving at the door does not work');
   });
   // over the side: swim, look, shoot a bass put in front of the gun, bring it in, come up, go home with it
   await part('dive', async () => {
