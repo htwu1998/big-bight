@@ -131,3 +131,13 @@ test('names, sizes, strangers and too many new accounts', async () => {
   assert.equal((await me('in', { name, uid }, { headers: { Origin: 'https://elsewhere.example' } })).status, 403);
   let ok = 0; for (let i = 0; i < 64; i++) ok += (await me('new', { name: nm() }, { ip: '10.9.9.9' })).status === 200; assert.equal(ok, 60);
 });
+
+test('the daily board: best counts, friends are picked out, codes stay private, odd days are refused', async () => {
+  const day = new Date().toISOString().slice(0, 10), id = () => (Math.random().toString(36).slice(2) + 'abcdefghijklmnopqrst').slice(0, 20), post = async (b, d = day, o = SITE) => { const r = await fetch(`http://${AT}/daily/${d}`, { method: 'POST', headers: { Origin: o }, body: JSON.stringify(b) }); return [r.status, r.status === 403 ? null : await r.json()]; };
+  const a = id(), b = id(), c = id();
+  let [s, r] = await post({ id: a, n: 'Nick', w: 12.345, c: 'abcde' }); assert.equal(s, 200); assert.deepEqual(r.top[0], { p: 1, n: 'Nick', w: 12.35, me: 1 });
+  await post({ id: b, n: '<b>Bo</b>', w: 20, c: 'fghjk' }); [, r] = await post({ id: a, n: 'Nick', w: 9, c: 'abcde', fr: ['fghjk'] });
+  assert.equal(r.at, 2); assert.equal(r.of, 2); assert.equal(r.top[1].w, 12.35, 'a worse day must not count'); assert.equal(r.top[0].n, 'bBo/b'); assert.equal(r.fr.length, 2); assert.ok(!JSON.stringify(r).includes('fghjk'), 'a code got out'); assert.ok(!JSON.stringify(r).includes(b), 'an id got out');
+  [, r] = await post({ id: c, fr: [] }); assert.equal(r.of, 2, 'looking is not taking part'); assert.equal(r.at, 0); assert.equal(r.fr.length, 0);
+  assert.equal((await post({ id: a, w: 5 }, '2020-01-01'))[0], 404); assert.equal((await post({ id: 'x', w: 5 }))[0], 400); assert.equal((await post({ id: a, w: 5 }, day, 'https://example.com'))[0], 403);
+});

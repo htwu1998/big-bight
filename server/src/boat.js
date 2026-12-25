@@ -4,6 +4,8 @@
 import { DurableObject } from 'cloudflare:workers';
 import { players } from './players.js';
 export { Player } from './players.js';
+import { daily } from './daily.js';
+export { Daily } from './daily.js';
 
 const CODE = /^[a-hj-km-np-z2-9]{5}$/;                        // no i, l, o, 0 or 1: they are easy to misread
 const AWAY = 5e3, HAND = 9e4, GONE = 6e5, QUIET = 5e4;        // shown as away, captain passed on, seat given up, no sign of life
@@ -19,6 +21,7 @@ export default {
   async fetch(req, env) {
     const p = new URL(req.url).pathname;
     if (p === '/' || p === '/boats') return new Response('The Big Bight boat server is running.\n');
+    if (p.startsWith('/daily/')) return daily(req, env, p.slice(7), known);
     if (p.startsWith('/me/')) return players(req, env, p.slice(4), known);
     if (p === '/bag' || p.startsWith('/bag/')) return bags(req, env, p);
     const code = p.match(/^\/boat\/([a-z0-9]+)$/)?.[1];
