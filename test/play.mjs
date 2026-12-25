@@ -93,7 +93,7 @@ if (want('license')) {
   await open({casts: 0, cash: 0, pts: 0, tips: {}}); await part('license', async () => {
     await until(() => typeof LIC !== 'undefined' && LIC.on && PPL.ok && LIC.m, 'the license form', 120000); await tap('#lics'); check(await ev(() => !$('lice').hidden), 'no word about the missing name');
     await ev(() => { const n = $('licn'); n.value = 'Tester' + Date.now() % 1e6; n.oninput(); }); await tap('[data-s="f"]'); await tap('[data-b="4"]'); check(await ev(() => $('licn').value.startsWith('Tester')), 'the name was lost');
-    await tap('#lics'); await until(() => LIC.step === 'card', 'the finished license', 30000); check(await ev(() => { const l = lookOf(S.look); return sexOf(l) === 'f' && l.build === 4 && S.nick.startsWith('Tester') && !!S.lic; }), 'the license was not saved'); await sleep(900);
+    await tap('#lics'); await until(() => LIC.step === 'card', 'the finished license', 30000); const y0 = await ev(() => $('licf').getBoundingClientRect().y); check(await ev(() => { const l = lookOf(S.look); return sexOf(l) === 'f' && l.build === 4 && S.nick.startsWith('Tester') && !!S.lic; }), 'the license was not saved'); await sleep(1500); check(Math.abs(await ev(() => $('licf').getBoundingClientRect().y) - y0) < 2, 'the button under the license moved');
     await tap('#licf'); await until(() => G.on && !LIC.on, 'to be on the water'); await ev(() => { coHide?.(); }).catch(() => {});
   });
 }
