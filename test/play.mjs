@@ -249,7 +249,7 @@ const QUICK = {
   num: () => { MG.hp = 0; }, net: () => { MG.left = 0; miniEnd(); }, pool: () => { MG.T = MG.t + .1; }, squid: () => { MG.T = MG.t + .1; }, scoop: () => { MG.T = MG.t + .1; },
   run: () => PLAY.run.done.call(PLAY.run, MG.fin = MG.fin || {got: 0}),
 };
-const games = [...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna'];
+const games = [...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna', 'dive'];
 if (games.some(want)) {
   await open({gfx: 2, lang: 'zh'}); await ready();
   const parts = () => ev(() => [...$('miniv').querySelectorAll('[id]')].filter(e => !e.closest('#mres') && (!e.closest('[hidden]') || e.closest('[hidden]') === $('miniv'))).map(e => e.id)), clean = await parts();
@@ -286,6 +286,18 @@ if (games.some(want)) {
     // a slow machine can miss the buoy, so the hook itself may be given
     if (!await ev(() => !!LB.got)) await ev(() => { LB.bz = LB.zz; PLAY.traps.down?.(MG.px, MG.py); }); await until(() => LB.got || LB.st !== 'cruise', 'the hook to catch the buoy', 20000);
     await sort(); await ev(() => { LB.T = .1; }); await until(() => !$('mres').hidden, 'the score card'); await tap('#mdn'); await sleep(500); await left();
+  });
+  // over the side: swim, look, shoot a bass put in front of the gun, bring it in, come up, go home with it
+  await part('dive', async () => {
+    await enter('dive'); await until(() => DV.f.length > 10 && DV.mk >= DV.f.length, 'the fish to load', 90000); await down(W * .2, H * .6); await up(); await sleep(300); await drawn('diving');
+    const at = () => ev(() => [DV.p.x, DV.p.y, DV.p.z, DV.yaw, DV.pit]); let a = await at();
+    if (cdp) { await down(W * .2, H * .6); await move(W * .2, H * .6 - 60); await sleep(1500); await up(); let b = await at(); check(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) > .4, 'the left thumb does not swim'); check(await ev(() => !DV.in.stick), 'the swim stick is stuck'); a = b;
+      await down(W * .6, H * .4); for (let i = 1; i < 7; i++) { await move(W * .6 - i * 8, H * .4 + i * 10); await sleep(30); } await sleep(200); await up(); b = await at(); check(b[3] > a[3] + .1 && b[4] < a[4] - .1, 'the right thumb does not look: ' + a + ' / ' + b); }
+    await ev(() => { const f = DV.f.find(f => f.k === 'calico' && !f.gone); window.tf = f; f.w = 4; f.len = dvLen('calico', 4) * .0254; f.sp = 0; DV.p.set(0, -4, -3); DV.v.set(0, 0, 0); DV.yaw = 0; DV.pit = 0; DV.air = 1; DV.ld = 1; f.p.set(0, -4, -5.4); f.v.set(0, 0, 0); f.yaw = 0; f.pt = 0; f.al = -99; f.bt = 0; f.g = f.p.clone(); f.t = 99; f.gr = null; });
+    const press = async q => { const r = await ev(q => { const r = $(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q); await down(...r); };
+    await press('dvf'); await until(() => DV.F || DV.s?.back || tf.gone, 'the shaft to fly', 20000); await up(); check(await ev(() => !!DV.F || tf.gone), 'a shot from eight feet missed');
+    await ev(() => { if (DV.F) DV.F.e = 0; }); await press('dvf'); await until(() => DV.bag.length === 1, 'the fish to come in', 40000); await up(); check(await ev(() => !DV.bag[0].s), 'a legal bass was called short');
+    const cash = await ev(() => S.cash); await ev(() => { DV.p.y = -.33; MG.t = DV.T; }); await until(() => !$('mres').hidden, 'the score card'); check(await ev(() => S.cash) > cash, 'the fish was not paid for'); await tap('#mot'); await sleep(400); await left(); check(await ev(() => !DVS.s && !$('dvh')), 'the reef is still loaded');
   });
   // the starter kit, a thing dragged to another cell, what stays home, and the way back
   await part('backpack', async () => {
