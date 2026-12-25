@@ -122,7 +122,10 @@ if (want('tutor')) {
 if (['title', 'friends', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].some(want)) {
   await open({});
   if (!want('title')) await ready();
-  await part('title', async () => { await ready(); titlePic = null; await drawn('title'); });
+  await part('title', async () => { await ready(); titlePic = null; await drawn('title');
+    // every way in is on the screen, none covers another, and the clock keeps to its corner
+    const v = page.viewportSize(); for (const [w, h] of [[390, 664], [952, 538], [844, 390], [820, 1180], [v.width, v.height]]) { await page.setViewportSize({ width: w, height: h }); await sleep(500);
+      const bad = await ev(() => { const P = [...document.querySelectorAll('#tmenu>button,#topt>button,#tclk')].map(e => [e.id, e.getBoundingClientRect()]).filter(q => q[1].width), o = []; P.forEach(([n, r], i) => { if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) o.push(n + ' is off the screen'); P.slice(0, i).forEach(([m, q]) => r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1 && o.push(n + ' on ' + m)); }); return P.length < 8 ? 'buttons are missing' : o.join(', '); }); check(!bad, `the start screen at ${w}x${h}: ${bad}`); } });
   await part('trip', async () => {
     await ev(() => titleOut(1)); await sleep(500);
     // the chart opens with nothing picked, and looking at the lakes picks nothing either
