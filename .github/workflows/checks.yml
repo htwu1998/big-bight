@@ -49,9 +49,9 @@ jobs:
           - engine: webkit
             name: Safari's engine
           - part: fishing
-            run: license tutor title trip friends reel strike losses depths boats spots captains
+            run: license tutor title trip friends reel strike losses depths boats spots captains maps
           - part: quick games
-            run: num net pool squid scoop run backpack depart pier olympic
+            run: num net pool squid scoop run backpack depart pier olympic bar
           - part: long games
             run: lobster traps jetski tuna dive shop
     steps:

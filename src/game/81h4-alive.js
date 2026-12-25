@@ -5,7 +5,7 @@ const aK=(t,s,T,D)=>{const q=t/T+aH(s,1),i=Math.floor(q),a=aH(s,i+7)*(T-D);retur
 const aN=(t,s)=>.5*Math.sin(t*.73+s*5.1)+.3*Math.sin(t*1.31+s*9.7)+.2*Math.sin(t*2.17+s*3.3);
 // where the head turns: quick, then still. base = how far down the work is. You come first, for a while
 function aLook(r,t,base=0,wide=.55){const s=r.sd||0,c=r.who,dt=clamp(t-(r.lt??t),0,.1);r.lt=t;let y=aV(t,s,3.1,.42,i=>{const a=aH(s,i+50);return a<.42?0:(a-.71)*2*wide}),p=aV(t,s,3.1,.42,i=>aH(s,i+50)<.42?base:base*.25+(aH(s,i+90)-.5)*.10);y+=aN(t*1.4,s)*.035;p+=aN(t*1.2,s+4)*.02;
- let on=0,py=0,pp=0;if(c?.g&&PY.on&&PY.ws&&!PY.gate&&!(c.hot>0)){const g=c.g,dx=YWK.x-g.position.x,dz=YWK.z-g.position.z,d=Math.hypot(dx,dz),a=g.rotation.y,X=dx*Math.cos(a)-dz*Math.sin(a),Z=dx*Math.sin(a)+dz*Math.cos(a),h=r.p[r.i('Head')].y+.06;py=Math.atan2(-X,-Z);pp=clamp(Math.atan2((YWK.ey??YWK.y)+1.60-g.position.y-h,Math.max(d,.4)),-.35,.35);
+ let on=0,py=0,pp=0;const sb=DK.on&&c?.d[0]===DK.on.k?DK.on:0;if(c?.g&&PY.on&&PY.ws&&(!PY.gate||sb)&&!(c.hot>0)){const g=c.g,dx=(sb||YWK).x-g.position.x,dz=(sb||YWK).z-g.position.z,d=Math.hypot(dx,dz),a=g.rotation.y,X=dx*Math.cos(a)-dz*Math.sin(a),Z=dx*Math.sin(a)+dz*Math.cos(a),h=r.p[r.i('Head')].y+.06;py=Math.atan2(-X,-Z);pp=clamp(Math.atan2((YWK.ey??YWK.y)+1.60-g.position.y-h,Math.max(d,.4)),-.35,.35);
   if(d<3.1&&d>.3&&Math.abs(py)<(r.gz>.3?1.6:1.35)&&Math.abs(YWK.y-g.position.y)<.9){r.nt=(r.nt||0)+dt;on=r.nt<3.6||aH(s,Math.floor(r.nt/3.2)+200)>.62?1:0}else r.nt=0}
  r.gz=lerp(r.gz||0,on,1-Math.exp(-dt*(on?6.5:3.5)));if(on||r.gy===undefined){const k=r.gz<.05?1:1-Math.exp(-dt*7);r.gy=lerp(r.gy??py,clamp(py,-1.15,1.15),k);r.gp=lerp(r.gp??pp,pp,k)}
  // a short nod by way of hello
