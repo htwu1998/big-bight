@@ -14,7 +14,7 @@ s3:{n:'3000 spinning reel',type:'spin',drag:14,ips:33,K:21,cost:0,d:'Light and e
 bc:{n:'Low-profile baitcaster',type:'cast',drag:20,ips:28,K:15,cost:110,d:'Accurate casts, small spool. Made for bass.',look:{c:'#7c2320',t:'#bfc6c9',s:.86}},
 sd:{n:'Star-drag conventional',type:'star',drag:22,ips:36,K:81,cost:0,d:'The party-boat classic. Good for bait and bottom fishing.',look:{c:'#24292d',t:'#c3cacd',s:1.05}},
 s8:{n:'8000 saltwater spinner',type:'spin',drag:32,ips:42,K:62,cost:220,d:'Long casts and a fast retrieve for iron.',look:{c:'#d9dde0',t:'#c6a03c',s:1.45}},
-l1:{n:'Two-speed lever drag, 16',type:'lever',drag:45,ips:41,K:150,cost:650,d:'Smooth drag and 300 yards of 50. Tuna reel.',look:{c:'#d0a050',t:'#ece6d2',s:1.3}},
+l1:{n:'Two-speed lever drag, 16',type:'lever',drag:45,ips:41,K:150,cost:650,d:'Smooth drag and 300 yards of 50 lb line. Tuna reel.',look:{c:'#d0a050',t:'#ece6d2',s:1.3}},
 l3:{n:'Two-speed lever drag, 30 wide',type:'lever',drag:80,ips:38,K:300,cost:1700,d:'Half a mile of line for fish that want half a mile.',look:{c:'#dba63c',t:'#f1ead2',s:1.7}}};
 REELS.e1={n:'Compact electric reel',type:'power',drag:33,ips:84,K:125,cost:480,d:'Battery on the deck, motor in the reel. Tap to run it, tap to stop. Opens the deep-drop spots.',look:{c:'#1f2a36',t:'#c4322b',s:1.35}};
 REELS.e2={n:'Big-water electric reel',type:'power',drag:55,ips:104,K:242,cost:1900,d:'Big motor and over 1,000 yards of 80 lb braid. For swordfish and opah in the dark.',look:{c:'#2b2f33',t:'#d9a13a',s:1.75}};

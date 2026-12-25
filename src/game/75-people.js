@@ -41,7 +41,7 @@ class Rig{constructor(x,b=0){const F=b?bodyField(x,b):null,J=this.J=F?F.J:PPL.J[
  done(){for(let i=0;i<this.b.length;i++)this.b[i].quaternion.copy(this.l[i]);this.root.position.copy(this.J[0]).add(this.hip)}
  clear(){for(const q of this.l)q.identity();this.hip.set(0,0,0);return this}}
 // ── poses ── feet stay planted, hands go where the work is
-function stance(r,o={}){const f=r.x==='f'?.96:1,sw=o.sw||0;r.clear();const bk=o.bk?r.bk:0;r.hip.set(o.hx||0,-(o.dip??.028),(o.hz||0)+bk);r.e('Pelvis',0,o.py||0,0);r.e('Spine',-(o.lean??.05)*.5,(o.tw||0)*.4,sw*.5);r.e('Spine1',-(o.lean??.05)*.5,(o.tw||0)*.3,sw*.3);r.e('Spine2',o.br||0,(o.tw||0)*.3,0);r.e('Neck',(o.hd||0)*.4,(o.hy||0)*.4,0);r.e('Head',(o.hd||0)*.6,(o.hy||0)*.6,-sw*.6);r.fk();
+function stance(r,o={}){const f=r.x==='f'?.96:1,sw=o.sw||0;r.clear();const bk=o.bk?r.bk:0;r.hip.set(o.hx||0,-(o.dip??.028),(o.hz||0)+bk);r.e('Pelvis',0,o.py||0,o.pr||0);if(o.sh){r.e('L Clavicle',0,0,-o.sh);r.e('R Clavicle',0,0,o.sh)}r.e('Spine',-(o.lean??.05)*.5,(o.tw||0)*.4,sw*.5);r.e('Spine1',-(o.lean??.05)*.5,(o.tw||0)*.3,sw*.3);r.e('Spine2',o.br||0,(o.tw||0)*.3,0);r.e('Neck',(o.hd||0)*.4,(o.hy||0)*.4,0);r.e('Head',(o.hd||0)*.6,(o.hy||0)*.6,-sw*.6);r.fk();
  for(const s of 'LR'){const k=s==='L'?-1:1,a=r.J[r.i(s+' Foot')].clone();a.x+=k*(o.wide??.035);a.z+=(o.step??.07)*(s==='L'?-1:1)+bk;r.reach(s+' Thigh',s+' Calf',s+' Foot',a,V3(k*.22,0,-1));const yaw=k*-.12;r.setW(r.i(s+' Foot'),_qa.setFromAxisAngle(UP,yaw).clone())}return f}
 const ARMP=s=>V3(s==='L'?-.75:.75,-.8,.45);
 // rod: `a` = rod pitch, `x` = its side, butt near the belt

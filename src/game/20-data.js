@@ -88,7 +88,7 @@ clearlake:{n:'Clear Lake',x:221.1,y:358,ft:30,u:680,fact:'Warm, green and full o
 };
 for(const k in PLACES){PLACES[k].id=k;PLACES[k].s||=PLACES[k].n}
 SP.swordfish.like={flyer:.5,squid:.3,jig:.4,drop:.12,sword:1};Object.assign(SP.vermilion.like,{drop:.9});Object.assign(SP.bocaccio.like,{drop:1});Object.assign(SP.lingcod.like,{drop:.7});
-const lbs=w=>{let o=Math.round(w*16);const l=Math.floor(o/16);o%=16;const P=tr('lb','磅'),Z=tr('oz','盎司');return l>=100?`${l} ${P}`:l?`${l} ${P}${o?` ${o} ${Z}`:''}`:`${o} ${Z}`};
+const lbs=w=>{if(UNI)return uWt(w);let o=Math.round(w*16);const l=Math.floor(o/16);o%=16;const P=tr('lb','磅'),Z=tr('oz','盎司');return l>=100?`${l} ${P}`:l?`${l} ${P}${o?` ${o} ${Z}`:''}`:`${o} ${Z}`};
 const lc=n=>/^(California|Pacific|Sacramento|Lahontan)/.test(n)?n:n[0].toLowerCase()+n.slice(1);
 const lcs=n=>/^(Front|Back|North|South|East|West|Main|By|Along|Under|Outer)/.test(n)?n[0].toLowerCase()+n.slice(1):n;
 const $=i=>document.getElementById(i);

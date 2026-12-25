@@ -32,7 +32,7 @@ function yfRide(done){const F=Object.assign(YF,{on:1,i:0,st:0,t:G.t,done,bye:0,k
  // the last bit runs straight up to the bathing platform
  const L=YFS[2];L.a=[-.4,25.2+F.len/2+4.6];L.b=[-.4,25.2+F.len/2+.35];
  if(!F.cam){F.cam=new THREE.PerspectiveCamera(44,1,.05,9000);F.cam.rotation.order='YXZ'}const w=cv.clientWidth,H=cv.clientHeight;F.cam.aspect=w/H;F.tall=w/H<1;yfShot(0);requestAnimationFrame(yfLoop)}
-function yfShot(i){const F=YF,s=YFS[i];F.i=i;F.st=0;$('fade').className='';void $('fade').offsetWidth;$('fade').className='in';const c=$('fcap');c.textContent='';c.className='';if(s.say){c.append(el('i','',s.say[0]==='me'?tr('You','你'):'Nick'),document.createTextNode(tr(...s.say[1])));c.className='on'}
+function yfShot(i){const F=YF,s=YFS[i];F.i=i;F.st=0;$('fade').className='';void $('fade').offsetWidth;$('fade').className='in';const c=$('fcap');c.textContent='';c.className='';if(s.say){c.append(el('i','',s.say[0]==='me'?tr('You','你'):'Nick'),document.createTextNode(tr(...s.say[1])));c.className='on';spk(s.say[0],s.say[1],{pri:2})}
  // the wake belongs to where the boat has been in this shot only
  snd.wake()}
 let yfT0=0;function yfLoop(t){if(!YF.on)return;requestAnimationFrame(yfLoop);const dt=clamp((t-yfT0)/1000||.016,.001,.08);yfT0=t;if(!document.hidden&&!open)yfTick(dt)}

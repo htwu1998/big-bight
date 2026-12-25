@@ -1,6 +1,6 @@
 // ───────── Mini games: catch your own bait, or just run down the pier ─────────
 const MG={on:0,k:'',t:0,n:0,left:0,wait:1,dn:0,px:.5,py:.6,g:null,cam:null,over:0,sh:0};
-const mNum=(k,v)=>k==='num'?nFmt(v):v.toLocaleString('en-US');const TANK=200,mBest=k=>S.mini?.[k]||0;
+const mNum=(k,v)=>k==='num'?nFmt(v):UNI&&/^lb/.test(MINI[k]?.u[0])?uq('w',v):v.toLocaleString('en-US'),mUn=k=>{const u=MINI[k].u;return UNI&&u[0]==='lb'?un('w'):tr(...u)};const TANK=200,mBest=k=>S.mini?.[k]||0;
 const MINI={
  net:{n:['Cast net','撒网抓饵'],d:['Hold to spin the net open, aim at a school, let go when the ring is widest.','按住把网转开，瞄准鱼群，圈最大时松手。'],cue:['Hold on a school, let go when the ring is wide','按住对准鱼群，圈变大时松手'],u:['sardines','条沙丁鱼'],bait:'sardine',hour:9.4},
  squid:{n:['Squid light','灯光捞鱿鱼'],d:['Night on the squid grounds. Lead them with the light, dip the net, dodge the sea lion.','夜里在鱿鱼场，用灯把它们引过来再下网，小心海狮。'],cue:['One finger moves the light. A second finger places the net, lift it to dip','一根手指移动灯光，另一根手指放网，抬起就下网'],u:['squid','只鱿鱼'],bait:'squid',hour:23},
@@ -30,11 +30,11 @@ function miniClear(){$('nptr')?.remove();if(LB.on&&W3.deckL)W3.deckL.intensity=0
 function miniOut(to){miniClear();MG.on=0;$('miniv').hidden=true;document.body.classList.remove('title');$('fishv').hidden=true;W3.lion.visible=false;G.lit=null;if(to==='map'){$('mapv').hidden=false;choose(S.place,1);moveChart(1);chrome()}else titleIn()}
 function miniSize(){const w=cv.clientWidth,h=cv.clientHeight,c=MG.cam;if(!w||!h)return;R3.setPixelRatio(Math.min(devicePixelRatio||1,w*h>700000?1.25:dprCap()));R3.setSize(w,h,false);c.aspect=w/h;PLAY[MG.k].cam(c,w/h);c.updateProjectionMatrix();c.updateMatrixWorld();miniTick(0)}
 function miniTick(dt){if(!MG.on)return;const p=PLAY[MG.k];MG.tt+=dt;U.uT.value+=dt;if(!MG.wait&&!MG.over)MG.t+=dt;p.tick(dt,MG.wait||MG.over);stepBits(dt);if(MG.sh>0){MG.sh-=dt;MG.cam.position.x+=Math.sin(MG.tt*70)*.05*MG.sh*3}const c=p.clock?.();if(c!==MG.c1){MG.c1=c;$('mt').textContent=c??'';$('mt').hidden=c===undefined}(p.scene3||paint)(MG.cam)}
-function miniUi(){$('ms').textContent=PLAY[MG.k].score?.()??MG.n.toLocaleString('en-US')+' '+tr(...MINI[MG.k].u);$('mdip').hidden=MG.k!=='squid'||!!MG.over;if(MG.k==='squid'){$('mdip').textContent=tr('Dip the net','下网');$('mdip').classList.remove('hot')}if(MG.k!=='partyyacht')mqSay(tr('Leave','离开'))}
+function miniUi(){$('ms').textContent=PLAY[MG.k].score?.()??mNum(MG.k,MG.n)+' '+mUn(MG.k);$('mdip').hidden=MG.k!=='squid'||!!MG.over;if(MG.k==='squid'){$('mdip').textContent=tr('Dip the net','下网');$('mdip').classList.remove('hot')}if(MG.k!=='partyyacht')mqSay(tr('Leave','离开'))}
 // Safari drops a click when the words under the finger are written again while it is down, so only write them when they change
 function mqSay(t){const b=$('mq');if(b.textContent!==t)b.textContent=t}
 function miniEnd(extra){if(MG.over)return;MG.over=1;MG.dn=0;const k=MG.k,c=MINI[k],b=mBest(k),rec=MG.n>b,L=[];S.mini={...S.mini};if(rec)S.mini[k]=MG.n;if(c.bait){const h=S.bait?.[c.bait]||0,add=Math.min(MG.n,TANK-h);S.bait={...S.bait,[c.bait]:h+add};L.push(tr(`${h+add} fresh ${c.bait==='squid'?'squid':'sardines'} in your bait tank. Fish bite fresh bait much faster.`,`活饵箱里有 ${h+add} ${c.bait==='squid'?'只鱿鱼':'条沙丁鱼'}。鱼咬活饵快得多。`))}if(extra)L.push(...extra);save();
- setTimeout(()=>{if(!MG.on)return;$('mrt').textContent=mNum(k,MG.n)+' '+tr(MG.n===1&&k==='lobster'?'lobster':c.u[0],c.u[1]);$('mrb').textContent=rec&&b?tr(`New best. Before: ${mNum(k,b)}`,`新纪录！之前是 ${mNum(k,b)}`):rec?tr('Your first score','第一次成绩'):tr(`Your best is ${mNum(k,b)}`,`最好成绩 ${mNum(k,b)}`);$('mrl').replaceChildren(...L.map(t=>el('p','',t)));$('mres').hidden=false;$('mc').textContent='';miniUi();snd.win(rec)},450)}
+ setTimeout(()=>{if(!MG.on)return;$('mrt').textContent=mNum(k,MG.n)+' '+(MG.n===1&&k==='lobster'?tr('lobster',c.u[1]):mUn(k));$('mrb').textContent=rec&&b?tr(`New best. Before: ${mNum(k,b)}`,`新纪录！之前是 ${mNum(k,b)}`):rec?tr('Your first score','第一次成绩'):tr(`Your best is ${mNum(k,b)}`,`最好成绩 ${mNum(k,b)}`);$('mrl').replaceChildren(...L.map(t=>el('p','',t)));$('mres').hidden=false;$('mc').textContent='';miniUi();snd.win(rec)},450)}
 const PLAY={};
 // ── cast net ──
 PLAY.net={start(){MG.left=6;const g=MG.g,R=seeded(Date.now()&65535);boatG&&(buildBoat('skiff'),boatG.visible=true);

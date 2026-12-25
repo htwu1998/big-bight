@@ -37,7 +37,7 @@ const WTS={sea:[.5,1,2,4,8,16],lake:[.125,.25,.5,1]},ozs=o=>({.125:'⅛',.25:'¼
 const SU0={sardine:['slide',1],squid:['drop',8],worm:['split',.25],cut:['slide',1]};
 // ── what is tied on right now ──
 const famDef=f=>({sardine:'b_sard',squid:'b_strip',worm:'b_worm',cut:'b_cut',drop:'b_drop',sword:'b_sword',iron:'iron_light.1.bw',jig:'jig_knife.0.sd',popper:'popper_cup.0.sd',plastic:'plastic_head.0.sd',flyer:'flyer_rubber.0.na',spoon:'spoon_caster.1.ch',swim:'swim_trout.0.tr',crank:'crank_square.0.cw'})[f];
-const gv=id=>{const [m,s,c]=id.split('.');return GV[m]?{m:GV[m],s:GV[m].s[+s]||GV[m].s[0],c,ix:+s}:null},gFam=id=>NB[id]?NB[id][0]:gv(id)?.m.f,gPrice=id=>NB[id]?NB[id][5]:gv(id).s[5],gName=id=>{if(NB[id])return tr(NB[id][1],NB[id][2]);const v=gv(id);return`${v.m.n}, ${v.s[0]}`},gColor=id=>{const v=gv(id);return v?tr(LCOL[v.c][0],LCOL[v.c][1]):''};
+const gv=id=>{const [m,s,c]=id.split('.');return GV[m]?{m:GV[m],s:GV[m].s[+s]||GV[m].s[0],c,ix:+s}:null},gFam=id=>NB[id]?NB[id][0]:gv(id)?.m.f,gPrice=id=>NB[id]?NB[id][5]:gv(id).s[5],gName=id=>{if(NB[id])return tr(NB[id][1],NB[id][2]);const v=gv(id);return`${v.m.n}, ${uSz(v.s[0])}`},gColor=id=>{const v=gv(id);return v?tr(LCOL[v.c][0],LCOL[v.c][1]):''};
 const tk=()=>S.tk||(S.tk={});
 function stock(id){if(NB[id]){if(id==='b_strip'||id==='b_worm')return Infinity;if(id==='b_sard')return(S.bait?.sardine||0)+(BOATS[G.boat]?.crew&&G.on?Infinity:S.trip?S.trip.tank||0:30);if(id==='b_squid')return(S.bait?.squid||0)+(tk()[id]?.[0]||0);if((id==='b_drop'||id==='b_sword')&&G.on&&BOATS[G.boat].crew)return Infinity}return tk()[id]?.[0]||0}
 const ownsFam=f=>Object.keys(NB).some(k=>NB[k][0]===f&&stock(k)>0)||Object.keys(tk()).some(k=>gFam(k)===f&&tk()[k][0]>0);
