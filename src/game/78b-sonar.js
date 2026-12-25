@@ -1,6 +1,6 @@
 // ───────── Sonar ───────── it never names a fish, but each step up shows more
 const SN={t:0},SNW=[0,108,164,176,170],SNH=[0,150,158,164,170];
-const snTier=()=>Math.min(4,+S.own.finder||0),snView=()=>{const t=snTier();return t?clamp(SN.v||t,1,t):0};
+const snTier=()=>S.trip?.pk&&!S.trip.pk.sn?0:Math.min(4,+S.own.finder||0),snView=()=>{const t=snTier();return t?clamp(SN.v||t,1,t):0};
 // how much life sits in each direction right now: kelp side, open water, rocks, outside
 function snScan(){const o=[0,1,2,3].map(z=>{const p=presence(z),n=p.reduce((a,b)=>a+b.v,0),big=p.filter(q=>SP[q.k].typ>=30).reduce((a,b)=>a+b.v,0);return{n:Math.min(1,n/22),big:Math.min(1,big/7)}});SN.scan=o;return o}
 function snMark(){const D=zoneFt(G.zone);let r=Math.random()*G.here.reduce((a,b)=>a+b.v,0),i=0;while((r-=G.here[i].v)>0&&i<G.here.length-1)i++;const k=G.here[i].k,z=SP[k].zone,d=isBottom(k)?D*rnd(.86,.97):clamp(rnd(z[0],z[1])*Math.min(G.P.ft,SP[k].xd),4,D*.95);return{k,d,s:clamp(2+Math.log(1+SP[k].typ)*1.7,2,9)}}

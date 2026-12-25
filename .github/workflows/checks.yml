@@ -51,7 +51,7 @@ jobs:
           - part: fishing
             run: license title trip friends reel strike losses depths boats spots captains
           - part: quick games
-            run: num net pool squid scoop run
+            run: num net pool squid scoop run backpack
           - part: long games
             run: lobster traps jetski tuna
     steps:

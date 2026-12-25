@@ -1,6 +1,6 @@
 // ───────── The trip on one page ───────── a float plan, the sheet you leave at the dock: where, what boat, who, when. Each line shows your choice, and opens when you tap it
-const FPL={open:''},FPQ=['where','boat','who','when','len','wx','cash','fish','rig'];
-const plWord=k=>({where:tr('Where','去哪'),boat:tr('Boat','船'),who:tr('Who','同行'),when:tr('When','时间'),len:tr('How long','多久'),wx:tr('Weather','天气'),cash:tr('Cash','现金'),fish:tr('Fish','鱼'),rig:tr('Rig','钓组')})[k];
+const FPL={open:''},FPQ=['where','boat','who','when','len','wx','cash','pack','fish','rig'];
+const plWord=k=>({where:tr('Where','去哪'),boat:tr('Boat','船'),who:tr('Who','同行'),when:tr('When','时间'),len:tr('How long','多久'),wx:tr('Weather','天气'),cash:tr('Cash','现金'),pack:tr('Packed','装备'),fish:tr('Fish','鱼'),rig:tr('Rig','钓组')})[k];
 function plSay(k){const id=S.place,P=PLACES[id],bk=boatFor(P),B=BOATS[bk],l=tripLen(bk,id),cap=capTrip(bk);
  if(k==='where')return cap?tr('The captain picks the spots','钓点由船长定'):SPOTS[id][spotIx(id)].n;
  if(k==='boat'){const n=own(bk)&&tidy(boatSet(bk).name);return(n?n+tr(', ','，')+lc(B.n):B.n)+(cap?tr(', ','，')+(capKey()?tr(...CPS[capKey()].n):tr('whoever is up','船长随机')):'')}
@@ -9,6 +9,7 @@ function plSay(k){const id=S.place,P=PLACES[id],bk=boatFor(P),B=BOATS[bk],l=trip
  if(k==='len')return tr(l[1],l[2])+(l[0]?tr(`, ${l[0]} hours`,`，${l[0]} 小时`):'');
  if(k==='wx'){const w=wxFor(id),a=Math.round(windNow(w,7)),b=Math.round(peakWind(w));return`${wxName(w)}${tr(', ','，')}${tr(`wind ${a===b?a:`${Math.min(a,b)} to ${Math.max(a,b)}`} knots`,`风 ${a===b?a:`${Math.min(a,b)} 到 ${Math.max(a,b)}`} 节`)}`}
  if(k==='cash')return prsNow()?tr(`Take ${money(prsNow())}`,`带 ${money(prsNow())}`):tr(`All ${money(S.cash)}`,`全带上 ${money(S.cash)}`);
+ if(k==='pack'){PKW='';pkFix();const B=pkB();return`${B.boat?tr('Boat locker','船上储物舱'):tr(...B.n)}${tr(', ','，')}${pkUsed()}/${B.w*B.h}`}
  if(k==='rig'){const r=RIG();return tr(`${RODS[r.rod].n}, ${r.lb} lb ${lc(LINES[r.line].n)}`,`${RODS[r.rod].n}，${r.lb} 磅${LINES[r.line].n}`)}
  return FPL.fish||''}
 // what it costs and when you are back, on the button you leave with

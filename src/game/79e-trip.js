@@ -20,7 +20,7 @@ const tmo=k=>{const q=TMO[k]||[0,11],x=WARMF[k]||onlyVis(k)?Math.round(1.6*Math.
 const TR={r:null,warn:0,call:0};
 function tripStart(shared,t){const id=S.place,b=G.boat,co=shared&&!t&&CP.go?.id===id?CP.go:null,l=shared&&!co?0:tripLen(b)[0],no={};for(const k of TROPH)if(Math.random()>showChance(k,id,S.month,b))no[k]=1;S.trip={id,boat:b,len:l,out:0,log:[],no:shared?{}:no,relax:!shared&&!l?1:0,shared:shared?1:0,cost:own(b)&&!shared?tripCost(id,b):null,seat:S.paid||0,lost:0};S.paid=0;{const g=(!shared||co)&&CP.go?.id===id?CP.go:null;luckStart(S.trip,shared&&!g?Math.round((G.w0?.rk??0)*100)*7919:g?.seed??Math.random()*1e9|0);capStart(S.trip,g);const r=t&&capIn(t.cr);if(r)capGuest(S.trip,r)}S.trip.tank=own(b)&&PLACES[id].sea?b==='skiff'?30:b==='cabin'?50:80:0;S.trip.gear={};TR.warn=0;TR.call=.35;TR.sad=0;TR.brk=!shared&&own(b)&&l&&wearOfBoat(b)>45&&Math.random()<Math.min(.5,(wearOfBoat(b)-40)/70)?rnd(.8,l*.6):0;evPlan(G.w0?.rk??Math.random());if(own(b)&&!shared&&l&&PLACES[id].sea){const m=.55*roughOf(G.w0)*softOf(b);if(m>.1){G.out+=m;S.hour=(S.hour+m)%24;setTimeout(()=>G.on&&feed(tr(`Rough ride out. It took ${Math.round(m*60/5)*5} extra minutes`,`出海浪大，多花了 ${Math.round(m*60/5)*5} 分钟`)),2600)}}save()}
 const boxLb=()=>(S.trip?.log||[]).reduce((a,f)=>a+(f.kept?f.w:0),0);
-const boxFull=w=>!TC.on&&S.trip&&own(S.trip.boat)&&boxLb()+w>coolCap(S.trip.boat);
+const boxFull=w=>!TC.on&&!!S.trip&&!fbFits(G.catch?.sp,w);
 const hm=h=>{const H=Math.floor(h),m=Math.floor((h-H)*6)*10;return tr(H?`${H} h${m?` ${m} m`:''}`:`${m||10} m`,H?`${H} 小时${m?` ${m} 分`:''}`:`${m||10} 分钟`)};
 const tripLeft=()=>S.trip?.len?Math.max(0,S.trip.len-G.out):null;
 const capName=()=>S.trip?.cap?tr(...CPS[S.trip.cap.k].n)+tr(': ','：'):BOATS[G.boat].crew?tr('Captain: ','船长：'):'';
