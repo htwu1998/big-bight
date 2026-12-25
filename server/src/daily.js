@@ -5,6 +5,8 @@ const DAY = 864e5, SHOW = 20, MOST = 20000;
 const code = v => typeof v === 'string' && /^[a-hj-km-np-z2-9]{5}$/.test(v) ? v : '';
 const name = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff<>]/g, '').trim().slice(0, 16) : '';
 
+const mark = id => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 57600; };
+
 export async function daily(req, env, day, known) {
   const from = req.headers.get('Origin') || '', h = { 'Access-Control-Allow-Origin': from, 'Vary': 'Origin', 'Cache-Control': 'no-store' }, say = (o, status = 200) => Response.json(o, { status, headers: h });
   if (!known(from, req, env)) return new Response('Not from the game.\n', { status: 403 });
@@ -27,8 +29,9 @@ export class Daily extends DurableObject {
       const r = { n, c, w: Math.max(w, had?.w || 0), t: had && w <= had.w ? had.t : Date.now() }; L.set(id, r); this.kv.put('p:' + id, r);
       if (!had && L.size === 1) await this.ctx.storage.setAlarm(Date.now() + 3 * DAY);
     }
-    const S = [...L].sort((a, b) => b[1].w - a[1].w || a[1].t - b[1].t), at = S.findIndex(r => r[0] === id), out = ([i, r], k) => ({ p: k + 1, n: r.n, w: r.w, ...(i === id ? { me: 1 } : {}) });
-    const near = S.map(out), set = new Set(fr);
+    // what somebody typed as a name goes to friends only. Everyone else gets a number, and the game makes a boat name of it
+    const set = new Set(fr), S = [...L].sort((a, b) => b[1].w - a[1].w || a[1].t - b[1].t), at = S.findIndex(r => r[0] === id), out = ([i, r], k) => ({ p: k + 1, w: r.w, ...(i === id ? { me: 1 } : r.c && set.has(r.c) && r.n ? { n: r.n } : { h: mark(i) }) });
+    const near = S.map(out);
     return { of: S.length, at: at + 1, top: near.slice(0, SHOW), fr: near.filter((r, k) => r.me || S[k][1].c && set.has(S[k][1].c)).slice(0, SHOW) };
   }
   async alarm() { this.rows = null; await this.ctx.storage.deleteAll(); }
