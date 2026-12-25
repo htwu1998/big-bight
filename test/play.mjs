@@ -258,6 +258,9 @@ if (games.some(want)) {
   const left = async () => { const s = await ev(() => [!!MG.on, !!IN.m1]); check(!s[0], 'the game did not close'); check(!s[1], 'a finger is stuck'); const more = (await parts()).filter(i => !clean.includes(i)); check(!more.length, 'left on screen: ' + more); await money(); };
   for (const k of Object.keys(QUICK)) await part(k, async () => {
     await enter(k); await down(W * .5, H * .55); await drag(); check(await ev(() => MG.dn), 'does not feel the finger'); await drawn(k);
+    // the number fish swims the way the finger slides, wherever on the screen it lies, and turns as soon as the finger does
+    if (k === 'num') { const go = async (dx, dy) => { await up(); await ev(() => { MG.x = MG.y = MG.vx = MG.vy = 0; MG.imm = 9; }); await down(W * .3, H * .75); for (let i = 1; i < 6; i++) { await move(W * .3 + dx * i * 12, H * .75 + dy * i * 12); await sleep(40); } await sleep(700); return ev(() => [MG.x, MG.y]); };
+      const r = await go(1, 0), l = await go(-1, 0), u = await go(0, -1); check(r[0] > .4 && l[0] < -.4 && u[1] > .4, `the fish does not follow the finger: right ${r}, left ${l}, up ${u}`); check(await ev(() => !$('nstk').hidden), 'the stick under the finger is missing'); }
     // the finger is still down when time runs out, as it would be in play
     await ev(QUICK[k]); await sleep(1200); await up(); await until(() => !$('mres').hidden, 'the score card'); await tap('#mot'); await sleep(400); await left();
   });

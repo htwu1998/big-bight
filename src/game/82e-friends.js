@@ -47,7 +47,7 @@ function frPaint(now){if(open!=='friends')return;codeRow();if(!now&&/^(nick|bcod
  const p0=panel;panel=(k,f='')=>{if(k==='friends'){goOnline();setTimeout(()=>open==='friends'&&frLook(1),0);const c=NET.link;if(c&&!NET.want&&!M.bt)setTimeout(()=>open==='friends'&&document.activeElement?.id!=='nick'&&$('pbody').querySelector('.fr2 .go')?.focus({preventScroll:true}),60)}p0(k,f);if(k==='friends')$('ptitle').textContent=tr('Fish with friends','和朋友一起钓')};
  const r0=renderPanel;renderPanel=()=>{if(open==='friends')return friendsPage($('pbody'));r0();if(open==='trip')planUi($('pbody'))};
  // the way in from the start screen
- const t0=titleUi;titleUi=()=>{t0();const b=$('tfri');if(!b)return;b.hidden=!frOn();b.textContent='';b.append(el('b','',tr('Fish with friends','和朋友一起钓')),el('small','',NET.want?tr(`Waiting for boat ${NET.want.toUpperCase()}`,`正在等 ${NET.want.toUpperCase()} 号船`):M.bt?tr(`Your boat code: ${codeUp()}`,`你的船号：${codeUp()}`):tr('Enter a code, or take friends out','输入船号，或带朋友出海')))}}
+ const t0=titleUi;titleUi=()=>{t0();const b=$('tfri');if(!b)return;b.hidden=!frOn();b.textContent='';b.append(el('b','',tr('Fish with friends','和朋友一起钓')),el('small','',NET.want?tr(`Waiting for boat ${NET.want.toUpperCase()}`,`正在等 ${NET.want.toUpperCase()} 号船`):M.bt?tr(`Your boat code: ${codeUp()}`,`你的船号：${codeUp()}`):tr('Enter a code','输入船号')))}}
 $('tfri').onclick=()=>{snd.on();snd.click();panel('friends')};$('inv').onclick=()=>{snd.click();panel('friends')};
 if(frOn()){const b=$('ocrew');b.dataset.en='Friends';b.dataset.zh='朋友';b.textContent=tr('Friends','朋友');b.onclick=()=>panel('friends')}
 // the game starts before this file is read, so an invite link may already have opened the page
