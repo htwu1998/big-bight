@@ -24,7 +24,7 @@ function speedPage(B){const [a,b,has]=spWord(),K=spKs(),top=Math.max(62,...SPD.m
  const r=el('div','btns'),bt=(t,f,alt)=>{const x=el('button','go'+(alt?' alt':''),t);x.onclick=f;r.append(x);return x};
  bt(SPD.on?tr('Stop measuring','停止测速'):has?tr('Measure again','重新测一次'):tr('Start measuring','开始测速'),()=>{snd.click();if(SPD.on)spStop();else{spStart();say(tr('Measuring. Go play for ten minutes, then come back here.','开始测速，去玩十分钟再回来看。'))}renderPanel()});
  if(has)bt(tr('Copy the numbers','复制数据'),async e=>{const x=e.currentTarget;try{await navigator.clipboard.writeText(spText());x.textContent=tr('Copied','已复制')}catch{say(tr('Take a picture of this page instead.','直接截图也可以。'))}},1);
- B.append(r);const pr=el('pre','spt',spText());B.append(pr)}
+ B.append(r);if(has)B.append(el('pre','spt',spText()))}
 {const p=panel;panel=(k,f)=>{p(k,f);if(k==='speed'){$('ptitle').textContent=tr('How fast it runs','运行速度');speedPage($('pbody'))}};const r=renderPanel;renderPanel=()=>open==='speed'?speedPage($('pbody')):r();
  const sp=setPanel;setPanel=B=>{sp(B);const d=$('sopt')?.querySelector('.btns');if(!d)return;const b=el('button','go alt',SPD.on?tr('Speed: measuring','测速中'):tr('How fast it runs','测一下运行速度'));b.id='spdb';b.onclick=e=>{e.stopPropagation();snd.click();panel('speed','set')};d.append(b)}}
 document.head.append(Object.assign(document.createElement('style'),{textContent:`#spdn{position:fixed;left:50%;top:max(3px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;font:700 13px/1 Barlow,sans-serif;color:#fff1dc;background:rgba(32,14,52,.8);border-radius:7px;padding:4px 7px;pointer-events:none;font-variant-numeric:tabular-nums}
