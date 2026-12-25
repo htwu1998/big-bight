@@ -7,7 +7,7 @@
  const om=openMapNow;openMapNow=(...a)=>{hand='';return om(...a)};
  // without 3D the card carries the message, so it stays
  if($('sail').disabled)c.classList.add('msg')}
-document.head.append(Object.assign(document.createElement('style'),{textContent:`#card.min:not(.msg) #pname,#card.min:not(.msg) #sail{display:none}#card.min:not(.msg) #nav{margin:0}#card.min:not(.msg) .in{padding:4px 22px 5px}#mapv:has(#card.min) .pin.on b{background:none;color:#fff1dc;clip-path:none;padding:4px 7px 5px;border-radius:5px;text-shadow:0 0 3px #1f1247,0 0 3px #1f1247,0 1px 5px #1f1247,0 0 9px rgba(31,18,71,.9)}#mapv:has(#card.min) #chart.lake~#pins .pin.on b{background:#33184f;text-shadow:none}#mapv:has(#card.min) .pin.on.done b::after{color:#ffc36b}
+document.head.append(Object.assign(document.createElement('style'),{textContent:`#card.min:not(.msg) #pname,#card.min:not(.msg) #sail{display:none}#card.min:not(.msg) #nav{margin:0}#card.min:not(.msg) .in{padding:4px 22px 5px}#mapv:has(#card.min) .pin.on b{background:none;color:#fff1dc;clip-path:none;padding:4px 7px 5px;border-radius:5px;text-shadow:0 0 3px #1f1247,0 1px 4px #1f1247}#mapv:has(#card.min) #chart.lake~#pins .pin.on b{background:#33184f;text-shadow:none}#mapv:has(#card.min) .pin.on.done b::after{color:#ffc36b}
 @media(min-height:611px){#mapv #card .pic button{top:auto;bottom:8px;margin:0}}@media(min-width:700px) and (max-aspect-ratio:1/1){#card.min{grid-template-columns:1fr}}
 /* wide screens, see wideMap */
 #mapv{--ml:max(14px,env(safe-area-inset-left,0px));--mt:10px;--mw:190px}@media(min-width:820px) and (min-height:561px){#mapv{--ml:max(22px,env(safe-area-inset-left,0px));--mt:20px;--mw:210px}}
