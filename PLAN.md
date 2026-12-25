@@ -83,7 +83,8 @@ A new file belongs to whoever adds it. Every session adds it to the list in `src
 - [x] Daily challenge (`82l-daily.js`, `server/src/daily.js`): one island, one fish and one lent rig a day, three heaviest count. The trip puts back your own settings from `S.dcs`, also after a reload. Players you do not know see a boat name, never what you typed
 - [x] Diving (`82m-divesea.js` the reef, `82n-dive.js` the trip): one breath, a speargun with 15 feet of range, ten fish on the stringer. The reef is its own scene and is thrown away afterwards. `DVF` holds how deep, how shy and what each fish pays; how close it lets you come is its `c` times .62 when you hold still and 1.5 at full speed
 - [ ] Try friends mode and accounts on real phones, then set `LIVE=1` in `76a-net.js` so the GitHub address sends people to bigbight.app
-- [ ] Party boat for 15: a new deck layout, simpler models for people far away, and matching with strangers
+- [x] Party boat for 15, first version. **Places:** `BOATS.party.st` has fifteen, clockwise from the bow; `j` marks seven where a regular from `RAIL` stands until friends need the room (`regulars()`, `crowdFit()` in `76-mates`). Alone you still walk the old eight. **People:** `mateLod` skips whoever is behind you and leaves the smallest parts off beyond 5 m; fourteen friends cost 50 draw calls looking out over the rail instead of 350. **Strangers:** "Open party boat" on the friends page (`76c-open.js`), matched by `server/src/harbor.js`, fullest boat first, one harbor per island. A captain runs the trip, names are made from a number on the server, nobody can write, and gunshots of strangers are not played
+- [ ] Party boat for 15: try it with real phones and look at the speed report with a full rail. Then decide on simpler bodies for people far away, and on a way to leave somebody out who spoils it
 
 **Done when**
 

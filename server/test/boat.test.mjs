@@ -16,9 +16,9 @@ before(async () => {
 after(() => { try { process.kill(-srv.pid); } catch { } });
 
 // one player
-function sail(code, { make = 0, max = 4, key, origin = SITE } = {}) {
+function sail(code, { make = 0, max = 4, key, origin = SITE, open = '' } = {}) {
   const me = { key: key || 'key-' + Math.random().toString(36).slice(2).padEnd(14, 'x'), crew: {}, raw: [], closed: 0 };
-  me.ws = new WebSocket(`ws://${AT}/boat/${code}?key=${me.key}&make=${make}&max=${max}`, { origin });
+  me.ws = new WebSocket(`ws://${AT}/boat/${code}?key=${me.key}&make=${make}&max=${max}&open=${open}`, { origin });
   me.say = o => me.ws.send(typeof o === 'string' ? o : JSON.stringify(o));
   me.ready = new Promise(done => {
     me.ws.on('message', b => {
@@ -58,6 +58,16 @@ test('fifteen on a party boat, never sixteen', async () => {
   assert.ok(L.every(x => !x.closed)); assert.equal((await sail(c)).closed, 4429);
   L.forEach((x, i) => x.say({ bt: c, nm: 'P' + i, st: i })); await wait(400);
   for (const x of L) assert.equal(Object.values(x.crew).filter(p => p.nm).length, 15); L.forEach(x => x.say({ bye: 1 }));
+});
+test('open party boats: strangers meet on one boat, typed names stay home, a full or finished boat is not offered', async () => {
+  const ask = async (not = [], place = 'clemente', o = SITE) => { const r = await fetch(`http://${AT}/harbor/${place}`, { method: 'POST', headers: { Origin: o }, body: JSON.stringify({ not }) }); return r.status === 200 ? r.json() : r.status; };
+  const f = await ask(); assert.equal(f.make, 1); const a = await sail(f.code, { make: 1, max: 15, open: 'clemente' }); a.say({ bt: f.code, nm: 'Rude words', st: 0, tr: { ...TRIP, p: 'clemente', b: 'party' } }); await wait(200);
+  const g = await ask(); assert.deepEqual([g.code, g.make, g.n], [f.code, 0, 1]); const b = await sail(g.code); b.say({ bt: g.code, nm: 'Also rude', st: 1 }); await wait(250);
+  for (const x of [a, b]) for (const p of Object.values(x.crew)) { assert.equal(p.nm, undefined, 'a typed name got through'); assert.ok(p.hn >= 0 && p.hn < 57600); } assert.notEqual(a.crew[a.id].hn, a.crew[b.id].hn);
+  const L = [a, b]; for (let i = 0; i < 13; i++) { const q = await ask(); assert.equal(q.code, f.code, 'the ' + (i + 3) + 'th went to another boat'); L.push(await sail(q.code)); await wait(30); } await wait(200);
+  assert.ok(L.every(x => !x.closed)); const h = await ask(); assert.equal(h.make, 1); assert.notEqual(h.code, f.code);
+  assert.equal((await ask([], 'anacapa')).make, 1, 'another island is another harbor'); L.forEach(x => x.say({ bye: 1 })); await wait(400); const k = await ask([h.code]); assert.equal(k.make, 1); assert.notEqual(k.code, f.code, 'the boat has gone home');
+  assert.equal(await ask([], 'x'), 404); assert.equal(await ask([], 'clemente', 'https://example.com'), 403);
 });
 test('the captain puts the phone away to send the code, and a friend can still board', async () => {
   const c = codeOf(), a = await sail(c, { make: 1 }); a.say({ bt: c, nm: 'Nick', tr: TRIP }); a.say({ zz: 1 }); await wait(100); a.ws.terminate(); await wait(300);

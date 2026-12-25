@@ -6,6 +6,8 @@ import { players } from './players.js';
 export { Player } from './players.js';
 import { daily } from './daily.js';
 export { Daily } from './daily.js';
+import { harbor } from './harbor.js';
+export { Harbor } from './harbor.js';
 
 const CODE = /^[a-hj-km-np-z2-9]{5}$/;                        // no i, l, o, 0 or 1: they are easy to misread
 const AWAY = 5e3, HAND = 9e4, GONE = 6e5, QUIET = 5e4;        // shown as away, captain passed on, seat given up, no sign of life
@@ -22,6 +24,7 @@ export default {
     const p = new URL(req.url).pathname;
     if (p === '/' || p === '/boats') return new Response('The Big Bight boat server is running.\n');
     if (p.startsWith('/daily/')) return daily(req, env, p.slice(7), known);
+    if (p.startsWith('/harbor/')) return harbor(req, env, p.slice(8), known);
     if (p.startsWith('/me/')) return players(req, env, p.slice(4), known);
     if (p === '/bag' || p.startsWith('/bag/')) return bags(req, env, p);
     const code = p.match(/^\/boat\/([a-z0-9]+)$/)?.[1];
@@ -60,6 +63,8 @@ export class Boat extends DurableObject {
   // ── coming aboard ──
   async fetch(req) {
     const u = new URL(req.url), q = u.searchParams, code = u.pathname.split('/').pop(), key = String(q.get('key') || '').slice(0, 40), make = q.get('make') === '1';
+    // an open party boat: anyone may come aboard, so nobody hears a name that somebody typed. Everyone gets a number, and the game makes a boat name of it
+    const open = /^[a-z]{3,14}$/.test(q.get('open') || '') ? q.get('open') : '';
     const [mine, ws] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(ws);
     const no = why => { hangUp(ws, why); return new Response(null, { status: 101, webSocket: mine }); };
     if (key.length < 12) return no(RUDE);
@@ -76,7 +81,8 @@ export class Boat extends DurableObject {
       const max = make ? Math.max(2, Math.min(SEATS, +q.get('max') || 4)) : [...this.crew.values()][0].max;
       if (this.crew.size >= max) { const idle = [...this.crew.values()].filter(x => x.off && Date.now() - x.off > HAND).sort((a, b) => a.off - b.off)[0]; if (!idle) return no(FULL); this.drop(idle); }
       let id = 1; while (this.crew.has(id)) id++;
-      p = { id, key, code, max, host: make, ws, j: this.last() + 1, s: {}, off: 0, late: false }; this.crew.set(id, p); this.tell(id, { j: p.j, aw: 0 });
+      const op = make ? open : [...this.crew.values()][0].open || '';
+      p = { id, key, code, max, host: make, open: op, hn: op ? this.number() : 0, ws, j: this.last() + 1, s: {}, off: 0, late: false }; this.crew.set(id, p); this.tell(id, { j: p.j, aw: 0, ...(op ? { hn: p.hn } : {}) }); this.port();
     }
     p.seen = Date.now(); p.room = FAST; p.at = p.seen; this.note(p);
     ws.send(JSON.stringify({ hi: p.id, max: p.max, crew: Object.fromEntries([...this.crew.values()].map(x => [x.id, this.view(x)])) }));
@@ -94,9 +100,9 @@ export class Boat extends DurableObject {
     if (p.off) this.back(p);
     // the captain switched to a bigger or smaller boat before leaving
     if ('max' in d && p.host) { const max = Math.max(2, Math.min(SEATS, +d.max || 4)); for (const x of this.crew.values()) { x.max = max; this.keep(x); } }
-    const o = clean(d, p.code); if ((o.tr || o.cr) && this.captain() !== p) { delete o.tr; delete o.cr; }   // only the captain moves the boat
+    const o = clean(d, p.code), left = p.s.bt; if (p.open) delete o.nm; if ((o.tr || o.cr) && this.captain() !== p) { delete o.tr; delete o.cr; }   // only the captain moves the boat
     if (!Object.keys(o).length) return;
-    Object.assign(p.s, o); this.note(p); this.tell(p.id, o);
+    Object.assign(p.s, o); this.note(p); this.tell(p.id, o); if (!left && o.bt) this.port();
     if (now - this.swept > 15e3) this.tidy();
   }
   webSocketClose(ws, code) { const p = this.who(ws); if (p) this.lost(p); try { ws.close(code >= 1000 && code < 5000 && ![1004, 1005, 1006, 1015].includes(code) ? code : 1000); } catch { } }
@@ -109,9 +115,12 @@ export class Boat extends DurableObject {
   last() { return Math.max(0, ...[...this.crew.values()].map(p => p.j)); }
   // the captain is the one longest on the water. Someone waiting at the dock for the boat to leave does not count
   captain() { const all = [...this.crew.values()].sort((a, b) => a.j - b.j); return all.find(p => p.s.bt) || all[0]; }
-  view(p) { return { ...p.s, j: p.j, aw: p.off && Date.now() - p.off >= AWAY ? 1 : 0 }; }
-  keep(p) { if (p.ws) this.note(p); else this.ctx.storage.kv.put('off:' + p.id, { id: p.id, key: p.key, code: p.code, max: p.max, host: p.host, j: p.j, s: p.s, off: p.off, late: p.late }); }
-  note(p) { p.ws?.serializeAttachment({ id: p.id, key: p.key, code: p.code, max: p.max, host: p.host, j: p.j, s: p.s, off: p.off, late: p.late }); }
+  number() { let h; do h = crypto.getRandomValues(new Uint32Array(1))[0] % 57600; while ([...this.crew.values()].some(x => x.hn === h)); return h; }
+  // tell the harbor how many places are left
+  port() { const L = [...this.crew.values()], p = L[0] || this.was; if (!p?.open) return; this.was = p; this.ctx.waitUntil(this.env.HARBOR.getByName(p.open).note(p.code, L.length, p.max, L.some(x => x.s.bt)).catch(() => { })); }
+  view(p) { return { ...p.s, ...(p.open ? { hn: p.hn } : {}), j: p.j, aw: p.off && Date.now() - p.off >= AWAY ? 1 : 0 }; }
+  keep(p) { if (p.ws) this.note(p); else this.ctx.storage.kv.put('off:' + p.id, { id: p.id, key: p.key, code: p.code, max: p.max, host: p.host, open: p.open, hn: p.hn, j: p.j, s: p.s, off: p.off, late: p.late }); }
+  note(p) { p.ws?.serializeAttachment({ id: p.id, key: p.key, code: p.code, max: p.max, host: p.host, open: p.open, hn: p.hn, j: p.j, s: p.s, off: p.off, late: p.late }); }
   // dropped off the line, or put the phone away. The seat waits a while
   lost(p, still) {
     if (!still) p.ws = null;
@@ -125,6 +134,7 @@ export class Boat extends DurableObject {
     if (p.ws) p.ws.serializeAttachment(null); this.all(JSON.stringify({ x: p.id }));
     // the captain changed their mind before leaving: nobody waits at the dock for a boat that is not coming
     if (p.host && !p.s.bt && ![...this.crew.values()].some(x => x.s.bt)) for (const x of [...this.crew.values()]) { this.crew.delete(x.id); this.ctx.storage.kv.delete('off:' + x.id); if (x.ws) { const w = x.ws; x.ws = null; w.serializeAttachment(null); hangUp(w, NOBOAT); } }
+    if (!this.crew.size) this.was = p; this.port();
     if (!this.crew.size) { this.ctx.storage.deleteAlarm(); this.ctx.storage.deleteAll(); }
   }
   // look for quiet lines, pass the wheel on, give up old seats
@@ -138,6 +148,7 @@ export class Boat extends DurableObject {
       if (t >= HAND && !p.late && this.others(p).some(x => !x.off && x.s.bt)) { p.late = true; p.j = this.last() + 1; this.keep(p); this.tell(p.id, { j: p.j }); }
     }
     for (const p of this.crew.values()) if (!p.off) p.said = false;
+    if (!all) this.port();
     if (!all || this.crew.size) this.next();
   }
   // wake up when the next of those is due

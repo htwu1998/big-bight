@@ -21,7 +21,7 @@ function netOpen(code,host,max=4){netDrop();Object.assign(NET,{code,host,max,cre
 function netDrop(){clearTimeout(NET.tm);const w=NET.ws;NET.ws=null;NET.up=0;NET.sent={};if(w){w.onclose=w.onmessage=null;try{w.close(1000)}catch{}}}
 function netQuit(){netPut({bye:1});netDrop();Object.assign(NET,{code:'',board:0,want:'',crew:new Map(),list:[]});NET.hear?.();inviteChip()}
 function netDial(){clearTimeout(NET.tm);if(!NET.code)return;const old=NET.ws;NET.ws=null;if(old){old.onclose=old.onmessage=null;try{old.close()}catch{}}
- let w;try{w=new WebSocket(`${NET.at}/boat/${NET.code}?key=${NET.host&&NET.code===S.bc?myBoatKey():netKey()}&make=${NET.host}&max=${NET.max}`)}catch{return netLost()}
+ let w;try{w=new WebSocket(`${NET.at}/boat/${NET.code}?key=${NET.host&&NET.code===S.bc?myBoatKey():netKey()}&make=${NET.host}&max=${NET.max}${NET.open?'&open='+NET.open:''}`)}catch{return netLost()}
  NET.ws=w;w.onclose=()=>{if(NET.ws===w){NET.ws=null;netLost()}};setTimeout(()=>{if(NET.ws===w&&w.readyState===0)w.close()},9000);
  w.onmessage=e=>{NET.heard=Date.now();if(e.data==='pong')return;let d;try{d=JSON.parse(e.data)}catch{return}if(d.no)return netNo(d.no);
   if(d.hi){const again=NET.since&&NET.board;Object.assign(NET,{up:1,id:d.hi,n:0,since:0,sent:{},crew:new Map(Object.entries(d.crew||{}).map(([i,p])=>[+i,p]))});if(NET.host&&d.max!==NET.max)netPut({max:NET.max});if(again)feed(tr('Back in touch with your boat','已重新连上你的船'));netNews();netSend();return}
@@ -31,7 +31,7 @@ function netLost(){const now=Date.now();NET.up=0;NET.sent={};NET.since||=now;NET
  if(NET.board&&NET.n===3)feed(tr('Lost touch with your boat. Trying again…','和船失去联系，正在重连…'));
  if(now-NET.since>18e4&&!document.hidden){say(G.on?tr('No signal to your friends. You are fishing solo now.','连不上朋友了，现在是你自己在钓。'):tr('No signal to the boat server. Pick “Friends can join” again when you have one.','连不上服务器。有信号后再选一次“朋友可以加入”。'),1);leaveBoat();netQuit();if(open==='trip')renderPanel();return}
  NET.tm=setTimeout(netDial,Math.min(15e3,400*2**Math.min(6,NET.n-1)));inviteChip()}
-function netNo(n){const was=NET.board;if(n===4409&&NET.host&&!was){M.bt=newCode();netOpen(M.bt,1,NET.max);return inviteChip()}
+function netNo(n){const was=NET.board;if(opNext(n))return;if(n===4409&&NET.host&&!was){M.bt=newCode();netOpen(M.bt,1,NET.max);return inviteChip()}
  // your phone slept at the dock and the seat ran out: take the same code again
  if(n===4404&&NET.host&&!was&&M.bt)return netOpen(M.bt,1,NET.max);
  const t=n===4429?tr('That boat is full.','那条船满员了。'):n===4410?tr('You opened this boat somewhere else.','你在别处打开了这条船。'):n===4404?was?tr('That boat already went home. You are fishing solo now.','那条船已经回港了，现在是你自己在钓。'):tr('No boat with that code. Check it with your friend. A boat goes home when everyone leaves.','没有找到这个船号。跟朋友核对一下，大家都下船后船就回港了。'):tr('The boat server hung up. Try again in a moment.','服务器断开了，稍后再试。');
