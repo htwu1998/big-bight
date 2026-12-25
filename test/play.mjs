@@ -14,6 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const DIR = path.resolve(process.env.DIR || path.join(here, '..')), OUT = path.join(here, 'out');
 const [eng = 'chromium', ...only] = process.argv.slice(2);
 const pw = createRequire(process.env.PW || import.meta.url)('playwright');
+let calm = null;
 const want = k => !only.length || only.includes(k);
 const W = 844, H = 390, sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -95,6 +96,25 @@ if (want('license')) {
     await ev(() => { const n = $('licn'); n.value = 'Tester' + Date.now() % 1e6; n.oninput(); }); await tap('[data-s="f"]'); await tap('[data-b="4"]'); check(await ev(() => $('licn').value.startsWith('Tester')), 'the name was lost');
     await tap('#lics'); await until(() => LIC.step === 'card', 'the finished license', 30000); const y0 = await ev(() => { $('licf').scrollIntoView({block: 'center'}); return $('licf').getBoundingClientRect().y; }); check(await ev(() => { const l = lookOf(S.look); return sexOf(l) === 'f' && l.build === 4 && S.nick.startsWith('Tester') && !!S.lic; }), 'the license was not saved'); await sleep(1500); check(Math.abs(await ev(() => $('licf').getBoundingClientRect().y) - y0) < 2, 'the card flying in let the page scroll, and the button moved');
     await tap('#licf'); await until(() => G.on && !LIC.on, 'to be on the water'); await ev(() => { coHide?.(); }).catch(() => {});
+  });
+}
+
+// ───────── the first trip teaches, as much as each player needs and no more ─────────
+if (want('tutor')) {
+  await open({casts: 0, cash: 0, pts: 0, tips: {}, lic: 1}); await ready(); await part('tutor', async () => {
+    // one player who does everything right, one who gets it wrong first. Both must land a fish and both must be left alone in the end
+    for (const good of [1, 0]) {
+      await ev(() => { if (TT.on) titleOut(1); if (G.on) { S.trip = null; openMapNow(); } RIG().cond = 1; S.tut = null; Object.assign(S, {casts: 0, caught: {}, place: 'catalina', boat: 'skiff', hour: 8}); openFish(); }); await sleep(900);
+      check(await ev(() => TU.on && S.tut.st === 'on'), 'the lessons do not start for a new player'); await ev(() => tuStep(.1)); check(await ev(() => !$('tut').hidden && $('tutt').textContent.length > 6 && $('coach').hidden), 'the first cast has no words');
+      const r = await ev(good => { const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; let help = 0, slow = 0, n = 0, wrong = 0, miss = 0; const dt = 1 / 30;
+        for (; n < 40000 && S.tut.st === 'on'; n++) { G.out = 0; step(dt); if (G.mode === 'card') { settle(1); continue; } const k = TU.k, F = G.F; if (!$('tut').hidden) help++; if (TU.sl < .9) slow++;
+          if (G.mode === 'idle') { if (!G.hold && !(G.lock > 0)) { if (k === 'look' && good) { G.yawT += .4; step(dt); } tuCheck(); if (S.tut.st === 'on') press(); } }
+          else if (G.mode === 'wind') { if (G.pow > .85) release(); } else if (G.mode === 'sink') { if (G.stuck) { G.stuck = null; } if (G.bite?.st === 'tap' && !good && wrong < 1) { wrong++; if (G.bite.t > .3) press(); release(); } else if (biteOn(G.bite)) { if (!good && miss < 1) { if (G.bite.st === 'late') miss++; } else { press(); release(); } } else if (G.hold) release(); }
+          else if (F) { G.lion = null; const c = CUES[F.mood][1] === 1; if (!good && S.tut.n.ease === undefined) { if (!G.hold) press(); } else if (c !== G.hold) c ? press() : release(); } }
+        window.requestAnimationFrame = raf; const o = [S.tut.st, S.tut.fish, Object.values(S.tut.n).reduce((a, b) => a + b, 0), help, slow, n]; coachOut(); return o; }, good); await sleep(1600); await ev(() => { while (CO.now) coachOut(); RIG().cond = 1; });
+      check(r[0] === 'done' && r[1] >= 2, `the lessons never end: ${r}`); if (good) calm = r; else check(r[2] > 0 && r[4] > calm[4], `a player with mistakes gets no more help: ${calm} and ${r}`);
+    }
+    await ev(() => { S.trip = null; openMapNow(); openFish(); }); await sleep(600); check(await ev(() => !TU.on && $('tut').hidden), 'the lessons come back after they are done');
   });
 }
 
