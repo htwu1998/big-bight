@@ -17,7 +17,7 @@ function hpStep(F,b){const N=[];if(b.end)return{N,L:[]};b.ran++;for(let i=0;i<15
 const hpHeld=F=>F.win+F.B.reduce((a,b)=>a+b.c.reduce((s,c)=>s+(c?c.v:0),0),0),hpMode=c=>(c.includes('potGreen')?'g':'')+(c.includes('potPurple')?'p':'')+(c.includes('potGold')?'u':'');
 const hpGrid=()=>Array.from({length:5},(_,r)=>[0,1,2].map(()=>hpSym(r))),hpPots=g=>{const o=[];g.forEach((c,r)=>c.forEach((s,y)=>HPO.includes(s)&&o.push([r*3+y,s])));return o},hpLan=g=>g.flat().filter(s=>s==='lantern').length;
 // ── the glass ──
-const HPI={};function hpLoad(){if(HPI.a)return;for(const [k,f] of [['a','hotpot'],['b','hotpot-bg']]){const i=HPI[k]=new Image();i.onload=()=>{i.ok=1;SL.m.forEach(m=>m.hp&&slDraw(m))};i.src=`pov/${f}.webp`}}
+const HPI={};function hpLoad(){if(HPI.a)return;for(const [k,f] of [['a','hotpot'],['b','hotpot-bg']]){const i=HPI[k]=new Image();i.onload=()=>{i.ok=1;SL.m.forEach(m=>{if(m.hp){slDraw(m);m.art?.()}})};i.src=`pov/${f}.webp`}}
 const hpIcon=(x,k,X,Y,s)=>{const i=HPK.indexOf(k);if(HPI.a?.ok&&i>=0)x.drawImage(HPI.a,i%6*132,(i/6|0)*132,132,132,X,Y,s,s)},hpTxt=(x,t,X,Y,f,c,al='center')=>{x.font=f;x.textAlign=al;x.textBaseline='middle';x.lineWidth=5;x.strokeStyle='rgba(20,4,2,.9)';x.lineJoin='round';x.strokeText(t,X,Y);x.fillStyle=c;x.fillText(t,X,Y)};
 const HPN={mini:['MINI','小奖'],minor:['MINOR','中奖'],major:['MAJOR','大奖'],grand:['GRAND','头奖']},HPT='"Barlow Condensed","PingFang SC","Noto Sans SC",sans-serif';
 function hpDraw(m,t){const x=m.x,hot=m.win&&((t*7|0)%2===0);x.save();x.scale(m.res,m.res);if(HPI.b?.ok)x.drawImage(HPI.b,0,0,512,512);else{x.fillStyle='#5a1512';x.fillRect(0,0,512,512)}const F=m.F;
