@@ -1,0 +1,21 @@
+// ───────── Dragon Tide, the rules ───────── three machines on the starboard aisle (Rick's photograph of a row with pearls and a golden dragon, Dec 26): five reels and ten lines as in 84f, and pearls with an amount on each
+// Six pearls or more stay where they are and the rest spins on: three spins, and three again whenever a new pearl comes. Then every pearl pays what is written on it, and all fifteen windows full give the GRAND as well
+// Three gongs, on the second, third and fourth reel, give five free games: the dragon stands over the whole last reel and walks one reel to the left every game, and all he covers is wild
+// A spin costs 20 units, two on each line; the pearls come with it. Nothing here draws or waits. In a window: 0-9 the pictures of F5S, 10 a pearl, 11 a gong
+const DTC={cost:20,line:2,pearl:.15,more:.071,gong:.19,need:6,spins:3,grand:10000},
+ // what is written on a pearl, in units, and how often
+ DTV=[['',10,.188],['',20,.28],['',30,.18],['',40,.12],['',60,.09],['',100,.055],['MINI',50,.05],['MINOR',100,.025],['MAJOR',400,.01],['MEGA',1000,.002]];
+const dtVal=q=>{for(let i=0;i<DTV.length;i++)if((q-=DTV[i][2])<0)return i;return 0},dtPearl=c=>DTV[c][1];
+// the lines, where a pearl and a gong stand for nothing
+function dtLine(a){const k=a.findIndex(c=>c>9);return f5Line(k<0?a:a.slice(0,k))}
+function dtWin(g){const w=[];let sum=0;for(let i=0;i<10;i++){const r=dtLine(F5L[i].map((y,x)=>g[x][y]));if(r.pay){w.push({i,...r,win:r.pay*DTC.line});sum+=r.pay*DTC.line}}return{w,sum}}
+// from the pearls that lie there (value by window, -1 for none) to the end. A step: what came, where, and how many spins are left after it
+function dtHold(v0,r=Math.random){const v=[...v0],S=[];let left=DTC.spins;while(left>0&&v.includes(-1)){left--;const n=[];for(let c=0;c<15;c++)if(v[c]<0&&r()<DTC.more){v[c]=dtVal(r());n.push([c,v[c]])}if(n.length)left=DTC.spins;S.push({n,left})}const grand=!v.includes(-1);return{v0:[...v0],v,S,grand,sum:v.reduce((a,c)=>a+(c<0?0:dtPearl(c)),0)+(grand?DTC.grand:0)}}
+const dtFree=(r=Math.random)=>[4,3,2,1,0].map(at=>{const g=Array.from({length:5},(_,x)=>[0,1,2].map(()=>x===at?0:f5Pick(r())));return{g,at,...dtWin(g)}});
+function dtSpin(r=Math.random){const v=Array(15).fill(-1),g=Array.from({length:5},(_,x)=>{const b=x>0&&x<4&&r()<DTC.gong?r()*3|0:-1;return[0,1,2].map(y=>{if(y===b)return 11;if(r()<DTC.pearl){v[x*3+y]=dtVal(r());return 10}return f5Pick(r())})}),w=dtWin(g),o={g,v,w:w.w,line:w.sum,hold:null,free:null};
+ if(v.filter(c=>c>=0).length>=DTC.need)o.hold=dtHold(v,r);if([1,2,3].every(x=>g[x].includes(11)))o.free=dtFree(r);o.units=o.line+(o.hold?.sum||0)+(o.free?o.free.reduce((a,q)=>a+q.sum,0):0);return o}
+// what comes back over time, worked out and not tried: the lines picture by picture, the pearls by how many can lie there, the free games by where the dragon stands
+function dtRtp(){const p=F5S.map(s=>s[1]),{pearl:q,more:h,gong:b}=DTC,line=P=>{let e=0;const go=(a,k)=>{const x=a.length;if(x===5){e+=k*dtLine(a).pay*DTC.line;return}for(const [c,z] of P[x])if(z)c>9?e+=k*z*dtLine(a).pay*DTC.line:go([...a,c],k*z)};go([],1);return e},norm=x=>{const n=x>0&&x<4?b/3:0,f=(1-n)*(1-q);return[...p.map((z,i)=>[i,z*f]),[10,1-f]]},lines=10*line([0,1,2,3,4].map(norm));
+ const bin=(n,k,z)=>{let c=1;for(let i=0;i<k;i++)c=c*(n-i)/(i+1);return c*z**k*(1-z)**(n-k)};let D=[1];for(let x=0;x<5;x++){const u=x>0&&x<4?b:0,E=Array(D.length+3).fill(0);D.forEach((d,i)=>{for(let k=0;k<4;k++)E[i+k]+=d*((1-u)*bin(3,k,q)+(k<3?u*bin(2,k,q):0))});D=E}
+ const M={},end=(n,l)=>{if(n===15)return[15,1];if(!l)return[n,0];if(M[n+','+l])return M[n+','+l];let a=0,g=0;for(let k=0;k<=15-n;k++){const z=bin(15-n,k,h),[x,y]=end(n+k,k?DTC.spins:l-1);a+=z*x;g+=z*y}return M[n+','+l]=[a,g]},V=DTV.reduce((a,x)=>a+x[1]*x[2],0);let hit=0,hold=0,full=0;for(let n=DTC.need;n<16;n++){const [a,g]=end(n,DTC.spins);hit+=D[n];full+=D[n]*g;hold+=D[n]*(a*V+g*DTC.grand)}
+ const wild=p.map((_,i)=>[i,i?0:1]),free=[0,1,2,3,4].reduce((a,at)=>a+10*line([0,1,2,3,4].map(x=>x===at?wild:p.map((z,i)=>[i,z]))),0),gongs=b**3;return{rtp:(lines+hold+gongs*free)/DTC.cost,lines:lines/DTC.cost,hold:hold/DTC.cost,free:gongs*free/DTC.cost,hit:1/hit,each:hold/hit,grand:1/full,gongs:1/gongs,game:free}}

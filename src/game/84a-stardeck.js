@@ -53,7 +53,7 @@ function msDeck(){if(MS.dk)return MS.dk;const g=MS.dk=new THREE.Group(),P=[],G=[
  g.add(MS.L1=new THREE.PointLight('#ffcf9a',0,20,1.4),MS.L2=new THREE.PointLight('#ffb0e0',0,16,1.2));MS.L2.position.set(-1.6,2.5,14.9);g.position.y=MSD.D;g.traverse(o=>{o.userData.keep=1});return g}
 function msCarpet(){const c=canv(256,256),x=c.getContext('2d'),R=seeded(5);x.fillStyle='#1b1533';x.fillRect(0,0,256,256);for(let i=0;i<60;i++){x.strokeStyle=x.fillStyle=['#ff4f8b','#3fd6ff','#ffd23f','#7a5cff'][i%4];x.lineWidth=3;x.beginPath();const a=R()*256,b=R()*256;if(i%3){x.arc(a,b,3+R()*9,0,i%2?6.3:3.2);i%2?x.fill():x.stroke()}else{x.moveTo(a,b);x.lineTo(a+R()*26-13,b+R()*26-13);x.stroke()}}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,5);t.colorSpace=THREE.SRGBColorSpace;return t}
 // tables (the first one is yours), claw machines, the hoop
-const MST4=[[0,37.2],[-4.4,28.2],[4.4,28.4],[-4.4,33.4],[4.4,33.6]],MSC={x:-3.8,z:[13.7,14.72,15.74]},MSH={rim:[3.5,2.15,13.4]};
+const MST4=[[0,37.2],[-4.4,28.2],[4.4,31.4],[-4.4,33.4],[4.4,33.6]],MSC={x:-3.8,z:[13.7,14.72,15.74]},MSH={rim:[3.5,2.15,13.4]};
 // ── who is aboard ── [where, x, z, heading, pose, face, clothes, height]
 const MSCREW=[['stage',0,-16.75,180,'dance',13,{lady:'gold',wear:'dress',print:4,ds:1,hcol:1},.45],['stage',-1.8,-17.4,170,'stand',10,{lady:'cap',shirt:0,pants:1},.45],['stage',.1,-19.05,180,'deal',3,{shirt:2},.45],
  ['crowd',-1.7,-12.4,8,'dance',8,{lady:'red',wear:'dress',print:2,ds:2},0],['crowd',.4,-12.9,-6,'dance',14,{lady:'cami',shirt:3,ds:3},0],['crowd',2.0,-12.1,-16,'dance',15,{lady:'dots',wear:'two',print:9,ds:4,hcol:3},0],['crowd',3.6,-13.0,-24,'dance',11,{shirt:8,ds:5},0],
