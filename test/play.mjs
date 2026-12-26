@@ -322,6 +322,9 @@ if (want('pal')) {
     const k = await ev(() => { const m = PAL.L[0]; PR.x = m.g.position.x + (m.g.position.x > 0 ? -1.5 : 1.5); PR.z = m.g.position.z; return m.k; });
     await until(() => PAL.nr && !$('palb').hidden, 'the button to say hello');
     await until(() => { const g = PAL.L[0].g, B = ['f_bootL|0', 'f_bootR|0'].map(n => PPL.g[n]); let n = 0; g.traverse(q => { if (q.isSkinnedMesh && q.visible && B.includes(lodOf(q.geometry))) n++; }); return n === 2; }, 'her boots');
+    // her lips move while she is heard, and her hair has a weight of its own (75b-body, 75m-hair)
+    await ev(() => faceTalk(PAL.L[0].g, 1.5)); await until(() => { let m = 0; PAL.L[0].g.traverse(q => { if (q.isSkinnedMesh && q.visible && q.userData.mood !== undefined) m = Math.max(m, q.morphTargetInfluences[2]); }); return m > .12; }, 'her lips to move', 8000);
+    check(await ev(() => PICG[PAL.L[0].k]?.v ? PICG[PAL.L[0].k].v.hr[1].userData.hv.value.isVector3 : true), 'her hair has no weight');
     // far away she is drawn with fewer triangles: the thinner lists are in her files
     check(await ev(() => { const g = PAL.L[0].g, T = f => { LOD.fix = f; let n = 0; g.traverse(q => { if (q.isMesh && q.visible && q.geometry.userData.R) { q.onBeforeRender(null, null, cam); n += q.geometry.drawRange.count; } }); return n; }, a = T(0), b = T(1), c = T(2); LOD.fix = -1; return PBODY.v.I1.length > 0 && a > b * 1.8 && b > c * 1.4 && c > 0; }), 'she has no thinner levels for far away');
     // the game's own anglers are drawn thinner when they are far (75o-far), and whole again when near
