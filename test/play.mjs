@@ -539,6 +539,8 @@ if (['gate', 'move', 'wake'].some(want)) {
   await part('wake', async () => {
     // booked at the desk on the pier: wakesurfing behind the wake boat, then parasailing over the bay (87b-watersport)
     await ev(() => { if (MG.on) miniOut(); S.cash = Math.max(S.cash, 500); if (TT.on) titleOut(1); miniIn('pier'); }); await until(() => PR.on && !!$('wspo') && !!WSP.pg, 'the desk on the pier', 90000);
+    // Santa Monica behind it: the coaster with its train, the surf, and the detailed row on the sea front (87c-monica)
+    check(await ev(() => !!SMX.cars?.parent && SMX.surf.length === 3 && PR.ap.length > 20 && PR.g.children.length > 40), 'the fairground, the beach or the sea front is missing');
     let c = await money(); await tap('#wspo'); await until(() => !!PYV.q, 'the desk to answer'); await ev(() => PYV.q.querySelectorAll('button')[0].click());
     await until(() => WSP.on && WSP.k === 'wake' && !!WSP.b && !!WSP.me && WSP.b.v > 4, 'the wake boat', 90000); check(await ev(c => S.cash === c - 40, c), 'wakesurfing costs something else'); await sleep(600); await drawn('wakesurfing');
     check(await ev(() => WSF.rope === 1 && WSP.rope.visible && Math.abs(WSF.d - 4.05) < .5 && WSP.brd.position.y > -.3), 'you are not on the rope behind the boat');
