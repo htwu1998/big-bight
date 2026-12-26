@@ -188,12 +188,18 @@ A second ship, off Santa Monica, for people who do not want to buy a boat first.
 - [x] What friends do is seen as it happens: walking, waving, drinks, the fish in their hands (`86-live`), the dock while you wait, with words over your head (`86b-wait`), and a photo together that the captain calls and everybody poses for (`86c-group`)
 - [x] Three more boats: `26d-alu` (numbers), `73j-alu` (models). Boats with a cabin can be walked into: fridge, kettle, seats, lights, horn (`86e-cabin`). The skiff and the kayak are open
 - [x] Women with their own bodies, clothes and hair (`75h-ladies`), on both yachts, and somebody to meet on the Santa Monica Pier who comes fishing next time (`86f-pal`, voices in `voice/pal-*.json`)
-- [x] Nine women made straight from their three-view pictures (`src/pics.py` makes `people/pic/*`, `75i-pics` loads them): 15 of the 30 aboard the Avalon, 9 of the 17 on the Olympic, and all nine you can meet on the pier. If a file does not load, the drawn look stands in
+- [x] Nine women made from their three-view pictures (`src/pics.py` with `src/pics_layers.py` makes `people/pic2/*`, `75i-pics` loads them): 15 of the 30 aboard the Avalon, 9 of the 17 on the Olympic, and all nine you can meet on the pier. If a file does not load, the drawn look stands in
+- [x] They all stand on the bought dancer's body and bones (`src/ladybody.py` makes `people/pic2/body.bin`), each in her own skin. Clothes, jackets, fur, necklaces, sunglasses and the cap are pieces of their own (`75l-layers`), the hair is ribbons of strands (`75m-hair`). The photograph is only the middle of the face; round it the skin is one colour, the jaw has a line and the throat is a column of its own (`lyThroat`). Cloth edges are soft where the glow gives four samples a pixel (`LYQ`). To rebuild: `BODY=1 zsh pjall.sh` in the working folder, then copy `site/people/pic2` here
 - [x] Their fishing gear: rod, tackle box, bucket, stool, ice box, net, bag (`86f-pal`)
 - [x] Nobody stands like a statue: weight from leg to leg, steps, looking about, also ashore, on the dock and with a rod in the hands (`81h4-alive`, `lvPose` in `86-live`)
 - [x] You pay for her seat ($100, `palPay` in `86f-pal`), she fishes with you, and she follows you around both yachts (`86g-palgo`). One payment is good until you head in from that trip
 - [x] Shoes and a padded suit for everybody: ankle boots, tall boots, sneakers, jackets, winter pants (`75k-wardrobe`), sandals cut to the foot (`75j-sandals`). `look.boot` has room for one more
 - [ ] Their faces do not blink or speak
+- [x] Songs for the dance floor (`84e-disco`): four disco tunes written for the game beside the jazz, picked at the DJ, on the floor or by the Olympic's stage (`S.song`). Dancers, DJ and floor lights follow the beat that plays (`dsBeat`)
+- [x] No guns on the yachts (`gchGun`, `gchStop` in `79u-walk`): without one the guard lets you straight in, with one he finds it, keeps it in his locker (`PY.gh`) and hands it back when you leave. The tender to the Olympic does the same on the pier
+- [x] The run to another spot is two short pictures, not a dark screen (`86h-move`), with Skip
+- [x] The skipper's stereo on boats with a crew (`86i-radio`): one of the game's own songs through a small speaker now and then, with a switch in the settings (`S.rdo`). Songs from OpenTracks are not in: their licence does not allow plain audio files where anybody can copy them, and this repository is public
+- [ ] The tender hand's line about guns has no English voice yet: the made one came out badly and was left out. The guard's lines about the gun are in the made voice in both languages; in Chinese his other lines are recorded, so these three want recording too
 
 ## Later
 

@@ -336,7 +336,7 @@ if (want('pal')) {
       await ev(y => miniIn(y), y); if (y === 'partyyacht') { await until(() => PY.on && PY.g && PPL.ok && !!PLG.m, 'the yacht', 90000); await sleep(900); /* past the guard */ await ev(() => { PY.gate = 0; PY.scan = null; PYV.q?.remove(); PYV.q = null; $('pytalk')?.remove(); pyGo(PYSTOPS.findIndex(s => s.k === 'dance'), 1); }); }
       await until(y => PLG.on === y && !!PLG.m && (y === 'star' ? MS.on : !!PLG.p), 'her aboard ' + y, 90000, y);
       if (y === 'star') { await until(() => PLG.m.g.visible, 'her in the tender'); check(await ev(() => PLG.m.g.parent === MSB.m), 'she is not in the tender'); await ev(() => msRideEnd()); await until(() => !MS.ride && !!PLG.p, 'to step aboard'); }
-      const from = await ev(() => { const q = plgMe(); (PLG.on === 'star' ? PR : YWK).k.f = 1; return [q.x, q.z]; }); await until(a => { const q = plgMe(); return Math.hypot(q.x - a[0], q.z - a[1]) > 1.5; }, 'to walk on ' + y, 30000, from); await ev(() => { YWK.k = {}; PR.k = {}; });
+      const from = await ev(() => { const q = plgMe(); (PLG.on === 'star' ? PR : YWK).k.f = 1; return [q.x, q.z]; }); await until(a => { const q = plgMe(); return Math.hypot(q.x - a[0], q.z - a[1]) > 1.5; }, 'to walk on ' + y, 90000, from); await ev(() => { YWK.k = {}; PR.k = {}; });
       await until(() => { const q = plgMe(), p = PLG.m.g.position; return PLG.m.g.visible && Math.hypot(p.x - q.x, p.z - q.z) < 2 && Math.abs(p.y - q.y) < .6; }, 'her to catch up on ' + y, 30000); await drawn('with company on ' + y);
       await ev(() => miniOut()); await until(() => !PY.on && !MS.on, 'to leave ' + y, 60000); check(await ev(() => !PLG.m && !$('plgb')), 'she was left behind on ' + y); await ev(() => { if (MG.on) miniOut(); }); await until(() => !MG.on, 'to be back after ' + y);
     }
@@ -494,6 +494,39 @@ if (['depart', 'pier', 'olympic'].some(want)) {
     await ev(() => { PR.x = 0; PR.z = 34; msNear(1); }); await tap('#msgo'); await tap('#msg button'); await until(() => /claw/.test(MS.near), 'the deck plan to lead to the claw machines'); await sleep(700); await tap('#msb .go'); await until(() => MS.act?.k === 'claw', 'the claw machine'); await tap('#msb .go');
     // the claw needs five seconds of its own clock, and a frame here can take two real ones, so the clock runs on by itself as at the yacht's tables
     await ev(() => { window.tableClock = setInterval(() => { for (let i = 0; i < 6; i++) if (MS.act?.k === 'claw') PLAY.star.tick(.05); }, 60); }); await until(() => /Try again|Again|One more/i.test($('msb').textContent), 'the claw to come back up', 120000); await ev(() => { clearInterval(window.tableClock); msAct(null); miniOut(); }); await sleep(400);
+  });
+}
+
+// the guard and guns, the songs on the dance floor, the run to another spot, and the skipper's stereo
+if (want('gate')) {
+  await open({place: 'catalina', cash: 5000, hour: 14}); await ready();
+  await part('gate', async () => {
+    const talk = () => ev(() => PYV.q?.querySelector('p')?.textContent || ''), next = () => ev(() => PYV.q?.click()), answer = i => ev(i => PYV.q?.querySelectorAll('button')[i]?.click(), i);
+    const board = async () => { await ev(() => { if (!TT.on && !MG.on) titleIn(); titleOut(1); miniIn('partyyacht'); }); await until(() => PY.on && PY.g && PPL.ok && !!PYV.q, 'the guard to speak', 90000); };
+    // no gun: one card, and you are in
+    await ev(() => { S.own.guns = []; S.gun = ''; }); await board(); check(/gun|枪/.test(await talk()) && await ev(() => PYV.q.querySelectorAll('button').length === 2), 'without a gun the guard still searches'); await answer(0); /* the wristband goes on first */ await sleep(500); await until(() => !PY.gate && !PYV.q && !PY.scan, 'to be let aboard', 30000); check(await ev(() => !PY.gh), 'a gun was taken that nobody had');
+    // the songs: on the floor and at the decks, and the beat is the song's
+    await ev(() => { PY.scan = null; pyGo(PYSTOPS.findIndex(s => s.k === 'dance'), 1); }); await sleep(700); await drawn('by the dance floor'); await ev(() => { Object.assign(YWK, {x: 0, z: 12.5, y: PYD.d1, ey: PYD.d1}); wkSet(); }); await until(() => [...document.querySelectorAll('#acb button')].some(b => /song|换歌/i.test(b.textContent)), 'the song button on the floor', 30000);
+    await ev(() => [...document.querySelectorAll('#acb button')].find(b => /song|换歌/i.test(b.textContent)).click()); await until(() => document.querySelectorAll('.dsl button').length === 6, 'six songs to pick from'); await ev(() => document.querySelector('.dsl button[data-k=slow]').click());
+    check(await ev(() => S.song === 'slow' && dsNow().bpm === 104 && document.querySelector('.dsl button[data-k=slow]').getAttribute('aria-pressed') === 'true'), 'the song was not changed'); await ev(() => AC.shut?.());
+    await ev(() => miniOut(1)); await until(() => !PY.on, 'to leave the yacht', 60000);
+    // a gun: found, kept, and handed back
+    await ev(() => { S.own.guns = ['pst']; S.gun = 'pst'; S.cash = 5000; }); await board(); await next(); await until(() => /gun|枪/.test(PYV.q?.querySelector('p')?.textContent || '') && PYV.q.querySelectorAll('button').length === 2, 'the wand to find the gun', 60000);
+    await answer(0); await until(() => PY.gh === 'pst' && !!PY.gm, 'the guard to take it'); await next(); await until(() => (PYV.q?.querySelectorAll('button').length || 0) === 2, 'the rule about recording'); await answer(0); await sleep(500); await until(() => !PY.gate && !PYV.q && !PY.scan, 'to be let aboard with the gun left behind', 30000);
+    check(await ev(() => !PY.gm), 'the gun is still in his hand'); await ev(() => miniOut(1)); await until(() => !PY.on && !PY.gh, 'the gun to come back', 60000); check(await ev(() => gunNow() === 'pst'), 'the gun was lost');
+    // and whoever says no stays ashore
+    await board(); await next(); await until(() => (PYV.q?.querySelectorAll('button').length || 0) === 2, 'the wand to find the gun again', 60000); await answer(1); await until(() => !PY.on, 'to be sent back', 60000); check(await ev(() => !PY.gh && gunNow() === 'pst'), 'the gun went missing on the way back');
+  });
+  await part('move', async () => {
+    await ev(() => { if (MG.on) miniOut(1); S.own.guns = []; S.boat = 'party'; if (TT.on) titleOut(1); openFish(0); }); await until(() => G.on && !!G.P && !G.moving, 'the boat', 90000); await ev(() => { const c = $('coach'); for (let i = 0; i < 6 && !c.hidden; i++) c.querySelector('button.go,button')?.click(); if (open) closePanel(1); });
+    const from = await ev(() => G.P.sp.i), film = await ev(() => mvOk()); await ev(() => goSpot((G.P.sp.i + 1) % SPOTS[G.P.id].length));
+    if (film) { check(await ev(() => MVR.on === 1 && G.moving && document.body.classList.contains('film')), 'the run to the next spot has no picture'); await sleep(1200); await drawn('running to another spot'); }
+    await until(() => !G.moving && !MVR.on, 'to arrive', 30000); check(await ev(a => G.P.sp.i !== a && !document.body.classList.contains('film') && landG.position.lengthSq() < 1e-6 && U.uOff.value.lengthSq() < 1e-9 && rodG.visible, from), 'the boat did not arrive properly');
+    // skipping takes you there at once
+    if (film) { await ev(() => goSpot((G.P.sp.i + 1) % SPOTS[G.P.id].length)); await sleep(300); await ev(() => $('fskip').click()); check(await ev(a => !G.moving && !MVR.on && G.P.sp.i === (a + 2) % SPOTS[G.P.id].length, from), 'skip did not end the run'); }
+    // the skipper's stereo comes on by itself and goes off again
+    await ev(() => { snd.on(); RDO.next = RDO.t + .2; }); await until(() => RDO.on === 1 || !S.snd || snd.ctx?.state !== 'running', 'the stereo', 30000);
+    if (await ev(() => RDO.on === 1)) { check(await ev(() => !!LGE.dest && !!DSC.rk && /stereo|song|音响/.test($('feed').textContent)), 'the stereo plays through the wrong speaker'); await ev(() => { RDO.end = RDO.t; }); await until(() => !RDO.on && !LGE.on && !LGE.dest, 'the stereo to go quiet', 30000); }
   });
 }
 

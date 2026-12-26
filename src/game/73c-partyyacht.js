@@ -222,7 +222,8 @@ function bodyGuard(r,t=0){const q=r.scan||0,w=r.wa||0,F=r.ft,b=Math.sin(t*.9)*(1
  // the left palm goes under the paddle, wherever the right hand has put it
  const F2=V3(.55,.10,-1).normalize(),P=W.clone().addScaledVector(D,.078).addScaledVector(N,.030).addScaledVector(V3().crossVectors(D,N),.265).addScaledVector(F2,-.085);P.y-=.040;r.reach('L UpperArm','L Forearm','L Hand',L(P,V3(-.27,.87,-.04),q,V3(-.27,.86+.05*Math.abs(f),-.08-.26*f)),V3(-.9,-.6,.4));r.hand('L',L(F2,V3(.05,-1,-.2),q,V3(.05,-1,-.35)),L(V3(0,1,.05),V3(1,0,-.2),q,V3(1,0,-.2)),lerp(.42,.45,Math.max(q,w)),.35);r.done()}
 // the beat everyone on the floor shares: 116 to the minute, twice the speed of the band
-const pyBeat=t=>(PY.clk??t)*116/60,pyKey=(A,b)=>{const i=Math.floor(b)%4,u=b-Math.floor(b);return lerp(A[(i+3)%4],A[i],smooth3(0,.62,u))};
+// 84e-disco puts the beat of the song that is playing in here
+let dsBeat=null;const pyBeat=t=>dsBeat?dsBeat(t):t*116/60,pyKey=(A,b)=>{const i=Math.floor(b)%4,u=b-Math.floor(b);return lerp(A[(i+3)%4],A[i],smooth3(0,.62,u))};
 const dmKey=(A,b)=>{const n=A.length,i=Math.floor(b),u=b-i;return lerp(A[(i-1+n)%n],A[i%n],smooth3(0,.62,u))},dmUp=(A,b)=>{const n=A.length,i=Math.floor(b);return Math.abs(A[(i-1+n)%n]-A[i%n])>.01?Math.sin(Math.PI*clamp((b-i)/.62,0,1)):0};
 // what the arms do. k = -1 left, 1 right; b = beats, x = where the hips are. Gives the hand's place, the elbow's way, the fingers' way and the palm's
 const DMA=[
