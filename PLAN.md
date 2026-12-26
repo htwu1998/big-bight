@@ -5,6 +5,7 @@ Three Claude sessions work on this game: one on Nick's Mac, and two in the cloud
 - **Mac session:** how the game looks, and how it runs on a real phone
 - **Cloud session:** how the game plays, testing, and releases. Nick, Dec 25: what the cloud session has finished and tested goes to `main` by itself, no asking first, unless he says to hold
 - **Friends session** (cloud, the hosting thread): the boat server, joining by code, hosting and the domain
+- **Rick, with his own Claude:** he also releases to `main`. Nick, Dec 26: a commit or push that is not from the cloud sessions or from Nick's MacBook Air is Rick's. His commits are signed `rick5790`, also on branches that start with `mac/`
 
 ## Rules
 
