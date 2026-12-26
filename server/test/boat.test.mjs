@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
 
 const PORT = 8791, AT = `localhost:${PORT}`, SITE = 'https://htwu1998.github.io', wait = ms => new Promise(r => setTimeout(r, ms));
+// news takes a moment, and on a busy machine a longer one
+const until = async ok => { for (let i = 0; i < 100 && !ok(); i++) await wait(50); };
 let srv, n = 0;
 const codeOf = () => { let c = '', x = Date.now() % 1e6 * 100 + n++; for (let i = 0; i < 5; i++) { c += 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]; x = Math.floor(x / 31); } return c; };
 before(async () => {
@@ -62,7 +64,7 @@ test('a code nobody opened, a code in use, and a full boat', async () => {
 test('fifteen on a party boat, never sixteen', async () => {
   const c = codeOf(), L = [await sail(c, { make: 1, max: 15 })]; for (let i = 0; i < 14; i++) L.push(await sail(c));
   assert.ok(L.every(x => !x.closed)); assert.equal((await sail(c)).closed, 4429);
-  L.forEach((x, i) => x.say({ bt: c, nm: 'P' + i, st: i })); await wait(400);
+  L.forEach((x, i) => x.say({ bt: c, nm: 'P' + i, st: i })); await until(() => L.every(x => Object.values(x.crew).filter(p => p.nm).length === 15));
   for (const x of L) assert.equal(Object.values(x.crew).filter(p => p.nm).length, 15); L.forEach(x => x.say({ bye: 1 }));
 });
 test('open party boats: strangers meet on one boat, typed names stay home, a full or finished boat is not offered', async () => {
@@ -115,7 +117,7 @@ test('the game itself is served from the same address', async () => {
 test('the code goes out before the boat does: friends wait at the dock', async () => {
   const c = codeOf(), a = await sail(c, { make: 1, max: 2 }), b = await sail(c); assert.equal(b.closed, 0);
   a.say({ max: 6 }); await wait(100); const d = await sail(c); assert.equal(d.closed, 0, 'a bigger boat has more seats');
-  a.say({ zz: 1 }); await wait(300); a.say({ zz: 0 }); a.say({ bt: c, nm: 'Nick', tr: TRIP }); await wait(200); assert.equal(b.crew[a.id].tr.p, 'catalina', 'the one who opened it is still captain');
+  a.say({ zz: 1 }); await wait(300); a.say({ zz: 0 }); a.say({ bt: c, nm: 'Nick', tr: TRIP }); await until(() => b.crew[a.id].tr); assert.equal(b.crew[a.id].tr.p, 'catalina', 'the one who opened it is still captain');
   const e = codeOf(), h = await sail(e, { make: 1 }), w = await sail(e); h.say({ bye: 1 }); await wait(200); assert.equal(w.closed, 4404, 'nobody waits for a boat that is not coming');
 });
 
