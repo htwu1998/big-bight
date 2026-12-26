@@ -81,7 +81,7 @@ async function open(save) {
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && !/Failed to load resource|ERR_|fonts\.|127\.0\.0\.1:8787/.test(m.text()) && errors.push(m.text().slice(0, 300)));
   await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); cdp = eng === 'chromium' ? await c.newCDPSession(page) : null;
   await page.addInitScript(s => { try { if (!localStorage.getItem('big-bight-save')) localStorage.setItem('big-bight-save', s); } catch {} }, JSON.stringify({v: 1, film: 0, cash: 3000, pts: 2500, place: 'catalina', hour: 10, month: 8, sky: 'clear', snd: 1, casts: 40, tips: {off: 1}, ...save}));
-  await page.goto(`http://127.0.0.1:${srv.address().port}/`);
+  await page.goto(`http://127.0.0.1:${srv.address().port}/`, {timeout: 120000});
 }
 async function ready() {
   await until(() => typeof PPL !== 'undefined' && PPL.ok && POV.ok, 'the people and boats to load', 120000);
@@ -216,6 +216,11 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
     // back at the dock with nothing, then with fish: a finished picture either way
     const pic = async log => { await ev(l => { S.trip.log = l; S.trip.out = G.out = 3; if (!G.on) return; goHome(); }, log); await until(() => open === 'review', 'the dock page'); await sleep(2600); const v = await ev(() => { const c = $('rvc'), w = 60, h = 34, k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d'); x.drawImage(c, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, a = []; for (let i = 0; i < d.length; i += 4) a.push((d[i] + d[i + 1] + d[i + 2]) / 3); const m = a.reduce((p, q) => p + q, 0) / a.length; return Math.sqrt(a.reduce((p, q) => p + (q - m) ** 2, 0) / a.length); }); await ev(() => { closePanel(1); }); return v; };
     const none = await pic([]); check(none > 25, 'the dock with no fish is an empty panel: ' + none.toFixed(0)); await fishing(); await sleep(700); const some = await pic([{k: 'yellowtail', w: 18, kept: 1, cash: 40, pts: 90}]); check(some > 12, 'the dock does not show the catch: ' + some.toFixed(0));
+    // the gun is only offered while a seal or sea lion is about
+    { await ev(() => closePanel(1)); await fishing(); await sleep(900);
+      const o = await ev(() => { S.own.guns = ['bolt']; S.gun = 'bolt'; G.pause = false; G.moving = false; G.mode = 'idle'; G.w.wind = 8; if (!gunCan() || !G.P.sea || G.P.deep) return 'no gun to test the button with';
+        const seal = (up, dt) => { G.lion = null; GUN.fl = []; GUN.T = LSL * 20 + 15; GUN.lv.clear(); for (const i of [0, 1, 2]) GUN.lv.set('20/' + i, { id: '20/' + i, i, hp: 3, up: up && !i, seal: 0, t0: 1, len: 75, a: .3, w: 0, d: 6, p: 5 }); G.t += dt; gunDraw(); return !$('gunb').hidden; };
+        return seal(false, 9) ? 'it shows with no seal about' : !seal(true, .1) ? 'it does not show with a seal by the boat' : !seal(false, 2) ? 'it goes the moment the seal dives' : seal(false, 6) ? 'it stays after the seal has gone' : ''; }); check(!o, 'the gun button: ' + o); }
     // the card of a fish too big to lift: nothing of the fishing view on top of it, and the boat behind it sits in the water
     await ev(() => closePanel(1)); const v0 = page.viewportSize();
     for (const [w, h] of [[1260, 728], [390, 844]]) {
