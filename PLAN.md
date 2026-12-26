@@ -198,6 +198,8 @@ A second ship, off Santa Monica, for people who do not want to buy a boat first.
 - [x] Songs for the dance floor (`84e-disco`): four disco tunes written for the game beside the jazz, picked at the DJ, on the floor or by the Olympic's stage (`S.song`). Dancers, DJ and floor lights follow the beat that plays (`dsBeat`)
 - [x] No guns on the yachts (`gchGun`, `gchStop` in `79u-walk`): without one the guard lets you straight in, with one he finds it, keeps it in his locker (`PY.gh`) and hands it back when you leave. The tender to the Olympic does the same on the pier
 - [x] The run to another spot is two short pictures, not a dark screen (`86h-move`), with Skip
+- [x] Rod, line and boat (`86j-rail`): the line goes into the water outside the hull (`lineIn`, the outline is `HLW` from `hullFoam`), the bend stops before the tip comes round, a hard fish drags the rod down to the rail, and the rail knocks and rubs (`rodTouch`, on top of `77d-clear`)
+- [x] “My boat” is in the row under the map (`#oboat`), and a boat you were on is a row as wide as its column (`.rows.one`)
 - [x] The skipper's stereo on boats with a crew (`86i-radio`): one of the game's own songs through a small speaker now and then, with a switch in the settings (`S.rdo`). Songs from OpenTracks are not in: their licence does not allow plain audio files where anybody can copy them, and this repository is public
 - [ ] The tender hand's line about guns has no English voice yet: the made one came out badly and was left out. The guard's lines about the gun are in the made voice in both languages; in Chinese his other lines are recorded, so these three want recording too
 
