@@ -69,7 +69,7 @@ function acStall(Q){const K=new PYKit(),y=0;K.box('walnut',.62,.86,2.1,0,y+.43,0
  for(const z of [-1.0,1.0])K.cyl('steel',.022,.022,2.25,.28,y+1.12,z,PYC.steel,10);const M=at4(-3.02,PYD.d2,11.7);for(const k in K.p)for(const [q,c,m] of K.p[k])Q.put(k,q,c,m?m.premultiply(M):M.clone())}
 {const r=pyRooms;pyRooms=(K,far)=>{r(K,far);if(!far)acStall(K)}}
 function acShop(){const g=new THREE.Group();g.position.set(-3.02,PYD.d2,11.7);
- const S1=signTex(tr('FRESH BAIT','鲜活饵料'),'#0b2f42','#ffb35c',512,120),m=add(g,new THREE.PlaneGeometry(1.9,.44),new THREE.MeshStandardMaterial({map:S1,roughness:.6,side:THREE.DoubleSide}),.29,2.02,0);m.rotation.y=Math.PI/2;
+ const S1=signArt(tr('FRESH BAIT','鲜活饵料'),'#0b2f42','#ffb35c',512,120),m=add(g,new THREE.PlaneGeometry(1.9,.44),new THREE.MeshStandardMaterial({map:S1,roughness:.6,side:THREE.DoubleSide,transparent:true,alphaTest:.5}),.29,2.02,0);m.rotation.y=Math.PI/2;
  const n=new THREE.Group(),nk=new PYKit();nk.put('steel',new THREE.TorusGeometry(.085,.006,6,22).rotateX(Math.PI/2),PYC.steel);nk.put('matte',new THREE.SphereGeometry(.082,14,8,0,6.3,Math.PI/2,Math.PI/2),'#3b7f73');nk.tube('steel',[-.085,0,0],[-.36,.13,0],.007,PYC.steel);nk.build(n);n.position.set(.02,.98,-.3);g.add(n);g.userData.net=n;g.traverse(o=>o.userData.keep=1);return g}
 AC.spots.push({k:'bait',near:()=>acAt(-2.3,PYD.d2,11.7,1.25),btn:()=>[[tr('Buy bait','买饵'),acBait]]},{k:'look',near:()=>acRail(),btn:()=>[[AC.look?tr('Lower the binoculars','放下望远镜'):tr('Look out','眺望'),()=>acLook(!AC.look)]]});
 // ── hooks ──
