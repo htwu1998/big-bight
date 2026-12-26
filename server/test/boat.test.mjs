@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
 
-const PORT = 8791, AT = `localhost:${PORT}`, SITE = 'https://htwu1998.github.io', wait = ms => new Promise(r => setTimeout(r, ms));
+const PORT = 8791, AT = `localhost:${PORT}`, SITE = 'https://htwu1998.github.io', wait = ms => new Promise(r => setTimeout(r, ms < 500 && process.env.CI ? ms * 3 : ms));   // GitHub's machines stop for breath now and then
 // news takes a moment, and on a busy machine a longer one
 const until = async ok => { for (let i = 0; i < 100 && !ok(); i++) await wait(50); };
 let srv, n = 0;
