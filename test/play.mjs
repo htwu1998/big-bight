@@ -266,7 +266,7 @@ if (want('bar')) {
   await open({place: 'catalina', cash: 5000, hour: 14}); await ready();
   await part('bar', async () => {
     await ev(() => { titleOut(1); miniIn('partyyacht'); }); await until(() => PY.on && PY.g && PPL.ok, 'the yacht'); await sleep(900);
-    await ev(() => { $('pytalk')?.remove(); PYV.q = null; PY.gate = 0; window.barClock = setInterval(() => { for (let i = 0; i < 4; i++) if (PY.on && AC.on) PLAY.partyyacht.tick(.05); }, 60); });
+    await ev(() => { $('pytalk')?.remove(); PYV.q = null; PY.gate = 0; /* a slow picture must not slow the clock down: it makes up for the time a frame took */ let t0 = performance.now(); window.barClock = setInterval(() => { const t = performance.now(), n = Math.max(4, Math.min(100, Math.round((t - t0) / 50))); t0 = t; for (let i = 0; i < n; i++) if (PY.on && AC.on) PLAY.partyyacht.tick(.05); }, 60); });
     const btn = async t => { await until(t => [...document.querySelectorAll('#acb button')].some(b => b.textContent === t && !b.disabled), `the button “${t}”`, 60000, t); await ev(t => [...document.querySelectorAll('#acb button')].find(b => b.textContent === t).click(), t); };
     const pick = async t => { await until(t => [...document.querySelectorAll('#acm button')].some(b => b.textContent.includes(t)), `“${t}” on the menu`, 20000, t); await ev(t => [...document.querySelectorAll('#acm button')].find(b => b.textContent.includes(t)).click(), t); };
     const [en, zh] = [await ev(() => LANG !== 'zh'), 0], T = (e, z) => en ? e : z;
