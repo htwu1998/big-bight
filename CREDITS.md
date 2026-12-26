@@ -15,7 +15,15 @@ One line for everything in the game that was not made for it from scratch. "Made
 | Fish, boats, rods, reels, lures, harbor, land, water and sky | Made for this game | | `src/` | | December 2026 |
 | Yacht music | Made for this game, synthesized in the browser | | `src/game/79r-lounge.js` | | December 2026 |
 | Disco songs and the skipper's stereo | Made for this game, synthesized in the browser | | `src/game/84e-disco.js` | | December 2026 |
+| Songs on the skipper's stereo | “Summer is here!!” (夏はsummer!!) | Keyta | https://opentracks.com/en/bgm/detail/4599 | OpenTracks Audio Source Usage License, https://opentracks.com/en/help/articles/license/ | December 2026 |
+| | “Cassette Tape Dream” | Sharou | https://opentracks.com/en/bgm/detail/13963 | same | December 2026 |
+| | “New Departure” | FLASH☆BEAT | https://opentracks.com/en/bgm/detail/6843 | same | December 2026 |
+| | “South Wind” | FLASH☆BEAT | https://opentracks.com/en/bgm/detail/9297 | same | December 2026 |
 | Sound effects | Made for this game, synthesized in the browser | | `src/game/51-sound.js` | | December 2026 |
+
+## The songs
+
+The four songs on the skipper's stereo are free music from OpenTracks (formerly DOVA-SYNDROME), used as background music. Their licence does not allow handing the songs on as sound files, so they are not in this repository as such: `src/radio.py` shortens them, makes them one channel and packs them into `voice/radio/`, where only the game reads them. Please do not unpack them. To use the songs yourself, get them from OpenTracks.
 
 ## Facts
 

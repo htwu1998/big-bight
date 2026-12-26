@@ -172,5 +172,11 @@ for q,uu in zip(t2,u2):
         if kk not in key:key[kk]=len(V);V.append(kk)
         I.append(key[kk])
 k=np.clip((P[:,1]-1.468)/.022,0,1)[:,None];P=P-N*.004*k*k*(3-2*k);i=np.array([v[0] for v in V]);uv=np.array([v[1:] for v in V]);w=W[i];o=np.argsort(-w,1)[:,:4];ww=np.take_along_axis(w,o,1);ww/=ww.sum(1,keepdims=True);q=np.floor(ww*255).astype(int);q[:,0]+=255-q.sum(1);I=np.array(I);nail=np.repeat(c2==2,3);ins=np.repeat(c2==5,3);I=np.concatenate([I[~nail&~ins],I[nail],I[ins]]);n=len(i);print('verts',n)
-os.makedirs(OUT,exist_ok=True);open(OUT+'body.bin','wb').write(np.array([n,len(I),int((~nail&~ins).sum()),NB,int(nail.sum())],'<u4').tobytes()+np.r_[I,np.zeros(len(I)%2,int)].astype('<u2').tobytes()+np.round(P[i]*8000).astype('<i2').tobytes()+np.round(uv*4096).astype('<i2').tobytes()+np.c_[np.round(N[i]*127),np.zeros(n)].astype('i1').tobytes()+o.astype('u1').tobytes()+q.astype('u1').tobytes()+np.round(JW*8000).astype('<i2').tobytes())
+# far away: the same corners with fewer triangles between them, two steps (src/lod.mjs). The nails are skin there
+import subprocess
+def lods(Pv,Iv,ratios):
+    r=subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'lod.mjs')],input=json.dumps({'P':np.round(Pv,6).ravel().tolist(),'I':np.asarray(Iv).ravel().tolist(),'t':[int(len(np.asarray(Iv).ravel())//3*q) for q in ratios]}).encode(),capture_output=True,check=True);return [np.array(q,int) for q in json.loads(r.stdout)]
+Pq=np.round(P[i]*8000)/8000;LD=lods(Pq,I[~ins],(.36,.12));print('far',[len(q)//3 for q in LD])
+ev=lambda q:np.r_[q,np.zeros(len(q)%2,int)].astype('<u2').tobytes()
+os.makedirs(OUT,exist_ok=True);open(OUT+'body.bin','wb').write(np.array([n,len(I),int((~nail&~ins).sum()),NB,int(nail.sum()),len(LD[0]),len(LD[1])],'<u4').tobytes()+ev(I)+ev(LD[0])+ev(LD[1])+np.round(P[i]*8000).astype('<i2').tobytes()+np.round(uv*4096).astype('<i2').tobytes()+np.c_[np.round(N[i]*127),np.zeros(n)].astype('i1').tobytes()+o.astype('u1').tobytes()+q.astype('u1').tobytes()+np.round(JW*8000).astype('<i2').tobytes())
 print('kb',os.path.getsize(OUT+'body.bin')//1024)
