@@ -46,6 +46,10 @@ const SAY = {
   y: v => fin(v, -7, 7), a: v => fin(v, -7, 7), r: v => fin(v, 0, 3000), n: v => fin(v, 0, 1e6),
   ct: fish, bg: fish, sh: v => list(v, 2, 0, 9e15), lk: v => list(v, 24, -99, 999),
   cr: v => list(v, 50, -1, 9e15), rq: v => list(v, 3, -1, 9e15),   // a party boat captain's route, and a guest asking for something
+  // where you are when you are not at the rail, and what your hands are doing: [0 aboard, 1 on the dock, 2 walking about the boat; x, y, z, heading, what you do]
+  lv: v => list(v, 6, -999, 999), gx: v => list(v, 2, 0, 9e15),                                   // gx: a wave, a cheer: [which, when]
+  tx: v => v && typeof v === 'object' ? { t: text(v.t, 60), n: fin(v.n, 0, 9e15) } : null,        // words over your head, for a boat of friends only
+  gp: v => list(v, 2, 0, 9e15), ps: v => list(v, 9, -9, 99), fh: fish,                            // a photo together: the captain calls it, everybody sets their own pose and fish
   tr: v => v && typeof v === 'object' ? { p: text(v.p, 24), s: fin(v.s, 0, 99), b: text(v.b, 16), h: fin(v.h, 0, 24), mo: fin(v.mo, 0, 11), oc: text(v.oc, 12), w: list(v.w, 12, -360, 360) } : null
 };
 const clean = (d, code) => { const o = {}; for (const k in SAY) if (Object.hasOwn(d, k)) o[k] = SAY[k](d[k], code); return o; };
@@ -100,7 +104,7 @@ export class Boat extends DurableObject {
     if (p.off) this.back(p);
     // the captain switched to a bigger or smaller boat before leaving
     if ('max' in d && p.host) { const max = Math.max(2, Math.min(SEATS, +d.max || 4)); for (const x of this.crew.values()) { x.max = max; this.keep(x); } }
-    const o = clean(d, p.code), left = p.s.bt; if (p.open) delete o.nm; if ((o.tr || o.cr) && this.captain() !== p) { delete o.tr; delete o.cr; }   // only the captain moves the boat
+    const o = clean(d, p.code), left = p.s.bt; if (p.open) { delete o.nm; delete o.tx; } if ((o.tr || o.cr || o.gp) && this.captain() !== p) { delete o.tr; delete o.cr; delete o.gp; }   // only the captain moves the boat and calls everybody together for a photo
     if (!Object.keys(o).length) return;
     Object.assign(p.s, o); this.note(p); this.tell(p.id, o); if (!left && o.bt) this.port();
     if (now - this.swept > 15e3) this.tidy();

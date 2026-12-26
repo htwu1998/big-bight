@@ -47,6 +47,12 @@ test('a party boat captain’s route reaches guests, a guest can ask, and nobody
   const b = await sail(c); assert.deepEqual(b.crew[a.id].cr, CR); b.say({ bt: c, rq: [2, 4, 1.7e12], cr: [1, 0, 1] }); await wait(200);
   assert.deepEqual(a.crew[b.id].rq, [2, 4, 1.7e12]); assert.equal(a.crew[b.id].cr, undefined, 'only the captain sets the route'); a.say({ cr: Array(80).fill(1) }); await wait(150); assert.equal(b.crew[a.id].cr, null, 'a route that is too long is dropped'); for (const x of [a, b]) x.say({ bye: 1 });
 });
+test('what everybody does is seen: moving about, a wave, a word over the head, and a photo only the captain calls', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1 }); a.say({ bt: c, nm: 'Nick', tr: TRIP }); await wait(60); const b = await sail(c);
+  b.say({ bt: c, nm: 'Sam', lv: [2, 1.5, .6, -3, 1.2, 4], gx: [1, 1.7e12], tx: { t: 'x'.repeat(200), n: 1 }, ps: [1, 2, 3], fh: { k: 'yellowtail', w: 20, n: 1 }, gp: [1, 1.7e12] }); await wait(200); const s = a.crew[b.id];
+  assert.deepEqual(s.lv, [2, 1.5, .6, -3, 1.2, 4]); assert.deepEqual(s.gx, [1, 1.7e12]); assert.equal(s.tx.t.length, 60, 'a word is short'); assert.deepEqual(s.ps, [1, 2, 3]); assert.equal(s.fh.w, 20); assert.equal(s.gp, undefined, 'only the captain calls a photo');
+  a.say({ gp: [1, 1.7e12], lv: ['x', {}, 1, 2, 3, 4, 5, 6, 7] }); await wait(150); assert.deepEqual(b.crew[a.id].gp, [1, 1.7e12]); assert.ok(!b.crew[a.id].lv, 'junk is dropped'); for (const x of [a, b]) x.say({ bye: 1 });
+});
 test('a code nobody opened, a code in use, and a full boat', async () => {
   const c = codeOf(); assert.equal((await sail(c)).closed, 4404);
   const a = await sail(c, { make: 1, max: 3 }); assert.equal((await sail(c, { make: 1 })).closed, 4409);

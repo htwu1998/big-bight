@@ -21,7 +21,7 @@ function rerig(){G.E=null;buildRod(RIG(),LINES[RIG().line].col);G.q=rigStats()}
 const canDeep=b=>hasPower()||!!BOATS[b].crew;
 // the forecast for the island, then what it does at this spot
 function localWx(){const w=G.w0,m=G.lee=shelter(w,G.P.sp);G.w={...w,wind:clamp(w.wind*m,1,38),swell:G.P.sea?clamp(w.swell*(m<1?.5+.5*m:m),.6,10):w.swell*m}}
-const stand=(i=G.st)=>{const B=BOATS[G.boat],s=B.st[i]||B.st[0];G.st=B.st[i]?i:0;G.cx=s.x;G.cz=s.z;G.hdg=s.h;G.eye=B.deck+1.72+(s.y||0);G.walk=null};
+let stand=(i=G.st)=>{const B=BOATS[G.boat],s=B.st[i]||B.st[0];G.st=B.st[i]?i:0;G.cx=s.x;G.cz=s.z;G.hdg=s.h;G.eye=B.deck+1.72+(s.y||0);G.walk=null};
 function enter(id,t){lsOff();S.place=id;G.boat=t?t.b:boatFor(PLACES[id]);let i=t?t.s:spotIx(id);if(!canDeep(G.boat)&&SPOTS[id][i].kind==='deep')i=0;const P=G.P=placeAt(id,i);if(t)S.hour=t.h;G.oc=t?.oc||'';FL.k={};FL.y0=FL.p0=FL.r0=undefined;G.w0=t?t.w:{...wxFor(id),rk:Math.random()};localWx();W3.pic=null;Object.assign(G,{on:true,pause:false,mode:'idle',hold:false,latch:false,free:false,yaw:0,yawT:0,pit:0,bite:null,F:null,lion:null,lock:0,out:0,jack:null,stuck:null,stopAt:0,quiet:0,jump:null});buildLand(P);buildBoat(G.boat);buildCrew(M.bt?regulars():undefined);stand(M.bt?freeSt():0);rerig();relight(1);boatG.visible=rodG.visible=true;W3.lands=id;G.zone=zoneOf(0);SN.f=null;clearBits();size3();G.ht=0;ui();if(BOATS[G.boat].mate)setTimeout(()=>{if(G.on&&PPL.ok&&!LAN.on)lsCast()},1800)}
 // ── moving about ── walk the deck one place at a time, or run the boat to another spot
 const linesUp=()=>{if(G.catch)settle(0);if(G.fm){G.fm.removeFromParent();G.fm=null}Object.assign(G,{mode:'idle',F:null,bite:null,hold:false,latch:false,free:false,jump:null,lion:null,stuck:null,E:null,lock:.3,lean:0,leanT:0,lift:0,liftT:0})};

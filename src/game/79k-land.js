@@ -28,13 +28,13 @@ const edgeC={};function railEdge(x){const L=LAN,k=G.boat+L.s.slice(0,3)+x;if(k i
 // a tube on the rail that carries the rod while both your hands are on the net or the gaff
 function rodTube(){if(LAN.tube)return LAN.tube;const g=new THREE.Group(),m=std('#c9d2d6',{metalness:.9,roughness:.2,envMapIntensity:1.4});m.side=THREE.DoubleSide;add(g,new THREE.CylinderGeometry(.027,.024,.24,18,1,true),m,0,.10,0);add(g,new THREE.TorusGeometry(.027,.005,8,20).rotateX(Math.PI/2),m,0,.22,0);shady(g);return LAN.tube=g}
 // how this fish comes aboard
-function landWay(c){const D=fish3d(c.sp).userData,len=inches(c.sp,c.w)*.0254,span=len*(D.ray?1.25:D.len);return SP[c.sp].protect&&c.w>18?'side':span>1.45?'tie':c.w<2.6&&!SP[c.sp].protect?'swing':useNet(c)&&len<.98?'net':'gaff'}
+function landWay(c){const D=fish3d(c.sp).userData,len=inches(c.sp,c.w)*.0254,span=len*(D.ray?1.25:D.len);return SP[c.sp].protect&&c.w>18?'side':span>1.45?'tie':useNet(c)&&len<.98?'net':'gaff'}
 function landSpot(){const L=BOATS[G.boat].land;if(!L)return null;const a=G.hdg+G.az;let b=null,m=1e9;for(const q of L){const v=Math.abs(nrm(q[2]*Math.PI/180-a))*2.2+Math.hypot(q[0]-G.cx,q[1]-G.cz)*.35;if(v<m){m=v;b=q}}return b}
 const _l0=V3(),_l1=V3(),_l2=V3(),_l3=V3(),_lm=new THREE.Matrix4(),_lq=new THREE.Quaternion();
 // get the people ready while the fish is still coming up, so the cut is smooth
 function lsCast(){const crew=hasMate(G.boat),key=crew+JSON.stringify(S.look)+PPL.ok;if(LAN.cast===key)return;for(const g of [LAN.gf,LAN.an])if(g)freeP(g);const mk=(look,pose)=>person(look,pose);LAN.cast=key;const gg=LAN.gf=new THREE.Group(),b=LAN.gb=mk(crew?DH.look():S.look,'stand');gg.add(b);shady(gg);LAN.an=angler(1,S.look,7);shady(LAN.an);if(!crew)LAN.an.children[0].visible=false;LAN.an.userData.ln.visible=false;LAN.crew=crew}
 function lsStart(){if(!PPL.ok||!POV.d.boat||calmUI.matches||!landSpot())return false;const c=G.catch,s=landSpot(),way=landWay(c),fm=fish3d(c.sp),D=fm.userData,len=inches(c.sp,c.w)*.0254;lsCast();
- const slow=clamp(Math.log(1+c.w)/4.5,.2,1),Tc=way==='swing'?1.15:way==='net'?1.75:lerp(2.1,3.1,slow),lift=way==='swing'?.95:way==='net'?1.15:way==='gaff'?1.35:.2,end=way==='tie'||way==='side'?1.5:way==='gaff'?.55:.3;
+ const slow=clamp(Math.log(1+c.w)/4.5,.2,1),Tc=way==='swing'?1.15:way==='net'?(c.w<2.6?1.35:1.75):lerp(2.1,3.1,slow),lift=way==='swing'?.95:way==='net'?1.15:way==='gaff'?1.35:.2,end=way==='tie'||way==='side'?1.5:way==='gaff'?.55:.3;
  Object.assign(LAN,{on:1,t:0,c,way,cs:s[5]||(s[2]>0?1:-1),fm,D,len,s,cap:s[3],inn:s[4],dk:BOATS[G.boat].deck,Tc,Ts:Tc,Tl:Tc+(way==='swing'?0:way==='net'?.25:.32),lift,T:Tc+(way==='swing'?0:way==='net'?.25:.32)+lift+end,dir:Math.random()<.5?1:-1,hit:0,top:0,lean:.12,off:.32,set:0,th:0,skip:0,clr:U.uClr.value,bl:0,hid:[]});
  const g=LAN.g||(LAN.g=new THREE.Group());g.clear();g.position.set(s[0],0,s[1]);g.rotation.set(0,-s[2]*Math.PI/180,0);rig.add(g);const cs=LAN.cs;LAN.gf.position.set(-.40*cs,LAN.dk,LAN.inn);LAN.gf.rotation.y=-.20*cs;LAN.gf.visible=way!=='swing';if(way!=='swing')g.add(LAN.gf);
  // the rod: in your hands with a crew aboard, otherwise standing in the rail while you use both hands
@@ -60,7 +60,7 @@ function lsDraw(dt){const L=LAN,s=G.t,q=L.t=G.land,{len,D,fm,way,Ts,Tl,cap:c}=L,
  // the water right beside the rail, in the rail's frame
  const wc=L.g.localToWorld(_l3.set(0,0,-.8)),wy=waveAt(wc.x,wc.z,s)-rig.position.y;fishU.uSea.value.set(1,wy+rig.position.y+.02,1-clamp(G.w.cover*.8+G.w.rain,0,.9),0);
  // ── the fish ──
- const rs=L.rs=way==='net'?.62:.58+Math.min(.30,len*.22),dir=L.dir,X=V3(),Y=V3(),P=V3(),hs=way==='swing'?.01:way==='net'?.10:.23;let am=.10,sp=11,onHook=0;
+ const rs=L.rs=way==='net'?.62:.58+Math.min(.30,len*.22),dir=L.dir,X=V3(),Y=V3(),P=V3(),hs=way==='swing'?.01:way==='net'?.10:.23;let am=.10,sp=11,onHook=0,sink=0;
  if(q<Tl||way==='tie'||way==='side'){
   // up from the deep in tightening circles, timed so it passes the rail nose first at the strike
   const k=clamp(q/Ts,0,1),turns=way==='swing'||SP[c0().sp].style==='dig'?.35:lerp(1.05,1.6,clamp(len-.5,0,1)),ph=-Math.PI/2-dir*(1-k)*turns*2*Math.PI*(1+.15*(1-k)),R=lerp(1.25,.42,ez(k))*clamp(.7+len*.4,.8,1.35),dep=lerp(way==='swing'?2.2:5.2,.10+hh*.55,Math.pow(ez(k),.8)),cr=rs+R*(1);P.set(Math.cos(ph)*R,wy-dep,cr+Math.sin(ph)*R);X.set(-Math.sin(ph)*dir,lerp(.75,.10,ez(k)),Math.cos(ph)*dir);
@@ -70,7 +70,7 @@ function lsDraw(dt){const L=LAN,s=G.t,q=L.t=G.land,{len,D,fm,way,Ts,Tl,cap:c}=L,
   if(q>Ts-.55&&!L.top){L.top=1;L.bl=1;lsSplash(P.x,P.z,18,.7);snd.splash(.5)}
   // P is where the shoulder is, the nose sits ahead of it
   }
- else{const [r,y]=liftPath(u);onHook=1;P.set(lerp(0,way==='net'?.30:.04,ez(u*1.2))*L.cs,y,r);
+ else{const [r,y]=liftPath(u);onHook=1;if(way==='net')sink=lerp(.02,Math.min(.29,.10+len*.36),ez(u/.35));P.set(lerp(0,way==='net'?.30:.04,ez(u*1.2))*L.cs,y-sink,r);
   // the tail follows: straight down when it can, over the rail when it has to
   const tl=len*(1-hs)*(D.len>1&&!D.bill?1.05:1),Cx=.03,Cy=c+hh*.55+.03,want=way==='net'?-1.05:-Math.PI/2+.10*Math.sin(s*6)*Math.exp(-u*2);let a=want;if(r<Cx&&y>Cy-.05){const dr=Cx-r,dy=Cy-y,dd=Math.hypot(dr,dy);if(dd<tl){const over=Math.atan2(dy,dr);a=Math.max(want,over)}}if(y-tl*Math.sin(-a)<L.dk+.06&&r<Cx){const k2=clamp((y-L.dk-.06)/tl,-1,1);a=Math.max(a,-Math.asin(k2))}
   L.ta=L.ta===undefined?a:lerp(L.ta,a,1-Math.exp(-dt*13));
@@ -80,7 +80,7 @@ function lsDraw(dt){const L=LAN,s=G.t,q=L.t=G.land,{len,D,fm,way,Ts,Tl,cap:c}=L,
  if(D.ray&&q<Tl)fm.rotation.x*=.4;
  // ── the pole and whoever holds it ──
  const G0=L.gf,H=V3(),A=V3(),top=Math.max(c+.30,L.dk+.92);if(way!=='swing'){const t=q-Ts,net=way==='net',far=.26+hh*.4;
-  if(net){const rd=seg3(t,-.95,-.35),un=seg3(t,-.45,-.05);H.set(lerp(-.10*L.cs,P.x*.4,un),lerp(lerp(.75,.10,rd),wy-.42,un),lerp(lerp(.55,.95,rd),.62,un));if(t>0){const k=seg3(t,0,.25);H.y=lerp(wy-.42,-.18,k);H.z=lerp(.62,.50,k)}if(q>=Tl)H.set(P.x,P.y,-P.z)}
+  if(net){const rd=seg3(t,-.95,-.35),un=seg3(t,-.45,-.05);H.set(lerp(-.10*L.cs,P.x*.4,un),lerp(lerp(.75,.10,rd),wy-.42,un),lerp(lerp(.55,.95,rd),.62,un));if(t>0){const k=seg3(t,0,.25);H.y=lerp(wy-.42,-.18,k);H.z=lerp(.62,.50,k)}if(q>=Tl)H.set(P.x,P.y+sink,-P.z)}
   else{const rd=seg3(t,-1.0,-.34),dip=seg3(t,-.30,-.10),pull=seg3(t,-.12,0);H.set(lerp(-.05,0,rd)*L.cs,lerp(lerp(.70,.24,rd),wy-.10-hh*.35,dip),lerp(lerp(.35,rs+far+.10,rd),rs+far*(1-pull)*.6,Math.max(dip,pull)));if(t<0)H.x+=P.x*.35*(1-dip);if(onHook)H.set(P.x,P.y,-P.z);if(way==='side')H.set(nose.x,Math.max(nose.y,wy),-nose.z)}
   // the pole runs past the body on the side of the fish, never through it: A = where it passes your hip, sd = that side
   const lk=q>=Tl&&way!=='tie'&&way!=='side'?ez(u):0,k=L.gb.scale.x,sd=L.cs,bx=G0.position.x,off=L.off;if(net){G0.position.z=L.inn+BOATS[G.boat].back*lk;G0.updateMatrixWorld(true)}A.set(bx+off*sd,lerp(top,Math.max(L.dk+1.02,H.y+(net?.10:.30)),lk)+(t>0&&t<.35?.05*Math.sin(t*9):0),lerp(-.10,-L.inn-(net?BOATS[G.boat].back+.12:.20),lk));H.z*=-1;A.z*=-1;const rg=L.gb.userData.rig,R0=n=>rg.p[rg.i(n)],toG=v=>L.g.worldToLocal(G0.localToWorld(v.clone().multiplyScalar(k)));

@@ -285,6 +285,29 @@ if (want('bar')) {
   });
 }
 
+// ───────── somebody on the pier who would like to come fishing, and then does ─────────
+if (want('pal')) {
+  await open({film: 1, casts: 60, cash: 5000, hour: 10}); await ready(); await until(() => canFilm() && PPL.ok, 'the boat and the people');
+  await part('pal', async () => {
+    await ev(() => { titleOut(1); miniIn('pier'); }); await until(() => PR.on && !!PAL.L[0]?.g, 'somebody on the pier', 90000);
+    const k = await ev(() => { const m = PAL.L[0]; PR.x = m.g.position.x + (m.g.position.x > 0 ? -1.5 : 1.5); PR.z = m.g.position.z; return m.k; });
+    await until(() => PAL.nr && !$('palb').hidden, 'the button to say hello'); await ev(() => $('palb').click());
+    // two questions with an answer to pick, then the invitation
+    for (let i = 0; i < 3; i++) { await until(() => !!$('btk'), 'her line ' + i, 60000); check(await ev(() => document.querySelectorAll('#btk .as button').length > 1), 'no answers to pick from'); await drawn('talking on the pier'); await ev(() => document.querySelector('#btk .as button').click()); }
+    await until(() => !PAL.tk, 'the talk to end', 60000); check(await ev(() => !!S.pal && S.pals[S.pal] === 0), 'the promise was not remembered'); const who = await ev(() => S.pal);
+    await ev(() => miniOut()); await until(() => !PR.on && !MG.on, 'to leave the pier'); check(await ev(() => !PAL.L.length && !PAL.tk && !$('btk')), 'the pier left people behind');
+    // she is on the dock, and can be left there
+    await ev(() => { S.place = 'catalina'; S.boat = 'skiff'; RIDE.seen = {catalina: 1}; rideOut(); }); await until(() => RIDE.n === 'dock' && !!RIDE.dp?.pl, 'her on the dock'); await drawn('at the dock with company');
+    await ev(() => document.querySelector('#dockp .pal button').click()); check(await ev(() => !S.pal && !RIDE.dp.pl), 'she could not be left behind'); await ev(w => [...document.querySelectorAll('#dockp .pal button')].find(b => b.textContent === palN(w)).click(), who); check(await ev(() => !!RIDE.dp.pl), 'she could not be called back');
+    await tap('#fskip'); await until(() => G.on && !RIDE.on && !!PAL.c, 'her aboard'); await sleep(600);
+    // she has her own place, hooks something, and lands or loses it
+    check(await ev(() => PAL.c.st !== G.st && W3.crew.includes(PAL.c)), 'she stands where you stand');
+    await ev(() => { const r = Math.random; Math.random = () => .5; try { PAL.c.act = 0; PAL.c.t = 0; stepCrew(.01); } finally { Math.random = r; } }); check(await ev(() => PAL.c.m === 'fight'), 'no bite for her');
+    await ev(() => { const r = Math.random; Math.random = () => .5; try { PAL.c.t = 0; stepCrew(.01); } finally { Math.random = r; } }); check(await ev(() => PAL.c.m === 'sink' && PAL.c.act === 8 && !!PAL.c.fish), 'her fish did not come up'); await sleep(500); await drawn('with company aboard');
+    await ev(() => { G.out = 2; goHome(); }); check(await ev(w => S.pals[w] === 1, who), 'the trip together was not counted'); await money();
+  });
+}
+
 // ───────── all nine mini games, one after another without reloading, so leftovers show ─────────
 const QUICK = {
   num: () => { MG.hp = 0; }, net: () => { MG.left = 0; miniEnd(); }, pool: () => { MG.T = MG.t + .1; }, squid: () => { MG.T = MG.t + .1; }, scoop: () => { MG.T = MG.t + .1; },

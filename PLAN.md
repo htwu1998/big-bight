@@ -181,6 +181,16 @@ A second ship, off Santa Monica, for people who do not want to buy a boat first.
 - [x] A 10-foot sit-on-top, free from the start, for the sea and the lakes: `26c-kayak` (numbers), `73d-kayak` (model), `79q-kayak` (hooks)
 - [ ] Sit in the chair and paddle: the angler stands for now when seen from outside
 
+## Live friends, three more boats, and company
+
+- [x] What friends do is seen as it happens: walking, waving, drinks, the fish in their hands (`86-live`), the dock while you wait, with words over your head (`86b-wait`), and a photo together that the captain calls and everybody poses for (`86c-group`)
+- [x] Three more boats: `26d-alu` (numbers), `73j-alu` (models). Boats with a cabin can be walked into: fridge, kettle, seats, lights, horn (`86e-cabin`). The skiff and the kayak are open
+- [x] Women with their own bodies, clothes and hair (`75h-ladies`), on both yachts, and somebody to meet on the Santa Monica Pier who comes fishing next time (`86f-pal`, voices in `voice/pal-*.json`)
+- [x] Nine women made straight from their three-view pictures (`src/pics.py` makes `people/pic/*`, `75i-pics` loads them): 15 of the 30 aboard the Avalon, 9 of the 17 on the Olympic, and all nine you can meet on the pier. If a file does not load, the drawn look stands in
+- [x] Their fishing gear: rod, tackle box, bucket, stool, ice box, net, bag (`86f-pal`)
+- [x] Nobody stands like a statue: weight from leg to leg, steps, looking about, also ashore, on the dock and with a rod in the hands (`81h4-alive`, `lvPose` in `86-live`)
+- [ ] Their faces do not blink or speak
+
 ## Later
 
 - The iPhone app, which needs Xcode on the Mac, then Android

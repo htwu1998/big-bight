@@ -5,7 +5,8 @@ Serves the game itself, and lets friends fish on the same boat. It runs on Cloud
 ## The boat server
 
 - One small object per boat code. It passes along who is aboard, where they stand and what they caught. Every phone still runs its own fish.
-- Nothing is stored after a boat goes home. There are no accounts and no chat, only the preset shouts.
+- Nothing is stored after a boat goes home. Friends on a boat opened with a code can type a few words that show over their head (60 characters). On an open boat with strangers there are only the preset shouts.
+- What everybody is doing is passed along too: where they walk, a wave or a cheer, and a photo together, which only the captain can call.
 - The first person aboard is the captain. If the captain's phone drops off for 90 seconds, the next person takes over.
 - A seat is held for ten minutes after a phone goes to sleep, so you can leave the game to send the code.
 
