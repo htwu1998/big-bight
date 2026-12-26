@@ -121,7 +121,7 @@ if (want('tutor')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].some(want)) {
+if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats', 'landing', 'people'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
@@ -245,6 +245,33 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
       R3.render = real; return o;
     });
     check(!bad.length, 'the boat is in the way: ' + bad.slice(0, 4).join(', '));
+  });
+  // the net, the gaff and the tail rope on every boat: the hands stay on the pole, the fish on the hook or in the bag, from the water to the deck
+  await part('landing', async () => {
+    const bad = await ev(async () => {
+      window.requestAnimationFrame = () => 0; const o = [], real = R3.render; R3.render = () => {}; if (!PPL.ok || !POV.ok) return ['the people never came']; enter('catalina'); await Promise.all(HULLS.map(k => new Promise(r => hullLoad(k, r)))); const big = Object.keys(SP).find(k => SP[k].protect && SP[k].rec > 200), seen = new Set();
+      const all = [['calico', 4], ['yellowtail', 24], ['swordfish', 190], [big, 160]]; for (const [k] of all) fish3d(k); await new Promise(r => setTimeout(r, 2500));
+      const run = (b, i, f, w) => { stand(i); G.F = null; G.fm = null; G.L.h = 2; G.L.d = 0; G.catch = {sp: f, w, lt: 12, t: 60}; G.mode = 'land'; G.land = 0; G.az = G.yaw = G.yawT = 0; const way = landWay(G.catch); seen.add(way); if (!lsStart()) return o.push(`${b} ${f}: no ${way}`); const T = liftT(); let e = 0, g = 0, n = 0;
+        while (G.land < T && LAN.on) { G.t += 1 / 30; U.uT.value = G.t; G.land += 1 / 30; draw3(1 / 30); n++; if (LAN.err) e = Math.max(e, ...LAN.err); g = Math.max(g, LAN.gap || 0); const p = LAN.fm?.position; if (p && !(Math.abs(p.x + p.y + p.z) < 60)) { o.push(`${b} ${f}: the fish is nowhere`); break; } }
+        if (n < 60) o.push(`${b} ${f}: over after ${n} frames`); if (!(e < .07)) o.push(`${b} ${way}: a hand is ${(e * 100).toFixed(0)} cm off the pole`); if (!(g < .12)) o.push(`${b} ${way}: the fish is ${(g * 100).toFixed(0)} cm away from the ${way}`); lsOff(); G.mode = 'idle'; G.catch = null; (window.__st = window.__st || []).push([b, way, +e.toFixed(3), +g.toFixed(3), n].join(' ')); };
+      for (const [n, b] of [...HULLS, 'party'].entries()) { G.boat = b; buildBoat(b); buildCrew(); BOATS[b].st.length; const L = b === 'skiff' || b === 'party' ? all : [all[n % 2], all[2 + n % 2]]; for (const [f, w] of L) run(b, n % BOATS[b].st.length, f, w); }
+      for (const w of ['net', 'gaff', 'tie', 'side']) if (!seen.has(w)) o.push('never tried: ' + w); R3.render = real; G.boat = 'skiff'; buildBoat('skiff'); stand(0); return o;
+    });
+    check(!bad.length, bad.slice(0, 5).join(', '));
+  });
+  // the people at the rail for two minutes: hands on the rod, no jumps, nothing that is not a number, and the deckhand keeps to the open deck
+  await part('people', async () => {
+    const bad = await ev(async () => {
+      window.requestAnimationFrame = () => 0; anSee = (g, dt) => dt; const o = new Set(), acts = new Set(); enter('catalina'); G.boat = 'party'; buildBoat('party'); buildCrew(); stand(6); G.mode = 'idle'; G.here = presence(); boatG.updateMatrixWorld(true); freMap(); fish3d('calico'); const L = W3.crew.filter(c => c.g.userData.an), h = W3.crew.find(c => c.hand), last = new Map(), D = BOATS.party.deck; let walked = 0, hx = h.g.position.clone(), fast = 0;
+      if (L.length < 6) return ['only ' + L.length + ' people fish'];
+      for (let i = 0; i < 3600; i++) { G.t += 1 / 30; U.uT.value = G.t; if (i % 240 === 60) { const c = L[(i / 240 | 0) % L.length]; if (c.m === 'sink') c.t = 0; } stepCrew(1 / 30);
+        for (const c of L) { poseMate(c.g, 1 / 30); const u = c.g.userData, A = u.an, r = u.rig, K = c.g.children[0].scale.x; acts.add(A.act); if (ANK.some(k => !Number.isFinite(A.p[k]))) o.add('not a number while ' + A.act); const a = A.p.aa, dir = V3(0, Math.sin(a), -Math.cos(a)).applyAxisAngle(UP, A.p.yw);
+          for (const s of 'LR') { const q = r.p[r.i(s + ' Hand')], w = s === 'L' ? A.L : A.R, k = s === 'L' ? A.lu : A.ru, id = c.j + s, z = last.get(id); if (z) { const v = z.distanceTo(q) * 30; if (v > fast) fast = v; if (v > 11) o.add(`a hand jumps while ${A.act}`); } last.set(id, q.clone());
+            if (k >= 1 && /under|butt|reel|thumb/.test(w)) { const e = q.clone().sub(A.seat), t = e.dot(dir), off = e.addScaledVector(dir, -t).length(); if (off > .20) o.add(`the ${s === 'L' ? 'left' : 'right'} hand (${w}) is ${(off * 100).toFixed(0)} cm from the rod while ${A.act}`); } } }
+        const p = h.g.position; walked += Math.hypot(p.x - hx.x, p.z - hx.z); hx.copy(p); const f = freFloor(p.x, p.z, D); if (f === null || Math.abs(f - D) > .2) o.add(`the deckhand stands in something at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`); }
+      if (walked < 6) o.add('the deckhand never walks'); for (const a of ['set', 'pump', 'run', 'bait', 'jig', 'drop']) if (!acts.has(a)) o.add('never seen: ' + a); window.__fast = fast; return [...o];
+    });
+    check(!bad.length, bad.slice(0, 5).join(', '));
   });
 }
 
