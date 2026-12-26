@@ -23,7 +23,7 @@ function wtBuild(g){const X0=WDK.X0,XA=wtX(),XB=wtE(),P=[],R=seeded(5),bx=(w,h,d
  const m=new THREE.Mesh(shape(P),vmat({roughness:.85}));m.castShadow=m.receiveShadow=true;g.add(m);
  // lamps with a string of bulbs between them
  {const L=[[XA+.3,Z1-.25],[XA+6,Z1-.25],[XB-.2,Z1-.25],[XB-.2,Z0+.3]],q=[];for(const [x,z] of L){q.push([new THREE.CylinderGeometry(.045,.06,3.1,10),'#2f3a40',at4(x,WDK.Y+1.55,z)]);WDK.C.push([x,z,.10])}add(g,shape(q),vmat({roughness:.7}));const B=[];for(let i=0;i<3;i++)for(let j=0;j<=8;j++){const u=j/8,a=L[i],b=L[i+1];B.push([lerp(a[0],b[0],u),WDK.Y+3.05-Math.sin(u*Math.PI)*.42,lerp(a[1],b[1],u)])}const lm=RIDE.lm||std('#ffd9a0');g.add(instOf(new THREE.SphereGeometry(.05,10,8),lm,B.length,(M,i)=>{M.makeTranslation(...B[i])}))}
- {const q=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.52),new THREE.MeshStandardMaterial({map:signTex('VISITOR DOCK','#12405a','#ffe9b8',640,128),roughness:.6}));q.position.set(XA+6,WDK.Y+2.35,Z1-.18);q.rotation.y=Math.PI;g.add(q)}
+ {const q=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.52),new THREE.MeshStandardMaterial({map:signArt('VISITOR DOCK','#1d3a8f','#e02a2f',640,128),roughness:.6,transparent:true,alphaTest:.5}));q.position.set(XA+6,WDK.Y+2.35,Z1-.18);q.rotation.y=Math.PI;g.add(q)}
  // fish going round in the tank
  WDK.fm=new THREE.InstancedMesh(baitGeo('#2f6f8c','#dfe9ec','#ffffff'),vmat({roughness:.28,metalness:.35,envMapIntensity:1.4}),26);WDK.fm.frustumCulled=false;g.add(WDK.fm);add(g,new THREE.CylinderGeometry(.64,.64,.01,28),new THREE.MeshStandardMaterial({color:'#2d6f86',roughness:.1,transparent:true,opacity:.55}),WDK.tank[0],WDK.Y+.76,WDK.tank[1]);
  // the pelican on its post, and a sea lion on a float of its own

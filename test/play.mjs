@@ -589,7 +589,7 @@ if (['gate', 'move', 'wake', 'drift'].some(want)) {
     check(await ev(() => WSP.pg.position.x < -12 && Math.abs(WSP.pg.position.z + 32.2) < 1 && PR.g.children.length > 44), 'the wake boat has no float to board from');
     // Santa Monica behind it: the coaster with its train, the surf, and the detailed row on the sea front (87c-monica)
     check(await ev(() => !!SMX.cars?.parent && SMX.surf.length === 3 && PR.ap.length > 20 && PR.g.children.length > 40 && smSand(0, 200) > 2), 'the fairground, the beach or the sea front is missing');
-    let c = await money(); await tap('#wspo'); await until(() => !!PYV.q, 'the desk to answer'); await ev(() => PYV.q.querySelectorAll('button')[0].click());
+    let c = await money(); await ev(() => $('wspo').scrollIntoView({inline: 'center', block: 'nearest'})); await tap('#wspo'); await until(() => !!PYV.q, 'the desk to answer'); await ev(() => PYV.q.querySelectorAll('button')[0].click());
     await until(() => WSP.on && WSP.k === 'wake' && !!WSP.b && !!WSP.me && WSP.b.v > 4, 'the wake boat', 90000); check(await ev(c => S.cash === c - 40, c), 'wakesurfing costs something else'); await sleep(600); await drawn('wakesurfing');
     check(await ev(() => WSF.rope === 1 && WSP.rope.visible && Math.abs(WSF.d - 4.05) < .5 && WSP.brd.position.y > -.3), 'you are not on the rope behind the boat');
     // let go and hold a line on the face of the wave: the points come
@@ -598,10 +598,17 @@ if (['gate', 'move', 'wake', 'drift'].some(want)) {
     await ev(() => { PR.mv = [0, 0]; }); await until(() => WSF.falls === 1, 'the fall behind the wave', 40000); await until(() => WSF.st === 'ride' && WSF.rope === 1, 'the boat to come round', 30000);
     // finishing shows the score; Done leads back to the pier
     await ev(() => PLAY.wake.quit()); await until(() => !$('mres').hidden && /\d/.test($('mrt').textContent), 'the score', 15000); await tap('#mdn'); await until(() => PR.on && !WSP.on && !!$('wspo') && !$('wspb'), 'to be back on the pier', 90000);
-    c = await money(); await tap('#wspo'); await until(() => !!PYV.q, 'the desk to answer again'); await ev(() => PYV.q.querySelectorAll('button')[1].click());
+    c = await money(); await ev(() => $('wspo').scrollIntoView({inline: 'center', block: 'nearest'})); await tap('#wspo'); await until(() => !!PYV.q, 'the desk to answer again'); await ev(() => PYV.q.querySelectorAll('button')[1].click());
     await until(() => WSP.on && WSP.k === 'sail' && WPS.y > 12, 'to be in the air', 90000); check(await ev(c => S.cash === c - 50, c), 'parasailing costs something else'); await drawn('parasailing'); check(await ev(() => WSP.can.position.y > WPS.y + 5 && !!WSP.pal && !$('wk')), 'no canopy overhead, or nobody beside you');
     await ev(() => $('wspb').children[2].click()); await until(() => WPS.dip === 2 && WPS.y < 1, 'the toe dip', 60000); await until(() => WPS.dip === 0 && WPS.y > 5, 'to go up again', 60000);
     await ev(() => PLAY.sail.quit()); await until(() => PR.on && !WSP.on && !$('wspb'), 'to be back on the pier after the flight', 90000);
+    // the floats: jet skis and kayaks in their slips, and one of each to take out yourself (87d-docks)
+    check(await ev(() => WSD.craft.length >= 7 && WSD.craft.every(c => !!c.parent)), 'the slips are empty');
+    for (const [i, k, fee, o, v] of [[2, 'yak', 15, 'yk', 1.4], [3, 'jet', 35, 'js', 3]]) {
+      c = await money(); await ev(() => $('wspo').scrollIntoView({inline: 'center', block: 'nearest'})); await tap('#wspo'); await until(() => !!PYV.q, 'the desk'); await ev(i => PYV.q.querySelectorAll('button')[i].click(), i); await until(([k, o]) => WSP.on && WSP.k === k && !!WSP[o], 'the ' + k, 90000, [k, o]); check(await ev(([c, fee]) => S.cash === c - fee, [c, fee]), 'the ' + k + ' costs something else');
+      const at = await ev(o => [WSP[o].x, WSP[o].z], o); await ev(() => { PR.mv = [0, -1]; }); await until(([o, v, at]) => Math.abs(WSP[o].v) > v && Math.hypot(WSP[o].x - at[0], WSP[o].z - at[1]) > 4, 'the ' + k + ' to get under way', 40000, [o, v, at]); await drawn('out on the ' + k); await ev(() => { PR.mv = [0, 0]; });
+      await ev(k => PLAY[k].quit(), k); await until(() => PR.on && !WSP.on && !$('wspb') && WSD.craft.length >= 7, 'to be back at the floats', 90000);
+    }
   });
 }
 
