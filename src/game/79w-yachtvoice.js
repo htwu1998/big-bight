@@ -1,6 +1,7 @@
 // ───────── Voices on the yacht ───────── recorded lines for the guard and the people aboard, kept in their own file and fetched when you board
 Object.assign(VL,{
  y_guard_1:['guard','Hold it there. Everyone gets checked before boarding.','站住。上船之前，每个人都要检查。'],y_guard_2:['guard','Hold still, checking.','别动，检查中。'],y_guard_3:['guard','You’re clean.','检查通过，没有问题。'],y_guard_4:['guard','One reminder: no audio or video recording on board. Keep your phone and camera put away.','提醒你一句：船上不准录音，也不准录像。手机和相机请收好。'],y_guard_5:['guard','You’re good to go. Have fun.','可以上船了，玩得开心。'],y_guard_6:['guard','Then have a good day.','那就请回吧。'],
+ y_guard_8:['guard','That’s a gun. No guns on board. Leave it with me or stay on your boat.','等一下，你身上有枪。枪不能带上船。要么放我这儿，要么别上船。'],y_guard_9:['guard','It goes in my locker. You get it back when you leave.','枪锁在我柜子里，下船的时候还你。'],
  y_f4_1:['f4','Sit for a while. The sea is so calm today.','坐一会儿吧，今天海特别平。'],y_f4_2:['f4','Welcome. What would you like?','欢迎，想喝点什么？'],y_f4_3:['f4','Enjoy. Come back when you’re ready for another.','慢用，喝完再来找我。'],y_f4_4:['f4','Look, the brightest one there is Jupiter.','你看，那颗最亮的，是木星。']});
 // they join the other voices once those are in
 const YVO={lang:'',in:null,at:{}};
