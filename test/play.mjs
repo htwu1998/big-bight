@@ -206,6 +206,15 @@ if (['title', 'friends', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].
     // back at the dock with nothing, then with fish: a finished picture either way
     const pic = async log => { await ev(l => { S.trip.log = l; S.trip.out = G.out = 3; if (!G.on) return; goHome(); }, log); await until(() => open === 'review', 'the dock page'); await sleep(2600); const v = await ev(() => { const c = $('rvc'), w = 60, h = 34, k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d'); x.drawImage(c, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, a = []; for (let i = 0; i < d.length; i += 4) a.push((d[i] + d[i + 1] + d[i + 2]) / 3); const m = a.reduce((p, q) => p + q, 0) / a.length; return Math.sqrt(a.reduce((p, q) => p + (q - m) ** 2, 0) / a.length); }); await ev(() => { closePanel(1); }); return v; };
     const none = await pic([]); check(none > 25, 'the dock with no fish is an empty panel: ' + none.toFixed(0)); await fishing(); await sleep(700); const some = await pic([{k: 'yellowtail', w: 18, kept: 1, cash: 40, pts: 90}]); check(some > 12, 'the dock does not show the catch: ' + some.toFixed(0));
+    // the card of a fish too big to lift: nothing of the fishing view on top of it, and the boat behind it sits in the water
+    await ev(() => closePanel(1)); const v0 = page.viewportSize();
+    for (const [w, h] of [[1260, 728], [390, 844]]) {
+      await page.setViewportSize({ width: w, height: h }); await fishing(); await sleep(900);
+      await ev(() => { G.film = 0; G.catch = { sp: 'swordfish', w: 127, lt: 1.6, t: 60 }; $('gunb').hidden = false; G.mode = 'card'; showCatch(G.catch); }); await sleep(900);
+      const o = await ev(() => { const A = $('catch').firstElementChild.getBoundingClientRect(), bad = new Set(); for (let x = A.left + 8; x < A.right - 4; x += 16) for (let y = A.top + 8; y < A.bottom - 4; y += 16) { const e = document.elementFromPoint(x, y); if (e && !$('catch').contains(e)) bad.add(e.id || e.parentNode.id || e.className); } if (getComputedStyle($('gunb')).display !== 'none') bad.add('the gun button'); if (!HERO.on) bad.add('no picture'); else if (rig.position.y + .08 > hullY(G.t) - .2) bad.add('a boat above the water'); return [...bad].join(', '); });
+      check(!o, `the catch card at ${w}x${h}: ${o}`); await ev(() => settle(0)); await sleep(300);
+    }
+    await page.setViewportSize(v0);
   });
   await part('depths', async () => {
     const bad = await ev(() => { window.requestAnimationFrame = () => 0; const o = []; for (const P of Object.keys(PLACES)) { enter(P); for (const z of [0, 1, 2, 3]) for (let i = 0; i < 6; i++) { G.zone = z; G.here = presence(); G.D = zoneFt() * (.75 + .35 * i * .137); G.mode = 'sink'; G.L = {h: 20, d: i * 7.77, still: 0}; G.E = rigEnd(); DP.k = ''; depthUi(); chips(); /* a space between any two pieces of text, or 7.0 lb and 59 ft read as 7.059 */ const txt = q => { const w = document.createTreeWalker($(q), 4), a = []; while (w.nextNode()) a.push(w.currentNode.data); return a.join(' '); }, s = txt('dep') + ' ' + txt('hud'), m = s.match(/\S*\d\.\d{2,}|\d\.\d* +ft/); if (m) o.push(P + ': ' + m[0]); } } return o; });
