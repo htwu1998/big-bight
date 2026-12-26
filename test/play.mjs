@@ -250,12 +250,12 @@ if (want('maps')) {
   await part('maps', async () => {
     await ev(() => { titleOut(1); }); await sleep(1500); await until(() => AM.e.ca?.o && AM.e.ca.g.ok, 'the chart of the whole coast');
     // the pictures and the names have to be on it, in every kind of map
-    const looks = sel => ev(sel => { const c = document.querySelector(sel), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 4 * 97) s.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); return s.size; }, sel);
-    for (const m of ['std', 'depth', 'wind', 'sat']) { await tap('#mapv [data-am="mode"]'); await tap(`#mapv [data-m="${m}"]`); await sleep(900); if (await ev(() => !!document.querySelector('#mapv .amm'))) await tap('#mapv .amm header button'); check(await looks('#mapv .amv') > 12, `the ${m} chart is empty`); }
+    /* a machine without a graphics card paints late, so it gets time, but an empty map still fails */ const looks = async (sel, what) => until(sel => { const c = document.querySelector(sel); if (!c?.width) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 4 * 97) s.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); return s.size > 12; }, what, 20000, sel);
+    for (const m of ['std', 'depth', 'wind', 'sat']) { await tap('#mapv [data-am="mode"]'); await tap(`#mapv [data-m="${m}"]`); await sleep(900); if (await ev(() => !!document.querySelector('#mapv .amm'))) await tap('#mapv .amm header button'); await looks('#mapv .amv', `the ${m} chart to be drawn`); }
     await ev(() => { S.mp = 'std'; AMO.turn(); choose('catalina'); }); await sleep(900); await tap('#mapv [data-am="loc"]'); await until(() => AMO.pt?.some(p => p.id === 'catalina'), 'the spots of the island to show up close');
     // every way between two spots stays on the water and is no silly detour
     const bad = await ev(async () => { const o = []; for (const id of ['catalina', 'bigbear', 'cortes', 'tahoe']) { await amGet(id).p; SPOTS[id].forEach((s, i) => { if (!i) return; const W = amWay(id, 0, i), d = amMi(W), q = amMi([W[0], W[W.length - 1]]); if (!(d > 0) || d > q * 3.2 + 1) o.push(`${id} 1 to ${i + 1}: ${d}`); }); } return o; }); check(!bad.length, bad.join(', '));
-    await ev(() => openFish(0)); await until(() => G.on, 'the water'); await sleep(900); await ev(() => panel('spots')); await until(() => AM.e.catalina?.g.ok, 'the map of the island'); await sleep(700); check(await looks('#amc ~ .spots .amv, .spots .amv') > 12, 'the map of spots is empty');
+    await ev(() => openFish(0)); await until(() => G.on, 'the water'); await sleep(900); await ev(() => panel('spots')); await until(() => AM.e.catalina?.g.ok, 'the map of the island'); await sleep(700); await looks('#amc ~ .spots .amv, .spots .amv', 'the map of spots to be drawn');
     const i = await ev(() => AMH.cur === 1 ? 2 : 1); await tap(`#mini .ams[data-i="${i}"]`); await sleep(900); check(await ev(i => AMH.sel === i && !$('amk').hidden && AMH.ways().length === 1, i), 'tapping a spot does not show it, or the way to it'); await drawn('a spot picked on the map');
     await tap('.amgo'); await until(i => G.P.sp.i === i && !G.moving, 'the boat to go to the spot picked on the map', 60000, i);
   });
@@ -266,7 +266,7 @@ if (want('bar')) {
   await open({place: 'catalina', cash: 5000, hour: 14}); await ready();
   await part('bar', async () => {
     await ev(() => { titleOut(1); miniIn('partyyacht'); }); await until(() => PY.on && PY.g && PPL.ok, 'the yacht'); await sleep(900);
-    await ev(() => { $('pytalk')?.remove(); PYV.q = null; PY.gate = 0; window.barClock = setInterval(() => { for (let i = 0; i < 4; i++) if (PY.on && AC.on) PLAY.partyyacht.tick(.05); }, 60); });
+    await ev(() => { $('pytalk')?.remove(); PYV.q = null; PY.gate = 0; /* a slow picture must not slow the clock down: it makes up for the time a frame took */ let t0 = performance.now(); window.barClock = setInterval(() => { const t = performance.now(), n = Math.max(4, Math.min(100, Math.round((t - t0) / 50))); t0 = t; for (let i = 0; i < n; i++) if (PY.on && AC.on) PLAY.partyyacht.tick(.05); }, 60); });
     const btn = async t => { await until(t => [...document.querySelectorAll('#acb button')].some(b => b.textContent === t && !b.disabled), `the button “${t}”`, 60000, t); await ev(t => [...document.querySelectorAll('#acb button')].find(b => b.textContent === t).click(), t); };
     const pick = async t => { await until(t => [...document.querySelectorAll('#acm button')].some(b => b.textContent.includes(t)), `“${t}” on the menu`, 20000, t); await ev(t => [...document.querySelectorAll('#acm button')].find(b => b.textContent.includes(t)).click(), t); };
     const [en, zh] = [await ev(() => LANG !== 'zh'), 0], T = (e, z) => en ? e : z;
