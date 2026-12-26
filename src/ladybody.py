@@ -1,5 +1,5 @@
 # The body the picture women share: the bought dancer's own (see 81h3-belly), arms brought down from the T to the way the game stands, on her own bones. Under every outfit nothing is kept.
-# PICS: working folder with belly1.pkl and belly.txt. Writes people/pic2/body.bin and .json
+# PICS: working folder with belly1.pkl and belly.txt. Writes people/pic2/body.glb
 import sys,os,pickle,heapq,json,math;import numpy as np
 np.seterr(all='ignore');S=os.environ['PICS'].rstrip('/')+'/';OUT=os.environ.get('OUT',S+'site/people/pic2/');src=S+'belly1.pkl';TARGET=int((sys.argv[1:]+['17000'])[0])
 R_=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');D=pickle.load(open(src,'rb'));GB=json.load(open(R_+'/people/people.json'));B=GB['b'];IX={n:i for i,n in enumerate(B)};NB=len(B);PAR=GB['par']
@@ -177,6 +177,13 @@ import subprocess
 def lods(Pv,Iv,ratios):
     r=subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'lod.mjs')],input=json.dumps({'P':np.round(Pv,6).ravel().tolist(),'I':np.asarray(Iv).ravel().tolist(),'t':[int(len(np.asarray(Iv).ravel())//3*q) for q in ratios]}).encode(),capture_output=True,check=True);return [np.array(q,int) for q in json.loads(r.stdout)]
 Pq=np.round(P[i]*8000)/8000;LD=lods(Pq,I[~ins],(.36,.12));print('far',[len(q)//3 for q in LD])
-ev=lambda q:np.r_[q,np.zeros(len(q)%2,int)].astype('<u2').tobytes()
-os.makedirs(OUT,exist_ok=True);open(OUT+'body.bin','wb').write(np.array([n,len(I),int((~nail&~ins).sum()),NB,int(nail.sum()),len(LD[0]),len(LD[1])],'<u4').tobytes()+ev(I)+ev(LD[0])+ev(LD[1])+np.round(P[i]*8000).astype('<i2').tobytes()+np.round(uv*4096).astype('<i2').tobytes()+np.c_[np.round(N[i]*127),np.zeros(n)].astype('i1').tobytes()+o.astype('u1').tobytes()+q.astype('u1').tobytes()+np.round(JW*8000).astype('<i2').tobytes())
-print('kb',os.path.getsize(OUT+'body.bin')//1024)
+# ── the file ── a glTF binary (src/glb.py): one mesh of skin, nails and the inside of shorts on the game's bones, and the two thinner levels as meshes of their own that share its corners (MSFT_lod names them)
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import glb
+os.makedirs(OUT,exist_ok=True);g=glb.Glb();sk=int((~nail&~ins).sum());nn=int(nail.sum());Nn=N[i]/np.maximum(np.linalg.norm(N[i],axis=1,keepdims=True),1e-9)
+A={'POSITION':g.add(Pq,'f4',target=34962,minmax=True),'NORMAL':g.add(Nn,'f4',target=34962),'TEXCOORD_0':g.add(np.c_[np.round(uv[:,0]*4096)/4096,1-np.round(uv[:,1]*4096)/4096],'f4',target=34962),'JOINTS_0':g.add(o,'u1',target=34962),'WEIGHTS_0':g.add(q,'u1',norm=True,target=34962)}
+pr=lambda J,m,part,lv:{'attributes':A,'indices':g.index(J),'material':m,'extras':{'part':part,'level':lv}}
+nodes,skn=glb.skin(g,B,PAR,np.round(JW*8000)/8000);roots=[k for k,p in enumerate(PAR) if p<0]
+g.write(OUT+'body.glb',{'scene':0,'scenes':[{'nodes':roots+[NB]}],'nodes':nodes+[{'name':'body','mesh':0,'skin':0,'extensions':{'MSFT_lod':{'ids':[NB+1,NB+2]}}},{'name':'body_LOD1','mesh':1,'skin':0},{'name':'body_LOD2','mesh':2,'skin':0}],
+ 'meshes':[{'name':'body','primitives':[pr(I[:sk],0,'skin',0),pr(I[sk:sk+nn],1,'nails',0),pr(I[sk+nn:],2,'inside',0)]},{'name':'body_LOD1','primitives':[pr(LD[0],0,'skin',1)]},{'name':'body_LOD2','primitives':[pr(LD[1],0,'skin',2)]}],'skins':[skn],
+ 'materials':[{'name':'skin','pbrMetallicRoughness':{'baseColorFactor':[.86,.68,.58,1],'metallicFactor':0,'roughnessFactor':.8},'extras':{'map':'../belly/bd_skin.webp'}},{'name':'nails','pbrMetallicRoughness':{'baseColorFactor':[.84,.61,.58,1],'metallicFactor':0,'roughnessFactor':.32}},{'name':'inside of shorts','pbrMetallicRoughness':{'baseColorFactor':[.85,.83,.79,1],'metallicFactor':0,'roughnessFactor':.9}}],'extensionsUsed':['MSFT_lod']})
+print('kb',os.path.getsize(OUT+'body.glb')//1024)

@@ -327,6 +327,9 @@ if (want('pal')) {
     const k = await ev(() => { const m = PAL.L[0]; PR.x = m.g.position.x + (m.g.position.x > 0 ? -1.5 : 1.5); PR.z = m.g.position.z; return m.k; });
     await until(() => PAL.nr && !$('palb').hidden, 'the button to say hello');
     await until(() => { const g = PAL.L[0].g, B = ['f_bootL|0', 'f_bootR|0'].map(n => PPL.g[n]); let n = 0; g.traverse(q => { if (q.isSkinnedMesh && q.visible && B.includes(lodOf(q.geometry))) n++; }); return n === 2; }, 'her boots');
+    // her lips move while she is heard, and her hair has a weight of its own (75b-body, 75m-hair)
+    await ev(() => faceTalk(PAL.L[0].g, 1.5)); await until(() => { let m = 0; PAL.L[0].g.traverse(q => { if (q.isSkinnedMesh && q.visible && q.userData.mood !== undefined) m = Math.max(m, q.morphTargetInfluences[2]); }); return m > .12; }, 'her lips to move', 8000);
+    check(await ev(() => PICG[PAL.L[0].k]?.v ? PICG[PAL.L[0].k].v.hr[1].userData.hv.value.isVector3 : true), 'her hair has no weight');
     // far away she is drawn with fewer triangles: the thinner lists are in her files
     check(await ev(() => { const g = PAL.L[0].g, T = f => { LOD.fix = f; let n = 0; g.traverse(q => { if (q.isMesh && q.visible && q.geometry.userData.R) { q.onBeforeRender(null, null, cam); n += q.geometry.drawRange.count; } }); return n; }, a = T(0), b = T(1), c = T(2); LOD.fix = -1; return PBODY.v.I1.length > 0 && a > b * 1.8 && b > c * 1.4 && c > 0; }), 'she has no thinner levels for far away');
     // the game's own anglers are drawn thinner when they are far (75o-far), and whole again when near
@@ -517,7 +520,8 @@ if (['gate', 'move', 'wake'].some(want)) {
     // no gun: one card, and you are in
     await ev(() => { S.own.guns = []; S.gun = ''; }); await board(); check(/gun|枪/.test(await talk()) && await ev(() => PYV.q.querySelectorAll('button').length === 2), 'without a gun the guard still searches'); await answer(0); /* the wristband goes on first */ await sleep(500); await until(() => !PY.gate && !PYV.q && !PY.scan, 'to be let aboard', 30000); check(await ev(() => !PY.gh), 'a gun was taken that nobody had');
     // the songs: on the floor and at the decks, and the beat is the song's
-    await ev(() => { PY.scan = null; pyGo(PYSTOPS.findIndex(s => s.k === 'dance'), 1); }); await sleep(700); await drawn('by the dance floor'); await ev(() => { Object.assign(YWK, {x: 0, z: 12.5, y: PYD.d1, ey: PYD.d1}); wkSet(); }); await until(() => [...document.querySelectorAll('#acb button')].some(b => /song|换歌/i.test(b.textContent)), 'the song button on the floor', 30000);
+    await ev(() => { PY.scan = null; pyGo(PYSTOPS.findIndex(s => s.k === 'dance'), 1); }); await sleep(700); await drawn('by the dance floor'); await ev(() => { Object.assign(YWK, {x: 0, z: 12.5, y: PYD.d1, ey: PYD.d1}); wkSet(); }); // a dancer may stand where you land and push you off the floor: try a few places on it
+    await until(() => { const b = [...document.querySelectorAll('#acb button')].some(b => /song|换歌/i.test(b.textContent)); if (!b) { const t = (performance.now() / 3000 | 0) % 4, P = [[0, 12.5], [1.2, 11.4], [-1.2, 13.6], [.6, 13.9]][t]; if (window.flTry !== t) { window.flTry = t; Object.assign(YWK, {x: P[0], z: P[1], y: PYD.d1, ey: PYD.d1}); wkSet(); } } return b; }, 'the song button on the floor', 45000);
     await ev(() => [...document.querySelectorAll('#acb button')].find(b => /song|换歌/i.test(b.textContent)).click()); await until(() => document.querySelectorAll('.dsl button').length === 6, 'six songs to pick from'); await ev(() => document.querySelector('.dsl button[data-k=slow]').click());
     check(await ev(() => S.song === 'slow' && dsNow().bpm === 104 && document.querySelector('.dsl button[data-k=slow]').getAttribute('aria-pressed') === 'true'), 'the song was not changed'); await ev(() => AC.shut?.());
     await ev(() => miniOut(1)); await until(() => !PY.on, 'to leave the yacht', 60000);
@@ -544,6 +548,8 @@ if (['gate', 'move', 'wake'].some(want)) {
   await part('wake', async () => {
     // booked at the desk on the pier: wakesurfing behind the wake boat, then parasailing over the bay (87b-watersport)
     await ev(() => { if (MG.on) miniOut(); S.cash = Math.max(S.cash, 500); if (TT.on) titleOut(1); miniIn('pier'); }); await until(() => PR.on && !!$('wspo') && !!WSP.pg, 'the desk on the pier', 90000);
+    // Santa Monica behind it: the coaster with its train, the surf, and the detailed row on the sea front (87c-monica)
+    check(await ev(() => !!SMX.cars?.parent && SMX.surf.length === 3 && PR.ap.length > 20 && PR.g.children.length > 40 && smSand(0, 200) > 2), 'the fairground, the beach or the sea front is missing');
     let c = await money(); await tap('#wspo'); await until(() => !!PYV.q, 'the desk to answer'); await ev(() => PYV.q.querySelectorAll('button')[0].click());
     await until(() => WSP.on && WSP.k === 'wake' && !!WSP.b && !!WSP.me && WSP.b.v > 4, 'the wake boat', 90000); check(await ev(c => S.cash === c - 40, c), 'wakesurfing costs something else'); await sleep(600); await drawn('wakesurfing');
     check(await ev(() => WSF.rope === 1 && WSP.rope.visible && Math.abs(WSF.d - 4.05) < .5 && WSP.brd.position.y > -.3), 'you are not on the rope behind the boat');
