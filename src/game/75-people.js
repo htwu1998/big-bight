@@ -73,7 +73,7 @@ function human(look,pose='rod',o={}){const l=lookOf(look),x=sexOf(l),h=FACES11[l
  if(l.buff)add1(x+'_buff',cloth('scaleT',CLOTH[l.buffc],0,{r:.85,two:1}),up?x+'_buffin':undefined,up?(P,n)=>{for(let i=0;i<n;i++)if(P[i*3+2]>-.03&&P[i*3+1]>1.5){const k=.72;P[i*3]*=k;P[i*3+2]=-.03+(P[i*3+2]+.03)*.6}}:undefined);
  if(!bib){add1(x+'_sheath',pMat('sheath',{color:'#15191c',roughness:.6}));add1(x+'_pliers',pMat('pliers',{color:'#d8572a',roughness:.45}))}
  }finally{PFINE=0}if(fine&&!o.nohd)hdUp(g);
- g.userData.rig=r;g.userData.pose=pose;({hold:()=>bodyHold(r,o),wave:()=>bodyWave(r),stand:()=>bodyStand(r),run:()=>bodyRun(r,0,0),none:()=>bodyRun(r,0,0)}[pose]||(()=>bodyRod(r,o.a)))();return g}
+ g.userData.rig=r;g.userData.pose=pose;({hold:()=>bodyHold(r,o),wave:()=>bodyWave(r),stand:()=>bodyStand(r),run:()=>bodyRun(r,0,0),none:()=>bodyRun(r,0,0)}[pose]||(()=>bodyRod(r,o.a)))();return farOn(g)}
 // everything a person brought into the scene that is not shared
 function freeP(o){o?.traverse(m=>{if(m.isSkinnedMesh){m.skeleton.dispose();return}if(m.userData.keep)return;m.geometry?.dispose();for(const q of [].concat(m.material||[]))if(!q.userData.keep)q.dispose()})}
 // new faces and clothes arrive while you play: redraw whoever is on screen

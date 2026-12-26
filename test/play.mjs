@@ -321,9 +321,13 @@ if (want('pal')) {
     const cash0 = await ev(() => { S.cash = Math.max(S.cash, 2000); return S.cash; });
     const k = await ev(() => { const m = PAL.L[0]; PR.x = m.g.position.x + (m.g.position.x > 0 ? -1.5 : 1.5); PR.z = m.g.position.z; return m.k; });
     await until(() => PAL.nr && !$('palb').hidden, 'the button to say hello');
-    await until(() => { const g = PAL.L[0].g, B = ['f_bootL|0', 'f_bootR|0'].map(n => PPL.g[n]); let n = 0; g.traverse(q => { if (q.isSkinnedMesh && q.visible && B.includes(q.geometry)) n++; }); return n === 2; }, 'her boots');
+    await until(() => { const g = PAL.L[0].g, B = ['f_bootL|0', 'f_bootR|0'].map(n => PPL.g[n]); let n = 0; g.traverse(q => { if (q.isSkinnedMesh && q.visible && B.includes(lodOf(q.geometry))) n++; }); return n === 2; }, 'her boots');
     // far away she is drawn with fewer triangles: the thinner lists are in her files
     check(await ev(() => { const g = PAL.L[0].g, T = f => { LOD.fix = f; let n = 0; g.traverse(q => { if (q.isMesh && q.visible && q.geometry.userData.R) { q.onBeforeRender(null, null, cam); n += q.geometry.drawRange.count; } }); return n; }, a = T(0), b = T(1), c = T(2); LOD.fix = -1; return PBODY.v.I1.length > 0 && a > b * 1.8 && b > c * 1.4 && c > 0; }), 'she has no thinner levels for far away');
+    // the game's own anglers are drawn thinner when they are far (75o-far), and whole again when near
+    const thin = () => PR.L.reduce((n, a) => { a.b?.traverse(q => { if (q.isSkinnedMesh && q.geometry.userData.of) n++; }); return n; }, 0);
+    await ev(() => { LOD.fix = 2; }); await until(() => PR.L.reduce((n, a) => { a.b?.traverse(q => { if (q.isSkinnedMesh && q.geometry.userData.of) n++; }); return n; }, 0) > 3, 'thinner anglers', 40000);
+    await ev(() => { LOD.fix = 0; }); await sleep(600); check(await ev(thin) === 0, 'an angler stayed thin up close'); await ev(() => { LOD.fix = -1; });
     // every button has to be the one that a finger on it reaches
     const row = await ev(() => [...$('pyb').children].filter(b => !b.hidden).map(b => { const r = b.getBoundingClientRect(), x = r.x + Math.min(r.width / 2, 24); return [b.textContent, x > innerWidth || document.elementFromPoint(x, r.y + r.height / 2)?.closest('button') === b]; })); check(row.length > 2 && row.every(r => r[1]), 'a finger reaches the wrong button: ' + row.filter(r => !r[1])); await tap('#palb');
     // two questions with an answer to pick, then the invitation
