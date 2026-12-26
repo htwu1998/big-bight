@@ -1,15 +1,15 @@
 // ───────── Where the map is used ───────── the spots of a trip on the full screen, the same in small on the trip page, and the chart you start from
 const AMS=el('div','amh');let AMH=null;
 {const h=AMH=amHost(AMS,{pid:'',cur:0,sel:-1,full:0,mode:()=>amMode(0),id:()=>h.pid,ok:()=>!!h.pid&&AMS.isConnected,wind:()=>{const w=h.full&&G.on?G.w0:PLACES[h.pid].sea?wxFor(h.pid):{dir:285,wind:10,swell:0};return{dir:w.dir,kn:windNow(w,S.hour)||w.wind}},
-  set:v=>{const b=amBox(h.pid),{w,h:H}=h.size();h.v={s:v.s,x:clamp(v.x+w/2/v.s,b[0],b[2])-w/2/v.s,y:clamp(v.y+H/2/v.s,b[1],b[3])-H/2/v.s};h.draw()},
-  solid:()=>h.full?[$('amc')]:[],lim:()=>{const b=amBox(h.pid),{w,h:H}=h.size();return[Math.min(w/(b[2]-b[0]),H/(b[3]-b[1]))*.62,260]},
+  set:v=>{h.v=v;h.draw()},
+  solid:()=>h.full?[$('amc')]:[],edge:()=>{const b=amBox(h.pid),k=amBox('ca'),mx=(b[2]-b[0])*.3,my=(b[3]-b[1])*.3,s=h.v?.s||1,f=h.full?amPad():[0,0,0,0];return[Math.max(k[0],b[0]-mx)-f[0]/s,Math.max(k[1],b[1]-my)-f[1]/s,Math.min(k[2],b[2]+mx)+f[2]/s,Math.min(k[3],b[3]+my)+f[3]/s]},lim:()=>[Math.min(amAll().s,h.v?.s||9,amOver(amBox(h.pid),h.size())),260],
   note:()=>{const m=h.mode(),sea=PLACES[h.pid].sea;if(m==='wind'){const w=h.wind(),s=h.full?G.w0:wxFor(h.pid);return`${comp(w.dir)} ${Math.round(w.kn)} ${tr('kn','节')}${sea?tr(`, ${Math.round(s.swell)} ft swell`,`，浪 ${Math.round(s.swell)} 英尺`):''}`}return m==='depth'&&!sea?tr('Depths are sketched','水深为示意'):''},
   ways:()=>{const id=h.pid,c=S.trip?.cap;if(!h.full)return[];if(h.sel>=0&&h.sel!==h.cur)return[{p:amWay(id,h.cur,h.sel)}];if(!c)return[];const L=c.st.filter(q=>q.p===id).map(q=>q.i),k=L.indexOf(h.cur);return L.slice(1).map((i,n)=>({p:amWay(id,L[n],i),old:n<k})).filter(r=>r.p)},
   loc(){const {w,h:H}=h.size();amFly(h,amFit([amSpot(h.pid,h.cur)],w,H,amPad(),Math.max(h.v.s,amAll().s*2.2)))},
   place(v,keep){const w=h.wind(),wd=h.mode()==='wind',L=[];AMS.classList.toggle('wd',wd);for(const p of h.pt){const s=SPOTS[h.pid][p.i],q=amSpot(h.pid,p.i),x=(q[0]-v.x)*v.s,y=(q[1]-v.y)*v.s;p.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;if(wd){const k=shelter(w,s);p.e.dataset.lee=k<.8?0:k>1.05?2:1}L.push([p,x,y]);keep.push([x-19,y-19,x+19,y+19])}for(const [p,x,y] of L.sort((a,b)=>(b[0].i===h.sel)-(a[0].i===h.sel)||(b[0].i===h.cur)-(a[0].i===h.cur))){p.w??=p.e.lastChild.offsetWidth;const t=p.w/2+2,b=[x-t,y+20,x+t,y+38],bad=keep.some(k=>b[0]<k[2]&&b[2]>k[0]&&b[1]<k[3]&&b[3]>k[1]);p.e.classList.toggle('nol',bad);if(!bad)keep.push(b)}}});
  AMS.append(h.cv,h.fx,h.pins,h.sc,h.btn);amHands(AMS,h,'.amb,.amm');
  AMS.addEventListener('click',e=>{if(e.target.closest('.amm'))return e.stopPropagation();const p=e.target.closest('.ams');if(!h.full)return;e.stopPropagation();amPick(p?+p.dataset.i:-1)})}
-// room the cards leave for the map
+// room the cards leave for the map (and how far past the edge of a place it may slide, so the edge can come out from under them)
 function amPad(){const c=$('amc');if(!AMH.full||!c)return[34,30,82,48];const r=c.getBoundingClientRect(),w=innerWidth,wide=r.width<w*.7;return wide?[r.right+36,46,76,54]:[44,70,66,innerHeight-r.top+44]}
 function amAll(){const {w,h}=AMH.size();return amFit(SPOTS[AMH.pid].map((s,i)=>amSpot(AMH.pid,i)),w,h,amPad(),90)}
 const amName=(i,id)=>spName(i,id).replace(/^./,x=>x.toUpperCase());
@@ -35,8 +35,8 @@ var AMO=null;
 // a place this close shows its spots in the place of its name. With a card open, only the one on the card
 function amOpen(id){return AMBOX[id]&&amSx(id)>Math.min(340,innerWidth*.36)&&($('card').classList.contains('min')||id===S.place)}
 function amSx(id){const b=amBox(id);return(b[2]-b[0])*(vb?.s||0)}
-{const m=$('mapv'),h=AMO=amHost(m,{home:1,mode:()=>amMode(1),get:()=>vb,ok:()=>!m.hidden&&!!vb,id:()=>S.place,solid:()=>['card','ava','bag1','cash1','bar2'].map($).concat(m.querySelector('h1')),lim:()=>[goalView().s*.8,150],wind:()=>{const w=PLACES[S.place].sea?wxFor(S.place):{dir:285,wind:10};return{dir:w.dir,kn:windNow(w,S.hour)||w.wind}},
-  set:v=>{AM.free=1;const {w,h:H}=h.size();setChart({s:v.s,x:clamp(v.x+w/2/v.s,30,950)-w/2/v.s,y:clamp(v.y+H/2/v.s,20,1120)-H/2/v.s})},
+{const m=$('mapv'),h=AMO=amHost(m,{home:1,mode:()=>amMode(1),get:()=>vb,ok:()=>!m.hidden&&!!vb,id:()=>S.place,solid:()=>['card','ava','bag1','cash1','bar2'].map($).concat(m.querySelector('h1')),edge:()=>amBox('ca'),lim:()=>{const g=goalView().s;return[Math.min(g,Math.max(g*.8,amOver(amBox('ca'),h.size()))),150]},wind:()=>{const w=PLACES[S.place].sea?wxFor(S.place):{dir:285,wind:10};return{dir:w.dir,kn:windNow(w,S.hour)||w.wind}},
+  set:v=>{AM.free=1;setChart(v)},
   note:()=>{if(h.mode()!=='wind')return'';const w=h.wind();return`${PLACES[S.place].s}${tr(', ','，')}${comp(w.dir)} ${Math.round(w.kn)} ${tr('kn','节')}`},
   loc(){const {w,h:H}=h.size();if(amSx(S.place)>w*.42){AM.free=0;return moveChart()}const b=amBox(S.place),wide=wideMap(),cr=$('card').getBoundingClientRect();amGet(S.place);amFly(h,amFit(SPOTS[S.place].map((s,i)=>amSpot(S.place,i)),w,H,wide?[mapL()+30,60,80,50]:[44,170,86,H-cr.top+50],90),900)},
   turn(){const on=h.mode()!=='dusk';m.classList.toggle('apl',on);PNW.m.clear();if(vb)setChart(vb)},
