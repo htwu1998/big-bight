@@ -127,7 +127,7 @@ function anPose(g,dt){const u=g.userData,A=u.an,r=u.rig,b=g.children[0],K=b.scal
  // the deck tilts, people do not
  const up=_au.set(0,1,0).applyQuaternion(g.getWorldQuaternion(_aq).invert()),c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y),rx=up.x,rz=up.z;T.sw-=rx*.75;T.le-=rz*.75;T.hx+=rx*.25;
  for(let q=D;q>1e-5;q-=.02){const h=Math.min(q,.02);for(const k of ANK){if(!(Math.abs(p[k])<99)){p[k]=AN0[k];v[k]=0}if(!(Math.abs(T[k])<99))T[k]=AN0[k];const w=ANW[k]*A.vk;v[k]+=(w*w*(T[k]-p[k])-1.85*w*v[k])*h;p[k]+=v[k]*h}}
- A.cv=lerp(A.cv,cr,1-Math.exp(-D*10));A.cr+=A.cv*D;if(L!==A.L){A.L0=A.L;A.L=L;A.lu=0}if(R!==A.R){A.R0=A.R;A.R=R;A.ru=0}const hs=D/(.30/Math.min(2.2,A.vk));A.lu=Math.min(1,A.lu+hs);A.ru=Math.min(1,A.ru+hs);
+ A.cv=lerp(A.cv,cr,1-Math.exp(-D*10));A.cr+=A.cv*D;/* a hand that is called away half way goes on from where it is */if(L!==A.L){A.LS=A.lu<1?A.LL:null;A.L0=A.L;A.L=L;A.lu=0}if(R!==A.R){A.RS=A.ru<1?A.RL:null;A.R0=A.R;A.R=R;A.ru=0}const hs=k=>D/((/cap|wipe|hip|rest|pinch|sack/.test(k)?.46:.30)/Math.min(2.2,A.vk));A.lu=Math.min(1,A.lu+hs(A.L));A.ru=Math.min(1,A.ru+hs(A.R));
  if(fr<1){p.px*=fr;p.pz*=fr;p.ry*=fr;p.yw*=fr}
  b.position.set(p.px,0,p.pz);b.rotation.y=p.ry;
  // the head follows its own mind, and what is worth seeing
@@ -136,8 +136,8 @@ function anPose(g,dt){const u=g.userData,A=u.an,r=u.rig,b=g.children[0],K=b.scal
  const X=g.position.x+p.px*c+p.pz*s,Z=g.position.z-p.px*s+p.pz*c,H=g.rotation.y+p.ry;feetStep(A.F,r,X,Z,H,K,D,{w:p.w,fw:p.fw,thr:A.act==='set'||A.act==='cast'?.05:.075,T:.42,fast:Math.hypot(A.gx-X||0,A.gz-Z||0)>.02});A.gx=X;A.gz=Z;feetPut(A.F,r,X,Z,H,K);
  // the butt sits on the waist and moves with it; nothing of the rod goes through the body, and it clears the rail
  const U=anSeat(u,A,r,K);anRod(u,A,K);
- const one=(S,k0,k1,q)=>{const z=anHand(u,A,r,S,k1,U);if(q>=1||!k0)return z;const e=smooth3(0,1,q),y=aMix(anHand(u,A,r,S,k0,U),z,e,S==='L'?-1:1);y[0]=[...y[0]];const o=Math.sin(Math.PI*e)*.035;y[0][0]+=(S==='L'?-1:1)*o;y[0][2]-=o*.4;return y};
- const HL=one('L',A.L0,A.L,A.lu),HR=one('R',A.R0,A.R,A.ru);for(const [S,h] of [['L',HL],['R',HR]]){const kk=S==='L'?-1:1,sh=r.p[r.i(S+' UpperArm')],cx=smooth3(.10,.36,(sh.x-h[0][0])*kk);if(cx>0){const q=h[1];h[1]=[lerp(q[0],kk*1,cx),lerp(q[1],-.55,cx),lerp(q[2],-.75,cx)]}r.reach(S+' UpperArm',S+' Forearm',S+' Hand',V3(...h[0]),V3(...h[1]));r.hand(S,V3(...h[2]),V3(...h[3]),h[4],h[5])}r.done();
+ const one=(S,k0,k1,q,sn)=>{const z=anHand(u,A,r,S,k1,U);if(q>=1||!k0)return z;const e=smooth3(0,1,q),y=aMix(sn||anHand(u,A,r,S,k0,U),z,e,S==='L'?-1:1);y[0]=[...y[0]];const o=Math.sin(Math.PI*e)*.035;y[0][0]+=(S==='L'?-1:1)*o;y[0][2]-=o*.4;return y};
+ const HL=A.LL=one('L',A.L0,A.L,A.lu,A.LS),HR=A.RL=one('R',A.R0,A.R,A.ru,A.RS);for(const [S,h] of [['L',HL],['R',HR]]){const kk=S==='L'?-1:1,sh=r.p[r.i(S+' UpperArm')],cx=smooth3(.10,.36,(sh.x-h[0][0])*kk);if(cx>0){const q=h[1];h[1]=[lerp(q[0],kk*1,cx),lerp(q[1],-.55,cx),lerp(q[2],-.75,cx)]}r.reach(S+' UpperArm',S+' Forearm',S+' Hand',V3(...h[0]),V3(...h[1]));r.hand(S,V3(...h[2]),V3(...h[3]),h[4],h[5])}r.done();
  u.kit.userData.h.rotation.x=A.cr;if(u.face)u.face.userData.f=/pump|run|set/.test(A.act)?[0,0,.10+.25*A.big,.9]:/hold|bring/.test(A.act)&&A.inn>.5?[.8,0,.1,.3]:null;
  anLine(g,u,A,K,D);u.pull=p.pl;u.pitch=p.aa}
 // ── the line, and what hangs on it ──
