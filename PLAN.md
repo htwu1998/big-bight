@@ -196,7 +196,7 @@ A second ship, off Santa Monica, for people who do not want to buy a boat first.
 - [x] Shoes and a padded suit for everybody: ankle boots, tall boots, sneakers, jackets, winter pants (`75k-wardrobe`), sandals cut to the foot (`75j-sandals`). `look.boot` has room for one more
 - [x] Their heads are real heads (`lyFace` in `75l-layers`): the scanned head the drawn people wear, with its nose, lids, lips and ears, brought to each woman's own proportions (`PFACE`: face width, eye to chin, foot of the nose, line of the mouth, all measured on her picture; `PSCN` the same on each scan), with her picture on the front of it, the scan's normal map, and its moving shapes, so they blink. The sheet made from the picture now only keeps the scalp under the hair. Until the scan's pictures have loaded the old face stands in
 - [x] Hair sways where it hangs free, and its strands have soft edges where the glow gives four samples a pixel (`75m-hair`)
-- [ ] They do not speak with their mouths yet
+- [x] Their lips move while they are heard (`faceTalk`, see below); one shape for every sound, no words yet
 - [x] Songs for the dance floor (`84e-disco`): four disco tunes written for the game beside the jazz, picked at the DJ, on the floor or by the Olympic's stage (`S.song`). Dancers, DJ and floor lights follow the beat that plays (`dsBeat`)
 - [x] No guns on the yachts (`gchGun`, `gchStop` in `79u-walk`): without one the guard lets you straight in, with one he finds it, keeps it in his locker (`PY.gh`) and hands it back when you leave. The tender to the Olympic does the same on the pier
 - [x] The run to another spot is two short pictures, not a dark screen (`86h-move`), with Skip
