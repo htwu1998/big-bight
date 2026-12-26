@@ -1,8 +1,8 @@
-# From the raw drawing to the game's picture: a little more sun, 1200 by 558, webp
+# lifts the middle tones a little, adds a touch of color, and saves the size the game shows
+#   python grade.py in.png out.webp [lift] [color]
 import sys
-from PIL import Image,ImageEnhance
-for l in sys.argv[1:] or ('en','zh'):
-    im=Image.open(f'/root/bl/{l}.png').convert('RGB').resize((1200,558),Image.LANCZOS)
-    # lift the middle, keep the blacks
-    im=im.point([min(255,round(255*(1.06*((v/255)**.88)-.018*(1-v/255)))) if v else 0 for v in range(256)]*3);im=ImageEnhance.Color(im).enhance(1.10)
-    o=f'/home/claude/bb-front/pov/shop_bait_{l}.webp';im.save(o,quality=84,method=6);import os;print(o,os.path.getsize(o))
+from PIL import Image, ImageEnhance
+a,b=sys.argv[1:3];g=float(sys.argv[3]) if len(sys.argv)>3 else .88;k=float(sys.argv[4]) if len(sys.argv)>4 else 1.10
+im=Image.open(a).convert('RGB').resize((1200,558),Image.LANCZOS)
+im=im.point([round(255*(i/255)**g) for i in range(256)]*3)
+ImageEnhance.Color(im).enhance(k).save(b,'WEBP',quality=84,method=6)
