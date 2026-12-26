@@ -507,7 +507,7 @@ if (['depart', 'pier', 'olympic'].some(want)) {
 }
 
 // the guard and guns, the songs on the dance floor, the run to another spot, the skipper's stereo, and the water sports off Santa Monica
-if (['gate', 'move', 'wake'].some(want)) {
+if (['gate', 'move', 'wake', 'drift'].some(want)) {
   await open({place: 'catalina', cash: 5000, hour: 14}); await ready();
   await part('gate', async () => {
     const talk = () => ev(() => PYV.q?.querySelector('p')?.textContent || ''), next = () => ev(() => PYV.q?.click()), answer = i => ev(i => PYV.q?.querySelectorAll('button')[i]?.click(), i);
@@ -539,6 +539,16 @@ if (['gate', 'move', 'wake'].some(want)) {
     if (await ev(() => RDO.on === 1)) { // a song from the packed files, or one of the game's own when those cannot be had
       await until(() => !!RDO.src || !!DSC.rk || !RDO.on, 'the song to load', 30000); check(await ev(() => (RDO.src ? RDO.src.buffer.duration > 60 && RDO.src.buffer.numberOfChannels === 1 && !DSC.rk : !!LGE.dest && !!DSC.rk) && /stereo|song|音响/.test($('feed').textContent)), 'the stereo plays through the wrong speaker');
       await ev(() => { RDO.end = RDO.t; }); await until(() => !RDO.on && !RDO.src && !LGE.on && !LGE.dest, 'the stereo to go quiet', 30000); }
+  });
+  await part('drift', async () => {
+    // a boat you run yourself is carried off the spot by wind and tide (86k-drift): the world slides, the anchor holds her, and you can motor back
+    await ev(() => { if (MG.on) miniOut(1); S.boat = 'skiff'; S.anc = 0; S.drt = 1; if (TT.on) titleOut(1); openFish(0); }); await until(() => G.on && !!G.P && !G.moving && G.boat === 'skiff', 'the skiff', 90000); await ev(() => { const c = $('coach'); for (let i = 0; i < 6 && !c.hidden; i++) c.querySelector('button.go,button')?.click(); if (open) closePanel(1); G.w.wind = 14; });
+    await until(() => drfOk() && drfFar() > 1.2, 'her to drift', 60000); check(await ev(() => Math.abs(landG.position.x + DRF.x) < .01 && Math.abs(U.uOff.value.y - DRF.z) < .01 && !$('banc').hidden && drfBite() > 1), 'the world does not slide with the drift');
+    await tap('#banc'); await until(() => DRF.anc === 1 && S.anc === 1 && !!DRF.ln?.visible, 'the anchor to go down'); await sleep(2500); const a = await ev(() => drfFar()); await sleep(1500); check(await ev(a => Math.abs(drfFar() - a) < .12, a), 'she drags her anchor');
+    // far off the spot there are fewer bites, and the button takes you back
+    await ev(() => { DRF.x = 150; DRF.z = 40; }); await until(() => /Back|开回/.test($('banct').textContent), 'the way back to show'); check(await ev(() => drfBite() < .8), 'as many bites far off the spot'); await tap('#banc'); await until(() => !G.moving && !MVR.on && drfFar() < 3 && landG.position.length() < 3, 'to be back on the spot', 40000);
+    // with a crew the skipper keeps her where she is
+    await ev(() => { S.boat = 'party'; S.trip = null; openMapNow(); }); 
   });
   await part('wake', async () => {
     // booked at the desk on the pier: wakesurfing behind the wake boat, then parasailing over the bay (87b-watersport)
