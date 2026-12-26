@@ -16,7 +16,7 @@ const amName=(i,id)=>spName(i,id).replace(/^./,x=>x.toUpperCase());
 placePins=function(){const v=$('mini'),h=AMH;if(!v)return;const id=v.dataset.id,full=open==='spots'?1:0,same=h.pid===id&&h.full===full&&h.v,e=amGet(id);h.pid=id;h.cur=+v.dataset.cur;h.full=full;if(!same){h.sel=-1;h.v=null}AMS.querySelector('.amm')?.remove();v.append(AMS);
  const boat=full?G.boat:boatFor(PLACES[id]);h.pins.replaceChildren();h.pt=SPOTS[id].map((s,i)=>{const me=full&&i===h.cur&&G.on,b=el('button','ams'+(me?' me':i===h.cur?' cur':'')+(s.kind==='deep'&&!canDeep(boat)?' lock':'')+(full&&capSeen(i)?' seen':''));if(!full)b.dataset.spot=i;b.dataset.i=i;b.setAttribute('aria-label',`${i+1}. ${s.n}`);if(me){const a=((G.P?.dh||0)+(G.yaw||0))*180/Math.PI;b.innerHTML=`<i style="--hd:${a.toFixed(0)}deg"></i>`}else b.innerHTML=`<i>${i+1}</i>`;b.append(el('b','',amName(i,id)));h.pins.append(b);return{i,e:b}});
  if(!full&&!same)amSeat(0);else h.draw();e.p.then(()=>{if(h.pid===id&&!h.moved)amSeat(0)})};
-function amSeat(ms){const h=AMH;if(!h.size().w||!h.pid)return;const id=h.pid,to=h.sel>=0&&h.sel!==h.cur?(q=>amFit(q,h.size().w,h.size().h,amPad(),amAll().s*3))(amWay(id,h.cur,h.sel)):amAll();ms&&h.v?amFly(h,to,ms):h.set(to)}
+function amSeat(ms){const h=AMH;if(!h.size().w||!h.pid)return;const id=h.pid,to=h.sel>=0&&h.sel!==h.cur?(q=>amFit(q,h.size().w,h.size().h,amPad(),amAll().s*3))(amWay(id,h.cur,h.sel)):amAll();if(ms&&h.v)amFly(h,to,ms);else{h.stop?.();h.set(to)}}
 new ResizeObserver(()=>{if(AMH.pid&&AMS.isConnected)amSeat(0)}).observe(AMS);
 // ── the full page ── the map is the page. The list floats on it, at the left on a wide screen and from below on a phone
 const AHD=$('phead');
