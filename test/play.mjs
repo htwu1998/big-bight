@@ -322,6 +322,8 @@ if (want('pal')) {
     const k = await ev(() => { const m = PAL.L[0]; PR.x = m.g.position.x + (m.g.position.x > 0 ? -1.5 : 1.5); PR.z = m.g.position.z; return m.k; });
     await until(() => PAL.nr && !$('palb').hidden, 'the button to say hello');
     await until(() => { const g = PAL.L[0].g, B = ['f_bootL|0', 'f_bootR|0'].map(n => PPL.g[n]); let n = 0; g.traverse(q => { if (q.isSkinnedMesh && q.visible && B.includes(q.geometry)) n++; }); return n === 2; }, 'her boots');
+    // far away she is drawn with fewer triangles: the thinner lists are in her files
+    check(await ev(() => { const g = PAL.L[0].g, T = f => { LOD.fix = f; let n = 0; g.traverse(q => { if (q.isMesh && q.visible && q.geometry.userData.R) { q.onBeforeRender(null, null, cam); n += q.geometry.drawRange.count; } }); return n; }, a = T(0), b = T(1), c = T(2); LOD.fix = -1; return PBODY.v.I1.length > 0 && a > b * 1.8 && b > c * 1.4 && c > 0; }), 'she has no thinner levels for far away');
     // every button has to be the one that a finger on it reaches
     const row = await ev(() => [...$('pyb').children].filter(b => !b.hidden).map(b => { const r = b.getBoundingClientRect(), x = r.x + Math.min(r.width / 2, 24); return [b.textContent, x > innerWidth || document.elementFromPoint(x, r.y + r.height / 2)?.closest('button') === b]; })); check(row.length > 2 && row.every(r => r[1]), 'a finger reaches the wrong button: ' + row.filter(r => !r[1])); await tap('#palb');
     // two questions with an answer to pick, then the invitation
@@ -526,7 +528,9 @@ if (want('gate')) {
     if (film) { await ev(() => goSpot((G.P.sp.i + 1) % SPOTS[G.P.id].length)); await sleep(300); await ev(() => $('fskip').click()); check(await ev(a => !G.moving && !MVR.on && G.P.sp.i === (a + 2) % SPOTS[G.P.id].length, from), 'skip did not end the run'); }
     // the skipper's stereo comes on by itself and goes off again
     await ev(() => { snd.on(); RDO.next = RDO.t + .2; }); await until(() => RDO.on === 1 || !S.snd || snd.ctx?.state !== 'running', 'the stereo', 30000);
-    if (await ev(() => RDO.on === 1)) { check(await ev(() => !!LGE.dest && !!DSC.rk && /stereo|song|音响/.test($('feed').textContent)), 'the stereo plays through the wrong speaker'); await ev(() => { RDO.end = RDO.t; }); await until(() => !RDO.on && !LGE.on && !LGE.dest, 'the stereo to go quiet', 30000); }
+    if (await ev(() => RDO.on === 1)) { // a song from the packed files, or one of the game's own when those cannot be had
+      await until(() => !!RDO.src || !!DSC.rk || !RDO.on, 'the song to load', 30000); check(await ev(() => (RDO.src ? RDO.src.buffer.duration > 60 && RDO.src.buffer.numberOfChannels === 1 && !DSC.rk : !!LGE.dest && !!DSC.rk) && /stereo|song|音响/.test($('feed').textContent)), 'the stereo plays through the wrong speaker');
+      await ev(() => { RDO.end = RDO.t; }); await until(() => !RDO.on && !RDO.src && !LGE.on && !LGE.dest, 'the stereo to go quiet', 30000); }
   });
 }
 
