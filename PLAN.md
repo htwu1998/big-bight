@@ -191,6 +191,8 @@ A second ship, off Santa Monica, for people who do not want to buy a boat first.
 - [x] Nine women made straight from their three-view pictures (`src/pics.py` makes `people/pic/*`, `75i-pics` loads them): 15 of the 30 aboard the Avalon, 9 of the 17 on the Olympic, and all nine you can meet on the pier. If a file does not load, the drawn look stands in
 - [x] Their fishing gear: rod, tackle box, bucket, stool, ice box, net, bag (`86f-pal`)
 - [x] Nobody stands like a statue: weight from leg to leg, steps, looking about, also ashore, on the dock and with a rod in the hands (`81h4-alive`, `lvPose` in `86-live`)
+- [x] You pay for her seat ($100, `palPay` in `86f-pal`), she fishes with you, and she follows you around both yachts (`86g-palgo`). One payment is good until you head in from that trip
+- [x] Shoes and a padded suit for everybody: ankle boots, tall boots, sneakers, jackets, winter pants (`75k-wardrobe`), sandals cut to the foot (`75j-sandals`). `look.boot` has room for one more
 - [ ] Their faces do not blink or speak
 
 ## Later

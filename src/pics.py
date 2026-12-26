@@ -11,6 +11,14 @@ for l in open(f'{S}pj/{n}.txt'):
     if l.startswith('FILE'):cur=['front','back','side'][len(LM)];LM[cur]={};continue
     m=re.match(r'(J \S+|contour|leye|reye|nose|crest|lips|lbrow|rbrow) (.*)',l)
     if m:LM[cur][m[1].replace('J ','').replace('_joint','')]=np.array([[float(q) for q in p.split(',')] for p in m[2].split()])*N
+if 'mirror' in sys.argv:
+    # a loose sleeve hangs from her right arm and tears when the arm goes up: that arm becomes the picture of the other one. +1: the good side is to the right of the picture
+    for v,g in (('front',1),('back',-1)):
+        c=(LM[v]['neck_1'][0][0]+LM[v]['root'][0][0])/2;im=np.asarray(A[v]).copy();x=np.arange(N);m=np.where((x-c)*g<-98)[0];src=im[:,np.clip(np.round(2*c-m).astype(int),0,N-1)];y0=int(LM[v]['left_shoulder_1'][0][1])-24;y1=1004;im[y0:y1,m[0]:m[-1]+1]=src[y0:y1];im[y0-60:y0,m[0]:m[-1]+1][...,3]=np.where(np.abs(m-c)[None]>135,0,im[y0-60:y0,m[0]:m[-1]+1][...,3]);A[v]=Image.fromarray(im)
+        for k in('shoulder_1','forearm','hand'):
+            q={z:LM[v][z+k] for z in('right_','left_') if z+k in LM[v]};bad=[z for z in q if (q[z][0][0]-c)*g<0];good=[z for z in q if z not in bad]
+            if bad and good:LM[v][bad[0]+k]=np.array([[2*c-q[good[0]][0][0],q[good[0]][0][1]]])
+        if '--show' in sys.argv:A[v].save(f'{S}shots/mir_{v}.png')
 F=LM['front'];eye=(F['leye'].mean(0)+F['reye'].mean(0))/2;K=1.6125/(1440-eye[1]);cx=(F['neck_1'][0][0]+F['root'][0][0])/2
 X=lambda px:(px-cx)*K;Y=lambda py:(1440-py)*K
 def blur(a,r):

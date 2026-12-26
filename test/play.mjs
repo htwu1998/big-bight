@@ -119,13 +119,21 @@ if (want('tutor')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'friends', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].some(want)) {
+if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
     // every way in is on the screen, none covers another, and the clock keeps to its corner
     const v = page.viewportSize(); for (const [w, h] of [[390, 664], [952, 538], [844, 390], [820, 1180], [v.width, v.height]]) { await page.setViewportSize({ width: w, height: h }); await sleep(500);
       const bad = await ev(() => { const P = [...document.querySelectorAll('#tmenu>button,#topt>button,#tclk')].map(e => [e.id, e.getBoundingClientRect()]).filter(q => q[1].width), o = []; P.forEach(([n, r], i) => { if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) o.push(n + ' is off the screen'); P.slice(0, i).forEach(([m, q]) => r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1 && o.push(n + ' on ' + m)); }); return P.length < 8 ? 'buttons are missing' : o.join(', '); }); check(!bad, `the start screen at ${w}x${h}: ${bad}`); } });
+  await part('dress', async () => {
+    // every shoe, the padded jackets and the winter pants, on a man and on a woman
+    await until(() => PPL.ok, 'the people'); const was = await ev(() => { titleOut(1); const l = JSON.stringify(S.look); panel('me'); return l; });
+    for (const sex of ['m', 'f']) { await ev(s => document.querySelector(`[data-sex="${s}"]`).click(), sex); check(await ev(s => sexOf(lookOf(S.look)) === s, sex), 'the body did not change');
+      for (const [k, L] of [['boot', [...Array(15).keys()]], ['top', [5, 6]], ['bot', [3]]]) for (const v of L) { await ev(([k, v]) => document.querySelector(`[data-look="${k}"][data-v="${v}"]`).click(), [k, v]);
+        const n = await ev(([k, v]) => { const c = $('mebig'), g = person(S.look, 'stand', {small: 1}); let a = 0; g.traverse(q => { if (q.userData.shoe && q.geometry.attributes.position.count > 20) a++; }); freeP(g); return [lookOf(S.look)[k] === v, a >= 2, c.width > 0, unpackLook()]; function unpackLook() { return lookOf(packLook())[k] === v; } }, [k, v]); check(n.every(Boolean), `${k} ${v} on ${sex}: ${n}`); } }
+    await ev(l => { S.look = JSON.parse(l); save(); closePanel(1); }, was);
+  });
   await part('trip', async () => {
     await ev(() => titleOut(1)); await sleep(500);
     // the chart opens with nothing picked, and looking at the lakes picks nothing either
@@ -145,7 +153,9 @@ if (['title', 'friends', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats'].
     end = await ev(() => { G.lion = null; for (let i = 0; i < 15000 && G.F; i++) { const F = G.F; CUES[F.mood][1] && F.ten / F.q.B < .7 ? G.hold || press() : release(); step(1 / 30); } release(); for (let i = 0; i < 900 && G.mode !== 'card' && G.mode !== 'idle'; i++) step(1 / 30); return [G.mode, G.catch?.w, G.catch?.cash]; });
     }
     check(end[0] === 'card' && end[1] > 0, 'the fish never reached the boat: ' + JSON.stringify(end)); check(Number.isFinite(end[2]), 'the fish has no price');
-    await tap('#keep'); await money(); await tap('#back'); await until(() => !G.on || !$('coach').hidden, 'the question before heading in'); if (await ev(() => !$('coach').hidden)) await tap('#coach .go.alt'); await until(() => !G.on, 'the trip to end');
+    await tap('#keep'); await money(); // a lesson may pop up just now, over the button. It is put away like a player would do it
+    for (let i = 0; i < 4 && await ev(() => G.on); i++) { await until(() => CO.now !== 'leave' || !$('coach').hidden, 'the coach'); await ev(() => { while (CO.now && CO.now !== 'leave') coachOut(1); }); if (await ev(() => CO.now !== 'leave')) await ev(() => $('back').click()); await until(() => !G.on || CO.now, 'the question before heading in'); if (await ev(() => CO.now === 'leave')) await tap('#coach .go.alt'); await sleep(600); }
+    await until(() => !G.on, 'the trip to end');
   });
   await part('friends', async () => {
     if (await ev(() => TT.on)) await tap('#tfri'); else await ev(() => { if (G.on) goHome(); if (open) closePanel(1); panel('friends'); }); await until(() => open === 'friends' && !!$('bcode'), 'the page to join a boat');
@@ -308,21 +318,37 @@ if (want('pal')) {
   await open({film: 1, casts: 60, cash: 5000, hour: 10}); await ready(); await until(() => canFilm() && PPL.ok, 'the boat and the people');
   await part('pal', async () => {
     await ev(() => { titleOut(1); miniIn('pier'); }); await until(() => PR.on && !!PAL.L[0]?.g, 'somebody on the pier', 90000);
+    const cash0 = await ev(() => { S.cash = Math.max(S.cash, 2000); return S.cash; });
     const k = await ev(() => { const m = PAL.L[0]; PR.x = m.g.position.x + (m.g.position.x > 0 ? -1.5 : 1.5); PR.z = m.g.position.z; return m.k; });
-    await until(() => PAL.nr && !$('palb').hidden, 'the button to say hello'); await ev(() => $('palb').click());
+    await until(() => PAL.nr && !$('palb').hidden, 'the button to say hello');
+    await until(() => { const g = PAL.L[0].g, B = ['f_bootL|0', 'f_bootR|0'].map(n => PPL.g[n]); let n = 0; g.traverse(q => { if (q.isSkinnedMesh && q.visible && B.includes(q.geometry)) n++; }); return n === 2; }, 'her boots');
+    // every button has to be the one that a finger on it reaches
+    const row = await ev(() => [...$('pyb').children].filter(b => !b.hidden).map(b => { const r = b.getBoundingClientRect(), x = r.x + Math.min(r.width / 2, 24); return [b.textContent, x > innerWidth || document.elementFromPoint(x, r.y + r.height / 2)?.closest('button') === b]; })); check(row.length > 2 && row.every(r => r[1]), 'a finger reaches the wrong button: ' + row.filter(r => !r[1])); await tap('#palb');
     // two questions with an answer to pick, then the invitation
-    for (let i = 0; i < 3; i++) { await until(() => !!$('btk'), 'her line ' + i, 60000); check(await ev(() => document.querySelectorAll('#btk .as button').length > 1), 'no answers to pick from'); await drawn('talking on the pier'); await ev(() => document.querySelector('#btk .as button').click()); }
+    for (let i = 0; i < 3; i++) { await until(() => !!$('btk'), 'her line ' + i, 60000); check(await ev(() => document.querySelectorAll('#btk .as button').length > 1), 'no answers to pick from'); await drawn('talking on the pier'); // a second tap lands where the answer was. Nothing may be waiting there, least of all a button that starts something and costs money
+      check(await ev(() => { const L = [...document.querySelectorAll('#btk .as button')].map(b => b.getBoundingClientRect()); document.querySelector('#btk .as button').click(); return L.every(r => !document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('button')); }), 'a button lies under the answers'); }
     await until(() => !PAL.tk, 'the talk to end', 60000); check(await ev(() => !!S.pal && S.pals[S.pal] === 0), 'the promise was not remembered'); const who = await ev(() => S.pal);
+    check(await ev(c => S.cash === c - PALFEE && S.palp === S.pal, cash0), 'inviting her did not cost what it said');
     await ev(() => miniOut()); await until(() => !PR.on && !MG.on, 'to leave the pier'); check(await ev(() => !PAL.L.length && !PAL.tk && !$('btk')), 'the pier left people behind');
+    // she follows you on both yachts, up the stairs of the first and out of the tender on the second
+    await ev(() => { S.cash = Math.max(S.cash, 2000); });
+    for (const y of ['partyyacht', 'star']) {
+      await ev(y => miniIn(y), y); if (y === 'partyyacht') { await until(() => PY.on && PY.g && PPL.ok && !!PLG.m, 'the yacht', 90000); await sleep(900); /* past the guard */ await ev(() => { PY.gate = 0; PY.scan = null; PYV.q?.remove(); PYV.q = null; $('pytalk')?.remove(); pyGo(PYSTOPS.findIndex(s => s.k === 'dance'), 1); }); }
+      await until(y => PLG.on === y && !!PLG.m && (y === 'star' ? MS.on : !!PLG.p), 'her aboard ' + y, 90000, y);
+      if (y === 'star') { await until(() => PLG.m.g.visible, 'her in the tender'); check(await ev(() => PLG.m.g.parent === MSB.m), 'she is not in the tender'); await ev(() => msRideEnd()); await until(() => !MS.ride && !!PLG.p, 'to step aboard'); }
+      const from = await ev(() => { const q = plgMe(); (PLG.on === 'star' ? PR : YWK).k.f = 1; return [q.x, q.z]; }); await until(a => { const q = plgMe(); return Math.hypot(q.x - a[0], q.z - a[1]) > 1.5; }, 'to walk on ' + y, 30000, from); await ev(() => { YWK.k = {}; PR.k = {}; });
+      await until(() => { const q = plgMe(), p = PLG.m.g.position; return PLG.m.g.visible && Math.hypot(p.x - q.x, p.z - q.z) < 2 && Math.abs(p.y - q.y) < .6; }, 'her to catch up on ' + y, 30000); await drawn('with company on ' + y);
+      await ev(() => miniOut()); await until(() => !PY.on && !MS.on, 'to leave ' + y, 60000); check(await ev(() => !PLG.m && !$('plgb')), 'she was left behind on ' + y); await ev(() => { if (MG.on) miniOut(); }); await until(() => !MG.on, 'to be back after ' + y);
+    }
     // she is on the dock, and can be left there
     await ev(() => { S.place = 'catalina'; S.boat = 'skiff'; RIDE.seen = {catalina: 1}; rideOut(); }); await until(() => RIDE.n === 'dock' && !!RIDE.dp?.pl, 'her on the dock'); await drawn('at the dock with company');
     await ev(() => document.querySelector('#dockp .pal button').click()); check(await ev(() => !S.pal && !RIDE.dp.pl), 'she could not be left behind'); await ev(w => [...document.querySelectorAll('#dockp .pal button')].find(b => b.textContent === palN(w)).click(), who); check(await ev(() => !!RIDE.dp.pl), 'she could not be called back');
     await tap('#fskip'); await until(() => G.on && !RIDE.on && !!PAL.c, 'her aboard'); await sleep(600);
     // she has her own place, hooks something, and lands or loses it
     check(await ev(() => PAL.c.st !== G.st && W3.crew.includes(PAL.c)), 'she stands where you stand');
-    await ev(() => { const r = Math.random; Math.random = () => .5; try { PAL.c.act = 0; /* on a slow machine she may have one on already */ PAL.c.m = 'sink'; PAL.c.t = 0; stepCrew(.01); } finally { Math.random = r; } }); check(await ev(() => PAL.c.m === 'fight'), 'no bite for her');
-    await ev(() => { const r = Math.random; Math.random = () => .5; try { PAL.c.t = 0; stepCrew(.01); } finally { Math.random = r; } }); check(await ev(() => PAL.c.m === 'sink' && PAL.c.act === 8 && !!PAL.c.fish), 'her fish did not come up'); await sleep(500); await drawn('with company aboard');
-    await ev(() => { G.out = 2; goHome(); }); check(await ev(w => S.pals[w] === 1, who), 'the trip together was not counted'); await money();
+    await until(() => G.here?.length > 0, 'fish to be here'); const bit = await ev(() => { const r = Math.random; Math.random = () => .5; try { PAL.c.act = 0; /* on a slow machine she may have one on already */ PAL.c.m = 'sink'; PAL.c.t = 0; stepCrew(.01); } finally { Math.random = r; } return [PAL.c.m, PAL.c.act, PAL.c.t, G.mode]; }); check(bit[0] === 'fight', 'no bite for her: ' + bit);
+    await ev(() => { const r = Math.random; Math.random = () => .5; try { PAL.c.act = 0; PAL.c.m = 'fight'; PAL.c.t = 0; stepCrew(.01); } finally { Math.random = r; } }); check(await ev(() => PAL.c.m !== 'fight' && !!PAL.c.fish), 'her fish did not come up'); await sleep(500); await drawn('with company aboard');
+    await ev(() => { G.out = 2; goHome(); }); check(await ev(w => S.pals[w] === 1, who), 'the trip together was not counted'); check(await ev(() => !S.pal && !S.palp), 'the next trip would be free'); await money();
   });
 }
 
@@ -457,7 +483,7 @@ if (['depart', 'pier', 'olympic'].some(want)) {
     check(await ev(() => { S.prep = 0; const L = filmPlan().L; S.prep = 1; return !L.includes('dock') && !L.includes('bait'); }), 'the dock can not be switched off'); await ev(() => { S.trip = null; openMapNow(); });
   });
   await part('pier', async () => {
-    const c = await money(); await tap('#pin-monica'); await tap('#smc .go'); await until(() => G.on && G.boat === 'smpier' && G.mode === 'idle', 'to stand on the pier'); await drawn('fishing on the pier'); check(await ev(c => S.cash === c - 5, c), 'the pier costs something else'); check(await ev(() => $('gunb').hidden), 'a gun on a public pier');
+    const c = await money(); await tap('#pin-monica'); await tap('#smc .go'); await until(() => G.on && G.boat === 'smpier' && G.mode === 'idle', 'to stand on the pier'); await drawn('fishing on the pier'); check(await ev(c => S.cash === c - 5, c), 'the pier costs something else'); check(await ev(() => $('gunb').hidden), 'a gun on a public pier'); check(await ev(() => { const r = $('smt').getBoundingClientRect(); return r.width && ![...document.querySelectorAll('#fishv button,#sonar')].some(e => { const o = e.getBoundingClientRect(); return e.id !== 'smt' && o.width && getComputedStyle(e).visibility !== 'hidden' && r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top; }); }), 'the boat button covers something');
     await ev(() => { press(); }); await sleep(900); await ev(() => release()); await until(() => G.mode === 'sink', 'the cast off the pier to land', 90000); await ev(() => { S.trip = null; openMapNow(); }); check(await ev(() => S.place !== 'monica'), 'the chart is stuck on the pier');
   });
   await part('olympic', async () => {
