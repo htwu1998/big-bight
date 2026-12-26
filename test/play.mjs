@@ -503,8 +503,8 @@ if (['depart', 'pier', 'olympic'].some(want)) {
   });
 }
 
-// the guard and guns, the songs on the dance floor, the run to another spot, and the skipper's stereo
-if (want('gate')) {
+// the guard and guns, the songs on the dance floor, the run to another spot, the skipper's stereo, and the water sports off Santa Monica
+if (['gate', 'move', 'wake'].some(want)) {
   await open({place: 'catalina', cash: 5000, hour: 14}); await ready();
   await part('gate', async () => {
     const talk = () => ev(() => PYV.q?.querySelector('p')?.textContent || ''), next = () => ev(() => PYV.q?.click()), answer = i => ev(i => PYV.q?.querySelectorAll('button')[i]?.click(), i);
@@ -535,6 +535,23 @@ if (want('gate')) {
     if (await ev(() => RDO.on === 1)) { // a song from the packed files, or one of the game's own when those cannot be had
       await until(() => !!RDO.src || !!DSC.rk || !RDO.on, 'the song to load', 30000); check(await ev(() => (RDO.src ? RDO.src.buffer.duration > 60 && RDO.src.buffer.numberOfChannels === 1 && !DSC.rk : !!LGE.dest && !!DSC.rk) && /stereo|song|音响/.test($('feed').textContent)), 'the stereo plays through the wrong speaker');
       await ev(() => { RDO.end = RDO.t; }); await until(() => !RDO.on && !RDO.src && !LGE.on && !LGE.dest, 'the stereo to go quiet', 30000); }
+  });
+  await part('wake', async () => {
+    // booked at the desk on the pier: wakesurfing behind the wake boat, then parasailing over the bay (87b-watersport)
+    await ev(() => { if (MG.on) miniOut(); S.cash = Math.max(S.cash, 500); if (TT.on) titleOut(1); miniIn('pier'); }); await until(() => PR.on && !!$('wspo') && !!WSP.pg, 'the desk on the pier', 90000);
+    let c = await money(); await tap('#wspo'); await until(() => !!PYV.q, 'the desk to answer'); await ev(() => PYV.q.querySelectorAll('button')[0].click());
+    await until(() => WSP.on && WSP.k === 'wake' && !!WSP.b && !!WSP.me && WSP.b.v > 4, 'the wake boat', 90000); check(await ev(c => S.cash === c - 40, c), 'wakesurfing costs something else'); await sleep(600); await drawn('wakesurfing');
+    check(await ev(() => WSF.rope === 1 && WSP.rope.visible && Math.abs(WSF.d - 4.05) < .5 && WSP.brd.position.y > -.3), 'you are not on the rope behind the boat');
+    // let go and hold a line on the face of the wave: the points come
+    await ev(() => { PR.mv = [-.45, 0]; }); await sleep(1500); await tap('#wspb .go'); await until(() => WSF.rope === 0 && WSF.pts > 25, 'points on the wave', 40000); check(await ev(() => WSF.st === 'ride' && WSF.d < 9 && !WSP.rope.visible), 'the wave was lost while holding a line on it');
+    // with no steering the wave leaves you behind, you fall, and the boat comes round with the rope
+    await ev(() => { PR.mv = [0, 0]; }); await until(() => WSF.falls === 1, 'the fall behind the wave', 40000); await until(() => WSF.st === 'ride' && WSF.rope === 1, 'the boat to come round', 30000);
+    // finishing shows the score; Done leads back to the pier
+    await ev(() => PLAY.wake.quit()); await until(() => !$('mres').hidden && /\d/.test($('mrt').textContent), 'the score', 15000); await tap('#mdn'); await until(() => PR.on && !WSP.on && !!$('wspo') && !$('wspb'), 'to be back on the pier', 90000);
+    c = await money(); await tap('#wspo'); await until(() => !!PYV.q, 'the desk to answer again'); await ev(() => PYV.q.querySelectorAll('button')[1].click());
+    await until(() => WSP.on && WSP.k === 'sail' && WPS.y > 12, 'to be in the air', 90000); check(await ev(c => S.cash === c - 50, c), 'parasailing costs something else'); await drawn('parasailing'); check(await ev(() => WSP.can.position.y > WPS.y + 5 && !!WSP.pal && !$('wk')), 'no canopy overhead, or nobody beside you');
+    await ev(() => $('wspb').children[2].click()); await until(() => WPS.dip === 2 && WPS.y < 1, 'the toe dip', 60000); await until(() => WPS.dip === 0 && WPS.y > 5, 'to go up again', 60000);
+    await ev(() => PLAY.sail.quit()); await until(() => PR.on && !WSP.on && !$('wspb'), 'to be back on the pier after the flight', 90000);
   });
 }
 
