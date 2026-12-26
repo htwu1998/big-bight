@@ -558,6 +558,8 @@ if (['gate', 'move', 'wake', 'drift'].some(want)) {
   await part('wake', async () => {
     // booked at the desk on the pier: wakesurfing behind the wake boat, then parasailing over the bay (87b-watersport)
     await ev(() => { if (MG.on) miniOut(); S.cash = Math.max(S.cash, 500); if (TT.on) titleOut(1); miniIn('pier'); }); await until(() => PR.on && !!$('wspo') && !!WSP.pg, 'the desk on the pier', 90000);
+    // the boat lies at a float you can walk down to, not under the planks
+    check(await ev(() => WSP.pg.position.x < -12 && Math.abs(WSP.pg.position.z + 32.2) < 1 && PR.g.children.length > 44), 'the wake boat has no float to board from');
     // Santa Monica behind it: the coaster with its train, the surf, and the detailed row on the sea front (87c-monica)
     check(await ev(() => !!SMX.cars?.parent && SMX.surf.length === 3 && PR.ap.length > 20 && PR.g.children.length > 40 && smSand(0, 200) > 2), 'the fairground, the beach or the sea front is missing');
     let c = await money(); await tap('#wspo'); await until(() => !!PYV.q, 'the desk to answer'); await ev(() => PYV.q.querySelectorAll('button')[0].click());
