@@ -1,6 +1,6 @@
 // ───────── The wake boat ───────── drawn in code, bow at -z, waterline at y 0: seven metres, an open bow, a windshield you walk through, a tower with a sun top, speakers and board racks,
 // two sun pads over the engine and a swim platform. It carries its weight low at the stern, so it throws a wave you can surf. Red over black with a bright line; the name on the side is the game's own
-const WKB={L:[-3.6,3.4],tow:[0,2.36,-.2],g:null},
+const WKB={L:[-3.6,3.4],tow:[-.42,.60,3.50],g:null},
  wkW=z=>{const u=clamp((z+3.6)/7,0,1);return 1.25*Math.pow(Math.sin(Math.min(1,u/.44)*Math.PI/2),.6)*(1-.05*smooth3(.86,1,u))},
  wkS=z=>lerp(1.24,.98,smooth3(0,.72,clamp((z+3.6)/7,0,1))),
  // the keel, and the line where black meets red: it sweeps up to the stem
@@ -52,6 +52,8 @@ function wakeBoat(){if(WKB.g)return WKB.g.map(m=>{const q=m.clone();q.userData={
  K.cush('vinyl',1.26,.14,.50,-.20,.69,1.50,PAD,0,0,.04);K.cush('vinyl',1.26,.36,.14,-.20,.94,1.74,LIN,0,0,.04);K.box('vinyl',1.24,.27,.48,-.20,.535,1.50,GRY);
  // the stern: the transom, the platform with its grip, the exhausts
  K.grid('gloss',2,12,(u,v)=>{const x=lerp(-1,1,v)*wkW(E);return[x,lerp(wkS(E),.12,u),E+.02*u]},RED);K.box('gloss',.50,.045,1.45,0,.96,2.60,BLK);K.cush('matte',2.16,.07,.60,0,.235,3.72,'#22262a',0,0,.03);for(let k=0;k<9;k++)K.box('matte',2.0,.006,.03,0,.274,3.48+k*.06,'#3e4449');for(const s of [-1,1]){K.box('gloss',.12,.14,.34,s*.86,.16,3.50,BLK);K.cyl('steel',.035,.035,.06,s*.52,.30,3.43,'#aab0b4',12,Math.PI/2)}
+ // the tow eye for the surf rope, low on the port side of the transom
+ K.box('steel',.12,.09,.02,-.42,.60,3.43,'#c9cfd3');K.put('steel',new THREE.TorusGeometry(.032,.011,8,18),'#dfe5e8',at4(-.42,.60,3.47,0,Math.PI/2));
  const g=new THREE.Group(),O=K.build(g,(x,y,z)=>y<wkS(z)-.03&&y>.3&&Math.abs(x)<wkW(z)-.12&&z>-3.1&&z<1.9?.7:1);
  // both sides of a strip are painted: the port side is the starboard one mirrored
  for(const k of ['gloss','vinyl','matte','hullb'])if(O[k]){const m=O[k].material.clone();m.side=THREE.DoubleSide;m.userData={keep:1};O[k].material=m}
