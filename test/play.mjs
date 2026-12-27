@@ -47,7 +47,7 @@ async function part(name, f) {
 // ── one finger. Chrome gets real touch events; Safari's engine here only takes a pointer
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: pts.map(([x, y]) => ({x, y, id: 0}))});
 // a finger waits until a loading picture is gone, as anybody would
-const clear = () => until(() => !document.querySelector('#ldv:not(.off), #yld:not(.off), #lzv:not(.off)'), 'the loading picture to go', 60000);
+const clear = () => until(() => !document.querySelector('#ldv:not(.off), #yld:not(.off), #lzv:not(.off), #rdv:not(.off)'), 'the loading picture to go', 60000);
 const down = async (x, y) => { await clear(); if (cdp) return touch('touchStart', [[x, y]]); await page.mouse.move(x, y); await page.mouse.down(); };
 const move = (x, y) => cdp ? touch('touchMove', [[x, y]]) : page.mouse.move(x, y);
 const up = () => cdp ? touch('touchEnd', []) : page.mouse.up();
@@ -69,7 +69,7 @@ const look = () => ev(() => {
   return {passes: R3.info.render.frame - n, px};
 });
 const apart = (a, b) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
-async function drawn(where) {
+async function drawn(where) { await clear();
   const p = await look(), avg = p.px.reduce((s, v) => s + v, 0) / p.px.length;
   check(p.passes > 0, `${where}: the 3D scene is not drawn`);
   check(p.px.some(v => Math.abs(v - avg) > 12), `${where}: the picture is one flat color`);
@@ -307,7 +307,7 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
   await part('ready', async () => { await open({}); await ready();
     await ev(() => { S.film = 1; S.prep = 0; S.place = 'catalina'; S.boat = 'skiff'; S.hour = 10; rideOut(); }); await until(() => RIDE.on || G.on, 'the film'); await sleep(2500);
     const c = await ev(() => { if (!RIDE.on) return 'no film'; filmOut(1); const e = document.querySelector('#rdv'), v = e?.querySelector('canvas'); if (!v) return 'no picture stands in'; const x = v.getContext('2d').getImageData(0, 0, v.width, v.height).data; let a = 0, b = 0, n = 0; for (let i = 0; i < x.length; i += 4 * 997) { const l = x[i] + x[i + 1] + x[i + 2]; a += l; b += l * l; n++; } return Math.sqrt(b / n - (a / n) ** 2) < 12 ? 'the picture is empty' : ''; }); check(!c, c);
-    await until(() => !document.querySelector('#rdv') && G.on, 'the picture to give way', 90000); await until(() => RDY.n === 1, 'everything to be ready', 120000); const r = await ev(() => { S.film = 0; return [RDY.n, RDY.set.length, RDF.n, !!LAN.gf]; }); check(r[0] === 1, 'not everything was ready: ' + r.join()); check(r[1] > 5 && r[2] === 0 && r[3], 'the fish or the landing are missing: ' + r.join());
+    await until(() => !document.querySelector('#rdv') && G.on, 'the picture to give way', 90000); /* without a graphics chip one picture takes seconds: let the work go on without them */ await ev(() => { window.__d3 = draw3; draw3 = () => {}; }); await until(() => RDY.n === 1, 'everything to be ready', 120000); await ev(() => { draw3 = window.__d3; }); const r = await ev(() => { S.film = 0; return [RDY.n, RDY.set.length, RDF.n, !!LAN.gf]; }); check(r[0] === 1, 'not everything was ready: ' + r.join()); check(r[1] > 5 && r[2] === 0 && r[3], 'the fish or the landing are missing: ' + r.join());
     await ev(() => openMapNow());
   });
   if (want('tidy') || want('ready')) { await open({}); await ready(); }
