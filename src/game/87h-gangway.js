@@ -15,8 +15,8 @@ function gwNear(force){const x=PR.x,z=PR.z,low=Math.abs(x)>8.68;if(low!==GW.low)
  if(k===GW.near&&!force)return;GW.near=k;msBtns(L)}
 // ── start and end ── back from a ride you stand on the float where you took it
 const GWB={wake:[-11.05,-33.6,1.57],sail:[-11.05,-33.6,1.57],yak:[-30.2,-32.6,1.57],jet:[-18.25,-33.2,1.57]};
-{const st=PLAY.pier.start,fr=prFree,lv=wspLeave;let at=null;wspLeave=()=>{at=WSP.back==='pier'?GWB[MG.k]:null;try{return lv()}finally{at=null}};
- PLAY.pier.start=function(...a){const r=st.apply(this,a);PR.gw=1;PR.fy=undefined;GW.near='';GW.told={};GW.low=undefined;if(!$('msb')){const b=el('div');b.id='msb';$('miniv').append(b)}if(at){[PR.x,PR.z,PR.yaw]=at;PR.pit=-.08;PR.cpos=null;GW.told[-1]=1}PR.fy=gwY(PR.x,PR.z);return r};
+{const st=PLAY.pier.start,fr=prFree,lv=wspLeave;let at=null;/* the pier comes a moment later, behind its loading picture: keep the place till then */wspLeave=()=>{at=WSP.back==='pier'?GWB[MG.k]:null;return lv()};
+ PLAY.pier.start=function(...a){const r=st.apply(this,a);PR.gw=1;PR.fy=undefined;GW.near='';GW.told={};GW.low=undefined;if(!$('msb')){const b=el('div');b.id='msb';$('miniv').append(b)}if(at){[PR.x,PR.z,PR.yaw]=at;PR.pit=-.08;PR.cpos=null;GW.told[-1]=1;at=null}PR.fy=gwY(PR.x,PR.z);return r};
  prFree=()=>{if(PR.on&&PR.gw)$('msb')?.remove();PR.gw=0;PR.fy=undefined;fr()};
  // fishing from the pier you stay up: a chain hangs across both gaps
  const x0=smExtra;smExtra=g=>{x0(g);const P=[];for(const s of [1,-1])for(const y of [.95,.55])for(let i=0;i<8;i++){const f=u=>V3(s*PR.T,PR.D+y-.16*4*u*(1-u),lerp(-27.35,-26.35,u)),q=span(f(i/8),f((i+1)/8),.014);P.push([q[0],'#f3efe4',q[1]])}add(g,shape(P),vmat({roughness:.5}))}}

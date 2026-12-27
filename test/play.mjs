@@ -169,7 +169,7 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
     // a whole invite works in the same place
     await ev(() => { frStop(); const i = $('bcode'); window.gotCode = ''; const j = frJoin; frJoin = c => { window.gotCode = codeIn(c); frJoin = j; }; i.value = 'Come fish https://bigbight.app/#boat-ab23c now'; i.oninput(); }); await until(() => window.gotCode === 'ab23c', 'a pasted link to be read');
     // opening a boat leads to the plan, with the code on the bow
-    await ev(() => { frStop(); [...document.querySelectorAll('.frp .go')].find(b => /Open a boat/.test(b.textContent)).click(); }); await until(() => open === 'trip' && $('tcode') && /^[A-Z2-9]{5}$/.test($('tcode').innerText.replace(/\s/g, '')) && $('tcode').innerText.replace(/\s/g, '') === codeUp(), 'a boat code on the trip page');
+    await ev(() => { frStop(); [...document.querySelectorAll('.frp .go')].find(b => /Open a boat/.test(b.textContent)).click(); }); await until(() => open === 'trip' && !!document.querySelector('[data-fp0="where"].open'), 'the places to come first'); await ev(() => document.querySelector('[data-pl="who"]').click()); await until(() => open === 'trip' && $('tcode') && /^[A-Z2-9]{5}$/.test($('tcode').innerText.replace(/\s/g, '')) && $('tcode').innerText.replace(/\s/g, '') === codeUp(), 'a boat code on the trip page');
     // every line of the plan opens, one at a time, and says what is picked
     for (const k of await ev(() => [...document.querySelectorAll('[data-pl]')].map(b => b.dataset.pl).filter(k => k !== 'rig'))) { await ev(k => { FPL.open = ''; renderPanel(); document.querySelector(`[data-pl="${k}"]`).click(); }, k); check(await ev(k => { const L = document.querySelectorAll('.fpx'); return L.length === 1 && L[0].textContent.length > 8 && !!L[0].closest(`[data-fp0="${k}"]`) && [...document.querySelectorAll('.fph b')].every(b => b.textContent && !/undefined|NaN|null/.test(b.textContent)); }, k), 'the plan line ' + k); }
     await ev(() => { M.want = 0; netHome(); FPL.open = ''; closePanel(1); });
@@ -700,7 +700,7 @@ if (['sound', 'afoot', 'gate', 'move', 'wake', 'drift'].some(want)) {
     for (const [i, k, fee, o, v] of [[2, 'yak', 15, 'yk', 1.4], [3, 'jet', 35, 'js', 3]]) {
       c = await money(); await ev(() => $('wspo').click()); await until(() => !!PYV.q, 'the desk'); await ev(i => PYV.q.querySelectorAll('button')[i].click(), i); await until(([k, o]) => WSP.on && WSP.k === k && !!WSP[o], 'the ' + k, 90000, [k, o]); check(await ev(([c, fee]) => S.cash === c - fee, [c, fee]), 'the ' + k + ' costs something else');
       const at = await ev(o => [WSP[o].x, WSP[o].z], o); await ev(() => { PR.mv = [0, -1]; }); await until(([o, v, at]) => Math.abs(WSP[o].v) > v && Math.hypot(WSP[o].x - at[0], WSP[o].z - at[1]) > 4, 'the ' + k + ' to get under way', 40000, [o, v, at]); await drawn('out on the ' + k); await ev(() => { PR.mv = [0, 0]; });
-      await ev(k => PLAY[k].quit(), k); await until(() => PR.on && !WSP.on && !$('wspb') && WSD.craft.length >= 7, 'to be back at the floats', 90000); check(await ev(() => PR.x < -17 && PR.fy < 1), 'not back on the float you left from');
+      await ev(k => PLAY[k].quit(), k); await until(() => PR.on && !WSP.on && !$('wspb') && WSD.craft.length >= 7, 'to be back at the floats', 90000); await clear(); await until(() => PR.x < -17 && PR.fy < 1, 'to stand on the float you left from', 15000);
     }
   });
 }
