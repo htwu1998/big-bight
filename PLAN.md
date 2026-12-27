@@ -7,7 +7,7 @@ Three Claude sessions work on this game: one on Nick's Mac, and two in the cloud
 - **Friends session** (cloud, the hosting thread): the boat server, joining by code, hosting and the domain
 - **Rick, with his own Claude:** he also releases to `main`. Nick, Dec 26: a commit or push that is not from the cloud sessions or from Nick's MacBook Air is Rick's. His commits are signed `rick5790`, also on branches that start with `mac/`
 
-## Ice fishing on Lake Tahoe (Rick, Dec 27: steps 1 to 3 are in the game, 4 and 5 are open)
+## Ice fishing on Lake Tahoe (Rick, Dec 27: all five steps are in the game, voices are open)
 
 Rick, Dec 27, later: put it on Lake Tahoe and leave it at that; **winter only**, and say so plainly (the place is on the map in the winter months and shut the rest of the year); **there is no boat there**, so nothing of the boat comes along: no hull, no deck, no rail places, no casting from a height. The place, the walking, the gear on a sled and the figures in winter clothes are modelled for a trip on foot. Emerald Bay stays the picture we build from. Rick, same day: Tahoe becomes **two places on the map**: the lake as it is now (by boat, all year), and the ice (on foot, winter only). The fish are the ones Tahoe already has.
 
@@ -41,7 +41,13 @@ Settled: winter months only, on foot, no boat. Still to ask: whether it needs it
 - `95b-iceplace` the pin and the card on the map. `PLACES.tahoeice` is hidden from the lists like the pier, so nothing sails there; `ICM` holds the open months (December to February). It runs as a mini game named `ice` that is not on the list of trips
 - The catch goes into the logbook, and is sold when you pack up (`S.ico` keeps the money if the page is closed first)
 - Play check: `node test/play.mjs chromium ice`
-- Not there yet: flasher, tip-ups, cold and strength, friends on the ice, winter clothes (you still wear your own sleeves), voices. The drill's sound was measured, not listened to on a phone; Safari's engine is only checked by the automatic run on GitHub
+- **Flasher** (`82s-icelines`, `ilDial`, `ilSwim`): a round face beside the hole, no writing on it: surface at the top, depth clockwise, the bottom red, the jig a thin line, fish as bands from green to red as they come to it (`V.off`: feet between fish and jig). The tall glass at the side of the screen shows the same bands
+- **Flag lines** (`ilSet`, `ilTick`, `ilKneel`, `IC.tp`): three on the sled, one to a hole, outside the tent. `ilRate` is the chance of a fish a second, by the same depths as at the rod. A raised flag you can not see is shown at the edge of the screen (`ilMark`). You pull it in by hand, on your knees; the fish waits a minute and a half
+- **Cold** (`82t-icecold`): the strength of 80b (`S.sh`, as on the ships). `icChill` says how it runs: wind, sun (`icWind`, `icSun`, both from the clock), the tent, drilling. Four cups in the thermos. Under 8 the drill does not start. In a fight `icArms` uses the blue bar of 88j, on the ice with no electric reel
+- **Winter clothes** (`75q-winter`): top 7 (parka), hat 5, boots 15, also in the wardrobe. On the ice everybody wears them (`wnWear`), in the colours of their own shirt and hat. Fur is sheets with holes (`wnFur`); other people get a third of the triangles
+- **Friends** (`82u-icemates`): a room under the boat code like in the casinos, where = 6 in `cs` (91a), `pl:'tahoeice'` for the friends page. New words on the server: `ih` holes, `ik` flag lines, `iq` fish in the snow, `ig` a line somebody took in. One person to a seat (`icUsed`)
+- Checks: `node test/play.mjs chromium ice icegear icecrew`, `test/ice.test.mjs`, and one in `server/test`. Two real copies of the game on a local boat server were played through once by hand
+- Not there yet: voices. The drill's sound was measured, not listened to on a phone; Safari's engine is only checked by the automatic run on GitHub
 
 Also from the same pictures, as ideas, not planned: the fish held in both hands with the water behind it after a catch; float fishing on piers and still water; several rods trolling at once from the holders; helm screens that show the real speed, depth and revs.
 

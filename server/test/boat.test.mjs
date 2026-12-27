@@ -68,12 +68,19 @@ test('friends in a casino see where each is, what the hands do and what the mach
   a.say({ cm: Array(60).fill(5), cs: [1, 1e9, 'x', 0, 0, 0, 0] }); await until(() => b.crew[a.id].cm === null);
   const q = b.crew[a.id]; assert.equal(q.cm, null, 'a list that is too long is dropped'); assert.ok(q.cs[1] <= 999 && q.cs[2] === 0); for (const x of [a, b]) x.say({ bye: 1 });
 });
+test('friends on the ice: where you stand, your holes, flag lines, fish and a line you took in arrive; rubbish does not', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), me = () => b.crew[a.id];
+  a.say({ v: 1, nm: 'Ann', bt: c, j: 1, md: 8, cs: [6, 191.05, 384.2, -1.55, 3, 0, 12], ih: [60, 1980, -20, 1900], ik: [60, 1980, 1, 4, 62, 3], iq: [0, 14, 55, 4900, -120], ig: [2, 1, 1798340312294] });
+  await until(() => me()?.ig); assert.deepEqual(me().cs, [6, 191.05, 384.2, -1.55, 3, 0, 12]); assert.deepEqual(me().ih, [60, 1980, -20, 1900]); assert.deepEqual(me().ik, [60, 1980, 1, 4, 62, 3]); assert.deepEqual(me().iq, [0, 14, 55, 4900, -120]); assert.deepEqual(me().ig, [2, 1, 1798340312294]);
+  a.say({ ih: Array(200).fill(1), ik: 'x', iq: [NaN, 1e9] }); await until(() => me().ih === null); assert.equal(me().ik, null); assert.ok(me().iq.every(v => Math.abs(v) <= 9999));
+  for (const x of [a, b]) x.say({ bye: 1 });
+});
 test('friends on the yacht: jet ski, drone, slide and the card tables arrive, and junk is dropped', async () => {
   const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), good = { js: [1, 280, 790, 314, 230, -40, 0], dn: [1, -20, 55, 110, 157, 1], sl: [3, 64], mp: [1, 2, 3, 1766800000000, 0, 1], tb: [2, 1, 1, 1, 20747689439, 338, 17, 0, 0, 0, 5, 0, 1023, 7, 0, 4194304] };
   a.say({ v: 1, nm: 'Ann', bt: c, j: 1, md: 7, ...good });
   await until(() => b.crew[a.id]?.tb, 'the hand of cards'); for (const k in good) assert.deepEqual(b.crew[a.id][k], good[k], k);
   a.say({ tb: Array(40).fill(1), js: 'x', dn: null, sl: [1, 2, 3, 4], mp: Array(9).fill(1) }); await until(() => b.crew[a.id].tb === null, 'junk gone'); for (const k of ['js', 'dn', 'sl', 'mp']) assert.equal(b.crew[a.id][k], null, k);
-  a.ws.close(); b.ws.close();
+  for (const x of [a, b]) x.say({ bye: 1 });
 });
 test('a code nobody opened, a code in use, and a full boat', async () => {
   const c = codeOf(); assert.equal((await sail(c)).closed, 4404);
