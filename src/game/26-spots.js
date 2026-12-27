@@ -32,7 +32,11 @@ function shapeUp(f,s,P){const u={},ks=Object.keys(f).filter(k=>!SP[k].protect);l
  if(!fam.length){let t=0;const q={};for(const k of ks)if(!TROPH.includes(k))t+=q[k]=Math.pow(u[k],.5);const big=ks.reduce((a,k)=>a+(TROPH.includes(k)?u[k]:0),0);for(const k in q)f[k]*=q[k]/t*(T-big)*.95/u[k];return}
  const sh=fam.length>1?[.36,.26]:[.54],left=1-sh.reduce((a,b)=>a+b,0),rest=ks.filter(k=>!fam.includes(k)),R=rest.reduce((a,k)=>a+u[k],0)||1,cut=Math.min(1,left*T/R);for(const k of rest)if(!TROPH.includes(k))f[k]*=cut;fam.forEach((k,i)=>{const w=sh[i]*T/u[k];f[k]*=TROPH.includes(k)?clamp(w,1,1.2):w})}
 const allFish=id=>{const o={};SPOTS[id].forEach((s,i)=>{const f=fishOf(placeAt(id,i));for(const k in f)o[k]=Math.max(o[k]||0,f[k])});for(const k in o)if(o[k]<.05)delete o[k];return o};
-const placesOf=k=>Object.values(PLACES).filter(p=>SPOTS[p.id].some((s,i)=>placeAt(p.id,i).fish[k])||onlyVis(k)&&VIS[k][p.id]>.3);
+// The one list of what lives around a place, most common first. The card on the map, the trip page and the logbook all read it, so they can not disagree
+const kindsAt=id=>{const f=allFish(id);return Object.keys(f).sort((a,b)=>f[b]-f[a])};
+const placesOf=k=>Object.values(PLACES).filter(p=>allFish(p.id)[k]||onlyVis(k)&&VIS[k][p.id]>.3);
+// a fish nobody may keep in California can not be the goal of a trip, and every page that leaves it out says why
+const protTxt=()=>tr('Protected, no retention in California','受保护，加州不许保留');
 // wind and swell at a spot: calm behind the island, rough on the side that faces the weather
 function shelter(w,s){if(s.kind==='deep'||s.kind==='reef')return 1.12;const c=Math.cos((w.dir-s.b)*Math.PI/180);return c<0?1+.52*c:1+.16*c}
 const leeWord=x=>x<.8?tr('Sheltered','背风'):x>1.05?tr('Exposed','迎风'):tr('Some wind','有点风');
