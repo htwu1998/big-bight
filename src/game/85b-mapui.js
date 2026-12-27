@@ -35,7 +35,7 @@ var AMO=null;
 // a place this close shows its spots in the place of its name. With a card open, only the one on the card
 function amOpen(id){return AMBOX[id]&&amSx(id)>Math.min(340,innerWidth*.36)&&($('card').classList.contains('min')||id===S.place)}
 function amSx(id){const b=amBox(id);return(b[2]-b[0])*(vb?.s||0)}
-{const m=$('mapv'),h=AMO=amHost(m,{home:1,mode:()=>amMode(1),get:()=>vb,ok:()=>!m.hidden&&!!vb,id:()=>S.place,solid:()=>['card','ava','bag1','cash1','bar2'].map($).concat(m.querySelector('h1')),edge:()=>amBox('ca'),lim:()=>{const g=goalView().s;return[Math.min(g,Math.max(g*.8,amOver(amBox('ca'),h.size()))),150]},wind:()=>{const w=PLACES[S.place].sea?wxFor(S.place):{dir:285,wind:10};return{dir:w.dir,kn:windNow(w,S.hour)||w.wind}},
+{const m=$('mapv'),h=AMO=amHost(m,{home:1,fix:()=>setChart(goalView()),mode:()=>amMode(1),get:()=>vb,ok:()=>!m.hidden&&!!vb,id:()=>S.place,solid:()=>['card','ava','bag1','cash1','bar2'].map($).concat(m.querySelector('h1')),edge:()=>amBox('ca'),lim:()=>{const g=goalView().s;return[Math.min(g,Math.max(g*.8,amOver(amBox('ca'),h.size()))),150]},wind:()=>{const w=PLACES[S.place].sea?wxFor(S.place):{dir:285,wind:10};return{dir:w.dir,kn:windNow(w,S.hour)||w.wind}},
   set:v=>{AM.free=1;setChart(v)},
   note:()=>{if(h.mode()!=='wind')return'';const w=h.wind();return`${PLACES[S.place].s}${tr(', ','，')}${comp(w.dir)} ${Math.round(w.kn)} ${tr('kn','节')}`},
   loc(){const {w,h:H}=h.size();if(amSx(S.place)>w*.42){AM.free=0;return moveChart()}const b=amBox(S.place),wide=wideMap(),cr=$('card').getBoundingClientRect();amGet(S.place);amFly(h,amFit(SPOTS[S.place].map((s,i)=>amSpot(S.place,i)),w,H,wide?[mapL()+30,60,80,50]:[44,170,86,H-cr.top+50],90),900)},

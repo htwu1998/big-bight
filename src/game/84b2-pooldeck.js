@@ -51,6 +51,6 @@ function pdBar(){const [X,Z]=PD.bar,[c,s]=PD.at(-54),at=[X+c*2.62,Z+s*2.62],home
 MS.spots.push({k:'pbar',at:[PD.bar[0]+PD.at(-44)[0]*2.9,PD.bar[1]+PD.at(-44)[1]*2.9],r:1.5,btn:()=>[[tr('Sit at the pool bar','在池边酒吧坐下'),pdBar]]});
 {const s=MS.spots.find(s=>s.k==='pool'),b=s.btn;s.btn=()=>[...b(),[tr('Lie in the sun','躺下晒太阳'),()=>pdLie([0,2,4].reduce((a,i)=>Math.abs(-8.4+i*2.1-PR.z)<Math.abs(-8.4+a*2.1-PR.z)?i:a)),{alt:1}]]}
 MSGO.splice(3,0,['Pool bar','池边酒吧',2.2,1.75,-150]);
-MSCREW.push(['bar',1.22,3.78,130,'deal',12,{o:1},0]);
+
 // daylight comes through the canvas and lights the roof from below; at night the lamps do
 {const m0=msGlow;msGlow=function(){m0();if(!PD.sm)return;const d=U.uDay.value;PD.sm.emissiveIntensity=.03+.42*d;PD.um.emissiveIntensity=.16+.22*d;MS.pf.material.emissiveIntensity=.08+.75*(1-d)}}
