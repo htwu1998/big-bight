@@ -1,6 +1,6 @@
 # Plan for the next iteration
 
-Three Claude sessions work on this game: one on Nick's Mac, and two in the cloud. This file says who does what, so they stop colliding. Read it before starting, and update the status lists when something is finished.
+Three Claude sessions work on this game: one on Nick's Mac, and two in the cloud. This file says who does what, so they stop colliding. Read it before starting, and update the status lists when something is finished. How the game is built, what has been decided and what went wrong before is in [NOTES.md](NOTES.md).
 
 - **Mac session:** how the game looks, and how it runs on a real phone
 - **Cloud session:** how the game plays, testing, and releases. Nick, Dec 25: what the cloud session has finished and tested goes to `main` by itself, no asking first, unless he says to hold

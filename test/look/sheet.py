@@ -6,7 +6,7 @@ F = sorted(glob.glob(d + '/*.jpg') + glob.glob(d + '/*.png')); T = open(d + '/li
 if not F: sys.exit('no pictures in ' + d)
 a = Image.open(F[0]); h = round(w * a.height / a.width); S = Image.new('RGB', (c * w, ((len(F) - 1) // c + 1) * h))
 for i, f in enumerate(F):
-    m = Image.open(f).convert('RGB').resize((w, h), Image.LANCZOS); t = T[i][:w // 6] if i < len(T) else ''
+    q = Image.open(f).convert('RGB'); q.thumbnail((w, h), Image.LANCZOS); m = Image.new('RGB', (w, h)); m.paste(q, ((w - q.width) // 2, (h - q.height) // 2)); t = T[i][:w // 6] if i < len(T) else ''
     if t: g = ImageDraw.Draw(m); g.rectangle((0, 0, 7 + 6 * len(t), 14), fill=(0, 0, 0)); g.text((4, 2), t, fill=(255, 255, 0))
     S.paste(m, (i % c * w, i // c * h))
 S.save(d + '.jpg', quality=88); print(len(F), 'pictures on', os.path.relpath(d + '.jpg'))

@@ -4,7 +4,7 @@
 
 A first-person fishing game set around the California islands and lakes. It runs in a web browser, on phones and computers, in English and Chinese.
 
-Play: https://htwu1998.github.io/big-bight/
+Play: https://bigbight.app (or https://htwu1998.github.io/big-bight/)
 
 On iPhone or iPad, use Share, then Add to Home Screen, to play without the browser bars.
 
@@ -13,6 +13,7 @@ On iPhone or iPad, use Share, then Add to Home Screen, to play without the brows
 - `index.html`, `three.min.js`, `people/`, `fish/`, `pov/`: the game itself. GitHub Pages serves these as they are.
 - `sw.js`, `files.json`: the offline copy. `*.pk` are the 3D files packed small by `src/pack3d.py`; the `.json` next to each is the plain version for older browsers.
 - `src/`: the source. `sh src/build.sh` puts it together into `index.html` again.
+- [NOTES.md](NOTES.md): how the game is made, for whoever works on it next. [PLAN.md](PLAN.md): who does what, and what is done.
 
 ## Ways to fish
 
