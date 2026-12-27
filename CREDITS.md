@@ -5,6 +5,7 @@ One line for everything in the game that was not made for it from scratch. "Made
 | What | Name | By | Source | License | Added |
 |---|---|---|---|---|---|
 | 3D library | three.js r159 | three.js authors | https://github.com/mrdoob/three.js | MIT | December 2026 |
+| Lighter copies of shapes | meshoptimizer 1.3 | Arseny Kapoulkine | https://github.com/zeux/meshoptimizer | MIT, notice in `pov/light.js` | December 2026 |
 | People | Microsoft Rocketbox Avatar Library | Microsoft | https://github.com/microsoft/Microsoft-Rocketbox | MIT, see `people/LICENSE.txt` | December 2026 |
 | English voices | ZipVoice distill zh-en, reading in the manner of short made-up samples from Kokoro v1.0. Deck calls checked against the H&M Landing glossary | k2-fsa, hexgrad | https://github.com/k2-fsa/ZipVoice and https://github.com/thewh1teagle/kokoro-onnx | Apache 2.0 | December 2026 |
 | Chinese voices | ZipVoice distill zh-en, reading in the manner of short made-up samples from Kokoro v1.1-zh | k2-fsa, hexgrad | https://github.com/k2-fsa/ZipVoice and https://github.com/k2-fsa/sherpa-onnx | Apache 2.0 | December 2026 |

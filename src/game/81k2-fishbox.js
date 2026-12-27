@@ -7,8 +7,9 @@ const fbT=()=>{if(S.fbs===undefined)S.fbs=played()?1:0;const o=S.own.bt||[],c=Ma
 // the box on this boat: the hold on your own, else the box you bought. A kayak has room for the small one at most
 let FBW='';function fbBox(b){const at=b||(S.trip?S.trip.boat:FBW==='boat'?lkHull():FBW?'party':boatFor(PLACES[S.place]));if(lkOwn(at)){const [w,h]=fbHold(at);return{w,h,n:tr(`${BOATS[at].n} fish hold`,`${BOATS[at].n}鱼舱`),hold:1}}const t=at==='kayak'?Math.min(1,fbT()):fbT(),X=FBX[t];return{w:X.w,h:X.h,n:tr(...X.n),t}}
 const fbWord=h=>{const B=fbBox(h);return`${B.hold?'':B.n+' '}${B.w}×${B.h}${tr(' cells',' 格')}`};
-const fbDim=w=>w<=8?[1,1]:w<=40?[2,1]:w<=110?[2,2]:w<=150?[3,3]:w<=320?[5,3]:[6,4],FBS=4;
-// three small ones of a kind share a cell, everything bigger lies on its own
+// how much room a fish takes. Rick, Dec 27: fish lay so small that a hold of a hundred cells never filled, so everything from a three pounder up takes more than it did: a keeper two cells, a yellowtail three or six, a tuna a block. The boxes still hold what their labels promise (150 lb in the small one, 320 lb in the medium, anything in the large)
+const fbDim=w=>w<=3?[1,1]:w<=8?[2,1]:w<=20?[3,1]:w<=40?[3,2]:w<=80?[4,2]:w<=110?[4,3]:w<=150?[4,4]:w<=320?[5,5]:[6,6],FBS=1.5;
+// three of the very small ones of a kind share a cell, everything bigger lies on its own
 // FBD = 1 counts what still lies on the deck too; FBM = what friends have in there (89)
 let FBD=0,FBM=null;
 function fbUnits(extra){const L=(S.trip?.log||[]).map((f,i)=>({k:f.k,w:f.w,c:f.cash,i,on:f.kept&&!f.hd&&(FBD||!f.dk)})).filter(f=>f.on);if(FBM&&S.trip)L.push(...FBM());if(extra)L.push(extra);const U=[],m={};for(const f of L){if(f.w<=FBS){const q=m[f.k];if(q&&q.f.length<3){q.f.push(f);continue}const j=U.filter(u=>u.k===f.k&&u.s).length;U.push(m[f.k]={k:f.k,s:1,id:f.k+':'+j,f:[f],d:[1,1]});continue}U.push({k:f.k,id:'#'+(f.i??'x'),f:[f],d:fbDim(f.w)})}return U}

@@ -7,4 +7,6 @@ function yrFix(){if(!POV.d.yacht)return;for(const n of ['hull@ttop_alu','hull@tt
   const C=new Map();for(let i=0;i<P.count;i++){const r=f(i),x=Math.abs(P.getX(i)),y=P.getY(i),z=P.getZ(i);let c=C.get(r);if(!c)C.set(r,c={x0:9,y0:9,z0:9});if(y<c.y0){c.y0=y;c.xb=x;c.zb=z}c.x0=Math.min(c.x0,x);c.z0=Math.min(c.z0,z)}
   const hit=c=>c.y0>2.4&&c.y0<2.7&&c.x0>1.7&&c.x0<2.05&&c.z0>.1&&c.z0<.45;let n1=0;for(let i=0;i<P.count;i++){if(!hit(C.get(f(i))))continue;const x=P.getX(i);P.setXYZ(i,x-Math.sign(x)*YRG.dx,P.getY(i)+YRG.dy,P.getZ(i));n1++}
   if(n1){P.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()}}}
-{const h0=povHull;povHull=(g,k,...a)=>{if(k==='yacht')yrFix();return h0(g,k,...a)}}
+// the two spare rods in the cockpit stood a hand's width beside the holders they belong in (Rick, Dec 27: "this one is not in the hole"). Each rod is moved so that it passes through the middle of the ring at (2.26, 1.66, 3.30)
+function yrSpare(){if(!POV.d.yacht)return;for(const n of Object.keys(POV.d.yacht.parts))if(n.startsWith('hull@spare_')){const g=povGeo('yacht',n);if(g.userData.ysp)continue;g.userData.ysp=1;const P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i);P.setXYZ(i,x+Math.sign(x)*.081,P.getY(i),P.getZ(i)+.108)}P.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()}}
+{const h0=povHull;povHull=(g,k,...a)=>{if(k==='yacht'){yrFix();yrSpare()}return h0(g,k,...a)}}
