@@ -63,6 +63,7 @@ const SAY = {
   js: v => list(v, 7, -9999, 9999),                                                               // out on a jet ski: [which, x ×10, z ×10, heading ×100, speed ×10, steering ×100, 0 drives 1 sits behind]
   tb: v => list(v, 16, 0, 9e15),                                                                  // at a card table: [which, chair, playing, stake, game, where the match stands, answers so far, who left ×3, the last six answers]
   sl: v => list(v, 2, 0, 9999),                                                                   // on the Avalon's water slide: [number of the ride, its clock ×10]
+  mp: v => list(v, 6, -1, 9e15),                                                                  // dining with friends on the Avalon: [chair, 0 no menu / 1 holding it / 2 handing it on, the chair it goes to, when, when I asked for it, 1 open in my hands]
   dn: v => list(v, 6, -9999, 9999),                                                               // your drone in the air: [which, x ×5, y ×5, z ×5, heading ×100, lights]
   pc: v => typeof v === 'string' && CODE.test(v) ? v : null,                                       // your own boat code, so friends find each other again. Not on an open boat
   // hm = heading home: [1 finishing the last cast, 2 on the way, which time]
