@@ -94,7 +94,7 @@ function tuAgain(){S.tut=null;tuS();for(const k of ['hint','hcue','hbar'])delete
  const fs=fightStep;fightStep=(f,hold,dt,drag)=>{if(!TU.on||f!==G.F)return fs(f,hold,dt,drag);const K=['snap','slack','toss','snag','twist'],o=K.map(k=>f[k]||0),r=fs(f,hold,dt,drag),g=lerp(.3,1,clamp(Math.min(tuP('reel'),tuP('ease'))*1.1,0,1))*(tuS().lost?.7:1);K.forEach((k,i)=>{if(f[k]>o[i])f[k]=o[i]+(f[k]-o[i])*g});return r};
  const ef=endFight;endFight=why=>{ef(why);if(!TU.on||why==='lion')return;const t=tuS();t.lost++;t.w=Math.max(1.4,t.w*.55);tuBad(/snap|toss/.test(why)?'ease':'reel','');TU.e='';save()};
  const se=settle;settle=k=>{const c=G.catch;se(k);if(!TU.on||!c)return;const t=tuS();t.fish++;t.w=Math.min(18,t.w*(Object.values(t.n).reduce((a,b)=>a+b,0)>3?1.25:1.9));save()};
- const sc=showCatch;showCatch=c=>{sc(c);let n=$('tukn');if(!n){n=el('p');n.id='tukn';$('cbtn').before(n)}n.hidden=!TU.on||!!tuS().fish;n.textContent=c.short||SP[c.sp].protect?tr('This one has to go back. Releasing earns points.','这条必须放回去，放流可以得分。'):tr('Weigh it in for money, or release it for more points.','上秤能换钱，放流分数更高。')};
+ const sc=showCatch;showCatch=c=>{sc(c);let n=$('tukn');if(!n){n=el('p');n.id='tukn';$('cbtn').before(n)}n.hidden=!TU.on||!!tuS().fish;n.textContent=c.short||SP[c.sp].protect?tr('This one has to go back. Releasing earns XP.','这条必须放回去，放流能得经验。'):tr('Weigh it in for money, or release it for more XP.','上秤能换钱，放流经验更多。')};
  const dt0=dropTo;dropTo=d=>{const a=G.free,m=G.mode;dt0(d);if(TU.on&&m==='sink'&&(G.stopAt||G.free))tuOk('drop',.9)};
  const co=coach;coach=id=>TU.on&&G.on&&!open&&/^(water|fight|swing|less|wind|bait|sonar)$/.test(id)?false:co(id);
  // no news about guns or slow water while somebody learns to cast
