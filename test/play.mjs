@@ -40,7 +40,7 @@ async function part(name, f) {
   if (!want(name)) return;
   const t = Date.now(); errors = []; missing.length = 0; let bad = '';
   try { await f(); check(!errors.length, 'errors on the page: ' + errors.slice(0, 3).join(' / ')); check(!missing.length, 'files not found: ' + missing.slice(0, 5).join(', ')); }
-  catch (e) { bad = String(e.message).split('\n')[0].slice(0, 400); if (errors.length && !bad.startsWith('errors on')) bad += ' | errors on the page: ' + errors.slice(0, 3).join(' / ').slice(0, 500); fs.mkdirSync(OUT, {recursive: true}); await page.screenshot({path: path.join(OUT, `${eng}-${name}.png`), timeout: 60000}).catch(() => {}); }
+  catch (e) { bad = String(e.message).split('\n')[0].slice(0, process.env.ALL ? 4000 : 400); if (errors.length && !bad.startsWith('errors on')) bad += ' | errors on the page: ' + errors.slice(0, 3).join(' / ').slice(0, 500); fs.mkdirSync(OUT, {recursive: true}); await page.screenshot({path: path.join(OUT, `${eng}-${name}.png`), timeout: 60000}).catch(() => {}); }
   results.push([name, bad]); console.log(`${bad ? 'FAIL' : 'ok  '} ${name} ${Math.round((Date.now() - t) / 1000)}s${bad ? '  ' + bad : ''}`);
 }
 
@@ -121,7 +121,7 @@ if (want('tutor')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats', 'landing', 'people'].some(want)) {
+if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats', 'landing', 'people', 'mates'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
@@ -205,6 +205,16 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
         S0(k); while (G.bite?.st === 'take') { if (!says()) { o.push('the words went away early'); break; } step(1 / 60); } if (says()) o.push('Set it stays up after the window'); press(); release(); if (G.mode !== 'fight' || G.F.gr !== 'l') o.push('a tap a moment late is ignored'); }
       S0('calico'); while (G.bite) step(1 / 60); if (says()) o.push('Set it with no fish there'); G.bite = {k: 'calico', w: 3, st: 'tap', t: .5, T: 9, next: 9, n: 1}; const d = G.L.d; press(); for (let i = 0; i < 20; i++) step(1 / 60); release(); if (G.L.d < d - .01) o.push('an early tap wound line in'); return o; });
     check(!bad.length, bad.slice(0, 4).join(', '));
+    // the finger is still down when the fish takes: winding a lure, or on Set it. That finger does not wind against the first run, so nothing breaks at once, whatever the drag and however worn the knot
+    const held = await ev(() => { const o = [], r0 = {...RIG()}, l0 = {...S.lure}; for (const how of ['winding', 'set']) for (const [k, w] of [['bonito', 7], ['yellowtail', 22]]) for (const [drag, cond] of [[.3, 1], [.6, 1], [.3, .5], [.45, .6]]) { Object.assign(RIG(), {drag, cond}); Object.assign(G, {mode: 'sink', F: null, hold: false, latch: false, free: false, lock: 0, pause: false, D: 180, ar: null, stuck: null, out: 0}); G.E = rigEnd(); G.q = rigStats(); G.L = {h: 60, d: 50, still: 0}; G.bite = {k, w, st: 'tap', t: 0, T: .1, next: 9, n: 1}; G.lion = null;
+        if (how === 'winding') G.hold = true; while (G.bite?.st === 'tap') step(1 / 60); if (how === 'set') press(); if (!G.F) { o.push(`${how}: no fight`); continue; } const u = `${k}, ${how}, drag ${drag}, knot ${cond}`; if (G.q.drag > G.q.B * (drag + .02)) o.push(`${u}: the drag is ${(G.q.drag / G.q.B).toFixed(2)} of what the knot holds`);
+        for (let i = 0; i < 72 && G.F; i++) step(1 / 30); if (!G.F && G.mode !== 'land') o.push(`${u}: gone within 2.4 s`); G.hold = false; G.F = null; G.mode = 'idle'; $('lost').hidden = true; }
+      // an electric reel: the tap that sets the hook does not start the motor
+      const was = RIG().reel; RIG().reel = Object.keys(REELS).find(k => REELS[k].type === 'power'); Object.assign(RIG(), {drag: .3, cond: 1}); Object.assign(G, {mode: 'sink', F: null, hold: false, latch: false, lock: 0, D: 180}); G.E = rigEnd(); G.q = rigStats(); G.L = {h: 60, d: 50, still: 0}; G.bite = {k: 'yellowtail', w: 22, st: 'tap', t: 0, T: .1, next: 9, n: 1}; while (G.bite?.st === 'tap') step(1 / 60); press(); step(1 / 60); release(); if (G.latch || G.hold) o.push('the tap on Set it started the motor');
+      // a thumb beside the button in that moment leaves the drag alone
+      const d = RIG().drag; setDrag(1); if (RIG().drag !== d) o.push('the drag moved during the hookup'); if (G.F) { G.F.t = 2; setDrag(1); if (RIG().drag === d) o.push('the drag buttons are dead'); }
+      Object.assign(RIG(), r0); RIG().reel = was; S.lure = l0; G.F = null; G.hold = G.latch = false; G.mode = 'idle'; G.q = rigStats(); return o; });
+    check(!held.length, held.slice(0, 4).join(', '));
     const z = await ev(() => { const o = [], L = Object.values(GV).find(g => g.f === 'iron'), id = `${L.k}.1.${L.c[0]}`; S.lure.sea = 'iron'; addStock(id, 3); S.tie = {...S.tie, sea: id}; const go = v => { Object.assign(G, {mode: 'sink', F: null, bite: null, free: false, bot: false, stuck: null, hold: true, lock: 0, D: 400, E: rigEnd(), q: rigStats(), L: {h: 900, d: 60, still: 0}, rt: null, rv: 0}); S.rs = v; for (let i = 0; i < 50; i++) { G.bite = null; G.quiet = -99; step(1 / 30); } spdUi(); return [$('spd').hidden, +$('spn').textContent, $('spd').dataset.z, $('spdw').textContent, lureAct().m]; };
       const a = go(0), b = go(2); G.E = {...G.E}; if (a[0] || Math.abs(a[1] - 1) > .1 || a[2] !== '0' || !/slow/i.test(a[3]) || a[4] > .31) o.push('slow retrieve: ' + a); if (Math.abs(b[1] - 3) > .1 || b[2] !== '2' || !/In the zone/.test(b[3]) || b[4] < 1) o.push('fast retrieve: ' + b);
       S.rs = 1; S.rp = 'go'; Object.assign(G, {hold: false, L: {h: 900, d: 60, still: 0}, rt: null}); press(); const t = []; for (let i = 0; i < 150; i++) { G.bite = null; G.quiet = -99; step(1 / 30); t.push(G.hold); } if (!G.ar || !t.includes(true) || !t.includes(false) || G.rt?.k !== 'go') o.push('stop and go does not run: ' + G.rt?.k); G.bite = {k: 'calico', w: 3, st: 'tap', t: 0, T: .1, next: 9, n: 1}; for (let i = 0; i < 12; i++) step(1 / 30); if (G.mode === 'fight') o.push('an automatic retrieve set the hook by itself'); press(); if (G.mode !== 'fight') o.push('a tap during an automatic retrieve did not hook'); release(); delete S.rp;
@@ -274,6 +284,21 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
       if (walked < 6) o.add('the deckhand never walks'); for (const a of ['set', 'pump', 'run', 'bait', 'jig', 'drop']) if (!acts.has(a)) o.add('never seen: ' + a); window.__fast = fast; return [...o];
     });
     check(!bad.length, bad.slice(0, 5).join(', '));
+  });
+  // friends aboard, at every place of every boat: feet on the deck, rod and line over the water, eyes where they look
+  await part('mates', async () => {
+    const bad = await ev(async () => {
+      window.requestAnimationFrame = () => 0; const o = new Set(), real = R3.render, see = mateLod; R3.render = () => {}; mateLod = () => true; anSee = (g, dt) => dt; enter('catalina'); await Promise.all(HULLS.map(k => new Promise(r => hullLoad(k, r)))); G.mode = 'idle'; let places = 0, turned = 0;
+      const yaw = m => { const r = m.g.userData.rig, v = V3(0, 0, -1).applyQuaternion(r.w[r.i('Head')]); return Math.atan2(v.x, -v.z) - m.g.rotation.y; };
+      for (const b of [...HULLS, 'party', 'barge']) { if (BOATS[b].max < 2) continue; G.boat = b; buildBoat(b); buildCrew(); W3.crew = []; const B = BOATS[b]; stand(B.st.length >> 1); boatG.updateMatrixWorld(true); freMap(); if (inHull(9, 0)) o.add(`the ${b} is measured far too wide`);
+        for (let i = 0; i < B.st.length; i++) { places++; const m = {c: 0, g: angler(2, {}, 5), p: {peer: 'p', presence: {st: i, y: 0, md: 0, a: 0, r: 30}}, tag: 'x', md: 0, fresh: 1}, P = m.p.presence, at = `${b}, ${B.st[i].n}`; M.mates.clear(); M.mates.set('p', m);
+          const run = (q, n) => { Object.assign(P, q); m.md = q.md; for (let k = 0; k < n; k++) { G.t += 1 / 20; U.uT.value = G.t; drawMates(1 / 20); } };
+          run({md: 0, y: 0}, 24); const g = m.g.position, f = freFloor(g.x, g.z, g.y); if (f === null || Math.abs(f - g.y) > .16) o.add(`${at}: feet ${f === null ? 'inside something' : ((g.y - f) * 100).toFixed(0) + ' cm off the deck'}`); const y0 = yaw(m); run({md: 0, y: 1}, 40); turned += yaw(m) - y0;
+          for (const [md, y, a, r] of [[2, 1.3, 1.2, 60], [3, -1.3, -1.2, 5], [3, 1.3, 0, 12], [2, 0, 0, 30]]) { run({md: 0, y, a}, 8); run({md, y, a, r}, 50); let n = 0, w = 0; const l = m.g.userData.ln.geometry.attributes.position; for (let k = 0; k < 10; k++) { run({md, y, a, r}, 3); m.g.updateMatrixWorld(true); const [A, Z] = [0, 1].map(j => boatG.worldToLocal(m.g.localToWorld(V3().fromBufferAttribute(l, j)))); if (!Number.isFinite(A.x + A.y + Z.x + Z.y)) o.add(at + ': not a number'); for (let t = 0; t <= 1; t += .05) { const e = A.clone().lerp(Z, t); n++; if (inHull(e.x, e.z, -.03) && e.y < g.y + .45) w++; } } if (w / n > .06) o.add(`${at}: ${(w / n * 100).toFixed(0)}% of the line runs through the boat (look ${y}, line ${a})`); }
+          m.g.removeFromParent(); } }
+      M.mates.clear(); mateLod = see; R3.render = real; G.boat = 'skiff'; buildBoat('skiff'); stand(0); if (places < 50) o.add('only ' + places + ' places'); turned /= places; if (!(turned > .6 && turned < 1.3)) o.add(`they look ${turned.toFixed(1)} when they should look 1.0 to the right`); return [...o];
+    });
+    check(!bad.length, bad.length + ': ' + bad.slice(0, process.env.ALL ? 99 : 6).join(', '));
   });
 }
 
