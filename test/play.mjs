@@ -124,7 +124,7 @@ if (want('tutor')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'light', 'tidy', 'ready'].some(want)) {
+if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'water', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'light', 'tidy', 'ready'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
@@ -272,6 +272,19 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
       check(!o, `the catch card at ${w}x${h}: ${o}`); await ev(() => settle(0)); await sleep(300);
     }
     await page.setViewportSize(v0);
+  });
+  // the spot keeps its name, a lure rubs before it holds, bait and lure explain themselves, the torch says how it is, and the first fish can be landed (Nick's playtest, Dec 27)
+  await part('water', async () => {
+    await fishing(); await sleep(700); const r = await ev(() => { window.requestAnimationFrame = () => 0; const o = [], R0 = Math.random, C0 = S.caught, T0 = S.tips; TU.on = 0; G.pause = false;
+      enter('clearlake'); const i = SPOTS.clearlake.findIndex((s, j) => j && s.kind !== 'deep'); G.P = placeAt('clearlake', i); G.here = presence(); chips(); const l = $('may').getAttribute('aria-label') || ''; if (!l.includes(G.P.sp.n) || !l.includes('acing')) o.push('the depth sign does not name the spot: ' + l);
+      S.chart = {}; if (/Not on/.test(spotNote('clearlake', i))) o.push('a spot you can pick is called off the chart');
+      const sit = () => { Object.assign(G, {mode: 'sink', F: null, bite: null, stuck: null, hold: false, latch: false, free: false, lock: 0, bot: true, D: 30, L: {h: 30, d: 30, still: 3}, quiet: -99, sn0: 0, snw: 0, walk: null}); G.E = {...rigEnd(), snag: 1}; }, go = (s, f) => { for (let i = 0; i < s * 30 && !(f && f()); i++) { G.t += 1 / 30; stepSnag(1 / 30, G.E); } };
+      sit(); Math.random = () => 0; go(7); if (G.snw || G.stuck) o.push('it catches in the first seconds'); go(3); if (!G.snw || G.stuck) o.push('no warning before it holds'); G.hold = true; go(.2); G.hold = false; if (G.snw) o.push('a turn of the reel does not save it'); go(16); if (!G.stuck) o.push('it never holds'); Math.random = R0;
+      G.stuck = null; S.tips = {}; S.casts++; G.bite = null; const live = LURES[G.E.f].live, h = whyQuiet(); if (!(live ? /Bait works/ : /lure only works/).test(h)) o.push('bait or lure is not explained: ' + h);
+      S.caught = {}; let n = 0; for (const k of ['carp', 'channel', 'bluegill']) for (let j = 0; j < 4; j++) { lostOff(); S.trip = S.trip || {log: []}; S.trip.en = 90; Object.assign(G, {pause: false, moving: false, mode: 'sink', hold: false, latch: false, lock: 0, walk: null, F: null, D: 34, L: {h: 45, d: 30, still: 0}, E: rigEnd(), q: rigStats(), stuck: null, lion: null}); G.bite = {k, w: Math.min(SP[k].typ, 7), st: 'take', t: 1, win: 5}; hook(); for (let i = 0; i < 9000 && G.F; i++) { CUES[G.F.mood][1] ? G.hold || press() : release(); G.pause = false; step(1 / 30); } release(); if (G.mode === 'land' || G.catch) n++; lsOff(); if (HERO.on) heroOff(); G.catch = null; $('catch').hidden = true; G.mode = 'idle'; } if (n < 10) o.push('a beginner lands only ' + n + ' of 12 easy fish');
+      S.tor = 1; if (torNight() !== (U.uNight.value > .3)) o.push('night'); S.hour = 23; relight(1); torUi(); const a = [TOR.b.title, TOR.b.getAttribute('aria-pressed')]; torTap(); const b = [TOR.b.title, TOR.b.getAttribute('aria-pressed')]; if (!/on$/.test(a[0]) || a[1] !== 'true' || !/off$/.test(b[0]) || b[1] !== 'false') o.push('the torch button says ' + a + ' then ' + b); for (let i = 0; i < 40; i++) paint(cam); if (U.uFlI.value > .02) o.push('the beam stays on with the torch off'); torTap(); for (let i = 0; i < 40; i++) paint(cam); if (U.uFlI.value < .9) o.push('the torch gives no light');
+      S.caught = C0; S.tips = T0; S.hour = 10; relight(1); G.mode = 'idle'; ui(); return o; });
+    check(!r.length, r.join(', '));
   });
   await part('depths', async () => {
     const bad = await ev(() => { window.requestAnimationFrame = () => 0; const o = []; for (const P of Object.keys(PLACES)) { enter(P); for (const z of [0, 1, 2, 3]) for (let i = 0; i < 6; i++) { G.zone = z; G.here = presence(); G.D = zoneFt() * (.75 + .35 * i * .137); G.mode = 'sink'; G.L = {h: 20, d: i * 7.77, still: 0}; G.E = rigEnd(); DP.k = ''; depthUi(); chips(); /* a space between any two pieces of text, or 7.0 lb and 59 ft read as 7.059 */ const txt = q => { const w = document.createTreeWalker($(q), 4), a = []; while (w.nextNode()) a.push(w.currentNode.data); return a.join(' '); }, s = txt('dep') + ' ' + txt('hud'), m = s.match(/\S*\d\.\d{2,}|\d\.\d* +ft/); if (m) o.push(P + ': ' + m[0]); } } return o; });

@@ -1,6 +1,8 @@
 // ───────── The day on the water ─────────
 const cv=$('cv');const G={on:false,boat:'skiff',st:0,hdg:0,cx:0,cz:.55,eye:2.32,walk:null,latch:false,mode:'off',t:0,yaw:0,pit:0,yawT:0,hold:false,free:false,L:{h:0,d:0},az:0,zone:1,crank:0,spool:0,bend:.05,tw:0,pow:0,bits:[]};
 const ZN=()=>zoneNames(G.P);const zoneNames=P=>P.deep?[tr('Upper ledge','上层台阶'),tr('The drop','断崖下'),tr('Slope','斜坡'),tr('Outer slope','外侧斜坡')]:P.sea?[tr('Kelp edge','海藻边'),tr('Open water','开阔水域'),P.id==='cortes'?tr('High spot','礁顶'):tr('Rocky point','礁石区'),tr('Outside','外侧深水')]:[P.id==='clearlake'?tr('Tule edge','芦苇边'):tr('Weed edge','水草边'),tr('Main basin','湖心'),tr('Rocky point','石岸'),tr('Outside','外侧深水')];
+// the spot has one name. What changes as you turn is the water you face, and it is said that way (Nick's playtest, Dec 27: the header seemed to stay at the old spot)
+const zoneSay=()=>tr(`Facing ${lc(ZN()[G.zone])}`,`朝向${ZN()[G.zone]}`);
 // which water you are facing depends on where you stand as well as where you look
 const zoneOf=y=>{const a=nrm(G.hdg+y);return Math.abs(a)>1.48?3:a<-.32?0:a>.32?2:1};const zoneFt=(z=G.zone,P=G.P)=>Math.round(P.ft*(P.deep?[.72,1,.86,1.08]:P.sea?[.3,1,.55,1.12]:[.35,1,.6,1.05])[z]);
 function views(){const h=G.hdg,o=[];const sd=Math.abs(h)>1.3&&Math.abs(h)<1.8?Math.sign(h):0;for(const [z,a] of [[0,sd<0?-1.36:-.78],[1,0],[2,sd>0?1.36:.82]]){const r=nrm(a-h);if(Math.abs(r)<(sd?.9:1.22))o.push({z,y:r})}const H=nrm(h);if(Math.abs(H)>.9)o.push({z:3,y:nrm((Math.abs(H)>1.7?H:Math.sign(H)*1.95)-h)});return o.sort((p,q)=>p.y-q.y)}
@@ -59,7 +61,7 @@ function tick(dt){const E=G.E||(G.E=rigEnd()),l=LURES[E.f],L=G.L,q=G.q,mo=(l.liv
 // a bite comes in three steps: something looks, then it taps, then the rod loads
 function stepBite(dt){const b=G.bite,q=G.q,live=LURES[(G.E||rigEnd()).f].live;b.t+=dt;
  if(b.st==='look'){b.next-=dt;if(b.next<=0){b.next=rnd(.45,1);G.tw=Math.max(G.tw,(.16+.12*Math.random())*q.feel);snd.tone(230,.035,'sine',.10,190)}if(live?G.hold&&b.t>.3:!G.hold&&G.L.still>1.3)b.cold=(b.cold||0)+dt;const off=depthFit(b.k,G.L.d,G.D)<.1;if((b.cold||0)>.65||off){G.bite=null;hsay(off?tr('You sank past it.','你的饵沉过它了。'):live?tr('It lost interest. Hold still while one is looking.','它没兴趣了。有鱼在看时先别动。'):tr('It turned away. Keep the lure moving.','它掉头走了。让假饵一直动。'));return ui()}
-  if(b.t>=b.T){if(Math.random()<.14){G.bite=null;hsay(tr('It looked and swam off.','它看了看，游走了。'));return ui()}{const q=BPT[biteP(b.k)];Object.assign(b,{st:'tap',t:0,T:rnd(...q)*(live?1:.55),next:.05,n:0})}G.free=false;ui()}return}
+  if(b.t>=b.T){if(Math.random()<(fishN()<3?0:.14)){G.bite=null;hsay(tr('It looked and swam off.','它看了看，游走了。'));return ui()}{const q=BPT[biteP(b.k)];Object.assign(b,{st:'tap',t:0,T:rnd(...q)*(live?1:.55),next:.05,n:0})}G.free=false;ui()}return}
  if(b.st==='tap'){biteBeat(b,dt,q);if(b.t>=b.T){b.st='take';b.t=0;b.win=biteWin(b,q);b.f0=G.fr;snd.bite();vev('bite');buzz([60,40,60]);jolt(.7);if(b.q||G.hold&&!G.ar){hook(1);return}if(G.ar)G.hold=false;ui()}}
  else if(b.st==='take'){const pk=inPeak(b);if(pk!==!!b.pk){b.pk=pk;if(pk&&showCue()){snd.tone(980,.07,'sine',.09,1180);buzz(35)}ui()}
   // it stays up until you have really seen it: at least four pictures drawn, however slow the phone

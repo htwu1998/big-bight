@@ -21,6 +21,12 @@ function stkDraw(){const on=stkUp(),e=STK.e;if(e.hidden===on)e.hidden=!on;if(!on
   const r=p0(...a);if(b){STK.log.push(`${STK.how} ${st}${left?` ${left.toFixed(1)}s left`:''}: ${G.mode==='fight'?'hooked '+G.F?.gr:G.bite?st===G.bite.st?'no change':'too early':'gone'}`);if(STK.log.length>12)STK.log.shift()}return r};
  // the numbers page in Settings copies the last tries, so a strike that failed can be looked at
  const t0=spText;spText=()=>t0()+(STK.log.length?`\nhookset: ${STK.log.join(' | ')}`:'')}
+// ── the first three fish ── they come in: none too big for the line on the rod, fewer rocks, no sea lion. After that the water is as it is
+{const t0=tick;tick=dt=>{const had=G.bite;t0(dt);const b=G.bite;if(b&&b!==had&&!b.tu&&fishN()<3){const m=Math.max(SP[b.k].typ*.5,G.q.B*.8);if(b.w>m)b.w=m}};
+ const h0=hook;hook=(...a)=>{const r=h0(...a);if(G.F&&fishN()<3){G.F.rocks*=.4;G.lion=null}return r}}
+// ── bait or lure ── the first two casts with each say how it fishes, in the small line under the hint
+{const q0=whyQuiet;let c=-1,k='';whyQuiet=()=>{const E=G.E;if(!E||TU.on||G.mode!=='sink'||G.bite||G.stuck)return q0();const v=LURES[E.f].live?'kb':'kl';if(c!==S.casts){c=S.casts;k=(S.tips[v]||0)<2?v:'';if(k){S.tips[v]=(S.tips[v]||0)+1;STK.k0=G.t}}if(k!==v||G.t-STK.k0>12)return q0();
+  return v==='kb'?tr('Bait works by itself: let it lie still. There is nothing to reel until a fish is on','鲜饵自己就会吸引鱼，放着别动，中鱼之前不用收线'):tr('A lure only works while it moves: hold Reel, let go, hold. 1, 2, 3 set the speed','假饵要动才有鱼：按住收线、松开、再按住。1、2、3 调速度')}}
 // ── the lost fish card ── Escape closes it before it closes anything else
 addEventListener('keydown',e=>{if(e.code==='Escape'&&G.on&&!open&&!$('lost').hidden){e.preventDefault();e.stopImmediatePropagation();lostOff()}},true);
 // ── the fight ── every number says what it is
