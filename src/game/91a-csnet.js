@@ -7,7 +7,7 @@ const CN={go:null,own:0,g:null,m:null,n:0,busy:0},CNMAX=15;
 const csnIn=()=>typeof MS!=='undefined'&&MS.on?MS.ride?0:MS.lv?1:2:PY.on&&(!PY.gate||AC.on)?3:0,csnMates=()=>M.bt?aboard().filter(p=>!p.sameTab&&Array.isArray(pz(p).cs)):[];
 function csnRoom(){if(M.bt||!netOk()||!M.on||G.on||CN.go)return;M.bt=myCode();M.j=Date.now();M.wasCap=true;M.ct=M.bg=M.sh=M.rq=null;M.n=0;netOpen(M.bt,1,CNMAX);CN.own=1}
 // the code friends reach you by, '' when you are not in a casino. Asking for it opens the room
-const csnHost=()=>{const k=csnIn();if(k!==1&&k!==3)return'';csnRoom();return NET.code||M.bt||''};
+const csnHost=()=>{if(!csnIn())return'';csnRoom();return NET.code||M.bt||''};
 // hands: said once, seen by everybody
 const csnGest=(k,a=0)=>{CN.g=[k,Date.now(),a];if(M.bt&&csnIn()&&aboard().length>1)setTimeout(()=>{M.last='';pub()},0)};
 let csnMe=()=>null,csnShow=()=>null;                                                                 // 91b tells where you are on the Olympic and what your machine shows
@@ -30,7 +30,7 @@ async function csnGo(k,nm){const w=t=>new Promise(r=>setTimeout(r,t)),ship=k===3
  else{if(!(typeof MS!=='undefined'&&MS.on)){if(MG.on){miniClear();MG.on=0}if(TT.on)titleOut();MS.go=1;MS.h0=null;miniIn('star');MS.go=0;MS.back=null;for(let i=0;i<60&&!MS.on;i++)await w(100);if(!MS.on)return csnNo('')}if(MS.ride){msRideEnd();for(let i=0;i<40&&MS.ride;i++)await w(100)}if(k===1&&!MS.lv){if(MS.act)msAct(null);await ocLoad();if(!MS.lv)return csnNo('');ocThere();msNear(1)}}
  M.bt=b;CN.go=null;CN.in=1;M.last='';pub();hear();save();say(tr(`You are with ${nm}`,`你和 ${nm} 在一起了`))}
 // at the door: friends who are on the same boat code before you go in find you there, and a list of friends keeps the room open
-setInterval(()=>{csnTick();const k=csnIn();if((k===1||k===3)&&!M.bt&&!CN.go&&((S.pf||[]).length||(S.fr||[]).length))csnRoom()},400);
+setInterval(()=>{csnTick();const k=csnIn(),b=$('csinv');if(b)b.hidden=!k;if(k&&!M.bt&&!CN.go&&((S.pf||[]).length||(S.fr||[]).length))csnRoom()},400);
 // ── what their hands just did ── drawn over whatever pose they have. m: {g, cgn, cgs}, q: what they tell, d: how far the machine is from the seat, lv: 1 there is a lever
 function csnOver(m,dt,q,d=.98){const G=Array.isArray(q?.cg)?q.cg:null,n=G?num(G[1],0,9e15):0;if(m.cgn===undefined){m.cgn=n;return}if(n!==m.cgn){m.cgn=n;if(n)m.cgs={k:num(G[0],0,9)|0,t:0,a:num(G[2],-1,99)|0}}const s=m.cgs,r=m.g?.userData.rig;if(!s||!r)return;s.t+=dt;const T=[0,.62,.55,1.0,2.4,2.4,1.4,.8,.8][s.k]||.6,u=s.t/T;if(u>=1){m.cgs=null;return}
  const e=smooth3(0,.35,u)*(1-smooth3(.65,1,u)),L=(a,b)=>V3(lerp(a[0],b[0],e),lerp(a[1],b[1],e),lerp(a[2],b[2],e)),A=(S,p,pole,dr,nn,c,th)=>{r.reach(S+' UpperArm',S+' Forearm',S+' Hand',p,pole);r.hand(S,dr,nn,c,th)};

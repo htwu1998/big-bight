@@ -54,3 +54,4 @@ $('tmini').onclick=()=>{snd.click();panel('mini')};$('tdock').onclick=()=>{snd.c
 
 // the version, under the start menu, so that anybody can say which one they are on
 {const t=titleUi;titleUi=()=>{t();const v=$('tver');if(v&&typeof VERN!=='undefined')v.textContent=tr('Version ','版本 ')+VERN}}
+document.head.append(Object.assign(document.createElement('style'),{textContent:'#tver{position:fixed;left:0;right:0;bottom:calc(3px + env(safe-area-inset-bottom,0px));text-align:center;font:600 13px/1.2 Barlow,"PingFang SC",sans-serif;color:#fff1dc;text-shadow:0 1px 3px rgba(18,8,32,.9);pointer-events:none}'}));
