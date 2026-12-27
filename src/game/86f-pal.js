@@ -2,11 +2,11 @@
 // She comes when you fish on your own: a boat with friends aboard has no room, and they would not see her
 // S.pal = who comes along next time, S.pals = {who: trips together}
 const PALS={
- coco:{n:['Coco','可可'],look:'cap',v:['dee',1.02],
+ coco:{n:['Coco','可可'],look:'cap',v:['coco'],
   hi:['Is that a real rod mark on your hand? You fish a lot, don’t you?','你手上这是握竿磨的吧？你经常钓鱼？'],a:[[['Almost every weekend','差不多每个周末都去'],['Then you know the good spots. I only know this rail.','那你肯定知道好钓点，我只认识这段栏杆。']],[['I just started','刚入门'],['Good. Nobody learns with an audience, except on this pier.','挺好的。别人学钓鱼都没观众，就这栈桥上有。']],[['It’s from my phone','是玩手机磨的'],['Ha! Honest. I like that.','哈哈，真老实，我喜欢。']]],
   q:['My dad had a small boat in San Pedro. I miss being out there.','我爸以前在圣佩德罗有条小船，我挺想念出海的。'],b:[[['What did you two catch?','你们那时候钓什么？'],['Calico bass, mostly. And one white seabass he still talks about.','大多是花斑鲈。还有一条白海鲈，他到现在还在讲。']],[['I have a boat now','我现在有条船'],['Really? Then this conversation just got interesting.','真的？那咱们可得好好聊聊了。']],[['Boats need a lot of work','养船挺累的'],['He said the same thing. And he smiled every time.','他也这么说，但每次说都在笑。']]],
   ask:['Next time you go out, shall I come along? I bring my own rod.','下次你出海，要不要我陪你去钓鱼？我自己带竿。'],yes:['Deal. I’ll be on the dock before you.','说定了，我肯定比你先到码头。'],no:['No problem. You know where to find me.','没事，想去了就来这儿找我。'],dock:['Told you I’d be first. Let’s go!','我就说我会先到吧，走！']},
- june:{n:['June','小君'],look:'chiffon',v:['ang2',1],
+ june:{n:['June','小君'],look:'chiffon',v:['june'],
   hi:['Could you stand just there? The light behind you is perfect.','你能站那儿别动吗？你身后的光特别好。'],a:[[['Like this?','这样可以吗？'],['Perfect. Done. I’ll send it to you if I ever learn your name.','完美，拍好了。等我知道你叫什么就发给你。']],[['Are you a photographer?','你是摄影师？'],['On weekends. The rest of the week I draw kitchens.','周末是，平时画厨房设计图。']],[['I blink in every picture','我每张照片都闭眼'],['Then I’ll take two.','那我多拍一张。']]],
   q:['I have never seen the pier from the water. Is it nice?','我从来没在海上看过这座栈桥，好看吗？'],b:[[['Best at sunset','日落的时候最美'],['Now I really want to see it.','听你这么说，我真想去看看。']],[['You mostly look at your line','其实光顾着看鱼线了'],['That is why you need a photographer.','所以你才需要带个摄影师嘛。']],[['It gets bumpy','有点晃'],['I have ginger candy. I’m ready for anything.','我有姜糖，什么都不怕。']]],
   ask:['Next time you go fishing, would you like some company?','下次你去钓鱼，要不要我陪你一起？'],yes:['Lovely. I’ll bring the camera, you bring the fish.','太好了。我带相机，你负责鱼。'],no:['Another time, then. Enjoy the walk.','那改天吧，慢慢逛。'],dock:['Good morning! I already took forty pictures.','早啊！我已经拍了四十张照片了。']},
@@ -66,7 +66,7 @@ const palGearOut=g=>{if(!g)return;g.removeFromParent();g.traverse(q=>q.isMesh&&q
 const palHand=(g,s='R')=>{const r=g.userData.rig,b=r?.sk.bones[PPL.ix[s+' Hand']];return b?b.getWorldPosition(_mv):null};
 const palPick=a=>a[Math.random()*a.length|0];
 // what she says stands over her head, and is spoken when there is a recording
-function palSay(k,t,o={}){spLoad('pal').then(()=>spk(k,t,{pri:o.pri??1}));lvBub('pal_'+k,tr(...t));return 1.3+tr(...t).length*(LANG==='zh'?.21:.062)}
+function palSay(k,t,o={}){const own=SPO[PALS[k]?.v[0]];Promise.all([spLoad('pal'),own?spLoad(own):0]).then(()=>spk(k,t,{pri:o.pri??1}));lvBub('pal_'+k,tr(...t));return 1.3+tr(...t).length*(LANG==='zh'?.21:.062)}
 // ── on the pier ── one at the rail, one on a bench, one walking up and down. Not all of them every time
 const PALW=[{k:'rail',x:3.56,z:-11.6,h:-Math.PI/2},{k:'bench',x:.05,z:-2.75,h:-Math.PI/2},{k:'walk',x:2.05,z:6.5,h:0,to:[[2.05,7.5],[2.05,-19.5]]},{k:'rail',x:-3.56,z:-.4,h:Math.PI/2}];
 function palPier(){const ks=Object.keys(PALS).sort(()=>Math.random()-.5),n=Math.random()<.35?1:Math.random()<.7?2:3;if(S.pal&&ks.includes(S.pal)){ks.splice(ks.indexOf(S.pal),1);if(Math.random()<.6)ks.unshift(S.pal)}const w=PALW.slice().sort(()=>Math.random()-.5);PAL.L=ks.slice(0,n).map((k,i)=>({k,w:w[i],t:{k:0,h:0},v:0,g:null,to:1,c:[w[i].x,w[i].z,w[i].k==='bench'?.30:.26]}));PAL.tk=null;PAL.nr=null;PAL.wt=0}

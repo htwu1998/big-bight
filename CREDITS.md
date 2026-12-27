@@ -9,6 +9,7 @@ One line for everything in the game that was not made for it from scratch. "Made
 | People | Microsoft Rocketbox Avatar Library | Microsoft | https://github.com/microsoft/Microsoft-Rocketbox | MIT, see `people/LICENSE.txt` | December 2026 |
 | English voices | ZipVoice distill zh-en, reading in the manner of short made-up samples from Kokoro v1.0. Deck calls checked against the H&M Landing glossary | k2-fsa, hexgrad | https://github.com/k2-fsa/ZipVoice and https://github.com/thewh1teagle/kokoro-onnx | Apache 2.0 | December 2026 |
 | Chinese voices | ZipVoice distill zh-en, reading in the manner of short made-up samples from Kokoro v1.1-zh | k2-fsa, hexgrad | https://github.com/k2-fsa/ZipVoice and https://github.com/k2-fsa/sherpa-onnx | Apache 2.0 | December 2026 |
+| Captains, Coco and June, both languages | Made with AI for this game (voices named Algenib, Schedar, Kore, Orus, Fenrir, Aoede, Vindemiatrix) | Rick | `voice/`, packed by `src/voices.py` | | December 2026 |
 | Fonts | Barlow, Barlow Condensed | Jeremy Tribby | https://fonts.google.com/specimen/Barlow | OFL 1.1 | December 2026 |
 | Font | Yellowtail | Astigmatic | https://fonts.google.com/specimen/Yellowtail | Apache 2.0 | December 2026 |
 | Font | Ma Shan Zheng | Ma ShanZheng | https://fonts.google.com/specimen/Ma+Shan+Zheng | OFL 1.1 | December 2026 |

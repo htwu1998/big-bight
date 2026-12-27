@@ -1,7 +1,7 @@
-# repack the 3D files: same bytes, reordered so they compress far better. x.json -> x.pk (gzip). The .json stays as the fallback
+# repack the 3D files (python3 src/pack3d.py [file.json ...], without a name all whose .json is newer; -f all): same bytes, reordered so they compress far better. x.json -> x.pk (gzip). The .json stays as the fallback
 import json,gzip,base64,struct,glob,os,sys,numpy as np
 from multiprocessing import Pool
-O='/root/game/out/';CH=24576
+O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../');CH=24576
 def zz(x):x=x.astype('<i2').astype('i4');return ((x<<1)^(x>>15)).astype('<u2')
 def sh(b):a=np.frombuffer(b,'u1');n=len(a)//2*2;return a[:n].reshape(-1,2).T.tobytes()+a[n:].tobytes()
 def tf(c,m):
@@ -19,7 +19,9 @@ def one(f):
     z=gzip.compress(raw,9,mtime=0);p=f[:-5]+'.pk';open(p,'wb').write(z);return os.path.basename(f),len(gzip.compress(open(f,'rb').read(),9)),len(z)
 if __name__=='__main__':
     F=[O+'people/people.json']+sorted(glob.glob(O+'pov/*.json'))
-    if '-f' not in sys.argv:F=[f for f in F if not os.path.exists(f[:-5]+'.pk') or os.path.getmtime(f[:-5]+'.pk')<os.path.getmtime(f)]
+    A=[a for a in sys.argv[1:] if a!='-f']
+    if A:F=A
+    elif '-f' not in sys.argv:F=[f for f in F if not os.path.exists(f[:-5]+'.pk') or os.path.getmtime(f[:-5]+'.pk')<os.path.getmtime(f)]
     with Pool(2) as p:r=p.map(one,F)
     for n,a,b in r:print(f'{n:14s} {a//1024:5d} KB -> {b//1024:5d} KB')
     if r:print('total',sum(x[1] for x in r)//1024,'->',sum(x[2] for x in r)//1024,'KB')
