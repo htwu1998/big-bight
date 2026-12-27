@@ -9,7 +9,9 @@ let FBW='';function fbBox(b){const at=b||(S.trip?S.trip.boat:FBW==='boat'?lkHull
 const fbWord=h=>{const B=fbBox(h);return`${B.hold?'':B.n+' '}${B.w}×${B.h}${tr(' cells',' 格')}`};
 const fbDim=w=>w<=8?[1,1]:w<=40?[2,1]:w<=110?[2,2]:w<=150?[3,3]:w<=320?[5,3]:[6,4],FBS=4;
 // three small ones of a kind share a cell, everything bigger lies on its own
-function fbUnits(extra){const L=(S.trip?.log||[]).map((f,i)=>({k:f.k,w:f.w,c:f.cash,i,on:f.kept})).filter(f=>f.on);if(extra)L.push(extra);const U=[],m={};for(const f of L){if(f.w<=FBS){const q=m[f.k];if(q&&q.f.length<3){q.f.push(f);continue}const j=U.filter(u=>u.k===f.k&&u.s).length;U.push(m[f.k]={k:f.k,s:1,id:f.k+':'+j,f:[f],d:[1,1]});continue}U.push({k:f.k,id:'#'+(f.i??'x'),f:[f],d:fbDim(f.w)})}return U}
+// FBD = 1 counts what still lies on the deck too; FBM = what friends have in there (89)
+let FBD=0,FBM=null;
+function fbUnits(extra){const L=(S.trip?.log||[]).map((f,i)=>({k:f.k,w:f.w,c:f.cash,i,on:f.kept&&(FBD||!f.dk)})).filter(f=>f.on);if(FBM&&S.trip)L.push(...FBM());if(extra)L.push(extra);const U=[],m={};for(const f of L){if(f.w<=FBS){const q=m[f.k];if(q&&q.f.length<3){q.f.push(f);continue}const j=U.filter(u=>u.k===f.k&&u.s).length;U.push(m[f.k]={k:f.k,s:1,id:f.k+':'+j,f:[f],d:[1,1]});continue}U.push({k:f.k,id:'#'+(f.i??'x'),f:[f],d:fbDim(f.w)})}return U}
 const gHit=(L,x,y,w,h)=>L.some(r=>x<r.x+r.w&&r.x<x+w&&y<r.y+r.h&&r.y<y+h);
 function gSpot(L,W,H,[a,b]){for(const r of a===b?[0]:[0,1]){const w=r?b:a,h=r?a:b;for(let y=0;y+h<=H;y++)for(let x=0;x+w<=W;x++)if(!gHit(L,x,y,w,h))return{x,y,w,h,r}}return null}
 // lay the fish out: where they were, else in the first free place, else pack the whole box again. Null when it can not be done

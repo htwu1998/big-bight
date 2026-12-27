@@ -1,0 +1,19 @@
+// ───────── Two lenses ───────── the camera has one in front and one behind. On deck you turn from yourself to the view and back; with a fish you can take the picture yourself, arm out, fish up to the lens
+Object.assign(HIC,{lens:'<path d="M3 8h4l1.500-3h7L17 8h4v11H3z"/><path d="M8.500 13a3.500 3.500 0 016-2.300M15.500 13a3.500 3.500 0 01-6 2.300"/><path d="M15 8.800v2.200h-2.200M9 17.200V15h2.200"/>'});
+FRE.lens=0;
+function lensTurn(){if(!FRE.self)return;snd.click();snd.hiss(.10,2400,.10,.8,1500);FRE.lens=FRE.lens?0:1;if(FRE.lens){FRE.yaw=nrm(FRE.sa);FRE.pit=clamp(FRE.pit,-.4,.3)}else FRE.sa=nrm(FRE.yaw);if(FRE.me)FRE.me.visible=!FRE.lens;freUi()}
+{const s0=freSelf;freSelf=on=>{if(!on||!FRE.self)FRE.lens=0;return s0(on)};
+ const v0=freView;freView=c=>{if(!FRE.lens)return v0(c);if(FRE.me)FRE.me.visible=false;const f=c.aspect<1?62:54;if(Math.abs(c.fov-f)>.05||FRE.sn!==undefined){c.fov=f;c.updateProjectionMatrix()}c.updateMatrixWorld(true)};
+ const u0=freUi;freUi=()=>{u0();if(!FRE.on)return;const B=$('frb');if(!FRE.self){const b=$('fr-s');if(b){const n=tr('Take a photo','拍照');b.querySelector('span').textContent=n;b.title=n;b.setAttribute('aria-label',n)}return}const n=FRE.lens?tr('Front camera','前置'):tr('Back camera','后置'),b=el('button','gl');b.id='fr-l';b.innerHTML=hic('lens')+`<span>${n}</span>`;b.title=n;b.setAttribute('aria-label',n);b.onclick=lensTurn;if(FRE.lens)$('fr-p')?.remove();B.prepend(b);B.classList.add('lab')}}
+// ── the catch, held up to the front lens ──
+{const st0=stage;stage=function(c,ang,W0,H0){if(!PH.front||W0||PPL.ok===false||!PPL.ok)return st0(c,ang,W0,H0);const s=st0(c,ang,900,1000),B=s.me,old=B.children[0],D=s.fm.userData,big=s.water;
+  const m=person(S.look,'stand',{fine:1,mood:1}),r=m.userData.rig;if(!r)return s;B.remove(old);freeP(old);B.add(m);const k=m.scale.y||1,L=s.len,sd=ang%2?-1:1;stance(r,{lean:-.03,step:.02,wide:.04,hd:.04,hy:big?.10:-.06,sw:.03});
+  const R='R',O='L';r.reach(R+' UpperArm',R+' Forearm',R+' Hand',V3(.36,1.42,-.60),V3(.8,-.7,.2));r.hand(R,V3(.05,.25,-1),V3(-.4,-1,0),.45,.3);
+  const hand=big?null:V3(-.27,1.47,-.44);if(hand){r.reach(O+' UpperArm',O+' Forearm',O+' Hand',hand,V3(-.8,-.7,.1));r.hand(O,V3(.25,.85,-.45),V3(.3,-.3,1),[.7,.9,1.0,1.1],.5)}else{r.reach(O+' UpperArm',O+' Forearm',O+' Hand',V3(-.36,1.50,-.10),V3(-.8,-.8,.1));r.hand(O,V3(-.4,.9,.5),V3(.3,.2,-1),[1.2,1.25,1.3,1.35],-.25)}r.done();
+  /* a big one stays in the water, so you turn your back to it */B.rotation.y=big?0:Math.PI;const f=big?-1:1,p=B.position;B.updateMatrixWorld(true);
+  const hy=r.J[PPL.ix.Head].y*k,y0=p.y+hy;if(hand){const h=B.localToWorld(r.p[r.i('L Hand')].clone().multiplyScalar(k).add(V3(.02,.06*k,-.05))),q=s.fm;q.scale.setScalar(L);fishTurn(q.quaternion,V3(.10,1,.06*f),V3(-1,.1,0));const o=fishAt(V3(),L,0,0,0).applyQuaternion(q.quaternion);q.position.copy(h).sub(o)}
+  const C=photoCam,X=big?.20:-.16+.05*(ang%3),d=big?.90:.98;C.fov=big?64:60;C.aspect=900/1000;C.updateProjectionMatrix();C.position.set(p.x+(big?-.32:.12),y0+[.10,.02,.18][ang%3],p.z+d*f);C.lookAt(p.x+(big?-.10:.10)*f,y0-(big?-.02:.10),p.z);
+  if(big){/* the fish over your shoulder */const F=s.fm.position;C.lookAt(p.x-.24,y0-.10,p.z)}const l=W3.poseL;l.position.copy(C.position).add(V3(-.5,.7,.1*f));l.target.position.set(p.x,y0-.1,p.z);s.d=big?1.4:.95;s.W=900;s.H=1000;return s}}
+// no names over people's heads in a picture
+{const p0=paint;paint=c=>{const ph=c===photoCam||FRE.sn===1,L=ph?[...M.mates.values()].map(m=>m.lab).filter(l=>l?.visible):[];for(const l of L)l.visible=false;p0(c);for(const l of L)l.visible=true}}
+{const u0=photoUi;photoUi=()=>{u0();let b=$('plens');if(!b){b=el('button','go alt');b.id='plens';b.onclick=()=>{PH.front=PH.front?0:1;PH.ang=0;snapIt()};$('pagain').after(b)}const v=PH.view||PH.c?.sp==='me'||!PPL.ok;b.hidden=!!v;b.textContent=PH.front?tr('Back camera','后置镜头'):tr('Front camera','前置镜头')};const o0=openPhoto;openPhoto=c=>{PH.front=0;return o0(c)}}

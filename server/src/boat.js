@@ -49,6 +49,11 @@ const SAY = {
   // where you are when you are not at the rail, and what your hands are doing: [0 aboard, 1 on the dock, 2 walking about the boat; x, y, z, heading, what you do]
   lv: v => list(v, 6, -999, 999), gx: v => list(v, 2, 0, 9e15),                                   // gx: a wave, a cheer: [which, when]
   tx: v => v && typeof v === 'object' ? { t: text(v.t, 60), n: fin(v.n, 0, 9e15) } : null,        // words over your head, for a boat of friends only
+  rh: v => list(v, 6, -99, 9999),                                                                 // your rod in a holder at the rail: [place, fish on, line out, side, rod, reel]
+  en: v => fin(v, 0, 100),                                                                        // how much strength is left
+  // fish on the deck and the box everybody shares: fd = [number, kind, weight ×10, 2 in my hands, x ×20, z ×20] for each of mine still on the planks, fx = [kind, weight ×10] for each in the box,
+  // fp = what I do with somebody else's: [whose, number, 1 carrying 2 in the box 3 put down, x ×20, z ×20], ca = what I carry, wp = how often I hosed the deck clean
+  fd: v => list(v, 96, -9999, 99999), fx: v => list(v, 160, -1, 99999), fp: v => list(v, 30, -9999, 99999), ca: v => list(v, 2, -1, 99999), wp: v => fin(v, 0, 1e6),
   gp: v => list(v, 2, 0, 9e15), ps: v => list(v, 9, -9, 99), fh: fish,                            // a photo together: the captain calls it, everybody sets their own pose and fish
   tr: v => v && typeof v === 'object' ? { p: text(v.p, 24), s: fin(v.s, 0, 99), b: text(v.b, 16), h: fin(v.h, 0, 24), mo: fin(v.mo, 0, 11), oc: text(v.oc, 12), w: list(v.w, 12, -360, 360) } : null
 };

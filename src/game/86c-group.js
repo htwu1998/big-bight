@@ -28,15 +28,15 @@ function gpRow(){const L=[];if(GP.ed)L.push({id:'me',q:GP.ed,f:GPF(GP.ed[2])?GP.
 // ── one person with a fish ── everything is in the angler's own space: -z is out toward the lens, +x is the picture's left
 function gpPose(m){const g=m.g,r=g.userData.rig,H=g.scale.x,[,,p0,tl,hi,sd,tn,mood]=m.q,f=m.f,T=G.t+(m.sd0||0),b=Math.sin(T*1.25);if(!r)return;const p=GPF(p0)&&!f?5:p0,A=(s,P,pole,d,n,c=.3,th=.25)=>{r.reach(s+' UpperArm',s+' Forearm',s+' Hand',P,pole);r.hand(s,d,n,c,th)},ks=s=>s==='L'?-1:1,rest=s=>{const k=ks(s);A(s,V3(k*(.25+r.wd),.90,-.06),V3(k*.7,-.1,1),V3(-k*.06,-1,-.22),V3(-k,-.05,-.25),[.35,.42,.48,.55],.25)};
  stance(r,{lean:p<2?-.07:-.02,step:.03,wide:.06,dip:.018,hd:.05,hy:.03*b,sw:sd*.02,br:b*.007,bk:p<3?1:0});if(g.userData.face)g.userData.face.userData.f=MFACE[mood]||null;
- if(p===4){rest('L');A('R',V3(.20,1.48,-.28),V3(.8,-.8,.1),V3(0,1,-.1),V3(-1,.1,-.3),[.05,.05,1.5,1.55],1.2)}
- else if(p===5){rest('L');A('R',V3(.20,1.38,-.30),V3(.8,-.8,.1),V3(-1,.1,-.25),V3(-.1,-.1,1),[1.2,1.25,1.3,1.35],-.25)}
- else if(p===6){rest('L');A('R',V3(.33,1.66,-.12),V3(.8,-.7,.1),V3(.12+.2*Math.sin(T*5),1,-.05),V3(0,0,-1),.10,.05)}
+ if(p===4){rest('L');gestHand(r,'R','v')}
+ else if(p===5){rest('L');gestHand(r,'R','up')}
+ else if(p===6){rest('L');gestHand(r,'R','wave',T)}
  else{const [L0,,D]=gpLen(f),L=L0/H,ln=D.len*L,h=(ART[f.k]?.h||.4)*L*(D.ray?.5:1),t=(p===2?86:p===3?0:tl)*Math.PI/180,n=V3(sd*Math.cos(t),Math.sin(t),0),up=V3(-sd*Math.sin(t),Math.cos(t),0),out=.23+Math.min(.16,L*.085)+m.q[8]*.05,c=p===3?V3(0,h*.46/H,-.62):p===2?V3(sd*(.30+Math.min(.1,h*.2)),1.36-ln*.46,-.34):V3(0,1.17+hi*.035-(p===1?.05:0),-out);
   if(p<2)c.y=Math.max(c.y,ln*.5*Math.sin(t)+.10);
   if(m.fish){const o=(D.len/2-(D.bill?D.bill*1.2:0))*L;m.fish.position.copy(c).addScaledVector(n,o);m.fish.quaternion.setFromRotationMatrix(_ma.makeBasis(n,up,V3().crossVectors(n,up)));if(D.ray)m.fish.rotateX(sd*1.1);m.fish.scale.setScalar(L)}
   const hd=sd>0?'R':'L',tail=sd>0?'L':'R';
-  if(p===3){rest(tail);A(hd,V3(sd*.20,1.38,-.30),V3(sd*.8,-.8,.1),V3(-sd,.1,-.25),V3(-sd*.1,-.1,1),[1.2,1.25,1.3,1.35],-.25)}
-  else if(p===2){const N=c.clone().addScaledVector(n,ln*.47);A(hd,V3(N.x,N.y+.02,N.z+.08),V3(sd*.8,-.8,.2),V3(-sd*.15,-.1,-1),V3(-sd*.5,-.6,0),[1.0,1.1,1.2,1.2],.8);A(tail,V3(-sd*.20,1.38,-.30),V3(-sd*.8,-.8,.1),V3(sd,.1,-.25),V3(sd*.1,-.1,1),[1.2,1.25,1.3,1.35],-.25)}
+  if(p===3){rest(tail);gestHand(r,hd,'up')}
+  else if(p===2){const N=c.clone().addScaledVector(n,ln*.47);A(hd,V3(N.x,N.y+.02,N.z+.08),V3(sd*.8,-.8,.2),V3(-sd*.15,-.1,-1),V3(-sd*.5,-.6,0),[1.0,1.1,1.2,1.2],.8);gestHand(r,tail,'up')}
   else for(const [s,a,z] of [[hd,.31,.40],[tail,-.36,.17]]){/* as far along the fish as this arm goes; the palm lies against the belly */const k=ks(s),S0=r.p[r.i(s+' UpperArm')];let P=null;for(let i=0;i<9;i++){const u=a*(1-i*.10),w=lerp(z,.42,Math.min(1,i/5));P=c.clone().addScaledVector(n,ln*u).addScaledVector(up,-h*w);P.z+=.075;if(P.distanceTo(S0)<.52)break}const st=Math.abs(Math.sin(t));A(s,P.addScaledVector(up,-.014),V3(k*.9,-.75+.2*st,.5),V3(-k*.10*(1-st),.04,-1),up.clone().add(V3(0,.05,.05)),[.24,.28,.32,.36],.30)}}
  r.done()}
 function gpSync(dt){const L=gpRow(),n=L.length,live=new Set();L.forEach((e,i)=>{live.add(e.id);const k=String(e.lk);let m=GP.fig.get(e.id);if(!m||m.lk!==k){if(m)gpDrop(m);const g=person(lookOf(e.lk),'stand',{fine:e.id==='me'?1:0,small:e.id!=='me'&&n>3});shady(g);m={g,lk:k,fk:'',fish:null,sd0:Math.random()*5,x:undefined};GP.fig.set(e.id,m);scene.add(g)}
