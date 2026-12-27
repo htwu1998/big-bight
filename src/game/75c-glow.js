@@ -35,18 +35,19 @@ function paint(c){if(!glowOn()||LOOKS)return R3.render(scene,c);const v=R3.getDr
 // watch the frame time: first the finish goes, then the pixels. Loading and short hitches do not count, and what was dropped comes back once it runs smoothly
 const QL={k:'',hold:3,lag:.016,good:0,wait:12,t:0,up:-99};
 function qualDrop(){if(QL.t-QL.up<15)QL.wait=Math.min(300,QL.wait*3);QL.good=0;QL.up=-99}
-function qualUp(){QL.good=0;if(G.on&&G.dmax){const d=G.dmax*1.2;G.dmax=d>=pxCap()?0:d;if(!G.dmax||G.dmax>1)sunShade(1);size3()}else if(GLOW.off&&!GLOW.bad&&S.gfx!==2){GLOW.off=0}else if(GLOW.noao&&!GLOW.aoBad&&!GLOW.off){GLOW.noao=0}else return;QL.up=QL.t;QL.hold=1.5}
+function qualUp(){QL.good=0;if(G.on&&G.dmax){const d=G.dmax*1.2;G.dmax=d>=pxCap()?0:d;if(!G.dmax||G.dmax>1)sunShade(1);size3();if(!open&&!HERO.on&&!LAN.on&&!G.moving)draw3(.001)}else if(GLOW.off&&!GLOW.bad&&S.gfx!==2){GLOW.off=0}else if(GLOW.noao&&!GLOW.aoBad&&!GLOW.off){GLOW.noao=0}else return;QL.up=QL.t;QL.hold=1.5}
 // building shaders can stop a phone for a second. Do it ahead of time: a few each frame, wait until the chip has them, then carry on
 // o.ms = how long it may take in each frame: more behind a loading picture
+// o.on = a light that is off now and will be on then
 // o.rt = where it will be drawn (the finish and the plain screen need different shaders), o.sh = with or without shadows, o.s = its scene
 function warm(roots,o={}){return new Promise(ok=>{const s=o.s||scene,M=[],seen=new Set(),T=new Set(),had=new Set(R3.info.programs);for(const r of roots)r?.traverse(q=>{for(const m of [].concat(q.material||[])){const k=[m.uuid,q.isSkinnedMesh,q.isInstancedMesh,q.receiveShadow,!!q.morphTargetInfluences].join();if(seen.has(k))continue;seen.add(k);M.push(q);for(const t of Object.values(m))if(t?.isTexture&&t.version&&t.image)T.add(t)}});
- const tx=[...T];let P=null,n=0;(function run(){if(R3.getContext().isContextLost())return ok();const t0=performance.now(),rt=R3.getRenderTarget(),sh=sunL.castShadow;
-  if(M.length){R3.setRenderTarget(o.rt===undefined?glowOn()?GLOW.rt:null:o.rt);if(o.sh!==undefined)sunL.castShadow=!!o.sh;while(M.length&&(o.sh!==undefined||performance.now()-t0<(o.ms||4))){const q=M.shift();try{R3.compile({traverse:f=>f(q),traverseVisible(){}},o.c||cam,s)}catch{}}sunL.castShadow=sh;R3.setRenderTarget(rt)}
-  else if(tx.length)do{try{R3.initTexture(tx.shift())}catch{}}while(tx.length&&performance.now()-t0<(o.ms||0));
-  else{P=(P||R3.info.programs.filter(p=>!had.has(p))).filter(p=>p.program);for(;;){const i=P.findIndex(p=>n>240||p.isReady());if(i<0)break;try{P.splice(i,1)[0].getUniforms()}catch{}if(performance.now()-t0>=(o.ms||0))break}n++;if(!P.length)return ok()}
+ const tx=[...T],ms=()=>typeof o.ms==='function'?o.ms():o.ms;let P=null,n=0;(function run(){if(R3.getContext().isContextLost())return ok();const t0=performance.now(),rt=R3.getRenderTarget(),sh=sunL.castShadow;
+  if(M.length){R3.setRenderTarget(o.rt===undefined?glowOn()?GLOW.rt:null:o.rt);if(o.sh!==undefined)sunL.castShadow=!!o.sh;if(o.on)o.on.visible=true;while(M.length&&(o.sh!==undefined||performance.now()-t0<(ms()||4))){const q=M.shift();try{R3.compile({traverse:f=>f(q),traverseVisible(){}},o.c||cam,s)}catch{}}sunL.castShadow=sh;if(o.on)o.on.visible=false;R3.setRenderTarget(rt)}
+  else if(tx.length)do{try{R3.initTexture(tx.shift())}catch{}}while(tx.length&&performance.now()-t0<(ms()||0));
+  else{P=(P||R3.info.programs.filter(p=>!had.has(p))).filter(p=>p.program);for(;;){const i=P.findIndex(p=>n>240||p.isReady());if(i<0)break;try{P.splice(i,1)[0].getUniforms()}catch{}if(performance.now()-t0>=(ms()||0))break}n++;if(!P.length)return ok()}
   requestAnimationFrame(run)})()})}
 // shadows on or off: both kinds of shader are ready before the switch
-let sunShT=0;function sunShade(on){const n=++sunShT;if(sunL.castShadow===!!on)return;warm([scene],{sh:on}).then(()=>{if(n===sunShT)sunL.castShadow=!!on})}
+let sunShT=0;function sunShade(on){const n=++sunShT;if(sunL.castShadow===!!on)return;warm([scene,...rdySet()],{sh:on}).then(()=>{if(n===sunShT)sunL.castShadow=!!on})}
 function glowWatch(dt){if(document.hidden||!dt)return;QL.t+=dt;const k=[PPL.ok,POV.ok,!!POV.d.lures,G.on&&W3.lands+G.P?.sp?.i+G.boat,RIDE.on,MG.on&&MG.k,TT.on].join();if(k!==QL.k){QL.k=k;QL.hold=3}
  // a frame that had to build shaders says nothing about how fast this phone is
  const np=R3.info.programs.length;if(np>(QL.np||0))QL.hold=Math.max(QL.hold,1.5);QL.np=np;
@@ -56,6 +57,6 @@ function glowWatch(dt){if(document.hidden||!dt)return;QL.t+=dt;const k=[PPL.ok,P
  QL.lag=lerp(QL.lag,dt,1-Math.exp(-dt*1.4));QL.good=QL.lag<.0205?QL.good+dt:0;if(QL.good>QL.wait)return qualUp();
  if(GLOW.off||GLOW.pend||S.gfx)return;const d=Math.min(.1,dt);GLOW.lag=lerp(GLOW.lag,d,1-Math.exp(-d*1.4));if(GLOW.lag<=.030){GLOW.n=0;return}GLOW.n+=d;if(GLOW.n<=2)return;qualDrop();GLOW.n=0;if(!GLOW.noao){GLOW.noao=1;GLOW.lag=.018;return}
  // the plain screen needs its own shaders, so have them ready first
- GLOW.pend=1;warm([scene],{rt:null}).then(()=>{GLOW.pend=0;if(!GLOW.off&&!S.gfx)glowDrop()})}
+ GLOW.pend=1;warm([scene,...rdySet()],{rt:null}).then(()=>{GLOW.pend=0;if(!GLOW.off&&!S.gfx)glowDrop()})}
 function glowDrop(){GLOW.off=1;GLOW.rt?.depthTexture?.dispose();GLOW.rt?.dispose();GLOW.b?.forEach(b=>b.dispose());GLOW.a?.forEach(b=>b.dispose());GLOW.d?.dispose();GLOW.rt=GLOW.a=GLOW.b=GLOW.d=null;G.lag=.016}
 const glowAuto=()=>glowOn()&&!S.gfx;

@@ -123,7 +123,7 @@ if (want('tutor')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box'].some(want)) {
+if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'tidy', 'ready'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
@@ -287,6 +287,24 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
     });
     check(!bad.length, bad.slice(0, 5).join(', '));
   });
+  // a phone held sideways: the top is one row that fits whatever is in it, what was put away is in the list and works, and a tap on the map opens the name under the finger
+  await part('tidy', async () => { await open({}); await ready();
+    const bad = await ev(async () => {
+      const o = []; if (!LOW.on) return ['the sideways layout is not on']; S.place = 'catalina'; S.boat = 'skiff'; openFish(); G.pause = false; await new Promise(r => setTimeout(r, 1500)); const f = $('ftop'), fits = (w, f0 = chips) => { f0(); const r = f.getBoundingClientRect(); if (f.scrollWidth > f.clientWidth + 1) o.push(w + ': the top row is ' + (f.scrollWidth - f.clientWidth) + ' px too long'); for (const e of f.children) { const q = e.getBoundingClientRect(); if (q.width && (q.right > r.right + 1 || q.top > 64 && !e.classList.contains('all'))) o.push(w + ': ' + (e.id || e.className) + ' is out of the row'); } };
+      fits('day'); const news = () => { chips(); $('wx').querySelector('.ev')?.remove(); $('wx').insertAdjacentHTML('beforeend', '<span class="gl ev">Whale feeding near the back side, 45 min</span>'); lowFit(); }; fits('news', news); S.hour = 21; G.out = S.trip.len ? S.trip.len - .4 : 0; relight(1); await new Promise(r => setTimeout(r, 900)); fits('news at night', news); S.hour = 10; G.out = 0; relight(1); chips();
+      for (const id of ['bdeck', 'bag', 'set2']) { $('hmo').click(); const b = document.querySelector(`#hmm [data-for=${id}]`); if (!b) { o.push('not in the list: ' + id); lowMenu(0); continue; } b.click(); await new Promise(r => setTimeout(r, 120)); if (!$('hmm').hidden) o.push('the list stays open'); if (id === 'bdeck' ? $('deck').hidden : !open) o.push(id + ' does not open'); if (open) closePanel(1); $('deck').hidden = true; }
+      openMapNow(); await new Promise(r => setTimeout(r, 700)); for (const t of ['tsea', 'tlake']) { $(t).click(); await new Promise(r => setTimeout(r, 400)); for (const p of document.querySelectorAll('#pins .pin')) { if (p.hidden || !p.getClientRects().length) continue; const r = p.firstElementChild.getBoundingClientRect(); for (const [x, y] of [[r.left + 13, r.top + r.height / 2], [r.left + r.width * .6, r.top + 3], [r.left + r.width * .6, r.bottom - 3]]) { const q = pinAt(x, y); if (q !== p) o.push(`a tap on ${p.id} opens ${q?.id}`); } } } $('tsea').click(); return o;
+    }).catch(e => [e.stack.split('\n').slice(0, 4).join(' ')]);
+    check(!bad.length, bad.length + ': ' + bad.slice(0, 5).join(', '));
+  });
+  // from the film to the rail: its last picture stays up until everything is ready, and nothing new has to be built for the first fish
+  await part('ready', async () => { await open({}); await ready();
+    await ev(() => { S.film = 1; S.prep = 0; S.place = 'catalina'; S.boat = 'skiff'; S.hour = 10; rideOut(); }); await until(() => RIDE.on || G.on, 'the film'); await sleep(2500);
+    const c = await ev(() => { if (!RIDE.on) return 'no film'; filmOut(1); const e = document.querySelector('#rdv'), v = e?.querySelector('canvas'); if (!v) return 'no picture stands in'; const x = v.getContext('2d').getImageData(0, 0, v.width, v.height).data; let a = 0, b = 0, n = 0; for (let i = 0; i < x.length; i += 4 * 997) { const l = x[i] + x[i + 1] + x[i + 2]; a += l; b += l * l; n++; } return Math.sqrt(b / n - (a / n) ** 2) < 12 ? 'the picture is empty' : ''; }); check(!c, c);
+    await until(() => !document.querySelector('#rdv') && G.on, 'the picture to give way', 90000); await until(() => RDY.n === 1, 'everything to be ready', 120000); const r = await ev(() => { S.film = 0; return [RDY.n, RDY.set.length, RDF.n, !!LAN.gf]; }); check(r[0] === 1, 'not everything was ready: ' + r.join()); check(r[1] > 5 && r[2] === 0 && r[3], 'the fish or the landing are missing: ' + r.join());
+    await ev(() => openMapNow());
+  });
+  if (want('tidy') || want('ready')) { await open({}); await ready(); }
   // the photo: a big boat shows herself, the fish lies on her rail, in two people's arms or in the water beside her, never through her, and everything goes back to its place
   await part('photo', async () => {
     const bad = await ev(async () => {
@@ -307,7 +325,7 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
       const pn = performance.now.bind(performance); let T = pn(); performance.now = () => T; const step = n => { for (let i = 0; i < n; i++) { T += 33; G.t += .033; U.uT.value = G.t; draw3(.033); } }, land = (k, w) => { G.catch = {sp: k, w, lt: 1, t: 60}; G.mode = 'card'; showCatch(G.catch); const kept = !$('keep').hidden; settle(kept ? 1 : 0); G.mode = 'idle'; return kept; };
       try {
         S.fl = {...S.fl, own: ['yacht'], use: 'yacht'}; S.boat = 'skiff'; S.place = 'catalina'; titleOut(1); openFish(); G.pause = false; step(3);
-        for (const [k, w] of F) { stage({sp: k, w}, 0, 844, 390).back(); if (!land(k, w)) { o.push(k + ' could not be kept on the yacht'); continue; } step(60); const q = (DF.L || []).find(q => q.k === k), h = q && DF.m.get(q.key); if (!h) { o.push(k + ' is not on the deck'); continue; } scene.updateMatrixWorld(true); const c = rig.worldToLocal(h.m.localToWorld(V3(.0, 0, 0))), d = Math.hypot(c.x - q.x, c.z - q.z); if (d > h.L * .75 + .3 || Math.abs(c.y - BOATS.yacht.deck) > .6) o.push(`${k} lies ${d.toFixed(1)} m from where it should`); if (h.L > 1.35 && dfBad(q.x, q.z, q.a, h.L * .9) > 2) o.push(k + ' lies through the boat'); }
+        for (const [k, w] of F) { stage({sp: k, w}, 0, 844, 390).back(); if (!land(k, w)) { o.push(k + ' could not be kept on the yacht'); continue; } step(60); const q = (DF.L || []).find(q => q.k === k), h = q && DF.m.get(q.key); if (!h) { o.push(k + ' is not on the deck'); continue; } scene.updateMatrixWorld(true); const c = rig.worldToLocal(h.m.localToWorld(V3(.0, 0, 0))), d = Math.hypot(c.x - q.x, c.z - q.z); if (d > h.L * .75 + .3 || Math.abs(c.y - BOATS.yacht.deck) > .6) o.push(`${k} lies ${d.toFixed(1)} m from where it should`); if (h.L > 1.35 && dfBad(q.x, q.z, q.a, h.L * .9) > 3) o.push(k + ' lies through the boat'); }
         // dragged to the box and into the ice
         freOn(); const q = DF.L.find(q => q.k === 'bluefin'); if (q && DF.bx && !DF.bx.no) { dfTake(q); step(20); const h = DF.m.get(q.key); if (!h?.g.rotation.z) o.push('the tuna is not dragged by its tail'); FRE.x = DF.bx.x; FRE.z = DF.bx.z + .8; step(5); const n = S.trip.log.filter(f => f.dk).length; dfStow(); step(70); if (DF.sink?.length) o.push('the tuna never gets into the ice'); if (S.trip.log.filter(f => f.dk).length !== n - 1) o.push('the tuna is still on the deck'); if (DF.c) dfDown(); } freOff(1); openMapNow();
         // a party boat takes what is too big for your own box

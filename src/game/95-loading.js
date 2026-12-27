@@ -65,7 +65,8 @@ function ldTip(k){const e=el('div','ldt'),b=el('b'),p=el('p');e.append(b,p);LTS.
 // ── a picture for every other jump ── go = what takes you there, all in one step
 async function ldRun(go,k,h){if(LTS.on)return go();LTS.on=1;const w=el('div');w.id='ldv';w.setAttribute('role','status');w.append(ldHead(),el('h2','',h||''),el('i'),ldTip(k));w.children[2].append(el('b'));for(const n of ['pointerdown','click','touchstart'])w.addEventListener(n,e=>e.stopPropagation());document.body.append(w);const T=performance.now(),fr=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(f);setTimeout(f,160)});
  try{await fr();await fr();w.classList.add('a');go()}catch(e){console.error(e)}
- // gone when the picture behind it runs, and not before the tip can be read
+  // gone when everything for the trip is ready (99y-ready) and the picture behind it runs, and not before the tip can be read
+ if(RDY.p&&G.on)await Promise.race([RDY.p,new Promise(r=>setTimeout(r,14000))]);
  for(let i=0,ok=0;i<40&&ok<4;i++){const t=performance.now();await fr();ok=performance.now()-t<70?ok+1:0}w.classList.add('b');const left=1500-(performance.now()-T);if(left>0)await new Promise(r=>setTimeout(r,left));LTS.on=0;w.classList.add('off');setTimeout(()=>w.remove(),320)}
 const LTK={pier:'pr',star:'ol',partyyacht:'av',dive:'go',wake:'pr',sail:'pr',yak:'pr',jet:'pr'};
 {const m0=miniIn;miniIn=k=>{if(LTS.on||!R3||!LTK[k]||k==='partyyacht'||k==='star')return m0(k);void ldRun(()=>m0(k),LTK[k],tr(...MINI[k].n))};
