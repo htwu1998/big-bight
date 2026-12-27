@@ -47,7 +47,7 @@ async function part(name, f) {
 // ── one finger. Chrome gets real touch events; Safari's engine here only takes a pointer
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: pts.map(([x, y]) => ({x, y, id: 0}))});
 // a finger waits until a loading picture is gone, as anybody would
-const clear = () => until(() => !document.querySelector('#ldv:not(.off), #yld:not(.off), #lzv:not(.off)'), 'the loading picture to go', 60000);
+const clear = () => until(() => !document.querySelector('#ldv:not(.off), #yld:not(.off), #lzv:not(.off), #rdv:not(.off)'), 'the loading picture to go', 60000);
 const down = async (x, y) => { await clear(); if (cdp) return touch('touchStart', [[x, y]]); await page.mouse.move(x, y); await page.mouse.down(); };
 const move = (x, y) => cdp ? touch('touchMove', [[x, y]]) : page.mouse.move(x, y);
 const up = () => cdp ? touch('touchEnd', []) : page.mouse.up();
@@ -69,7 +69,7 @@ const look = () => ev(() => {
   return {passes: R3.info.render.frame - n, px};
 });
 const apart = (a, b) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
-async function drawn(where) {
+async function drawn(where) { await clear();
   const p = await look(), avg = p.px.reduce((s, v) => s + v, 0) / p.px.length;
   check(p.passes > 0, `${where}: the 3D scene is not drawn`);
   check(p.px.some(v => Math.abs(v - avg) > 12), `${where}: the picture is one flat color`);
