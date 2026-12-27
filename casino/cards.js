@@ -94,7 +94,7 @@ dnMenu=function(dir){dnBar();DN.sw=0;const old=$('dnm');if(old&&dir&&old.classLi
 // 79x4-waiter
 // ───────── The waiter ───────── what you order at the Avalon's dining table is carried to you: out of the galley door with a tray, round the chairs, and set down by hand from your right (Rick, Dec 26). Drinks too. You eat with a fork in your own hand and lift your own glass
 // q: ordered and not yet on the way. it: what lies on the tray [group, where on the tray, where it was built]. gl: the glass before you
-const WAI={c:null,q:[],it:[],busy:0,tok:0,gl:null,b:0,ok:null,bill:0,paid:null,tab:[],gr:0},WAIP=[[-1.5,-8.35],[0,-7.75],[.12,-6.6],[.30,-5.55],[-.13,-5.05]],WAIG=[-.875,-4.905],WAID=()=>[DN.px,PYD.d1+.772,DN.z];
+const WAI={c:null,q:[],it:[],busy:0,tok:0,gl:null,b:0,ok:null,bill:0,paid:null,tab:[],gr:0},WAIP=[[-1.5,-8.35],[0,-7.75],[.16,-6.6],[.34,-5.62],[-.08,-5.07]],WAIG=[-.875,-4.905],WAID=()=>[DN.px,PYD.d1+.772,DN.z];
 const dnHas=()=>!!(DN.g||WAI.gl||WAI.q.length||WAI.busy||WAI.tab.length),dnLeftP=()=>DN.g?.userData.part?.length||0;
 // ── what is said ── the words of the waiter and of the guard, spoken by the made voices
 const WAL={serve:[['Enjoy your meal.','请慢用。'],['Here you are.','您点的来了。']],
