@@ -14,12 +14,13 @@ function nextMood(f){let s=f.style;const e=f.st,q=Math.random(),m=f.mood;if(e<.1
  if(s==='dig')return q<.6?['dig',rnd(1.4,2.3)*(.5+.5*e)]:['shake',rnd(1.4,2.2)];if(s==='run')return q<.75?['run',rnd(1.8,3.6)*(.45+.55*e)*f.big]:['shake',rnd(1.4,2.2)];if(s==='jump')return q<.55?['jump',1.35]:['run',rnd(1.6,2.8)*(.45+.55*e)];return q<.5?['shake',rnd(1.4,2.6)]:['run',rnd(1.6,3)*(.4+.6*e)]}
 // cranking while a strong fish takes line twists and wears it. Small fish can not pull hard enough for it to matter
 const TWIST=.30,EASE=.07;
-function fightStep(f,hold,dt,drag){const q=f.q;f.t+=dt;f.mt-=dt;const was=f.mood;if(f.mt<=0)[f.mood,f.mt]=nextMood(f);const m=f.mood,go=m==='run'||m==='jump';let k=MOOD[m];if(m==='shake')k+=.24*Math.sin(f.t*13);
+// f.hs: the finger that set the hook, or that was winding when the fish took, is still down. It does not wind against the first run; it starts when the fish stops
+function fightStep(f,hold,dt,drag){const q=f.q;f.t+=dt;f.mt-=dt;const was=f.mood;if(f.mt<=0)[f.mood,f.mt]=nextMood(f);const m=f.mood,go=m==='run'||m==='jump';if(f.hs){if(go)hold=false;else f.hs=0}f.rl=hold;let k=MOOD[m];if(m==='shake')k+=.24*Math.sin(f.t*13);
  if(!f.sw&&f.st<.31&&f.st>.16&&f.w>14&&f.trophy){f.sw=1;f.st=Math.min(.62,f.st+.26);f.mood='run';f.mt=rnd(2.2,3.4);f.wind2=1;k=1}
  const F=f.F=f.P*k*(.38+.62*f.st)*Math.min(1,.4+f.t*.5)*(1+.0004*f.w),lift=hold?Math.min(q.lift*.5,drag*.8,f.P*.9+1.5):0;
  // the drag slips once the pull passes its setting; cranking against a running fish adds load
  let T=Math.min(F+lift,drag);if(hold&&go)T*=1.75;if(hold&&m==='heavy')T*=1.35;if(was!==m&&(go||m==='dig'))f.jolt=(1.12-q.give*.5)*(hold?1:.55)*Math.min(1,F/drag);f.jolt=Math.max(0,(f.jolt||0)-dt*4);T*=1+f.jolt*.95;T*=1+.018*(f.sea||0)*(1.2-q.give)*Math.sin(f.t*2.1);
- f.ten+=(T-f.ten)*(1-Math.exp(-dt*(9-4*q.give)));const load=f.ten/q.B;f.peak=Math.max(f.peak,load);if(load>.86)f.snap+=dt*(.7+(load-.86)*7);else f.snap=Math.max(0,f.snap-dt*.7);
+ f.ten+=(T-f.ten)*(1-Math.exp(-dt*(9-4*q.give)));const load=f.ten/q.B;f.peak=Math.max(f.peak,load);if(load>.86)f.snap+=dt*(.7+(load-.86)*7)*(f.t<4?.4:1);/* right after the hookup there is time to see it and let go */else f.snap=Math.max(0,f.snap-dt*.7);
  // rod work with the free hand: lean against the run to turn it, lift to gain, then wind as you lower
  const ln=f.lean||0,pm=f.pump||0,against=go&&Math.abs(f.av)>.03?-ln*Math.sign(f.av):Math.abs(ln)*.5;f.av+=ln*dt*.55;if(pm>.2)f.ten*=1+Math.min(.22,pm*.10);const slip=Math.max(0,F-drag)/f.P,ws=.62+.05*Math.sqrt(q.ips);
  // feet per second of line: out is +, in is -

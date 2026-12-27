@@ -52,6 +52,16 @@ test('drag set past the strength of the line breaks it', () => {
   assert.ok(lost >= 18, `snapped ${lost} of 20`);
 });
 
+test('a finger left on the button at the bite does not break the line', () => {
+  const g = load(11);
+  // it was winding when the fish took and lets go late, with the drag set anywhere a person would set it
+  for (const [k, w] of [['bonito', 7], ['yellowtail', 22], ['bluefin', 40]]) for (const u of [.3, .45, .6]) for (const late of [.6, 1.2, 2]) {
+    const rig = { ...LIGHT, drag: LIGHT.B * u }; let n = 0;
+    for (let i = 0; i < 40; i++) { const f = g.newFight(k, w, { ...rig }, 60, 40, 180, .2); f.hs = 1; for (let t = 0; t < 3.5 && !f.over; t += .05) { if (t >= late) f.hs = 0; g.fightStep(f, t < late, .05, rig.drag); } if (f.over === 'snap') n++; }
+    assert.equal(n, 0, `${k}, drag at ${u} of the line, let go after ${late} s: ${n} of 40 broke`);
+  }
+});
+
 test('a small reel runs out of line on a big fish', () => {
   const g = load(4), rig = { ...LIGHT, cap: 120 };
   const r = many(20, () => play(g, 'bluefin', 90, rig, () => false, { h: 100, d: 40 }));
