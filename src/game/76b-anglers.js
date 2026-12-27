@@ -82,6 +82,8 @@ function anGoal(u,A,dt){const T=Object.assign(_aT,AN0),t=A.t,n=aN(A.ph,A.s),n2=a
  case'gun':T.on=0;T.x=.10;T.y=1.30;T.z=-.30;T.a=.04+.015*n;T.yw=.02*n2;T.pl=0;T.le=.05;T.tw=-.12;T.w=.07;T.fw=.14;T.hd=.02;T.hy=.06;T.ls=.24;R='reel';out=0;break;
  // beside the gaff: the rod low and steady, the fish led to the hook
  case'lead':T.a=A.a1??.5;T.pl=A.pl1??.8;T.le=.10-.16*(A.pl1??.8);T.dp=.06;T.th=.15;T.by=.965;T.ls=.30;T.fw=.15;T.w=.09;T.hd=-.34;T.hy=A.hy1||0;if(A.up1){T.le=-.04;T.dp=.03;T.hd=-.16;R='thumb'}else{R='knob';cr=1.4*(1+Math.sin(A.ph*1.3))}A.vk=1.4;break}
+ // a friend's eyes go where his player looks, whatever the line does
+ if(A.look)T.hy-=A.look*.8;
  // on the way to another place the rod is carried upright
  if(A.wk>.01&&!A.fish&&!/gun|lead/.test(A.act)){const w=A.wk;T.on=lerp(T.on,1,w);T.a=lerp(T.a,/pump|run|set/.test(A.act)?1.0:1.18,w);T.th=lerp(T.th,.7,w);T.by=lerp(T.by,1.0,w);T.yw*=1-w;T.hy*=1-w;T.tw*=1-w;T.pz*=1-w;T.px*=1-w;T.w=lerp(T.w,.0,w);T.fw*=1-w;T.le=lerp(T.le,.07,w);if(!/pump|run/.test(A.act))out=0}
  A.pin=pin;A.out=out;return[L,R,cr]}
@@ -141,6 +143,9 @@ function anPose(g,dt){const u=g.userData,A=u.an,r=u.rig,b=g.children[0],K=b.scal
  u.kit.userData.h.rotation.x=A.cr;if(u.face)u.face.userData.f=/pump|run|set/.test(A.act)?[0,0,.10+.25*A.big,.9]:/hold|bring/.test(A.act)&&A.inn>.5?[.8,0,.1,.3]:null;
  anLine(g,u,A,K,D);u.pull=p.pl;u.pitch=p.aa}
 // ── the line, and what hangs on it ──
+const _aE=V3(),_aW=V3();
+function anSea(g,az,r,D){const h=g.rotation.y,E=_aE;if(g.parent!==boatG)return E.set(Math.sin(az)*r,D,-Math.cos(az)*r);let x,z;for(let i=0;i<30;i++,r+=.2){const a=az-h;x=g.position.x+Math.sin(a)*r;z=g.position.z-Math.cos(a)*r;if(!inHull(x,z,.32))break}
+ boatG.localToWorld(_aW.set(x,0,z));_aW.y=waveAt(_aW.x,_aW.z,G.t);boatG.worldToLocal(_aW);return E.copy(_aW).sub(g.position).applyAxisAngle(UP,-h)}
 function anLine(g,u,A,K,dt){const l=u.ln.geometry.attributes.position,D=-g.position.y+.02,tip=u.tip;l.setXYZ(0,tip.x,tip.y,tip.z);A.r=lerp(A.r,Math.max(.4,A.out),1-Math.exp(-dt*(A.act==='cast'?14:5)));const az=u.az*(A.act==='run'||A.act==='pump'?0:1)+(A.p.yw+A.p.ry)*1.2,wet=!/ready|hold|sack|bait|wind|gun/.test(A.act)&&!(A.act==='cast'&&A.t<.16),hand=()=>{const i=u.rig.i('L Hand');return _anh3.copy(u.rig.p[i]).multiplyScalar(K).applyAxisAngle(UP,A.p.ry).add(_anh2.set(A.p.px,0,A.p.pz))};
  if(A.act==='bring'||A.fish){const lift=A.lift||0,inn=A.inn||0,x=Math.sin(az)*1.1,z=-Math.cos(az)*1.1-tip.z*0;if(A.act==='bring'&&!A.fish&&A.t>.35)anFish(g,u,A,K);const f=A.fish;
   // from the water to under the tip, then to the hand
@@ -150,7 +155,7 @@ function anLine(g,u,A,K,dt){const l=u.ln.geometry.attributes.position,D=-g.posit
      _anh1.set(-N.sx*.8,lerp(.25,1,hang),-N.sz*.8-lerp(.9,0,hang)).normalize();_anh2.set(0,0,-1).applyAxisAngle(UP,.9+A.p.ry);fishTurn(f.quaternion,_anh1,_anh2);const o=N.own,fl=N.fl=(N.fl||0)*Math.exp(-dt*1.6)+(Math.random()<dt*(A.act==='bring'?2.2:.55)?1:0);o.uPh.value+=dt*18;o.uAm.value=.02+.06*Math.min(1,fl);o.uBd.value=Math.sin(A.ph*21)*.75*Math.min(1,fl);f.position.copy(fishAt(_anh2,len,0,0,o.uBd.value).applyQuaternion(f.quaternion)).negate().add(top)}
    if(A.fish)l.setXYZ(1,top.x,top.y,top.z);else l.setXYZ(1,tip.x,tip.y-.4,tip.z)}else l.setXYZ(1,top.x,top.y,top.z)}
  else if(A.act==='bait'){const h=A.pin;l.setXYZ(1,h[0]*K,h[1]*K,h[2]*K)}
- else if(wet){const y=A.act==='cast'?lerp(tip.y,D,clamp((A.t-.16)/.75,0,1)**2)+Math.sin(Math.PI*clamp((A.t-.16)/.75,0,1))*1.4:D;l.setXYZ(1,Math.sin(az)*A.r,y,-Math.cos(az)*A.r)}
+ else if(wet){const E=anSea(g,az,A.r,D),D0=E.y,y=A.act==='cast'?lerp(tip.y,D0,clamp((A.t-.16)/.75,0,1)**2)+Math.sin(Math.PI*clamp((A.t-.16)/.75,0,1))*1.4:D0;l.setXYZ(1,E.x,y,E.z)}
  else l.setXYZ(1,tip.x,tip.y-.5,tip.z+.02*Math.sin(A.ph*2));l.needsUpdate=true}
 function anFish(g,u,A,K){if(!A.k||!PPL.ok)return;try{const f=swimClone(A.k),len=inches(A.k,A.w)*.0254;f.scale.setScalar(len);f.traverse(o=>{o.userData={...o.userData,keep:1};if(o.isMesh)o.castShadow=true});f.visible=true;g.add(f);A.fish=f;const m=g.parent;if(m){_anh0.set(Math.sin(u.az)*1.1,0,-1.4).applyAxisAngle(UP,g.rotation.y).add(g.position);_anh0.y=0;m.localToWorld(_anh0);if(_anh0.distanceTo(cam.position)<16)splashAt(_anh0,12,.6)}}catch(e){A.k=null}}
 function anFishOff(A){const f=A.fish;if(!f)return;A.fish=null;f.removeFromParent();f.traverse(o=>{if(o.isMesh)o.material?.dispose?.()})}
@@ -165,11 +170,26 @@ function anSee(g,dt){const u=g.userData,c=LAN.on&&LAN.cam||(typeof MG!=='undefin
  const sc=stepCrew;stepCrew=dt=>{/* nothing bites while the hook is in the hand */for(const c of W3.crew||[])if(c.m==='sink'&&c.t<.5&&/hold|sack|bait|wind|cast|up|lost/.test(c.g?.userData.an?.act))c.t=.5+Math.random();sc(dt);for(const c of W3.crew||[]){const u=c.g?.userData;/* whoever came along with you fishes the same way */if(c.pal&&u?.rig&&!u.an&&PPL.ok){anOn(c.g,u.seed??23);u.do={st:'sink',me:1}}const A=u?.an;if(!A)continue;const m=u.do;if(c.m!==m.st){m.st=c.m;if(c.m==='fight'){const k=m.k=c.pal?c.fk:c.k;m.w=c.pal?c.fw:c.w;m.win=c.win;if(k&&!SP[k]?.protect)(window.requestIdleCallback||setTimeout)(()=>{try{fish3d(k)}catch{}})}}m.left=c.t;/* you, walking about, are worth a look and a nod */A.eye=FRE.on?cam:null}}}
 // ── friends ── the same performance, told by what their game says: 0 waiting, 1 winding up, 2 line down, 3 a fish
 const ANMD=['idle','wind','sink','fight','idle'];
-function anMate(m){const u=m.g.userData;if(!u.rig||!PPL.ok)return;if(!u.an){anOn(m.g,m.c*17+5);u.do={st:'idle',me:1};u.an.act='ready'}const d=u.do;d.st=m.gn?'gun':ANMD[m.md]||'idle';if(d.st==='fight'&&u.an.st!=='fight')d.w=4+Math.random()*10;u.an.eye=FRE.on?cam:null;u.an.wk=lerp(u.an.wk||0,m.way?.length&&m.wv>.3?1:0,.12)}
+// where a friend stands: the places in B.st are where your eyes are, in the middle of the boat. Seen from outside people stand at the rail in front of them. [x, z, height over the deck], measured with freFloor; a test keeps them on the floor
+const MRL={skiff:[[0,-1.70,.20],[.78,.92,0],[0,2.70,0],[-.78,.92,0]],
+ party:[[0,-10.35,0],[1.47,-9.0,0],[2.44,-6.30,0],[2.80,-2.34,0],[2.80,.6,0],[2.80,3.5,0],[2.76,6.24,0],[2.50,10.50,0],[0,11.08,0],[-2.50,10.50,0],[-2.80,5.95,0],[-2.80,3.3,0],[-2.80,.6,0],[-2.44,-6.30,0],[-1.47,-9.0,0]],
+ barge:[[0,-2.95,0],[.90,-1.5,0],[.90,1.5,0],[0,2.95,0],[-.90,1.5,0],[-.90,-1.5,0]],
+ cabin:[[0,-3.45,.90],[.74,2.3,0],[0,2.80,0],[-.74,2.3,0]],
+ express:[[0,-5.45,1.10],[1.22,2.95,0],[1.14,3.86,0],[0,3.95,0],[-1.14,3.86,0],[-1.22,2.95,0]],
+ sport:[[0,-5.62,.50],[.70,-2.90,0],[.92,2.45,0],[.90,3.78,0],[0,4.05,0],[-.90,3.78,0],[-.92,2.45,0],[-.70,-2.90,0]],
+ yacht:[[0,-7.50,1.70],[1.66,3.75,0],[1.64,5.12,0],[.95,5.26,0],[0,5.26,0],[-1.64,5.12,0],[-1.66,3.75,0]],
+ hardtop:[[-.28,-2.62,.38],[.72,1.95,0],[.22,2.08,0],[-.72,1.60,0]],pilot:[[0,-2.95,1.0],[.72,1.85,0],[.22,1.98,0],[-.72,1.50,0]],
+ longhaul:[[0,-5.0,1.12],[1.10,2.35,0],[.70,2.85,0],[0,2.80,0],[-.70,2.85,0],[-.80,2.35,0]]};
+const mateAt=(i,k=G.boat,show)=>{const s=BOATS[k].st[i],q=MRL[k]?.[i];/* with a fish to show he takes a step back from the rail */const b=show?.42:0;return q?{x:q[0]-Math.sin(s.h)*b,z:q[1]+Math.cos(s.h)*b,y:q[2],h:s.h}:s};
+// and turns to you with it
+function mateShow(m,s){const px=FRE.on?FRE.x:G.cx,pz2=FRE.on?FRE.z:G.cz;return Math.hypot(px-s.x,pz2-s.z)>.5?nrm(Math.atan2(px-m.g.position.x,-(pz2-m.g.position.z))-s.h):0}
+// which way he faces. With a line out he faces it, and his eyes go where he looks; the rod always ends over the water, never along the deck
+function mateTurn(m,s,q){const y=num(q.y,-1.5,1.5),a=num(q.a,-2,2),wet=m.md===2||m.md===3;let b=m.gn?y:wet?clamp(a,-1.25,1.25):clamp(y*.6,-.8,.8);if(!m.gn)for(let i=0;i<12&&Math.abs(b)>.02;i++){const x=s.x+Math.sin(s.h+b)*1.2,z=s.z-Math.cos(s.h+b)*1.2;if(!inHull(x,z,.12))break;b*=.8}m.look=clamp(y-b,-1.1,1.1);return b}
+function anMate(m){const u=m.g.userData;if(!u.rig||!PPL.ok)return;if(!u.an){anOn(m.g,m.c*17+5);u.do={st:'idle',me:1};u.an.act='ready'}const d=u.do;d.st=m.gn?'gun':ANMD[m.md]||'idle';if(d.st==='fight'&&u.an.st!=='fight')d.w=4+Math.random()*10;u.an.eye=FRE.on?cam:null;u.an.look=m.look||0;u.an.wk=lerp(u.an.wk||0,m.way?.length&&m.wv>.3?1:0,.12)}
 // from one place at the rail to the next on foot, round the house where there is one
 function anMove(m,s,i,dt){const p=m.g.position,B=BOATS[G.boat];if(m.fresh||m.si===undefined){m.si=i;m.way=null;p.x=s.x;p.z=s.z;return 0}
- if(m.si!==i){m.way=wayOf(B,m.si,i,[p.x,p.z,s.y||0]).slice(1);m.si=i;m.wv=0}
- if(!m.way?.length){const k=1-Math.exp(-dt*3);p.x=lerp(p.x,s.x,k);p.z=lerp(p.z,s.z,k);return 0}
+ if(m.si!==i){m.way=wayOf(B,m.si,i,[p.x,p.z,s.y||0]).slice(1);if(m.way.length)m.way[m.way.length-1]=[s.x,s.z];m.si=i;m.wv=0}
+ if(!m.way?.length&&Math.hypot(s.x-p.x,s.z-p.z)>.6){m.way=[[s.x,s.z]];m.wv=0}if(!m.way?.length){const k=1-Math.exp(-dt*3);p.x=lerp(p.x,s.x,k);p.z=lerp(p.z,s.z,k);return 0}
  let L=0,a=[p.x,p.z];for(const q of m.way){L+=Math.hypot(q[0]-a[0],q[1]-a[1]);a=q}m.wv=Math.min((m.wv||0)+dt*2.4,Math.sqrt(3.2*L)+.05,L>5?2.6:1.35);let go=m.wv*dt;while(go>0&&m.way.length){const q=m.way[0],dx=q[0]-p.x,dz=q[1]-p.z,d=Math.hypot(dx,dz);if(d<=go){p.x=q[0];p.z=q[1];go-=d;m.way.shift()}else{p.x+=dx/d*go;p.z+=dz/d*go;go=0}}return m.wv}
 // ── the deckhand ── walks the deck, stands next to whoever has a fish on, and is glad about it
 const DHP=[[1.35,5.2],[1.6,5.8],[1.6,7.2],[1.95,8],[2.15,8.6],[2.1,9.2],[1.7,10.1]];
