@@ -18,3 +18,8 @@ function ydrOpen(){const d=YDR.L[1];d.want=1;snd.click();try{snd.thud(.12,200)}c
  /* the plan of where feet can go is drawn with every door open: the bridge is part of the ship */const r0=wkReach;wkReach=()=>{YDR.all=1;try{return r0()}finally{YDR.all=0}};
  AC.spots.push({k:'brdoor',near:()=>{const d=YDR.L[1];return!!d.P&&!d.want&&d.o<.2&&acNearY(d.y())&&Math.abs(YWK.x-d.x)<d.w/2+.5&&Math.abs(YWK.z-d.z)<1.25},btn:()=>[[tr('Open the bridge door','打开驾驶舱的门'),ydrOpen]]});
  const P=PLAY.partyyacht,tk=P.tick;P.tick=function(dt){tk.call(this,dt);ydrTick(dt)}}
+// ── into the glass pool at the stern ── from the platform before its glass or from the main deck behind it you get in, sit in the water at the glass end and look out over the sea; the water gives a little strength back (Rick, Dec 27: the pool could not be entered)
+const GPL={on:0,t:0};
+function glpIn(){const [px,pa,pb,pt]=BC.pool,z=pb-.62,wy=pt-.09;if(!acSit({n:['Glass pool','玻璃泳池'],swim:1,eye:[0,wy+.40,z],at:[0,wy+.05,z+7],hip:[0,z],y:wy-.62,h:.16,up:.05,ry:Math.PI,end:()=>{GPL.on=0;snd.splash(.35)}}))return;GPL.on=1;GPL.t=0;snd.splash(.6);acBar([[tr('Get out','出来'),acUp]],1);$('mc').textContent=tr('Cool water, the sea beyond the glass. Your strength comes back slowly.','池水清凉，玻璃外面就是海。体力慢慢回来。');setTimeout(()=>{if(GPL.on)$('mc').textContent=''},5000)}
+AC.spots.push({k:'gpool',near:()=>{const [px,pa,pb]=BC.pool;return acAt(0,BC.top,pb+1.0,1.9)||acAt(0,PYD.d1,pa-.6,1.7)},btn:()=>[[tr('Get into the glass pool','下玻璃泳池'),glpIn]]});
+{const P=PLAY.partyyacht,tk=P.tick;P.tick=function(dt){tk.call(this,dt);if(GPL.on&&AC.on){GPL.t+=dt;stAdd(Math.min(dt,.1)*1.2)}else GPL.on=0}}
