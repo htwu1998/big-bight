@@ -303,3 +303,5 @@ Write them as: what is needed, in which file, and why.
 - Rods aboard (81k5-rodrack): each hull has the rod holders such a boat is built with (kayak 2, skiff 8, pilothouse 10, express 12, tournament center console 20, convertible 16; three on a party boat). The rod in your hands is one. More rods come only if you own them and put them aboard at the dock: into a holder, and past the holders into the locker, five cells in a row each, if a row is free. At sea the rig page offers only what came along and sells no rod.
 - Nobody twice (79p3-nobodytwice): before a guest is made aboard a ship the ship looks for the same head already aboard (face, hair, hat, glasses, beard) and gives this one another combination. Staff in uniform are left alone.
 - The Avalon's name boards say AVALON.
+- The Olympic's deck map also shows the decks that are not open yet (staterooms, spa and theatre, crew and engine room): pale, hatched, marked "not open yet".
+- Santa Monica's water sports docks: fenders, a yellow line at the brink, coils of rope, life rings, lamps, a bench, a ladder, paddles by the hut, a NO FISHING board. The angler on the pier rail above the docks is gone.
