@@ -33,7 +33,10 @@ function paint(c){if(!glowOn()||LOOKS)return R3.render(scene,c);const v=R3.getDr
   F.dfo.value=c.userData.focus&&!GLOW.noao?1:0;if(F.dfo.value){const q=GLOW.dof.u;q.tC.value=GLOW.rt.texture;q.tD.value=D;q.uPj.value.set(...pj);q.fz.value=F.fz.value=c.userData.focus;q.rd.value=c.userData.blur||.011;q.px.value.set(1/W,1/H);go(GLOW.dof,GLOW.d);F.tF.value=GLOW.d.texture}}
  F.tC.value=GLOW.rt.texture;F.tA.value=b[0].texture;F.tB.value=b[3].texture;F.ex.value=R3.toneMappingExposure;F.neon.value=U.uNeon.value*(GLOW.nk??1);F.gT.value.set(...GRD.t);F.gP.value.set(GRD.s,GRD.c);F.night.value=U.uNight.value;F.sd.value=(F.sd.value+1.7)%97;go(GLOW.fin,null);R3.shadowMap.autoUpdate=sh}
 // watch the frame time: first the finish goes, then the pixels. Loading and short hitches do not count, and what was dropped comes back once it runs smoothly
-const QL={k:'',hold:3,lag:.016,good:0,wait:12,t:0,up:-99};
+const QL={k:'',hold:3,lag:.016,good:0,wait:12,t:0,up:-99,base:.0167,s5:.0167};
+// How fast this screen can go at all. A phone that saves power, or is warm, draws thirty pictures a second however little there is to draw; that is not a slow game, and taking the sharpness away for it only made the picture blurred for good (Rick, Dec 27). base is the shortest steady frame seen lately; "slow" and "fast again" are measured against it
+const qlSlow=()=>Math.max(.03,QL.base*1.25),qlGood=()=>Math.max(.0205,QL.base*1.12);
+function qlBase(dt){if(dt<.004||dt>.25)return;QL.s5=lerp(QL.s5,dt,.25);QL.base=clamp(Math.min(QL.base*(1+dt*.01),QL.s5),.008,.05)}
 function qualDrop(){if(QL.t-QL.up<15)QL.wait=Math.min(300,QL.wait*3);QL.good=0;QL.up=-99}
 function qualUp(){QL.good=0;if(G.on&&G.dmax){const d=G.dmax*1.2;G.dmax=d>=pxCap()?0:d;if(!G.dmax||G.dmax>1)sunShade(1);size3();if(!open&&!HERO.on&&!LAN.on&&!G.moving)draw3(.001)}else if(GLOW.off&&!GLOW.bad&&S.gfx!==2){GLOW.off=0}else if(GLOW.noao&&!GLOW.aoBad&&!GLOW.off){GLOW.noao=0}else return;QL.up=QL.t;QL.hold=1.5}
 // building shaders can stop a phone for a second. Do it ahead of time: a few each frame, wait until the chip has them, then carry on
@@ -48,14 +51,14 @@ function warm(roots,o={}){return new Promise(ok=>{const s=o.s||scene,M=[],seen=n
   requestAnimationFrame(run)})()})}
 // shadows on or off: both kinds of shader are ready before the switch
 let sunShT=0;function sunShade(on){const n=++sunShT;if(sunL.castShadow===!!on)return;warm([scene,...rdySet()],{sh:on}).then(()=>{if(n===sunShT)sunL.castShadow=!!on})}
-function glowWatch(dt){if(document.hidden||!dt)return;QL.t+=dt;const k=[PPL.ok,POV.ok,!!POV.d.lures,G.on&&W3.lands+G.P?.sp?.i+G.boat,RIDE.on,MG.on&&MG.k,TT.on].join();if(k!==QL.k){QL.k=k;QL.hold=3}
+function glowWatch(dt){if(document.hidden||!dt)return;QL.t+=dt;qlBase(dt);const k=[PPL.ok,POV.ok,!!POV.d.lures,G.on&&W3.lands+G.P?.sp?.i+G.boat,RIDE.on,MG.on&&MG.k,TT.on].join();if(k!==QL.k){QL.k=k;QL.hold=3}
  // a frame that had to build shaders says nothing about how fast this phone is
  const np=R3.info.programs.length;if(np>(QL.np||0))QL.hold=Math.max(QL.hold,1.5);QL.np=np;
  // and never change the picture in the middle of a landing or the final pose
  if(LAN.on||HERO.on)QL.hold=Math.max(QL.hold,.6);
  if(QL.hold>0||Q.length){QL.hold-=dt;GLOW.n=QL.good=0;GLOW.lag=G.lag=QL.lag=.016;return}
- QL.lag=lerp(QL.lag,dt,1-Math.exp(-dt*1.4));QL.good=QL.lag<.0205?QL.good+dt:0;if(QL.good>QL.wait)return qualUp();
- if(GLOW.off||GLOW.pend||S.gfx)return;const d=Math.min(.1,dt);GLOW.lag=lerp(GLOW.lag,d,1-Math.exp(-d*1.4));if(GLOW.lag<=.030){GLOW.n=0;return}GLOW.n+=d;if(GLOW.n<=2)return;qualDrop();GLOW.n=0;if(!GLOW.noao){GLOW.noao=1;GLOW.lag=.018;return}
+ QL.lag=lerp(QL.lag,dt,1-Math.exp(-dt*1.4));QL.good=QL.lag<qlGood()?QL.good+dt:0;if(QL.good>QL.wait)return qualUp();
+ if(GLOW.off||GLOW.pend||S.gfx)return;const d=Math.min(.1,dt);GLOW.lag=lerp(GLOW.lag,d,1-Math.exp(-d*1.4));if(GLOW.lag<=qlSlow()){GLOW.n=0;return}GLOW.n+=d;if(GLOW.n<=2)return;qualDrop();GLOW.n=0;if(!GLOW.noao){GLOW.noao=1;GLOW.lag=.018;return}
  // the plain screen needs its own shaders, so have them ready first
  GLOW.pend=1;warm([scene,...rdySet()],{rt:null}).then(()=>{GLOW.pend=0;if(!GLOW.off&&!S.gfx)glowDrop()})}
 function glowDrop(){GLOW.off=1;GLOW.rt?.depthTexture?.dispose();GLOW.rt?.dispose();GLOW.b?.forEach(b=>b.dispose());GLOW.a?.forEach(b=>b.dispose());GLOW.d?.dispose();GLOW.rt=GLOW.a=GLOW.b=GLOW.d=null;G.lag=.016}
