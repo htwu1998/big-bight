@@ -5,7 +5,13 @@ function tideFt(ms,id=S.place){const t=(ms-9467280e5)/36e5-(TDL[id]||0)/60,d=t/2
 // midnight in California, for today or for the day being fished
 const TDD={k:'',ms:0,day:''};
 function calDay(now=new Date()){const q={};for(const p of new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(now))q[p.type]=p.value;return{d:`${q.year}-${q.month}-${q.day}`,ms:Math.floor(now/1e3)*1e3-(+q.hour*3600+ +q.minute*60+ +q.second)*1e3}}
-function tideDay(){const m=Date.now()/6e4|0;if(TDD.k!==m+TDD.day){TDD.k=m+TDD.day;TDD.ms=TDD.day?calDay(new Date(TDD.day+'T20:00:00Z')).ms:calDay().ms}return TDD.ms}
+// Every trip has a real date: today, or the same day of the month you picked, the next time it comes round. The tide is that day's too
+const RDY1={m:0,d:''},realDay=()=>{const m=Date.now()/6e4|0;if(RDY1.m!==m){RDY1.m=m;RDY1.d=calDay().d}return RDY1.d};
+const tripDay=(m=S.month)=>{const d=TDD.day||realDay(),[y,q,n]=d.split('-').map(Number);if(m===q-1)return d;const Y=m<q-1?y+1:y,p=v=>String(v).padStart(2,'0');return`${Y}-${p(m+1)}-${p(Math.min(n,new Date(Date.UTC(Y,m+1,0)).getUTCDate()))}`};
+const dayTxt=(d,o={year:'numeric',month:'short',day:'numeric'})=>new Date(d+'T12:00Z').toLocaleDateString(LANG==='zh'?'zh-CN':'en-US',{timeZone:'UTC',...o}),monthTxt=m=>tr(`${MONTHS[m]} ${tripDay(m).slice(0,4)}`,`${tripDay(m).slice(0,4)} 年${MONTHS[m]}`);
+// The trip page opens on today. A month you pick, or one a plan picks for you, holds until that trip is over, and the next day it is today again
+function dateFresh(){const t=realDay();if(S.dday===t||S.trip||S.dcs||S.planned||G.on)return;S.dday=t;S.month=+t.slice(5,7)-1;S.hour=6.6;save()}
+function tideDay(){const k=(Date.now()/6e4|0)+TDD.day+'/'+S.month;if(TDD.k!==k){TDD.k=k;TDD.ms=calDay(new Date(tripDay()+'T20:00:00Z')).ms}return TDD.ms}
 const tideH=(h=S.hour,id)=>tideFt(tideDay()+h*36e5,id);
 // feet an hour, up or down
 const tideRun=(h=S.hour,id)=>(tideH(h+.15,id)-tideH(h-.15,id))/.3;

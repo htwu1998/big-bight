@@ -42,7 +42,8 @@ const shyOf=(k,see)=>Math.pow(clamp(see,.4,1.4),1.9*(SHY[k]||0));
 const shyWord=k=>{const s=SHY[k]||0;return s>=.9?tr('Very line-shy','非常怕线'):s>=.55?tr('Line-shy','怕线'):''};
 // how well what is tied on suits a fish: 2 good, 1 fair, 0 poor
 const fitN=v=>v>=.55?2:v>=.25?1:0,baitFit=(k,E=G.E||rigEnd())=>fitN((SP[k].like[E.f]||0)*endFit(k,SP[k].zone[0]*100,E));
-const bestOn=k=>Object.entries(SP[k].like).filter(([l,v])=>v>=.55&&LURES[l]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([l])=>LURES[l].n);
+// up to three it really wants. A fish that likes nothing much (the opaleye eats seaweed) still gets the best there is, never an empty line
+const bestOn=k=>{const L=Object.entries(SP[k].like).filter(([l,v])=>v>0&&LURES[l]).sort((a,b)=>b[1]-a[1]),q=L.filter(e=>e[1]>=.55);return(q.length?q.slice(0,3):L.slice(0,1)).map(([l])=>LURES[l].n)};
 const timeWord=k=>({dawn:tr('early and late','清晨和傍晚'),day:tr('daytime','白天'),night:tr('night','夜里'),dusk:tr('evening','傍晚')})[SP[k].time]||'';
 // ── every ladder on one page ──
 const lvBar=(p,c='')=>`<div class="lvb ${c}"><i style="width:${Math.round(clamp(p,0,1)*100)}%"></i></div>`;

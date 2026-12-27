@@ -48,6 +48,7 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 - No island is picked when the chart opens. Depths and money are whole numbers on screen
 - Every text and every voice in both languages, with separate settings for each
 - The gun button shows only while a seal or sea lion is near
+- What the game says about the real world is checked, not remembered: positions, state records, seasons and protection are in `test/data.test.mjs`, with the source
 - Loading belongs at the start: better a longer wait behind the film's last picture than a stutter in the middle of a trip
 - Speed is never bought with something you can see. Cut what cannot be seen, and prove it with `test/look/same.mjs`
 - The sideways phone keeps one row at the top; what does not fit goes into the list behind the three dots
