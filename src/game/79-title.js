@@ -1,7 +1,9 @@
 // ───────── Start screen: your angler at golden hour, on the water where you left off. The name stands in the sky behind him (79-title draws it, 79b-golden has the light) ─────────
 const TT={on:0,t:0,cam:null,me:null,skip:0},calmUI=matchMedia('(prefers-reduced-motion: reduce)');
-function titleIn(){if(!R3||MG.on)return;if(!G.on&&!TT.on||TT.on)TT.t=TT.t||rnd(20);const id=S.place;let P=placeAt(id,spotIx(id));if(P.sp?.kind==='deep')P=placeAt(id,0);
- const key=id+P.sp?.i+myHull(P)+JSON.stringify(boatSet(myHull(P)))+JSON.stringify(lookOf(S.look))+STY.m+PPL.ok;if(TT.on&&TT.key===key){titleSize();return titleUi()}titleClear();Object.assign(TT,{on:1,key,P});W3.pic=null;G.on=false;
+// Continue goes back to the last trip you were on (tripStart keeps it in S.last), not to whatever you looked at on the map since. A trip planned for a fish is a choice of its own and stays
+function lastTrip(){const l=S.last;if(!l||!Object.hasOwn(PLACES,l.p)||!SPOTS[l.p][l.i]||S.planned||S.trip)return;S.place=l.p;S.spot[l.p]=l.i}
+function titleIn(){if(!R3||MG.on)return;lastTrip();if(!G.on&&!TT.on||TT.on)TT.t=TT.t||rnd(20);const id=S.place;let P=placeAt(id,spotIx(id));if(P.sp?.kind==='deep')P=placeAt(id,0);
+ const key=id+P.sp?.i+myHull(P)+JSON.stringify(boatSet(myHull(P)))+JSON.stringify(lookOf(S.look))+STY.m+PPL.ok;if(TT.on&&TT.key===key){titleSize();return titleUi()}titleClear();cvSay(1);Object.assign(TT,{on:1,key,P});W3.pic=null;G.on=false;
  $('mapv').hidden=true;$('fishv').hidden=$('titlev').hidden=false;document.body.classList.add('title');
  buildLand(P);const hk=TT.k=myHull(P);buildBoat(hk);boatG.visible=true;for(const o of [rodG,outer,lureMesh,W3.lion])if(o)o.visible=false;W3.gulls.forEach((g,i)=>g.visible=i<4);clearBits();rig.rotation.set(0,0,0);
  const me=TT.me=angler(1,S.look,7);titleStand();Object.assign(me.userData,{want:.43,wp:.98,az:-.16,r:15,pull:.43,pitch:.98});rig.add(me);
@@ -10,7 +12,9 @@ function titleIn(){if(!R3||MG.on)return;if(!G.on&&!TT.on||TT.on)TT.t=TT.t||rnd(2
 function titleStand(){const k=TT.k,b=BOATS[k],s=b.st[k==='cabin'?2:0];/* swing round where a wheelhouse would stand in the picture. The cabin boat has the least room up front, so there you stand at the stern */TT.ao=POV.d[k]&&{cabin:1.25,yacht:.34}[k]||0;TT.me.rotation.y=-1.98+TT.ao;TT.me.position.set(...(k==='kayak'?TVW.kayak.me:k==='skiff'||!POV.d[k]?[.05,.77,-1.75]:[s.x,b.deck+(s.y||0),s.z]).slice(0,3))}
 // a spot on the back deck of each of your boats: x, height, z, and which way you face. The kayak only has the one place to stand
 const TVW={cabin:{me:[.42,.62,2.0,78]},express:{me:[.95,.80,2.5,82]},sport:{me:[.80,.70,2.1,80]},yacht:{me:[1.45,.89,3.4,82]}};
-function titleClear(){if(TT.me){TT.me.removeFromParent();freeP(TT.me);TT.me=null}goldOff()}
+// here you look at the picture, out there you can turn it: the words for a screen reader say which
+function cvSay(t){const e=$('cv');[e.dataset.el,e.dataset.zl]=t?['Your angler in the bow of the boat','你的钓手站在船头']:['View from the bow. Drag to look around.','船头视角，拖动可以环顾四周'];e.setAttribute('aria-label',tr(e.dataset.el,e.dataset.zl))}
+function titleClear(){cvSay(0);if(TT.me){TT.me.removeFromParent();freeP(TT.me);TT.me=null}goldOff()}
 function titleOut(map){if(!TT.on)return;titleClear();TT.on=0;TT.key='';document.body.classList.remove('title');$('titlev').hidden=true;$('fishv').hidden=true;W3.gulls.forEach(g=>g.visible=false);G.lit=null;if(map){$('mapv').hidden=false;choose(S.place,1);moveChart(1);chrome();boatBadge()}}
 function titleSize(){const w=cv.clientWidth,h=cv.clientHeight,c=TT.cam;if(!w||!h||!c)return;R3.setPixelRatio(Math.min(devicePixelRatio||1,w*h>700000?1.25:dprCap()));R3.setSize(w,h,false);const wide=w>h&&w>=600;TT.wide=wide;goldFrame(c,w,h,wide);titleTick(0,1)}
 function titleTick(dt,force){TT.acc=(TT.acc||0)+dt;if(!force&&(TT.acc<.03||calmUI.matches))return;const s=force?0:TT.acc;TT.acc=0;const t=TT.t+=s,y0=waveAt(0,0,t),c=TT.cam;U.uT.value=t;

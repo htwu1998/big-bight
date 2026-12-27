@@ -2,6 +2,8 @@
 const VOX={d:null,lang:'',buf:{},ch:{},cur:null,last:{},was:{}},voxOn=()=>!!S.snd&&S.vox!==0;
 // what they speak, which need not be what is on the screen. Unset, it follows the screen
 const vLang=()=>S.vlang==='zh'||S.vlang==='en'?S.vlang:LANG==='zh'?'zh':'en';
+// changing the words on the screen leaves the voices alone: what was only following is written down first. A new player who has not fished yet picks one language for both
+const vKeep=()=>{if(!S.vlang)S.vlang=vLang()};
 // the written line under the film is in the language on the screen, whatever is being spoken
 const vText=k=>VL[k]?.[LANG==='zh'?2:1]||'';
 function voxLoad(){const l=vLang();if(!voxOn())return Promise.resolve(0);if(VOX.lang===l&&VOX.p)return VOX.p;VOX.lang=l;VOX.buf={};VOX.d=null;return VOX.p=fetch(`voice/${l}.json`).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{if(VOX.lang===l)VOX.d=d;return 1}).catch(e=>{console.warn('voices did not load',e);VOX.p=null;VOX.lang='';return 0})}

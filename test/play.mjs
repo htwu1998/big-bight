@@ -124,7 +124,7 @@ if (want('tutor')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'light', 'tidy', 'ready'].some(want)) {
+if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'words', 'light', 'tidy', 'ready'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
@@ -305,6 +305,42 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
     check(!bad.length, bad.slice(0, 5).join(', '));
   });
   // a phone held sideways: the top is one row that fits whatever is in it, what was put away is in the list and works, and a tap on the map opens the name under the finger
+  // clocks and numbers that agree, buttons that say why they are off, whole texts, and settings that leave one another alone
+  await part('words', async () => {
+    await open({}); await ready();
+    // the start screen goes by the real clock, with a page in front of it too
+    const at = async h => { await ev(h => { TT.at = h; }, h); await sleep(1300); return ev(() => $('tclk').textContent); };
+    check(/^1:30 pm/.test(await at(13.5)), 'the clock on the start screen stands still'); await ev(() => panel('set')); check(/^8:45 pm/.test(await at(20.75)), 'the clock on the start screen stops behind a page'); await ev(() => { TT.at = undefined; closePanel(1); });
+    // the words on the screen and the voices are two settings
+    const say2 = () => ev(() => LANG + vLang()); await ev(() => { delete S.vlang; setTongue('text', 'zh'); }); check(await say2() === 'zhen', 'the screen language changed the voices'); await ev(() => setTongue('voice', 'zh')); await ev(() => setTongue('text', 'en')); check(await say2() === 'enzh', 'the voices followed the screen back'); await ev(() => { S.vlang = 'en'; voxStop(); });
+    // every page: a button that is off says why, and no text is cut off
+    const cut = `(n => [...$('panel').querySelectorAll('*')].filter(e => e.getClientRects().length && !e.closest('svg,.sro') && e.textContent.trim() && !/^(input|textarea|select)$/.test(e.localName)).filter(e => { const s = getComputedStyle(e); return (/hidden|clip/.test(s.overflowX) || s.textOverflow === 'ellipsis') && e.scrollWidth > e.clientWidth + 1 || /hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 3; }).map(e => n + ': ' + e.localName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 40)))`;
+    const v = page.viewportSize(); for (const [w, h, l] of [[390, 844, 'en'], [844, 390, 'zh']]) { await page.setViewportSize({width: w, height: h}); await ev(l => { setLang(l); S.cash = 3; S.tk.b_drop = [BLIM.b_drop, 0]; }, l);
+      const see = async n => { await sleep(260); const o = await ev(([n, f]) => [...document.querySelectorAll('#panel button:disabled')].filter(b => b.getClientRects().length && !b.querySelector('.why') && b.dataset.hk === undefined).map(b => n + ': ' + b.textContent.trim().slice(0, 40)).concat((0, eval)(f)(n)), [n, cut]); check(!o.length, `at ${w}x${h}, off without a reason or cut off: ${o.slice(0, 5).join(' | ')}`); };
+      for (const k of ['save', 'set', 'log', 'crew', 'grow', 'friends', 'daily', 'rig', 'trip']) { await ev(k => panel(k), k); await see(k); }
+      for (const k of await ev(() => FPQ)) { await ev(k => { FPL.open = k; renderPanel(); }, k); await see('trip ' + k); }
+      for (const k of await ev(() => HULLS)) { await ev(k => { BSH.k = k; panel('boat'); }, k); await see('boat ' + k); }
+      for (const k of await ev(() => STABS.map(q => q[0]))) { await ev(k => { ST.tab = k; panel('tackle'); }, k); await see('store ' + k); check(await ev(() => { const t = document.querySelector('.tabs2 [aria-pressed=true]').getBoundingClientRect(); return t.left > -2 && t.right < innerWidth + 2; }), `the tab ${k} is out of sight`); } }
+    await page.setViewportSize(v); await ev(() => { closePanel(1); setLang('en'); S.cash = 3000; });
+    // copying the save says so
+    await ev(() => { try { Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async () => {}}}); } catch {} panel('save'); }); await ev(() => document.querySelector('[data-sv=code]').click()); await until(() => /Copied/.test(document.querySelector('[data-sv=code]').textContent), 'the copy button to say so', 5000); await ev(() => closePanel(1));
+    // Continue is the last trip, whatever you looked at since
+    await ev(() => { S.place = 'tahoe'; S.spot.tahoe = 2; S.len = 0; openFish(); }); await until(() => G.on && !RIDE.on && G.mode === 'idle', 'Lake Tahoe', 90000); await clear();
+    // one rate, waiting or fighting, and one hour for the day and the trip
+    const rate = await ev(() => { const o = []; for (const m of ['idle', 'fight']) { const a = [S.hour, G.out], q = G.mode; for (let i = 0; i < 40; i++) { G.mode = m; if (m === 'fight') { const f = stepFight; stepFight = () => {}; try { step(.05); } finally { stepFight = f; } } else step(.05); } G.mode = q; o.push([2 / (S.hour - a[0]), 2 / (G.out - a[1])]); } return o.flat().map(x => Math.round(x)); }).catch(e => [String(e.message).slice(0, 200)]);
+    check(rate.every(r => r === 90), 'the clock runs at ' + rate.join(', ') + ' seconds an hour, not 90');
+    // every place that shows the time or your strength says the same at every moment
+    const off = await ev(async () => { const d = draw3, bad = [], t0 = performance.now(); draw3 = () => {}; try { let n = 0; while (performance.now() - t0 < 9000 && bad.length < 3) { await new Promise(r => setTimeout(r, 23)); if (++n % 12 === 0) stAdd(-.6); if (n % 90 === 0) clkAdd(.17); hudTick(); const a = $('ctime').textContent, w = $('wtb').getAttribute('aria-label'), h = $('wx').querySelector('.c-heart'); if (!w.includes(a)) bad.push(a + ' / ' + w); if (h) { const s = [h.querySelector('b').textContent, h.querySelector('.sro').textContent.replace(/\D/g, ''), $('stb').lastChild.textContent]; if (new Set(s).size > 1) bad.push(s.join(' / ')); } } return n < 60 ? ['only ' + n + ' looks'] : bad; } finally { draw3 = d; } });
+    check(!off.length, 'two displays disagree: ' + off.join('; '));
+    // the news waits while a page is in front, and goes when it is no longer true
+    const news = await ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), F = $('feed'); F.replaceChildren(); feed('aaa'); panel('log'); await w(6600); const a = F.textContent; closePanel(1); let on = 1; feed('bbb', 'ev', () => on); await w(300); const b = F.textContent; on = 0; await w(500); return [a, b, F.textContent.includes('bbb')]; });
+    check(news[0].includes('aaa') && news[1].includes('bbb') && !news[2], 'the news at the rail: ' + JSON.stringify(news));
+    // the ruler and the list name every kind that lives here
+    const kinds = await ev(() => { const L = listed(), o = restTxt(L, 99).join(' '); return Object.keys(fishOf(G.P)).filter(k => !L.some(p => p.k === k) && !o.includes(nmz(k))); }); check(!kinds.length, 'kinds nobody mentions: ' + kinds.join());
+    await ev(() => goHome()); await until(() => !G.on, 'the way home'); await ev(() => { closePanel(1); choose('clearlake'); }); await sleep(300);
+    check(await ev(() => { const L = [...document.querySelectorAll('#who small')].map(e => e.textContent); return L.length === Object.keys(allFish('clearlake')).length && L.every(Boolean); }), 'a fish on the map card has no name');
+    await ev(() => titleIn()); await sleep(300); const go = await ev(() => $('tgs').textContent); check(/Tahoe/.test(go) && await ev(() => S.place === 'tahoe' && S.spot.tahoe === 2), 'Continue leads to ' + go);
+  });
   await part('tidy', async () => { await open({}); await ready();
     const bad = await ev(async () => {
       const o = []; if (!LOW.on) return ['the sideways layout is not on']; S.place = 'catalina'; S.boat = 'skiff'; openFish(); G.pause = false; await new Promise(r => setTimeout(r, 1500)); const f = $('ftop'), fits = (w, f0 = chips) => { f0(); const r = f.getBoundingClientRect(); if (f.scrollWidth > f.clientWidth + 1) o.push(w + ': the top row is ' + (f.scrollWidth - f.clientWidth) + ' px too long'); for (const e of f.children) { const q = e.getBoundingClientRect(); if (q.width && (q.right > r.right + 1 || q.top > 64 && !e.classList.contains('all'))) o.push(w + ': ' + (e.id || e.className) + ' is out of the row'); } };
@@ -321,7 +357,7 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
     await until(() => !document.querySelector('#rdv') && G.on, 'the picture to give way', 90000); /* without a graphics chip one picture takes seconds: let the work go on without them */ await ev(() => { window.__d3 = draw3; draw3 = () => {}; }); await until(() => RDY.n === 1, 'everything to be ready', 120000); await ev(() => { draw3 = window.__d3; }); const r = await ev(() => { S.film = 0; return [RDY.n, RDY.set.length, RDF.n, !!LAN.gf]; }); check(r[0] === 1, 'not everything was ready: ' + r.join()); check(r[1] > 5 && r[2] === 0 && r[3], 'the fish or the landing are missing: ' + r.join());
     await ev(() => openMapNow());
   });
-  if (want('tidy') || want('ready')) { await open({}); await ready(); }
+  if (want('words') || want('tidy') || want('ready')) { await open({}); await ready(); }
   // the photo: a big boat shows herself, the fish lies on her rail, in two people's arms or in the water beside her, never through her, and everything goes back to its place
   await part('photo', async () => {
     const bad = await ev(async () => {

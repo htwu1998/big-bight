@@ -6,6 +6,7 @@ function stAdd(n){const t=stT();if(!t)return;const a=t.en??100;t.en=clamp(a+n,0,
 const stTired=()=>clamp((STM.low-stEn())/STM.low,0,1);
 // one bite: k is the share of the dish. Past full, food stops helping and starts to weigh on you
 function stEat(d,k){const t=stT();if(!t)return;const was=stFu(),e=d.e*k;t.fu=Math.min(100,was+e*.8);stAdd(was>=STM.full?-e*.6:e)}
+let stPaint=()=>{};const STP={k:''};// filled in by 88i
 const stWord=()=>`${tr('Strength','体力')} ${Math.round(stEn())}${stSleepy()?tr(', sleepy','，犯困'):''}`;
 document.head.append(Object.assign(document.createElement('style'),{textContent:'#wx .en.lo{background:#ff6a1c;color:#1c0d04}'}));
 {const st=step,c=cast,fs=fightStep,ch=chips;

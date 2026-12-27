@@ -6,10 +6,10 @@ function plSay(k){const id=S.place,P=PLACES[id],bk=boatFor(P),B=BOATS[bk],l=trip
  if(k==='boat'){const n=own(bk)&&tidy(boatSet(bk).name);return(n?n+tr(', ','，')+lc(B.n):B.n)+(cap?tr(', ','，')+(capKey()?tr(...CPS[capKey()].n):tr('whoever is up','船长随机')):'')}
  if(k==='who')return M.want?seatsOn()<2?tr('Just you, a kayak has one seat','只有你，皮划艇一个座位'):codeUp()?tr(`Friends, boat code ${codeUp()}`,`朋友，船号 ${codeUp()}`):tr('Friends can join','朋友可以加入'):tr('Just you','就你自己');
  if(k==='when')return`${MONTHS[S.month]}${tr(', ','，')}${clock(S.hour)}`;
- if(k==='len')return tr(l[1],l[2])+(l[0]?tr(`, ${l[0]} hours`,`，${l[0]} 小时`):'');
+ if(k==='len')return tr(l[1],l[2])+(l[0]?tr(`, ${l[0]} h (${clkMin(l[0])} min of play)`,`，${l[0]} 小时（玩 ${clkMin(l[0])} 分钟）`):'');
  if(k==='wx'){const w=wxFor(id),a=Math.round(windNow(w,7)),b=Math.round(peakWind(w));return`${wxName(w)}${tr(', ','，')}${tr(`wind ${a===b?a:`${Math.min(a,b)} to ${Math.max(a,b)}`} knots`,`风 ${a===b?a:`${Math.min(a,b)} 到 ${Math.max(a,b)}`} 节`)}`}
  if(k==='cash')return prsNow()?tr(`Take ${money(prsNow())}`,`带 ${money(prsNow())}`):tr(`All ${money(S.cash)}`,`全带上 ${money(S.cash)}`);
- if(k==='pack'){PKW='';pkFix();const B=pkB();return`${B.boat?tr('Boat locker','船上储物舱'):tr(...B.n)}${tr(', ','，')}${pkUsed()+(B.boat?lkTaken():0)}/${B.w*(B.H||B.h)}`}
+ if(k==='pack'){PKW='';pkFix();const B=pkB();return`${B.boat?tr('Boat locker','船上储物舱'):tr(...B.n)}${tr(', ','，')}${(u=>tr(`${u} of ${B.w*(B.H||B.h)} cells full`,`${B.w*(B.H||B.h)} 格用了 ${u} 格`))(pkUsed()+(B.boat?lkTaken():0))}`}
  if(k==='rig'){const r=RIG();return tr(`${RODS[r.rod].n}, ${r.lb} lb ${lc(LINES[r.line].n)}`,`${RODS[r.rod].n}，${r.lb} 磅${LINES[r.line].n}`)}
  return FPL.fish||''}
 // what it costs and when you are back, on the button you leave with

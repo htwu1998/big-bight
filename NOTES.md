@@ -59,6 +59,8 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 - **Works on one boat.** Anything that stands, lies or leans on a boat has to be tried at every place of every hull, the party boat and the kayak (`HULLS`, `BOATS[k].st`)
 - **The first picture.** Building a shader or fetching a file at the first bite is a visible stop. Prepare it in `99y-ready`
 - **Triangles without a surface.** Cone tips and sphere poles have them, with a normal of zero. Leave them out before simplifying or merging, or neighbours turn black
+- **Two clocks.** The hour of the day and the time out were added up in a dozen places and drifted apart. Time moves through `clkAdd` only. A button that can be off needs a reason: `test/play.mjs words` fails without one
+- **A timer before the page is complete.** The game is many scripts, and on a slow phone a `setInterval` in an early one fires before a later one exists. Ask `typeof X==='undefined'` first
 - **Slow machines are not the game.** Without a graphics chip a picture takes seconds: the quality watch then turns shadows off, and waits run out. Tools and tests hold it off (`QL.hold`)
 - **Safari.** Holding a button can select text; long presses and two fingers need pointer events on the button itself; sounds start only after a tap; memory is tighter than on a computer
 - **Merges.** Two sides adding files to the one line in `src/make.sh` is the usual conflict. `node src/join.mjs` joins them

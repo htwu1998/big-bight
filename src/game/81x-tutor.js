@@ -95,7 +95,7 @@ function tuAgain(){S.tut=null;tuS();for(const k of ['hint','hcue','hbar'])delete
  const dt0=dropTo;dropTo=d=>{const a=G.free,m=G.mode;dt0(d);if(TU.on&&m==='sink'&&(G.stopAt||G.free))tuOk('drop',.9)};
  const co=coach;coach=id=>TU.on&&G.on&&!open&&/^(water|fight|swing|less|wind|bait|sonar)$/.test(id)?false:co(id);
  // no news about guns or slow water while somebody learns to cast
- const fe=feed;feed=(t,c)=>{if(TU.on&&!tuS().fish&&/seals by the boat|bait seller|quiet here|biting well|船边有海豹|没什么口|口很好/i.test(t))return;fe(t,c)};
+ const fe=feed;feed=(t,c,ok)=>{if(TU.on&&!tuS().fish&&/seals by the boat|bait seller|quiet here|biting well|船边有海豹|没什么口|口很好/i.test(t))return;fe(t,c,ok)};
  const of=openFish;openFish=t=>{of(t);TU.ot=0;tuStart()};
  const om=openMapNow;openMapNow=()=>{om();TU.on=0;document.body.classList.remove('tuton','tudim');$('tut').hidden=$('tuh').hidden=true};
  const u0=ui;ui=()=>{u0();if($('tuts').textContent!==tr('Skip','跳过'))$('tuts').textContent=tr('Skip','跳过');$('tuts').setAttribute('aria-label',tr('Skip the lessons','跳过教程'))};
