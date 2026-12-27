@@ -55,6 +55,9 @@ const SAY = {
   // fp = what I do with somebody else's: [whose, number, 1 carrying 2 in the box 3 put down, x ×20, z ×20], ca = what I carry, wp = how often I hosed the deck clean
   fd: v => list(v, 96, -9999, 99999), fx: v => list(v, 160, -1, 99999), fp: v => list(v, 30, -9999, 99999), ca: v => list(v, 2, -1, 99999), wp: v => fin(v, 0, 1e6),
   gp: v => list(v, 2, 0, 9e15), ps: v => list(v, 9, -9, 99), fh: fish,                            // a photo together: the captain calls it, everybody sets their own pose and fish
+  // in the casinos. cs = [1 casino deck of the Olympic 2 her upper decks 3 the Avalon, x, z, heading, 0 walking 1 at a machine 2 on a stool 3 in a chair, which one, the drink in hand],
+  // cg = what the hands just did: [press, key, lever, cheer, sip, order, cards, chips; when; which drink], cm = the machine: [pull, turning, stake, win, bun round, three pots, then up to 15 pictures]
+  cs: v => list(v, 7, -60, 999), cg: v => list(v, 3, -1, 9e15), cm: v => list(v, 23, -9, 1e9),
   tr: v => v && typeof v === 'object' ? { p: text(v.p, 24), s: fin(v.s, 0, 99), b: text(v.b, 16), h: fin(v.h, 0, 24), mo: fin(v.mo, 0, 11), oc: text(v.oc, 12), w: list(v.w, 12, -360, 360) } : null
 };
 const clean = (d, code) => { const o = {}; for (const k in SAY) if (Object.hasOwn(d, k)) o[k] = SAY[k](d[k], code); return o; };
