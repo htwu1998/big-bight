@@ -54,6 +54,8 @@ const SAY = {
   // fish on the deck and the box everybody shares: fd = [number, kind, weight ×10, 2 in my hands, x ×20, z ×20] for each of mine still on the planks, fx = [kind, weight ×10] for each in the box,
   // fp = what I do with somebody else's: [whose, number, 1 carrying 2 in the box 3 put down, x ×20, z ×20], ca = what I carry, wp = how often I hosed the deck clean
   fd: v => list(v, 96, -9999, 99999), fx: v => list(v, 160, -1, 99999), fp: v => list(v, 30, -9999, 99999), ca: v => list(v, 2, -1, 99999), wp: v => fin(v, 0, 1e6),
+  // hd = [look up or down ×100, 1 torch + 2 water running + 4 reloading, who the gun points at, who gets wet, whose eyes the torch is in], ld = the ride out on the captain's phone: [which, shot, what turns up]
+  hd: v => list(v, 5, -999, 999), ld: v => list(v, 3, 0, 1e9),
   gp: v => list(v, 2, 0, 9e15), ps: v => list(v, 9, -9, 99), fh: fish,                            // a photo together: the captain calls it, everybody sets their own pose and fish
   tr: v => v && typeof v === 'object' ? { p: text(v.p, 24), s: fin(v.s, 0, 99), b: text(v.b, 16), h: fin(v.h, 0, 24), mo: fin(v.mo, 0, 11), oc: text(v.oc, 12), w: list(v.w, 12, -360, 360) } : null
 };
