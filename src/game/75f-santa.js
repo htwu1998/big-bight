@@ -27,6 +27,6 @@ function santaParts(x){if(santaG[x])return santaG[x];const f=x==='f',J=PPL.J0[x]
 // what the wearer has on underneath: a long red top, no cap, no pliers
 const santaLook=(face,o={})=>{const f=FACES11[face][0]==='f';return{skin:[1,1,2,1,4,0,1,1,0,2,1,1,3,1,1,0][face],hat:4,hatc:9,hair:0,hairc:0,eyes:1,beard:0,buff:0,buffc:0,face,bot:f?0:1,boot:0,hcol:0,build:0,tall:0,print:0,mood:0,shirt:1,pants:6,top:0,...o}};
 function santaOn(g){const r=g.userData.rig;if(!r)return g;const x=r.x,hide=new Set(),tops=new Set();for(const k in PPL.m){if(/^p(logoT|chestT)|^(sheath|pliers|o_)/.test(k))hide.add(PPL.m[k])}
- g.traverse(o=>{if(o.isSkinnedMesh&&hide.has(o.material))o.visible=false});for(const [b,m,q] of santaParts(x)){const s=new THREE.Mesh(q,santaM(m));s.userData.keep=1;s.castShadow=s.receiveShadow=true;r.b[r.i(b)].add(s)}
+ g.traverse(o=>{if(o.isSkinnedMesh&&hide.has(o.material))o.visible=false});for(const k in PPL.g)if(k.startsWith('ntband'))g.traverse(o=>{if(o.isSkinnedMesh&&lodOf(o.geometry)===PPL.g[k])o.visible=false});for(const [b,m,q] of santaParts(x)){const s=new THREE.Mesh(q,santaM(m));s.userData.keep=1;s.castShadow=s.receiveShadow=true;r.b[r.i(b)].add(s)}
  const top=PPL.g[(x==='f'?'f_hoodie':'m_hoodie')+'|0'],pan=PPL.g[x+'_pants|0'];g.traverse(o=>{if(o.isSkinnedMesh&&(lodOf(o.geometry)===top||lodOf(o.geometry)===pan))o.material=santaM('red')});return g}
 const santa=(face,pose='stand',o)=>santaOn(person(santaLook(face,o),pose,{small:1}));
