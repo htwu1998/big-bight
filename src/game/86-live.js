@@ -74,7 +74,7 @@ function lvPose0(m,dt,a,f,idle){const g=m.g,r=g.userData.rig;if(!r)return;m.ph??
  else if(a===6){for(const s of 'LR'){const k=s==='L'?-1:1;A(s,V3(k*.095,1.545,-.17),V3(k,-.75,-.1),V3(-k*.25,.55,-1),V3(-k,0,.2),.75,.4)}if(P){P.position.set(0,1.625,-.19);P.rotation.set(0,0,0)}}
  else if(a===7){A('R',V3(.20,1.12,-.40),V3(.8,-.6,.4),V3(-.1,-.15,-1),V3(-1,0,0),.95,.6);A('L',V3(.02,1.02,-.30),V3(-.8,-.6,.3),V3(.6,-.1,-1),V3(.2,1,0),.9,.5);if(P){at('R',-.02,.01,-.09);P.rotation.set(-.10+.06*Math.sin(T*2),.22*Math.sin(T*1.3),0)}}
  else if(a===8&&P){const D=P.userData,L=P.scale.x,h=(ART[f.k]?.h||.4)*L,w=clamp(L*.24,.055,.3),y=1.06,z=-.38-Math.min(.1,h*.12);for(const s of 'LR'){const k=s==='L'?-1:1;A(s,V3(k*w,y-.012,z+.085),V3(k*.8,-.75,.55),V3(-k*.12,.02,-1),V3(0,1,.05),[.22,.25,.28,.3],.12)}P.position.set((D.len/2-(D.bill?D.bill*1.2:0))*L,y+h*.42+.03,z);P.rotation.set(0,0,0)}
- else if(a===9){A('R',V3(.20,1.0,-.22),V3(.9,-.3,.6),V3(-.1,-.3,-1),V3(-1,.1,0),1.05,.7);A('L',V3(.10,1.10,-.52),V3(-.8,-.7,.2),V3(.7,-.2,-1),V3(.3,-1,0),1.05,.7);if(P){P.position.set(.13,1.04,-.42);P.rotation.set(-.42+.05*Math.sin(T*3),.05,0)}}
+ else if(a===9){A('R',V3(.22,1.27,-.10),V3(.9,-.3,.6),V3(-.1,-.3,-1),V3(-1,.1,0),1.05,.7);A('L',V3(.10,1.19,-.44),V3(-.8,-.7,.2),V3(.7,-.2,-1),V3(.3,-1,0),1.05,.7);if(P){P.position.set(.13,1.20,-.36);P.rotation.set(-.34+.05*Math.sin(T*3),.05,0)}}
  else if(a===11){A('R',V3(.10,1.04,-.24),V3(.8,-.6,.5),V3(-.3,.1,-1),V3(-1,0,0),1.05,.7);A('L',V3(-.04,1.12,-.40),V3(-.8,-.7,.2),V3(.7,.1,-1),V3(.3,-1,0),1.0,.7);if(P){P.position.set(.03,1.10,-.33);P.rotation.set(-1.02+.03*Math.sin(T*1.6),0,0)}}
  else return;r.done()}
 // ── friends on the boat you share ──
