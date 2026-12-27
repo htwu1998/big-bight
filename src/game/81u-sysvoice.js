@@ -39,8 +39,9 @@ function spChat(dt){SPV.t=(SPV.t||0)+dt;if(SPV.t<(SPV.nx||4)||!PY.ws||PY.gate||P
   [/(: pong!|碰！)$/,t=>[start(t,mjNm,s=>s===MJT.s?'me':mjHand(s)),['Pong!','碰！']]],[/(: kong!|杠！)$/,t=>[start(t,mjNm,s=>s===MJT.s?'me':mjHand(s)),['Kong!','杠！']]],[/(自摸|胡了.*的牌)：| wins? on /,t=>[start(t,mjNm,s=>s===MJT.s?'me':mjHand(s)),['That’s a win! Pay up!','胡了！给钱给钱！']]],
   [/(straight flush!|同花顺！)$/,t=>[start(t,gdNm,s=>s?gdMan(s):'me'),['Straight flush! Didn’t see that coming?','同花顺！没想到吧？']]],[/(bomb of \d+!|炸弹！|four jokers!|天王！)$/,t=>[start(t,gdNm,s=>s?gdMan(s):'me'),['Bomb!','炸弹！']]]];
  const as=acSay;acSay=t=>{as(t);if(typeof t==='string'&&t&&voxOn())try{for(const [re,f] of R){const m=re.exec(t);if(!m)continue;const [w,p]=f(t,m);if(w)spk(w,p,{pri:1});break}}catch(e){console.warn('table voice',e)}};
- const hd=hcDeal;hcDeal=(...a)=>{const r=hd(...a);if(HE.st)spk(tab(),['Cards coming out.','发牌了，请看牌。'],{pri:1});return r};const th=txHand;txHand=(...a)=>{const r=th(...a);if(HE.st)spk(tab(),['Cards coming out.','发牌了，请看牌。'],{pri:1});return r};
+ lzOn('cards',()=>{const hd=hcDeal;hcDeal=(...a)=>{const r=hd(...a);if(HE.st)spk(tab(),['Cards coming out.','发牌了，请看牌。'],{pri:1});return r};const th=txHand;txHand=(...a)=>{const r=th(...a);if(HE.st)spk(tab(),['Cards coming out.','发牌了，请看牌。'],{pri:1});return r};
  const cr=crRoll;crRoll=(...a)=>{const go=!CR.st,r=cr(...a);if(go&&CR.st)spk(deal('craps'),['Dice are out. Good luck.','骰子出手，祝好运。'],{pri:1});return r};
+});
  const ab=acBait;acBait=(...a)=>{const r=ab(...a);if(!SPV.bt){SPV.bt=1;setTimeout(()=>SPV.bt=0,60000);spk('bait',['Fresh off the boat. Two packs of each, then I’m out.','刚捞上来的，新鲜。每种每次最多卖你两份，多了没有。'],{pri:1})}return r};
  const so=lnSoak;lnSoak=t=>{const r=so(t);if(t)setTimeout(()=>PY.on&&LN.o?.tub&&spk('me',['Now this is the life.','真舒服，今天来对了。'],{pri:0}),2600);return r}}
 // ── on the water with Nick ──
