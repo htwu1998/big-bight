@@ -17,6 +17,13 @@ Object.assign(snd,{v:{},
  wake(){if(!S.snd||document.hidden)return;this.on();const c=this.ctx;if(c&&c.state!=='running')c.resume?.().catch?.(()=>{})},
  // one call a frame: what the reel and the line are doing right now
  frame(dt){reelFrame();const F=G.on&&!G.pause&&G.mode==='fight'?G.F:null;if(F){const u=F.ten/F.q.B;if(u>.62&&(G.crk=(G.crk||0)-dt)<=0){this.creak(clamp((u-.62)/.38,0,1));G.crk=rnd(.10,.34)*lerp(1.6,.55,clamp((u-.62)/.38,0,1))}}}});
-for(const n of ['touchend','pointerup','click','keydown'])document.addEventListener(n,()=>{if(S.snd&&(!snd.ctx||snd.ctx.state!=='running'))snd.wake()},{passive:true,capture:true});
-// silent while the game is out of sight
-document.addEventListener('visibilitychange',()=>{if(!snd.ctx)return;if(document.hidden)snd.ctx.suspend?.().catch?.(()=>{});else if(S.snd)snd.wake()});
+// ── when the sound goes away ── a call, Siri, headphones, another app or the lock screen can leave an iPhone's sound stopped, or "running" with a clock that stands still. First it is asked to go on;
+// if that does not help, the next touch builds it anew, and everything that held on to the old one lets go of it (sndNew)
+const SNC={t:-1,n:0,bad:0,since:0,asked:0,made:0},sndAsk=(c,f)=>{try{c[f]?.()?.catch?.(()=>{})}catch{}};
+function sndNew(){const c=snd.ctx;if(!c)return;SNC.made++;sndAsk(c,'close');Object.assign(snd,{ctx:null,v:{},eng:null,sea:null,lp:null,out:null,lim:null});for(const f of [()=>{VOX.ch={};VOX.cur=null},()=>{for(const k in REEL)REEL[k]=null},()=>{LGE.on=0;LGE.B=null},()=>{RDO.in=RDO.src=null;RDO.on=0},()=>{DKW.sn=null}])try{f()}catch{}Object.assign(SNC,{t:-1,n:0,bad:0,since:0,asked:0});snd.on()}
+function sndCheck(){const c=snd.ctx;if(!c||!S.snd||document.hidden){SNC.n=0;SNC.t=-1;SNC.since=0;return}if(c.state!=='running'){SNC.t=-1;SNC.since||=performance.now();return sndAsk(c,'resume')}SNC.since=0;if(c.currentTime===SNC.t){if(++SNC.n===1){sndAsk(c,'suspend');sndAsk(c,'resume')}else if(SNC.n>2)SNC.bad=1}else SNC.n=SNC.bad=0;SNC.t=c.currentTime}
+setInterval(sndCheck,900);
+for(const n of ['touchend','pointerup','click','keydown'])document.addEventListener(n,()=>{if(!S.snd)return;const c=snd.ctx,ok=c?.state==='running';if(c&&(c.state==='closed'||SNC.bad||!ok&&SNC.since&&performance.now()-SNC.since>1600&&SNC.asked>=2))return sndNew();if(ok)SNC.asked=0;else{if(n==='click'||n==='keydown')SNC.asked++;snd.wake()}},{passive:true,capture:true});
+// silent while the game is out of sight, and back as soon as it is seen again
+document.addEventListener('visibilitychange',()=>{if(!snd.ctx)return;if(document.hidden)sndAsk(snd.ctx,'suspend');else if(S.snd){snd.wake();setTimeout(()=>snd.wake(),350)}});
+for(const n of ['pageshow','focus'])addEventListener(n,()=>{if(snd.ctx&&S.snd)snd.wake()});
