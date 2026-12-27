@@ -8,8 +8,8 @@ const read = f => fs.readFileSync(new URL('../src/game/' + f, import.meta.url), 
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); assert.ok(i >= 0 && j > i, 'not found: ' + a); return s.slice(i, j); };
 const rules = cut(read('82r-iceplay.js'), '// ── the rules', '// ── sound'), bay = cut(read('82p-icebay.js'), 'const IBY=', 'const IBG=');
 const box = vm.createContext({console, Math});
-const cold = cut(read('82t-icecold.js'), 'const ICC=', '// what it is like') + cut(read('82t-icecold.js'), 'const icWorn=', '\nfunction icCold'), lines = read('82s-icelines.js').match(/const ilRate=[^\n]*/)[0].replace('const ilRate=(B,sl)=>{const W=icWho', 'const ilRate=(B,sl)=>{const W=icWho');
-const g = vm.runInContext(['20-data.js', '22-tackle.js', '24-zh.js'].map(read).join('\n') + ';const ICF=["rainbow","kokanee","brown","mackinaw"];' + rules + bay + cut(read('95b-iceplace.js'), 'const ICM=', '\n') + ';' + cold.replace(/^/, '\nconst lerp2=0;') + '\n' + lines + '\n;({icWind,icSun,icWorn,icRest,ICC,ilRate,SP,PLACES,ICF,icDrill,icWho,ICP,icBeat,icWait,icPull,icWeigh,ibD,ibE,ibI,ibOk,IBY,ICM,icOpen:m=>ICM.includes(m)})', box);
+const cold = cut(read('82t-icecold.js'), 'const icWind=', '// what it is like') + cut(read('82t-icecold.js'), 'const icWorn=', '\nfunction icCold'), lines = read('82s-icelines.js').match(/const ilRate=[^\n]*/)[0].replace('const ilRate=(B,sl)=>{const W=icWho', 'const ilRate=(B,sl)=>{const W=icWho');
+const g = vm.runInContext(['20-data.js', '22-tackle.js', '24-zh.js'].map(read).join('\n') + ';const ICF=["rainbow","kokanee","brown","mackinaw"];' + rules + bay + cut(read('95b-iceplace.js'), 'const ICM=', '\n') + ';' + cold.replace(/^/, '\nconst lerp2=0;') + '\n' + lines + '\n;({icWind,icSun,icWorn,icRest,ilRate,SP,PLACES,ICF,icDrill,icWho,ICW,icWatch,icHand,icPull,icWeigh,ibD,ibE,ibI,ibOk,IBY,ICM,icOpen:m=>ICM.includes(m)})', box);
 const dice = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 test('held down, the drill goes through in a few seconds and comes out again; let go, it stops where it is', () => {
@@ -24,12 +24,12 @@ test('each of the four has its own depth, and all four are Tahoe’s', () => {
   assert.equal(top(12, 30), 'rainbow'); assert.equal(top(60, 160), 'kokanee'); assert.equal(top(46, 48, .8), 'brown'); assert.equal(top(156, 160), 'mackinaw');
   for (const k of g.ICF) assert.ok(g.PLACES.tahoe.fish[k] > 0, k + ' is not in Lake Tahoe');
 });
-test('a lift in time wins the fish over, any other beat does not', () => {
-  for (const k of g.ICF) {
-    const play = beat => { const V = {k, P: g.ICP[k], ph: 0, warm: .36, n: 0}; let since = 0; for (let t = 0; t < 40; t += 1 / 60) { since += 1 / 60; const r = g.icWait(V, 1 / 60); if (r) return r; if (since >= beat) { since = 0; g.icBeat(V); } } return ''; };
-    assert.equal(play(g.ICP[k]), 'take', k); assert.equal(play(g.ICP[k] * .4), 'gone', k + ' takes a jig that never rests'); assert.equal(play(99), 'gone', k + ' takes a jig that hangs still');
-  }
+test('the lure worked the way it likes brings a fish close, then only a still lure is taken', () => {
+  const run = (k, way, near) => { const V = {k, warm: .36, T: 1.2}; for (let t = 0; t < 90; t += 1 / 30) { const e = g.icWatch(V, V.near ? near(t) : way, 1 / 30); if (e && e !== 'near') return [e, t, !!V.near]; } return ['', 90, !!V.near]; };
+  for (const k of g.ICF) { const best = Object.keys(g.ICW[k]).sort((a, b) => g.ICW[k][b] - g.ICW[k][a]); const a = run(k, best[0], () => ''), b = run(k, best[3], () => ''); assert.equal(a[0], 'take', k); assert.ok(a[1] < 6, `${k} takes ${a[1].toFixed(1)} s`); assert.ok(b[0] !== 'take' || b[1] > a[1] * 2, k + ' does not care how the lure moves'); assert.equal(run(k, best[0], () => best[0])[0], 'gone', k + ' is not frightened by a lure that never rests'); assert.equal(run(k, '', () => '')[0], 'gone', k + ' comes to a lure that hangs still'); }
+  assert.equal(g.icHand(.5, .2), 'twitch'); assert.equal(g.icHand(1.3, .5), 'go'); assert.equal(g.icHand(2, 1), 'lift'); assert.equal(g.icHand(.5, 4), '');
 });
+test('a tighter drag gives less line and pulls harder', () => { const run = dr => { const F = {k: 'mackinaw', w: 6, d: 60, max: 200, ten: .4, e: 1, run: 9, nx: 99, t: 0, v: 0, dr}; for (let i = 0; i < 60; i++) g.icPull(F, 0, 1 / 30, () => .5); return F; }; const a = run(.2), b = run(.6); assert.ok(a.d > b.d + 1 && b.ten > a.ten + .2, `${a.d} ${b.d} ${a.ten} ${b.ten}`); });
 test('letting go while it runs lands fish of every kind, holding on breaks the line on a good one', () => {
   const fight = (k, w, d, hold, R) => { const F = {k, w, d, max: d + 45, ten: .45, e: 1, run: .55, nx: 2.2, t: 0, v: 0}; let lag = 0, h = 0; for (let t = 0; t < 240; t += 1 / 30) { const want = hold(F); if (want !== h && (lag += 1 / 30) > .25) { h = want; lag = 0; } const e = g.icPull(F, h, 1 / 30, R); assert.ok([F.d, F.ten, F.e].every(Number.isFinite)); if (e) return [e, t]; } return ['long', 240]; };
   for (const [k, w, d] of [['rainbow', 1.2, 14], ['kokanee', 1, 60], ['brown', 4, 50], ['mackinaw', 5, 150], ['mackinaw', 18, 150]]) {
@@ -45,7 +45,7 @@ test('tired arms wind slower, and pull less hard on the line', () => {
 });
 test('wind and sun stay in bounds, work costs strength, a warm rest in the tent brings it back', () => {
   let sunny = 0; for (let t = 0; t < 3000; t++) { const w = g.icWind(t), s = g.icSun(t); assert.ok(w > 0 && w <= 1.2 && s >= 0 && s <= 1); sunny += s > .5; } assert.ok(sunny > 300 && sunny < 1200, 'sun ' + sunny);
-  assert.ok(g.icWorn(1, null, 0) < 0 && g.icWorn(0, {F: 10}, 1) < g.icWorn(0, {F: 10}, 0)); assert.equal(Math.abs(g.icWorn(0, null, 0)), 0); assert.ok(g.icRest(1, 0) > .05 && !g.icRest(0, 0) && !g.icRest(1, -.6)); assert.ok(g.ICC.cups > 2 && g.ICC.warm > .3);
+  assert.ok(g.icWorn(1, null, 0) < 0 && g.icWorn(0, {F: 10}, 1) < g.icWorn(0, {F: 10}, 0)); assert.equal(Math.abs(g.icWorn(0, null, 0)), 0); assert.ok(g.icRest(1, 0) > .05 && !g.icRest(0, 0) && !g.icRest(1, -.6));
 });
 test('a flag goes up within a minute or three, sooner where the fish are', () => {
   const m = B => 1 / g.ilRate(B, .3); for (const B of [20, 50, 100, 160]) assert.ok(m(B) > 45 && m(B) < 200, `${B} ft: ${m(B).toFixed(0)} s`); assert.ok(m(160) < m(10));
