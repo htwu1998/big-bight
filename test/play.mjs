@@ -387,6 +387,23 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
   });
 }
 
+// ───────── pictures: nothing half drawn, nothing that stands for something else (playtest of Dec 27, items 24 to 29) ─────────
+if (want('faces')) {
+  await open({}); await ready();
+  await part('faces', async () => {
+    // on the skiff's bow both boots can be seen from where the start screen looks, not only one of them
+    const boots = await ev(async () => { for (let i = 0; i < 100 && !(TT.me?.userData.rig && TT.k === 'skiff'); i++) await new Promise(r => setTimeout(r, 200)); scene.updateMatrixWorld(true); const M = [], R = new THREE.Raycaster(), A = TT.cam.getWorldPosition(V3()); rig.traverse(o => { let on = 1; for (let p = o; p; p = p.parent) if (!p.visible || p === TT.me) on = 0; if (on && o.isMesh && !o.material.transparent) M.push(o); });
+      return ['L Foot', 'R Foot'].map(n => { const p = TT.me.localToWorld(TT.me.userData.rig.p[PPL.ix[n]].clone()); return [0, .06, .12, .18].some(y => { const q = p.clone().add(V3(0, y - .06, 0)), d = q.clone().sub(A), l = d.length(); R.set(A, d.normalize()); R.far = l - .05; return !R.intersectObjects(M, false).length; }); }); });
+    check(boots.every(Boolean), 'a boot is hidden on the start screen, left and right: ' + boots);
+    // the faces to pick from while their pictures are still on the way, and once they are here
+    await page.route(/people\/h_/, async r => { await sleep(2500); r.continue().catch(() => {}); }); await ev(() => { titleOut(1); S.look = {...lookOf(S.look), face: 0}; panel('me'); });
+    const dark = () => ev(() => [...document.querySelectorAll('[data-face] canvas, canvas[data-face]')].map(c => { const x = document.createElement('canvas'), g = x.getContext('2d'); x.width = x.height = 40; g.drawImage(c, 0, 0, 40, 40); const d = g.getImageData(15, 13, 10, 11).data; let n = 0, col = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 200 && d[i] + d[i + 1] + d[i + 2] < 90) n++; if (d[i + 3] > 200 && d[i] > d[i + 2] + 12) col++; } return [n / (d.length / 4), col / (d.length / 4)]; }));
+    for (const T = Date.now(); Date.now() - T < 5000; await sleep(300)) { const d = await dark(), i = d.findIndex(q => q[0] > .5); check(i < 0, `face ${i + 1} is a black head while it loads`); }
+    let d; for (const T = Date.now(); Date.now() - T < 60000; await sleep(500)) { d = await dark(); if (d.length > 5 && d.every(q => q[1] > .4)) break; } check(d.length > 5 && d.every(q => q[1] > .4), 'a face never came: ' + JSON.stringify(d.map(q => +q[1].toFixed(2))));
+    await ev(() => closePanel(1));
+  });
+}
+
 // ───────── the party boat: a captain with a plan, and spots that differ ─────────
 if (want('captains') || want('spots')) {
   await open({boat: 'party', len: 1, rides: 2, place: 'clemente', cash: 5000, spot: {clemente: 2}}); await ready();
