@@ -1,0 +1,16 @@
+# Tools for looking at the game
+
+They open the built game in a real browser, bring it to one situation, and leave pictures and a sheet of all of them in `test/out/`. Build first: `sh src/build.sh`.
+
+Once on a new machine: `sh test/look/setup.sh`, then `. test/out/env` in every shell. It sets where Playwright (`PW`), the browser (`CHROME`) and the game's fonts (`FONTS`) are, also for `test/play.mjs`. `DIR=/another/build` looks at another build.
+
+| Tool | Shows | For example |
+|---|---|---|
+| `landing.mjs` | net or gaff, frame by frame, and how far fish and tool are apart | `node test/look/landing.mjs a party yellowtail:18,calico:3` |
+| `photo.mjs` | the card after the catch and the photos, any boat, any fish | `node test/look/photo.mjs b skiff,yacht bluefin:160` |
+| `board.mjs` | everything on the screen from "Cast off" to fishing | `node test/look/board.mjs c sport 1` |
+| `screens.mjs` | the buttons on phones, in both languages, and which lie on each other | `node test/look/screens.mjs d skiff 844x390,390x844` |
+| `same.mjs` | whether the lighter copies change the picture | `node test/look/same.mjs e party:catalina:10` |
+| `heavy.mjs` | the heaviest shapes, for the picture and for the shadows | `node test/look/heavy.mjs party` |
+
+`lib.mjs` opens the game (`game`), goes aboard (`aboard`) and stops the clock (`still`), for a tool of your own. Without a graphics chip a picture takes a second or more, so take few and look at them properly.

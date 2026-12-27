@@ -1,0 +1,75 @@
+# How Big Bight is made
+
+Read this first, then the rules and the status list in [PLAN.md](PLAN.md). It holds what a new session needs to know to change the game without breaking it: how it is built, where things are, what has been decided, and what has gone wrong before.
+
+## What it is
+
+- A first-person fishing game around the California islands and lakes, in English and Chinese, for the browser. Phones and iPads come first. "Big Bight: California Fishing", in Chinese 开竿：加州钓鱼记
+- Live at https://bigbight.app (Cloudflare Workers, with the boat server) and https://htwu1998.github.io/big-bight/ (GitHub Pages, the same page without the server). Both follow `main` by themselves within a few minutes
+- Aim: realistic look and feel, few bugs, later the app stores. Free and open tools only
+
+## How it is built
+
+- Plain JavaScript and three.js r159 (`three.min.js`), no framework, no bundler. `sh src/build.sh` puts `src/game/*` together into `index.html` in the order of the one long list in `src/make.sh`, and writes `version.json` and `files.json` (the list for the offline copy)
+- `index.html`, `version.json` and `files.json` are built files. Never edit them, and never commit them on a branch: they are made again at release time
+- The casinos and the Olympic's decks (`79y…`, `81o…`, `84…`) are packs of their own in `casino/`, fetched when somebody goes aboard (`79a1-lazy`)
+- Everything shares **one global scope**. A name at the top of a file must be unique in the whole game; `test/names.test.mjs` checks it. Give a new file a short prefix of its own (`dfRoom`, `lgPick`, `MRL`) and put it into `src/make.sh` behind whatever it builds on
+- The usual way to change what an older file does is to wrap it in a later one: `{const d0=draw3; draw3=dt=>{d0(dt); …}}`. The order in `make.sh` is therefore the order of the wraps. `draw3`, `paint`, `step`, `openFish`, `stand`, `save` and `initWorld` are wrapped many times
+- Comments say why, in plain words, and name who asked and when. Keep that up, it is the memory of the project
+- 3D files: `people/`, `fish/`, `pov/`, each `.json` with a packed `.pk` beside it (`src/pack3d.py`). Voices in `voice/`, maps in `maps/`
+
+## Where things are
+
+| Files in `src/game` | What |
+|---|---|
+| `10-page.html` | the page and its styles. Colors come from `:root` (`--deep`, `--ink`, `--foam`, `--buff`, `--soft`) |
+| `20` to `26` | data: fish (`SP`), places (`PLACES`), spots (`SPOTS`), boats (`BOATS`, `HULLS`), tackle, languages (`tr(en, zh)`), units |
+| `50` to `54` | saved game (`S`), sound, voices, save codes, skills, ocean years, events, luck of a spot, tides |
+| `60`, `60b` | the fight in pounds and feet, bites, hookset, why a fish was lost. No drawing in here |
+| `70` to `75` | the 3D world, land, boats, hands and rods, fish, people, light and finish, `75d-light` (nothing finer than the screen can show) |
+| `76` to `77` | friends on the same boat, the net, anglers at the rail, photos and the catch card |
+| `78` | the day on the water: `G`, `draw3`, casting to landing, sonar, depth |
+| `79` | title page, mini games, trip and its money, own boat, store, landing (`79k`), film of the ride out (`79l`), captains, the party yacht |
+| `80` to `82` | buttons and panels, shops, backpack, fish box, rod racks, tutor, offline copy, accounts, plan page, chart, speed report, tides, daily challenge, diving |
+| `83` to `99` | pier, the Olympic, atlas, cabins, kayak seat, deck fish, loading at the start (`99y`), sideways phone (`99x`) |
+
+Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind, fly, sink, fight, land, card, off; `G.P` the place), `cam` and `photoCam`, `scene`, `rig` (what moves with the swell), `boatG` the boat, `R3` the renderer, `U` shader values shared by all, `QL` quality watch, `PY` aboard a ship, `FRE` walking free, `HERO` the catch card, `LAN` the landing, `RIDE` the film, `M.mates` friends.
+
+- Metres. Your boat stays at 0,0 with the bow toward -z, and the world moves around it. `G.st` is the place you stand at (`BOATS[k].st`), `G.yaw` and `G.pit` where you look
+- A fish photo or landing is staged (`stage`, `lsStart`) and must put back everything it moved (`s.back()`, `lsOff()`)
+- Friends: live presence only, 15 on a party boat. The server is in `server/` (a Durable Object per boat). What comes from another phone is not to be trusted
+- `QL` lowers the picture on a phone that cannot keep up and brings it back. `75d-light` swaps shapes for lighter copies only while a picture is drawn. A mesh that must stay as it is gets `userData.lgNo=1`
+
+## Decided, do not undo
+
+- The "+$1,000 head start" button is meant to be repeatable, for everybody
+- Shops, boats and brands that look like something real: our own names and signs only. Real brands appear only as "similar real gear"
+- Any tap while the button says "Set it" hooks the fish, and a tap never winds line. A finger still down from winding must not break the line on the first run
+- No island is picked when the chart opens. Depths and money are whole numbers on screen
+- Every text and every voice in both languages, with separate settings for each
+- The gun button shows only while a seal or sea lion is near
+- What the game says about the real world is checked, not remembered: positions, state records, seasons and protection are in `test/data.test.mjs`, with the source
+- Loading belongs at the start: better a longer wait behind the film's last picture than a stutter in the middle of a trip
+- Speed is never bought with something you can see. Cut what cannot be seen, and prove it with `test/look/same.mjs`
+- The sideways phone keeps one row at the top; what does not fit goes into the list behind the three dots
+
+## What went wrong before
+
+- **A copy that shares.** three.js clones share materials and geometry, and `swimClone` once kept the place of the last photo: a kept tuna lay outside the hull. Start copies at zero
+- **Measured in the wrong frame.** Boats heave and turn. Compare positions in the boat's own frame (`boatG.worldToLocal`), never in the world's
+- **Works on one boat.** Anything that stands, lies or leans on a boat has to be tried at every place of every hull, the party boat and the kayak (`HULLS`, `BOATS[k].st`)
+- **The first picture.** Building a shader or fetching a file at the first bite is a visible stop. Prepare it in `99y-ready`
+- **Triangles without a surface.** Cone tips and sphere poles have them, with a normal of zero. Leave them out before simplifying or merging, or neighbours turn black
+- **Slow machines are not the game.** Without a graphics chip a picture takes seconds: the quality watch then turns shadows off, and waits run out. Tools and tests hold it off (`QL.hold`)
+- **Safari.** Holding a button can select text; long presses and two fingers need pointer events on the button itself; sounds start only after a tap; memory is tighter than on a computer
+- **Merges.** Two sides adding files to the one line in `src/make.sh` is the usual conflict. `node src/join.mjs` joins them
+
+## Checking a change
+
+1. `sh src/build.sh`. Once on a new machine also `sh test/look/setup.sh`, and `. test/out/env` in every shell
+2. `node --test test/*.test.mjs` (rules, names, a minute)
+3. `node test/play.mjs chromium <parts>`: plays the built game with touch. The top of the file says what it needs. The list of parts is in `.github/workflows/checks.yml`
+4. Look at it: `test/look/` has tools that film a landing, take every photo, record the way from the dock to fishing and find buttons that lie on each other. See [test/look/README.md](test/look/README.md)
+5. A bug gets a check in `test/play.mjs` that fails on the build before the fix (`DIR=/old/build`)
+
+Every push to any branch runs all of it in Chrome's and Safari's engine under Actions.
