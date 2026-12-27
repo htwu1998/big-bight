@@ -63,6 +63,6 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 {const d=AC.spots.find(s=>s.k==='dj'),b=d.btn;d.btn=()=>{const L=b();L[1]=[tr('Pick a song','换歌'),dsMenu,{on:1}];L[0][2]={on:0};return[L[1],L[0],...L.slice(2)]};
  AC.spots.push({k:'floor',near:()=>!d.near()&&acNearY(PYD.d1)&&Math.abs(YWK.x)<2.1&&YWK.z>10.4&&YWK.z<14.8&&YWK.x>-1.9,btn:()=>[[tr('Pick a song','换歌'),dsMenu,{on:0}]]});
  // the Olympic has the same music, loudest by the stage
- const s=MS.spots.find(s=>s.k==='show'),o=s.btn;s.btn=()=>[...o(),[tr('Pick a song','换歌'),dsMenu,{alt:1}]];
+ lzOn('star',()=>{const s=MS.spots.find(s=>s.k==='show'),o=s.btn;s.btn=()=>[...o(),[tr('Pick a song','换歌'),dsMenu,{alt:1}]];
  const P=PLAY.star,t0=P.tick,f0=msFree;P.tick=function(dt){t0.call(this,dt);if(!MS.on||MS.ride)return;lgTick();const B=LGE.B;if(!B||(DSC.w=(DSC.w||0)-dt)>0)return;DSC.w=.3;const v=MS.show||MS.act?.k==='helm'?0:.9*clamp(1.12-Math.hypot(PR.x,PR.z+16)/46,.10,1);if(Math.abs(v-(B.vv??-1))>.01){B.vv=v;B.m.gain.cancelScheduledValues(snd.ctx.currentTime);B.m.gain.setTargetAtTime(v,snd.ctx.currentTime,.35)}};
- msFree=()=>{if(MS.on)lgStop();f0()}}
+ msFree=()=>{if(MS.on)lgStop();f0()}})}

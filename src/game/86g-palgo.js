@@ -35,5 +35,5 @@ function plgTick(dt){const m=PLG.m;if(!m)return;const g=m.g,p=g.position,d=Math.
  if(q.free&&!$('btk')&&!DK.on&&!SPV.on&&(PLG.say-=d)<=0){PLG.say=rnd(45,80);PLG.i=((PLG.i??-1)+1)%(PALB.yacht.length+1);plgSay(PALB.yacht[PLG.i]||palPick(PALB.idle))}
  plgBtn(q.free&&D<4)}
 {const P=PLAY.partyyacht,s=P.start,t=P.tick,f=pyFree;P.start=function(...a){const r=s.apply(this,a);plgIn('partyyacht',PY.g);return r};P.tick=function(dt){t.call(this,dt);if(PLG.on==='partyyacht'&&PY.on)plgTick(dt)};pyFree=()=>{if(PLG.on==='partyyacht')plgOut();f()};
- const Q=PLAY.star,s1=Q.start,t1=Q.tick,f1=msFree;Q.start=function(...a){const r=s1.apply(this,a);plgIn('star',MS.dk);return r};Q.tick=function(dt){t1.call(this,dt);if(PLG.on==='star'&&MS.on)plgTick(dt)};msFree=()=>{if(PLG.on==='star')plgOut();f1()}}
+ lzOn('star',()=>{const Q=PLAY.star,s1=Q.start,t1=Q.tick,f1=msFree;Q.start=function(...a){const r=s1.apply(this,a);plgIn('star',MS.dk);return r};Q.tick=function(dt){t1.call(this,dt);if(PLG.on==='star'&&MS.on)plgTick(dt)};msFree=()=>{if(PLG.on==='star')plgOut();f1()}})}
 document.head.append(Object.assign(document.createElement('style'),{textContent:'#pyb #plgb{background:var(--gari,#ff8a5c);color:#1c0d04}'}));
