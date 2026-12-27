@@ -4,6 +4,8 @@ const GST={stops:new Set(['roulette','dine','mahjong','texas','guandan','ddz','b
 const gstIs=d=>{const o=d[7]||{};return GST.stops.has(d[0])&&!o.o&&!o.chef&&!o.nm&&!o.tn&&!o.belly&&!o.santa&&['sit','stand','perch'].includes(d[5])};
 // two more places at the far side of the dining table: taken on some evenings, empty on others
 PYCREW.push(['dine',-2.18,1,-4.6,90,'sit',9,{shirt:2,opt:1}],['dine',-2.18,1,-3.75,90,'sit',3,{shirt:7,opt:1}]);
+// the small tables (73c PYTB): a couple by the window every evening, the other places taken on some evenings
+PYCREW.push(['dine',PYTB.x2,1,PYTB.two[0]-.68,180,'sit',8,{shirt:4}],['dine',PYTB.x2,1,PYTB.two[0]+.68,0,'sit',5,{shirt:1}],['dine',PYTB.x2,1,PYTB.two[1]-.68,180,'sit',1,{shirt:8,opt:1}],['dine',PYTB.x2,1,PYTB.two[1]+.68,0,'sit',13,{shirt:5,opt:1}],['dine',PYTB.x1,1,PYTB.one[0]+.60,0,'sit',6,{shirt:10}],['dine',PYTB.x1,1,PYTB.one[1]+.60,0,'sit',10,{shirt:3,opt:1}]);
 function gstMix(seed){GST.all??=PYCREW.slice();/* tables that came with a later file have guests too */for(const d of PYCREW)if(!GST.all.includes(d)&&!GST.last?.includes(d))GST.all.push(d);GST.seed=seed;const R=seeded(seed|0||1),n=k=>Math.floor(R()*k),pick=L=>L[n(L.length)],W=['sky','knit','dots','chiffon','red','cap','cami','gold','anchor'];for(let i=W.length-1;i>0;i--){const j=n(i+1);[W[i],W[j]]=[W[j],W[i]]}
  const out=[];let din=0;for(const d of GST.all){if(!gstIs(d)){out.push(d);continue}const r=R(),sit=d[5]==='sit';/* a place that is not always taken */if(d[7].opt&&R()<.45)continue;if(d[0]==='dine')din++;let face,o;
   if(r<.36&&W.length){face=pick(GSF);o={lady:W.pop(),shirt:n(12)}}
