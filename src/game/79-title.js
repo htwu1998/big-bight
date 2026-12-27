@@ -16,7 +16,7 @@ function titleSize(){const w=cv.clientWidth,h=cv.clientHeight,c=TT.cam;if(!w||!h
 function titleTick(dt,force){TT.acc=(TT.acc||0)+dt;if(!force&&(TT.acc<.03||calmUI.matches))return;const s=force?0:TT.acc;TT.acc=0;const t=TT.t+=s,y0=waveAt(0,0,t),c=TT.cam;U.uT.value=t;
  rig.position.y=y0*.82;rig.rotation.x=clamp((waveAt(0,-1.8,t)-waveAt(0,1.8,t))/3.6*.42,-.07,.07);rig.rotation.z=clamp((waveAt(1.1,0,t)-waveAt(-1.1,0,t))/2.2*.34,-.05,.05);
  const u=TT.me.userData;u.want=.42+.05*Math.sin(t*.7)+.04*Math.sin(t*2.3);poseMate(TT.me,s,t);
- W3.gulls.forEach((g,i)=>{if(i>3)return;const q=g.userData,a=t*q.s*.6+q.p;g.position.set(Math.sin(a)*q.r*.8-8,q.h+4+Math.sin(a*2.3)*1.5,-44-Math.cos(a)*q.r*.7);g.rotation.set(0,-a+Math.PI/2,.35);const f=Math.sin(t*5+q.p)*.22,p=g.geometry.attributes.position;p.setY(1,f+.08);p.setY(5,f+.08);p.needsUpdate=true});
+ W3.gulls.forEach((g,i)=>{if(i>3)return;const q=g.userData,a=t*q.s*.6+q.p;g.position.set(Math.sin(a)*q.r*.8-8,q.h+4+Math.sin(a*2.3)*1.5,-44-Math.cos(a)*q.r*.7);g.rotation.set(0,-a-Math.PI/2,-.35);gullSail(g,t,9)});
  const m=TT.me.position,a=(TT.wide?.624:.730)+TT.ao+Math.sin(t*.11)*.035,d=TT.wide?4.62:4.43;rig.updateMatrixWorld();const y=lerp(m.y,TT.me.getWorldPosition(TT.wp??=V3()).y,.75);c.position.set(m.x+Math.sin(a)*d,y+(TT.wide?.53:.58)+Math.sin(t*.17)*.05,m.z+Math.cos(a)*d);c.lookAt(m.x+.05,y+(TT.wide?1.13:1.25),m.z);goldTick(c,t);sunAt(0,1.4,-1);/* the sky already has its colors, so the evening finish only touches it */GLOW.nk=.12;paint(c);GLOW.nk=1}
 // ── what the buttons say ──
 const kfmt=n=>n>=1e4?'$'+Math.floor(n/1000).toLocaleString('en-US')+'k':money(n);

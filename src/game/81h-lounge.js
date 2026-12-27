@@ -7,11 +7,11 @@ const LN={S:[],rec:0,g:null,o:null,q:null,own:0};
  const rm=pyRooms;pyRooms=(K,far)=>{if(!far){LN.S=[];LN.rec=1}rm(K,far);if(far)return;const {d1,d2,d3,dL}=PYD,P=Math.PI;
   for(const s of [-1,1]){add1(s*2.75,1,22.2,0,.34,{lie:.62});for(const z of [-15.9,-14.9])add1(s*1.725,d2,z,s*P/2,.49,{soft:1})}
   for(const x of [-1.15,0,1.15])add1(x,d2,-18.2,0,.40,{lie:.55});for(const [x,z] of [[-2.2,8.4],[2.55,7.5]])add1(x,d3,z,.3,.42,{lie:.22,round:1});
-  for(const x of [-1.3,-.45,.45,1.3])add1(x,1,19.62,P,.46);for(const q of [-.95,0,.95])add1(.97,d1+.02,-9.95+q,P/2,.71,{up:.24});
+  for(const x of [-1.2,0,1.2])add1(x,1.12,18.5,P,.34,{nr:1.7});for(const x of [-3.38,-2.42,2.42,3.38])add1(x,1,25.55,P,.41,{lie:.62});for(const q of [-.95,0,.95])add1(.97,d1+.02,-9.95+q,P/2,.71,{up:.24});
   for(const [x,z,ry] of [[-2.78,7.4,-P/2],[2.78,8.55,P/2],[2.78,6.55,P/2],[0,-3.38,P]])add1(x,dL,z,ry,.56,{lie:.55,bed:1});for(const x of [-1.32,1.32])add1(x,d2,-9.55,0,.66,{up:.24});LN.rec=0}}
 // taken: somebody of the crew is there, or the place belongs to a table that has its own way of sitting down
 const lnFree=s=>!PY.cr.some(c=>Math.hypot(c.d[1]-s.x,c.d[3]-s.z)<(s.lie?1.05:.46)&&Math.abs([1.01,PYD.d1,PYD.d2,PYD.d3,PYD.dL,PYD.dB][c.d[2]]-s.y)<.5)&&!(Math.abs(s.y-PYD.d1)<.3&&Math.hypot(s.x+1.3,s.z+4.6)<1.7);
-function lnNear(){if(!PY.on)return null;let b=null,d=1.3;for(const s of LN.S){if(Math.abs(s.y-YWK.y)>.6)continue;const l=s.lie||0,e=Math.hypot(YWK.x-s.x+Math.sin(s.ry)*l*.3,YWK.z-s.z+Math.cos(s.ry)*l*.3)-(l?.45:0);if(e<d&&lnFree(s)){d=e;b=s}}return b}
+function lnNear(){if(!PY.on)return null;let b=null,d=1.3;for(const s of LN.S){if(Math.abs(s.y-YWK.y)>.6)continue;const l=s.lie||0,e=Math.hypot(YWK.x-s.x+Math.sin(s.ry)*l*.3,YWK.z-s.z+Math.cos(s.ry)*l*.3)-(l?.45:0)-(s.nr||0);if(e<d&&lnFree(s)){d=e;b=s}}return b}
 const lnGame=s=>Math.abs(s.y-PYD.d2)<.3&&(Math.hypot(s.x-1.75,s.z+1.8)<1.9||Math.hypot(s.x+1.8,s.z-2.3)<1.3);
 AC.spots.push({k:'seat',near:()=>{const s=lnNear();if(s!==LN.q){LN.q=s;AC.near='?'}return!!s&&!lnGame(s)},btn:()=>{const s=lnNear();if(!s)return[];const L=[];if(!s.lie)L.push([tr('Sit down','坐下'),()=>lnSit(s)]);else L.push([s.bed?tr('Lie on the bed','躺床上'):tr('Lie back','躺下'),()=>lnSit(s),{on:!s.bed}]);return L}});
 const lnNm=s=>s.bed?['Bed','床上']:s.lie?['Sunbed','躺椅']:s.soft?['Sofa','沙发']:['Seat','坐着歇会儿'];

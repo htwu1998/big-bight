@@ -21,8 +21,11 @@ const LTT=[
  ['av','Main deck: roulette, craps, slot machines and hold’em against the house.','主甲板有轮盘、花旗骰、老虎机和赌场德扑。'],
  ['av','Upstairs: mahjong, Dou Dizhu, Guandan, Texas hold’em, pool and pinball.','二楼有川麻、斗地主、掼蛋、德州扑克、台球和弹珠台。'],
  ['av','The hot tub, a bar and the telescope are on the top deck. The stars come out after dark.','最顶层有热水池、酒吧和望远镜，天黑以后看星星最清楚。'],
- ['av','Desserts tonight are by Makkie Mua. Take a seat at the dining table.','今晚的甜品是 Makkie Mua 的，坐到餐桌边就能点。'],
+ ['av','Desserts tonight are by Makkie Mua. Sit down at the dining table and the waiter brings them.','今晚的甜品是 Makkie Mua 的，坐到餐桌边点单，服务员端过来。'],
  ['av','Fish you kept on this trip can be cooked for a tenth of the price.','这趟钓到的鱼可以让厨房做，只收一成加工费。'],
+ ['av','At the dining table you eat first and pay later. Tip well and the waiter remembers you.','餐桌是先吃后付。小费给得多，下次服务员会记得你。'],
+ ['av','Hold sprint on the jet ski to go flat out, but watch the fuel on the dashboard.','摩托艇按住冲刺会更快，记得看仪表盘上的油量。'],
+ ['av','Foil boards lie on the stern platform. No engine: pump it to stay up.','船尾平台上放着水翼板，没有马达，靠自己踩着飞起来。'],
  ['av','Two jet skis wait at the stern. Walk all the way back and ride.','船尾停着两台摩托艇，一直走到最后面的平台就能骑。'],
  ['av','There are cabins below. Sleep till morning, or till night.','下面有客房，可以一觉睡到早上，也可以睡到晚上。'],
  ['av','A water slide starts on the upper deck, at the stern. Friends see you go in.','二楼船尾有滑梯，直接滑进海里，朋友也看得到。'],
@@ -36,7 +39,7 @@ const LTT=[
  ['ol','Try the water slide, the pool and the hot tubs before dinner.','晚饭前可以先玩滑水梯、泳池和热水池。'],
  ['ol','Claw machines and basketball hoops are toward the stern. What you win goes on the shelf.','靠船尾有娃娃机和投篮机，抓到的都会摆上战利品架。'],
  ['ol','Take the wheel and set the sails yourself, up at the bow.','去船头可以自己掌舵、升帆。'],
- ['pr','Wakesurf, fly behind a boat, ride a jet ski or paddle a kayak: ask at the water sports desk.','尾波冲浪、拖伞、摩托艇、皮划艇，都在水上运动柜台报名。'],
+ ['pr','Surf the beach break, wakesurf, fly behind a boat, ride a jet ski or paddle a kayak: ask at the water sports desk.','冲浪、尾波冲浪、拖伞、摩托艇、皮划艇，都在水上运动柜台报名。'],
  ['pr','You can fish from the pier, too. No boat needed.','栈桥上也能直接钓鱼，不用船。'],
  ['bt','Put the rod away and the whole boat is yours: walk about, climb the ladder, open the fridge.','放下鱼竿就能在船上到处走，爬梯子上二楼，或者开冰箱。'],
  ['bt','Set the rod in a holder at the rail and stretch your legs. Run back when it bends.','鱼竿可以插在船边的架子上，竿子一弯就跑回来。'],
@@ -67,7 +70,7 @@ async function ldRun(go,k,h){if(LTS.on)return go();LTS.on=1;const w=el('div');w.
  try{await fr();await fr();w.classList.add('a');go()}catch(e){console.error(e)}
  // gone when the picture behind it runs, and not before the tip can be read
  for(let i=0,ok=0;i<40&&ok<4;i++){const t=performance.now();await fr();ok=performance.now()-t<70?ok+1:0}w.classList.add('b');const left=1500-(performance.now()-T);if(left>0)await new Promise(r=>setTimeout(r,left));LTS.on=0;w.classList.add('off');setTimeout(()=>w.remove(),320)}
-const LTK={pier:'pr',star:'ol',partyyacht:'av',dive:'go',wake:'pr',sail:'pr',yak:'pr',jet:'pr'};
+const LTK={pier:'pr',star:'ol',partyyacht:'av',dive:'go',wake:'pr',sail:'pr',yak:'pr',jet:'pr',surf:'pr'};
 {const m0=miniIn;miniIn=k=>{if(LTS.on||!R3||!LTK[k]||k==='partyyacht'||k==='star')return m0(k);void ldRun(()=>m0(k),LTK[k],tr(...MINI[k].n))};
  // the boat over to the Olympic: only once nothing is left to ask
  const s0=msGo;msGo=gk=>{if(LTS.on||!R3||!(S.trip?.ms||S.cash>=MSFEE)||gk!==1&&gchGun()&&(MG.on||G.on)||typeof lzOk==='function'&&!lzOk('star'))return s0(gk);void ldRun(()=>s0(gk),'ol',tr(...MINI.star.n))};

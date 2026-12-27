@@ -147,7 +147,7 @@ A yacht trip with no fishing. You walk the decks and join whatever is going on. 
 - [x] **Cash and bait:** choose how much cash to take on a trip; the rest is in `S.bank` until you are back. Bait has a limit per trip and can not be bought at sea, except on the yacht (`81b-purse`)
 - [x] **Fishing off the yacht:** from the bathing platform, on the same trip (`81d-yachtfish`). To the fishing code the yacht is one more boat, `pyacht`. The $500 fare is paid once per trip (`S.trip.yt`)
 - [x] **Hold'em, look direction, jump-back:** real betting rounds and the flop dealt in turn (`79y2-holdem`), look the way your finger goes or the other way (`80c-view`), the top left button gets you up from a table first (`81e-stay`)
-- [x] **Menu, wristband, crossing:** Makkie Mua's 53 desserts as pages (names from makkiemua.com, the prices are ours), a wristband once paid (`81f-band`), a ride across and a loading picture (`81g-ride`)
+- [x] **Menu, wristband, crossing:** Makkie Mua's desserts as pages (31 left since Dec 26: Basque, fat cookies, puff pastry and tarts) (names from makkiemua.com, the prices are ours), a wristband once paid (`81f-band`), a ride across and a loading picture (`81g-ride`)
 - [x] **Furniture you can use, stars, bridge:** `81h-lounge`, `81i-stars`, and the new helm
 - [x] **Fishing screen:** signs and numbers (`81j-hud`), rod away to walk, look far, drink and take a selfie (`81k-free`), the backpack (`81l-pack`)
 - [x] **Backpack grid:** `81k1-bag`. Small 4×4, medium 5×6, large 6×7, plus one gun slot. Big things take 1×2 or 2×2; drag, turn, tidy. What does not fit stays home in `S.hm` during a trip and comes back at the dock. The page also shows the license, cash, rod and wristband. The bag and the fish box are for party boats, the barge and the kayak. Your own boat has a locker and a hold, 10×10 on the skiff and longer on bigger hulls (`LKH`), and a rack for every gun
@@ -258,6 +258,11 @@ A second ship, off Santa Monica, for people who do not want to buy a boat first.
 ## Later
 
 - The iPhone app, which needs Xcode on the Mac, then Android
+
+- [x] Dec 26, evening. The Avalon's table (`79x2-menubook`, `79x4-waiter`): a menu book in two languages after Rick's photograph, drinks, a waiter who carries everything over. You eat first and pay later: `S.dnd` keeps the open bill (`o`), what is owed (`d`) and the last tip (`g`, 25 and up is generous). `pyGate` is wrapped so the guard settles debts before anybody boards. The waiter's and guard's lines are in `voice/guest-*.json`
+- [x] Fish in the Tank (`79y1d-fishtank`) took the place of one Lucky Catch: 95.5 % back over 3 million spins, three tanks that crack and break
+- [x] Surfing off the pier (`87i-surf`), a phone call before a companion comes (`86m-palcall`), sprint, reverse, fuel and a dashboard on the jet skis, spray on a friend's screen
+- [x] Del Mar (`84o-delmar`): an 18 m coupe yacht at anchor 38 m off the Olympic's port side, four people aboard, only to look at. She stays put when you take the wheel and moves aside if you steer at her
 
 ## Requests
 

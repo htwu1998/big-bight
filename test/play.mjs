@@ -376,6 +376,25 @@ if (want('bar')) {
   });
 }
 
+// ───────── the yacht's dining table: the waiter brings what you order, you pay at the end, and what you owe waits at the gangway ─────────
+if (want('dine')) {
+  await open({place: 'catalina', cash: 5000, hour: 19}); await ready();
+  await part('dine', async () => {
+    await ev(() => { titleOut(1); S.dnd = {o: 0, d: 0, g: null}; miniIn('partyyacht'); }); await until(() => PY.on && PY.g && PPL.ok && !YLD.on, 'the yacht'); await sleep(900);
+    await ev(() => { $('pytalk')?.remove(); PYV.q = null; PY.gate = 0; let t0 = performance.now(); window.dineClock = setInterval(() => { const t = performance.now(), n = Math.max(4, Math.min(100, Math.round((t - t0) / 50))); t0 = t; for (let i = 0; i < n; i++) if (PY.on && DN.on) PLAY.partyyacht.tick(.05); }, 60); YWK.x = DN.x - .8; YWK.z = DN.z + 1.2; YWK.y = PYD.d1; dnSit(); });
+    await until(() => !!$('dnm') || !!$('dnb'), 'the table'); const c = await money();
+    await ev(() => { dnMenu(); }); await until(() => !!$('dnm'), 'the menu'); check(await ev(() => /[a-z]/i.test($('dnm').textContent) && /[\u4e00-\u9fff]/.test($('dnm').textContent)), 'the menu is not in two languages');
+    await ev(() => { dnOrder(DISH.find(d => d.k === 'steak')); }); await until(() => WAI.tab.length === 1 && !!$('pys'), 'the waiter to serve'); check(await money() === c, 'something was charged before the bill');
+    await until(() => !WAI.busy, 'the waiter to leave'); await ev(() => dnBite()); await until(() => !WAI.b && dnLeftP() === 2 || dnLeftP() < 3 && !WAI.b, 'a bite'); await drawn('at the table');
+    await ev(() => dnUp()); check(await ev(() => !!DN.on), 'you got up without paying'); await until(() => !!$('dnl'), 'the bill'); await tap('#dnl .tp button:nth-child(4)'); await tap('#dnl .go');
+    check(await money() === c - Math.round(48 * .3) - 48, 'the bill does not add up'); check(await ev(() => S.dnd.g === 30 && !S.dnd.o && !S.dnd.d), 'the tip was not remembered');
+    await until(() => !WAI.busy, 'the waiter to take the bill'); await ev(() => dnUp()); await until(() => !DN.on, 'to get up');
+    // the next time you owe something, the guard says so before anything else
+    await ev(() => { clearInterval(window.dineClock); S.dnd.o = 40; miniOut(); }); await sleep(500); const d = await money(); await ev(() => { PY.fr = 0; miniIn('partyyacht'); }); await until(() => PY.on && !YLD.on && !!PYV.q, 'the guard'); check(await ev(() => PYV.q.innerText.includes('$40')), 'the guard does not ask for what you owe'); await ev(() => PYV.q.querySelector('button').click()); await until(() => S.dnd.d === 0, 'to pay what you owe'); check(await money() === d - 40, 'the guard took something else');
+    await ev(() => { $('pytalk')?.remove(); PYV.q = null; miniOut(); }); await sleep(400);
+  });
+}
+
 // ───────── somebody on the pier who would like to come fishing, and then does ─────────
 if (want('pal')) {
   await open({film: 1, casts: 60, cash: 5000, hour: 10}); await ready(); await until(() => canFilm() && PPL.ok, 'the boat and the people');
@@ -414,7 +433,7 @@ if (want('pal')) {
     }
     // she is on the dock, and can be left there
     await ev(() => { S.place = 'catalina'; S.boat = 'skiff'; RIDE.seen = {catalina: 1}; rideOut(); }); await until(() => RIDE.n === 'dock' && !!RIDE.dp?.pl, 'her on the dock'); await drawn('at the dock with company');
-    await ev(() => document.querySelector('#dockp .pal button').click()); check(await ev(() => !S.pal && !RIDE.dp.pl), 'she could not be left behind'); await ev(w => [...document.querySelectorAll('#dockp .pal button')].find(b => b.textContent === palN(w)).click(), who); check(await ev(() => !!RIDE.dp.pl), 'she could not be called back');
+    await ev(() => { PCL.force = 'yes'; document.querySelector('#dockp .pal button').click(); }); check(await ev(() => !S.pal && !RIDE.dp.pl), 'she could not be left behind'); await ev(w => [...document.querySelectorAll('#dockp .pal button')].find(b => b.textContent === palN(w)).click(), who); check(await ev(() => RIDE.dp.call?.st === 'ring'), 'the phone does not ring'); await until(() => !!RIDE.dp?.pl && !RIDE.dp.pl.way, 'her to come after the call', 60000);
     await tap('#fskip'); await until(() => G.on && !RIDE.on && !!PAL.c, 'her aboard'); await sleep(600);
     // she has her own place, hooks something, and lands or loses it
     check(await ev(() => PAL.c.st !== G.st && W3.crew.includes(PAL.c)), 'she stands where you stand');
