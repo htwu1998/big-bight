@@ -124,7 +124,7 @@ if (want('tutor')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'tidy', 'ready'].some(want)) {
+if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'light', 'tidy', 'ready'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
@@ -355,6 +355,25 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
       M.mates.clear(); mateLod = see; R3.render = real; G.boat = 'skiff'; buildBoat('skiff'); stand(0); if (places < 50) o.add('only ' + places + ' places'); turned /= places; if (!(turned > .6 && turned < 1.3)) o.add(`they look ${turned.toFixed(1)} when they should look 1.0 to the right`); return [...o];
     });
     check(!bad.length, bad.length + ': ' + bad.slice(0, process.env.ALL ? 99 : 6).join(', '));
+  });
+  // drawn with only as much as the screen can show: the same picture from far fewer triangles, the originals back in place after it, and the originals alone where a second thread cannot run
+  await part('light', async () => {
+    const bad = await ev(async () => {
+      window.requestAnimationFrame = () => 0; const o = [], S0 = JSON.stringify(S), wait = ms => new Promise(r => setTimeout(r, ms)), fix = () => { QL.hold = 1e9; GLOW.lag = .016; G.lag = .016; G.dmax = undefined; }; const T0 = performance.now();
+      const C = document.createElement('canvas'); C.width = 1000; C.height = Math.round(1000 * cv.height / cv.width); const x = C.getContext('2d', {willReadFrequently: true});
+      const shot = on => { fix(); LGT.on = on; const i = R3.info, a = i.autoReset; i.autoReset = false; i.reset(); paint(cam); const n = i.render.triangles; i.autoReset = a; x.drawImage(cv, 0, 0, C.width, C.height); return [x.getImageData(0, 0, C.width, C.height).data, n]; };
+      try {
+        S.boat = 'party'; S.place = 'catalina'; S.hour = 10; S.trip = null; titleOut(1); openFish(); G.pause = false; CO.now = null; let all = 0, now = 0;
+        for (const yaw of [0, 1.3]) { G.yaw = yaw; G.pit = -.05; for (let i = 0; i < 3; i++) draw3(.03); LGT.on = true; for (let i = 0; i < 400 && performance.now() - T0 < 150000; i++) { fix(); paint(cam); await wait(20); if (i > 6 && !LGT.busy && !LGT.q.length && !LGT.looking) break; }
+          if (LGT.w === false) { o.push('the second thread does not start'); break; }
+          const [a, na] = shot(false), [b, nb] = shot(true); all += na; now += nb; let d = 0; for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 24) d++;
+          d = d / a.length * 400; if (d > .25) o.push(`looking ${yaw}: ${d.toFixed(2)} % of the picture differs`); const light = new Set(), ix = new Set(), im = new Set(); for (const r of LGT.R.values()) for (const q of r.lv.values()) if (q) { light.add(q); ix.add(q.index); } for (const q of LGT.see?.m.values() || []) { if (q.q) light.add(q.q); if (q.im) im.add(q.im); } const left = []; scene.traverse(q => { if (light.has(q.geometry) || q.geometry?.index && ix.has(q.geometry.index) || q.instanceMatrix && im.has(q.instanceMatrix)) left.push(q.name || q.geometry.type); }); if (!light.size) o.push('no light copy was made'); if (left.length) o.push(`${left.length} light copies stay in the game after the picture`); }
+        if (LGT.w !== false && !(now < all * .8)) o.push(`${Math.round(all / 1e3)} thousand triangles only come down to ${Math.round(now / 1e3)}`);
+        // no second thread: everything is drawn as it is
+        const w = LGT.w; LGT.w = false; LGT.R = new Map(); LGT.see = null; LGT.L = []; LGT.t = -9e9; LGT.q = []; const n1 = shot(true)[1], n0 = shot(false)[1]; if (Math.abs(n1 - n0) > n0 * .02) o.push('without the second thread something is missing'); LGT.w = w; LGT.on = true; openMapNow();
+      } catch (e) { o.push(e.message.slice(0, 200)); } Object.assign(S, JSON.parse(S0)); S.trip = null; return o;
+    });
+    check(!bad.length, bad.length + ': ' + bad.slice(0, 5).join(', '));
   });
 }
 
