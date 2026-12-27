@@ -1,0 +1,595 @@
+{
+ "common": [
+  [
+   "go_any",
+   "Alright guys, lines are off. We're goin' fishin'.",
+   "好嘞，缆绳解开，咱们出发！"
+  ],
+  [
+   "go_catalina",
+   "Alright, we're clear of the dock. Gonna run over to Catalina.",
+   "好嘞，离岸了。下一站，卡塔利娜岛。"
+  ],
+  [
+   "go_clemente",
+   "Alright folks, headed for San Clemente. It's a ways out there. Get rigged up, get some rest.",
+   "各位坐稳啊，咱们去圣克利门蒂岛。路有点远，想睡一会的先睡一会。"
+  ],
+  [
+   "go_nicolas",
+   "We're gonna make the run out to San Nicolas. Long ride. Big fish out there, though.",
+   "今天跑远一点，去圣尼古拉斯岛。路是远，可那边鱼大呀。"
+  ],
+  [
+   "go_sbi",
+   "Alright, we're pointed at Santa Barbara Island. Little rock, lotta fish.",
+   "咱们去圣巴巴拉岛。别看岛小，鱼可多着呢。"
+  ],
+  [
+   "go_anacapa",
+   "Short hop to Anacapa today. Go ahead and get rigged up, we'll be fishin' before you know it.",
+   "今天去阿纳卡帕岛，近得很，一会就能下竿了。"
+  ],
+  [
+   "go_santacruz",
+   "Santa Cruz Island today, guys. Lotta coastline. We'll go find a good one.",
+   "今天去圣克鲁斯岛。那岛大，好钓点多的是。"
+  ],
+  [
+   "go_santarosa",
+   "Headed up to Santa Rosa. It can blow pretty good up there, so hang on to your hat.",
+   "咱们去圣罗莎岛。那边风大啊，帽子都戴紧了。"
+  ],
+  [
+   "go_sanmiguel",
+   "Gonna run all the way up to San Miguel. Cold water, big rockfish. You'll want a jacket.",
+   "今天去圣米格尔岛。水凉，石斑可大了，外套都穿好啊。"
+  ],
+  [
+   "go_coronados",
+   "We're goin' south, guys. Gonna look at the Coronados. Hope you brought your passport.",
+   "往南走，去科罗纳多群岛。护照都带了吧？"
+  ],
+  [
+   "go_cortes",
+   "Alright folks, Cortes Bank. Almost a hundred miles out. That's where the big ones live.",
+   "各位，今天去科尔特斯浅滩，离岸快一百英里呢。真正的大家伙都在那边。"
+  ],
+  [
+   "go_lake",
+   "Nice and quiet on the lake. Let's go find a few.",
+   "湖上真舒服啊。走，找鱼去。"
+  ],
+  [
+   "dol2",
+   "Got some company, folks. Big pod of dolphins, right off the bow.",
+   "哎，各位，有客人来了。船头那边，好大一群海豚。"
+  ],
+  [
+   "wha2",
+   "Got a whale off the side here, folks. Take a look. That's a good one.",
+   "各位，快看船边，有一头鲸鱼。这可不是天天都能看到的。"
+  ],
+  [
+   "bird",
+   "Got some birds workin' up ahead. That's a good sign.",
+   "前面有鸟在扎水，有戏啊。"
+  ],
+  [
+   "rough",
+   "Little sporty out here today, guys. Keep one hand on the boat.",
+   "今天浪有点大啊，大家都扶稳了。"
+  ],
+  [
+   "fogy",
+   "Little bit of fog. We're gonna take it easy.",
+   "有点起雾了，不着急，咱们慢慢开。"
+  ],
+  [
+   "sch1",
+   "Okay, got a nice school under the boat. Go ahead, let 'em go.",
+   "好，探鱼器上有鱼，还不少呢。来，下竿吧！"
+  ],
+  [
+   "sch2",
+   "Whoa, whoa. Look at this meter, guys. They are stacked up down there. Get a line in the water!",
+   "哇，你们看这探鱼器，下面全是鱼啊！快快快，下竿！"
+  ],
+  [
+   "sch3",
+   "Fish from top to bottom here, guys. Go ahead, drop 'em down!",
+   "从上到下都是鱼。来，都放下去！"
+  ],
+  [
+   "bot1",
+   "Good marks here, right on the bottom. Put some weight on and send it down.",
+   "鱼都贴着底呢。换个重一点的铅，放到底。"
+  ],
+  [
+   "tun1",
+   "That's tuna! That's tuna under the boat! Get a bait out there, guys, let's go!",
+   "是金枪鱼！个头还不小！快快快，活饵抛出去！"
+  ],
+  [
+   "slow1",
+   "Not a whole lot on the meter. Couple of scratches. We'll give it a shot.",
+   "探鱼器上没几条啊。先试试看吧，不行咱们再换地方。"
+  ],
+  [
+   "lak1",
+   "Got a few fish on the screen here. Nice and easy.",
+   "下面有几条鱼。不着急，慢慢来。"
+  ],
+  [
+   "mov1",
+   "Alright guys, go ahead and wind 'em up. We're gonna take a look around.",
+   "好，大家先收线啊，咱们换个地方。"
+  ],
+  [
+   "hr1",
+   "About an hour left, everybody. Let's make it count.",
+   "各位，还剩一个小时左右，抓紧啊。"
+  ],
+  [
+   "end1",
+   "Alright, that's gonna do it, folks. Wind 'em up. Good job today. We're headin' home.",
+   "好了各位，收竿了。今天钓得不错，咱们回家。"
+  ],
+  [
+   "bridge",
+   "Welcome to the bridge. Take the wheel if you like: she is yours as far as the buoys.",
+   "欢迎来船长室。想掌舵就来，浮标以内都归你开。"
+  ]
+ ],
+ "own": {
+  "walt": [
+   [
+    "c_walt_hi",
+    "No rush today. Get comfortable.",
+    "今天不赶，都坐稳了。"
+   ],
+   [
+    "c_walt_bad",
+    "We gave it a fair shot.",
+    "给够时间了。"
+   ],
+   [
+    "c_walt_hot",
+    "See? Patience. We stay right here.",
+    "看吧，要有耐心。就守这里。"
+   ],
+   [
+    "c_walt_yes",
+    "Fair enough. We can do that.",
+    "行，可以。"
+   ],
+   [
+    "c_walt_no",
+    "No. Give it time.",
+    "不行，再等等。"
+   ]
+  ],
+  "dee": [
+   [
+    "c_dee_hi",
+    "Keep your gear handy. We move a lot.",
+    "东西放手边，今天跑得勤。"
+   ],
+   [
+    "c_dee_bad",
+    "Nothing here. We are gone.",
+    "没咬，不等了。"
+   ],
+   [
+    "c_dee_hot",
+    "Okay, even I would stay for this.",
+    "行，这口连我都舍不得走。"
+   ],
+   [
+    "c_dee_yes",
+    "Love it. Done.",
+    "好主意，就这么办。"
+   ],
+   [
+    "c_dee_no",
+    "No time for that today.",
+    "今天没空弄这个。"
+   ]
+  ],
+  "sal": [
+   [
+    "c_sal_hi",
+    "Bring a big cooler. We are filling sacks.",
+    "冰箱备大点，今天要装满。"
+   ],
+   [
+    "c_sal_bad",
+    "Nobody is filling a sack here.",
+    "在这里装不满箱子。"
+   ],
+   [
+    "c_sal_hot",
+    "Keep them coming over the rail. We stay.",
+    "接着往上提，先不走。"
+   ],
+   [
+    "c_sal_yes",
+    "You got it.",
+    "没问题。"
+   ],
+   [
+    "c_sal_no",
+    "Not with sacks left to fill.",
+    "箱子还没满呢，不行。"
+   ]
+  ],
+  "gus": [
+   [
+    "c_gus_hi",
+    "I know a few corners nobody fishes.",
+    "我知道几个没人去的角落。"
+   ],
+   [
+    "c_gus_bad",
+    "Hm. They used to live here.",
+    "嗯，以前这里有鱼的。"
+   ],
+   [
+    "c_gus_hot",
+    "Told you. We are not moving.",
+    "我说什么来着，不走。"
+   ],
+   [
+    "c_gus_yes",
+    "Not a bad idea.",
+    "嗯，主意不错。"
+   ],
+   [
+    "c_gus_no",
+    "Forty years I have fished here. No.",
+    "我在这里钓了四十年，不行。"
+   ]
+  ],
+  "nico": [
+   [
+    "c_nico_hi",
+    "Tuna or nothing. Hold on.",
+    "要么金枪鱼，要么空手。抓稳了。"
+   ],
+   [
+    "c_nico_bad",
+    "No tuna, no reason to stay.",
+    "没有金枪鱼，就不留。"
+   ],
+   [
+    "c_nico_hot",
+    "Fine, we ride this one out.",
+    "好吧，先把这波钓完。"
+   ],
+   [
+    "c_nico_yes",
+    "Let’s roll the dice.",
+    "赌一把！"
+   ],
+   [
+    "c_nico_no",
+    "That won’t get us a tuna.",
+    "那可钓不到金枪鱼。"
+   ]
+  ]
+ },
+ "pals": [
+  [
+   "Hey, it’s you! Are we still on for the next trip?",
+   "哎，是你！下次出海还算数吧？"
+  ],
+  [
+   "Good to see you again. When are we going out?",
+   "又见面啦，咱们什么时候再出海？"
+  ],
+  [
+   "Great. See you on the dock.",
+   "好，码头见。"
+  ],
+  [
+   "I’ve got one!",
+   "我中鱼了！"
+  ],
+  [
+   "Oh, this one pulls hard!",
+   "哇，这条劲好大！"
+  ],
+  [
+   "Look at this one!",
+   "快看这条！"
+  ],
+  [
+   "Not bad, right?",
+   "怎么样，不错吧？"
+  ],
+  [
+   "Ah, it got off.",
+   "哎呀，跑掉了。"
+  ],
+  [
+   "Go, go, go!",
+   "加油加油！"
+  ],
+  [
+   "Keep the line tight!",
+   "线别松！"
+  ],
+  [
+   "Nice fish!",
+   "好鱼！"
+  ],
+  [
+   "You make it look easy.",
+   "看你钓鱼好轻松啊。"
+  ],
+  [
+   "It happens. Next one.",
+   "没事，下一条。"
+  ],
+  [
+   "It’s so pretty out here.",
+   "海上真好看。"
+  ],
+  [
+   "I could do this every weekend.",
+   "真想每个周末都来。"
+  ],
+  [
+   "Did you bring snacks?",
+   "你带零食了吗？"
+  ],
+  [
+   "Something just jumped over there!",
+   "那边刚才有东西跳出来了！"
+  ],
+  [
+   "This boat is unreal. Where do we start?",
+   "这船也太夸张了，先玩哪个？"
+  ],
+  [
+   "Lead the way, I’m right behind you.",
+   "你带路，我跟着你。"
+  ],
+  [
+   "We have to dance before we go.",
+   "走之前咱们得跳个舞。"
+  ],
+  [
+   "Don’t let me near the slot machines.",
+   "千万别让我靠近老虎机。"
+  ],
+  [
+   "Hello?",
+   "喂？"
+  ],
+  [
+   "Hey! What’s up?",
+   "喂，怎么啦？"
+  ],
+  [
+   "Hi! I was just thinking about the sea.",
+   "喂？我刚才还在想海边呢。"
+  ],
+  [
+   "Give me five minutes, I’m on my way!",
+   "等我五分钟，马上到！"
+  ],
+  [
+   "Yes! Don’t leave without me.",
+   "来来来，别丢下我啊！"
+  ],
+  [
+   "I’m around the corner. See you on the dock.",
+   "我就在附近，码头见。"
+  ],
+  [
+   "I’m at work until six. Next time, I promise.",
+   "哎呀，我要上班到六点，下次一定。"
+  ],
+  [
+   "I just washed my hair. Can we go tomorrow?",
+   "我刚洗完头，明天行不行？"
+  ],
+  [
+   "My cat is at the vet today. Catch one for her.",
+   "我今天带猫看医生呢，帮它钓一条吧。"
+  ],
+  [
+   "My mother is visiting. I can’t get away.",
+   "我妈今天来了，走不开，改天吧。"
+  ],
+  [
+   "I’m stuck on the freeway. You’d be back before I get there.",
+   "我堵在高速上呢，等我到了你都回来了。"
+  ],
+  [
+   "I got seasick in the bathtub yesterday. Not today.",
+   "我昨天泡个澡都晕，今天就算了吧。"
+  ],
+  [
+   "Do you know what time it is? Go to sleep.",
+   "你知道现在几点吗？快睡觉吧。"
+  ],
+  [
+   "Mm. I was asleep. Call me when the sun is up.",
+   "嗯……我都睡着了，天亮再打吧。"
+  ],
+  [
+   "That was fun. Same time next week?",
+   "今天真开心，下周还来吗？"
+  ],
+  [
+   "Very funny. Do that again and I am gone.",
+   "真好笑。再来一次我可就走了。"
+  ],
+  [
+   "Hey! That is not nice.",
+   "喂！这可不礼貌。"
+  ],
+  [
+   "I am not laughing.",
+   "我可没笑。"
+  ],
+  [
+   "Fine, I will look around. Call me if you want me.",
+   "行，我自己转转，要找我就叫一声。"
+  ],
+  [
+   "Lead the way.",
+   "走吧，你带路。"
+  ],
+  [
+   "This is nice.",
+   "这样挺好。"
+  ],
+  [
+   "Good seat. Good company.",
+   "位子不错，人也不错。"
+  ],
+  [
+   "The water is perfect!",
+   "水温正好！"
+  ],
+  [
+   "You are buying? Then I am hungry.",
+   "你请客？那我可饿了。"
+  ],
+  [
+   "Race you to the buoy!",
+   "看谁先到浮标！"
+  ],
+  [
+   "Give me a minute, will you?",
+   "让我清静一会儿，好吗？"
+  ],
+  [
+   "That is enough. I am going home.",
+   "够了，我回去了。"
+  ],
+  [
+   "Having a good time?",
+   "玩得开心吗？"
+  ],
+  [
+   "Yes?",
+   "怎么啦？"
+  ],
+  [
+   "What now?",
+   "又怎么了？"
+  ]
+ ],
+ "pal": {
+  "coco": [
+   "Coco",
+   [
+    [
+     "Is that a real rod mark on your hand? You fish a lot, don’t you?",
+     "你手上这是握竿磨的吧？你经常钓鱼？"
+    ],
+    [
+     "My dad had a small boat in San Pedro. I miss being out there.",
+     "我爸以前在圣佩德罗有条小船，我挺想念出海的。"
+    ],
+    [
+     "Next time you go out, shall I come along? I bring my own rod.",
+     "下次你出海，要不要我陪你去钓鱼？我自己带竿。"
+    ],
+    [
+     "Deal. I’ll be on the dock before you.",
+     "说定了，我肯定比你先到码头。"
+    ],
+    [
+     "No problem. You know where to find me.",
+     "没事，想去了就来这儿找我。"
+    ],
+    [
+     "Told you I’d be first. Let’s go!",
+     "我就说我会先到吧，走！"
+    ],
+    [
+     "Then you know the good spots. I only know this rail.",
+     "那你肯定知道好钓点，我只认识这段栏杆。"
+    ],
+    [
+     "Good. Nobody learns with an audience, except on this pier.",
+     "挺好的。别人学钓鱼都没观众，就这栈桥上有。"
+    ],
+    [
+     "Ha! Honest. I like that.",
+     "哈哈，真老实，我喜欢。"
+    ],
+    [
+     "Calico bass, mostly. And one white seabass he still talks about.",
+     "大多是花斑鲈。还有一条白海鲈，他到现在还在讲。"
+    ],
+    [
+     "Really? Then this conversation just got interesting.",
+     "真的？那咱们可得好好聊聊了。"
+    ],
+    [
+     "He said the same thing. And he smiled every time.",
+     "他也这么说，但每次说都在笑。"
+    ]
+   ]
+  ],
+  "june": [
+   "Jun",
+   [
+    [
+     "Could you stand just there? The light behind you is perfect.",
+     "你能站那儿别动吗？你身后的光特别好。"
+    ],
+    [
+     "I have never seen the pier from the water. Is it nice?",
+     "我从来没在海上看过这座栈桥，好看吗？"
+    ],
+    [
+     "Next time you go fishing, would you like some company?",
+     "下次你去钓鱼，要不要我陪你一起？"
+    ],
+    [
+     "Lovely. I’ll bring the camera, you bring the fish.",
+     "太好了。我带相机，你负责鱼。"
+    ],
+    [
+     "Another time, then. Enjoy the walk.",
+     "那改天吧，慢慢逛。"
+    ],
+    [
+     "Good morning! I already took forty pictures.",
+     "早啊！我已经拍了四十张照片了。"
+    ],
+    [
+     "Perfect. Done. I’ll send it to you if I ever learn your name.",
+     "完美，拍好了。等我知道你叫什么就发给你。"
+    ],
+    [
+     "On weekends. The rest of the week I draw kitchens.",
+     "周末是，平时画厨房设计图。"
+    ],
+    [
+     "Then I’ll take two.",
+     "那我多拍一张。"
+    ],
+    [
+     "Now I really want to see it.",
+     "听你这么说，我真想去看看。"
+    ],
+    [
+     "That is why you need a photographer.",
+     "所以你才需要带个摄影师嘛。"
+    ],
+    [
+     "I have ginger candy. I’m ready for anything.",
+     "我有姜糖，什么都不怕。"
+    ]
+   ]
+  ]
+ }
+}

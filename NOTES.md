@@ -65,6 +65,16 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 - **Safari.** Holding a button can select text; long presses and two fingers need pointer events on the button itself; sounds start only after a tap; memory is tighter than on a computer
 - **Merges.** Two sides adding files to the one line in `src/make.sh` is the usual conflict. `node src/join.mjs` joins them
 
+## Tools for 3D, and what we do not use
+
+Nick, Dec 27, sent a list of twenty open source projects for making games. All were held against what the game has. In use:
+
+- **Blender** for the models in `pov/` (boats, hands, reels, rods, lures, lobster). `src/blend.py` takes a file out into Blender, one object for each part, and back in; parts nobody touched keep their exact bytes, new ones get their shade baked. The top of the file has the commands. It runs without a window (`pip install bpy`). Parts named `group@piece_material` in a boat file are drawn by themselves, with the paint of that name in `boatMats`. On a Mac with Blender open, `mcp-for-blender` (GPL, a tool only, nothing of it goes into the game) lets Claude work in the same `.blend`
+- **Playwright**: `test/play.mjs` and `test/look/`. New: `versus.mjs` tells whether two builds draw the same picture
+- **three.js stays r159.** r160 draws the same; r188 runs the game too, but sea and metal change colour (a quarter of all points off by more than 24, against 0.2 in a hundred of noise), and it has nothing the game needs. An upgrade means tuning the light anew, on its own branch, with `versus.mjs`
+
+Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy and the Unity and Godot bridges mean another engine, that is, the game written anew. Rapier: a fight, a swell and a fish on deck follow rules of our own that are tested; a physics engine of four megabytes would replace none of them. postprocessing (needs three r168) and three.quarks (needs r182): the glow, the finish and the spray are there already (`75c-glow`, `79l-film`). Tone.js: all sound is made with the browser's own (`51-sound`). Hunyuan3D-2: its licence forbids showing what it makes in the European Union, the United Kingdom and South Korea, and the game is open to the whole world, so nothing made with it goes in. UniRig: people and hands have their skeletons
+
 ## Checking a change
 
 1. `sh src/build.sh`. Once on a new machine also `sh test/look/setup.sh`, and `. test/out/env` in every shell
