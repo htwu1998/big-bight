@@ -39,7 +39,7 @@ function jtTick(dt){const L=jtAll(),D=L.filter(e=>!e.s),seen=new Set();let ch=0;
  // the driver is back at the stern, or gone
  if(JT.pas&&!D.some(e=>e.id===JT.pas)){const n=JT.n;skiEnd();say(tr(`${n} brought you back`,`${n} 把你送回来了`))}
  const t=U.uT.value;for(const o of [...JT.m.values(),JS.on?JS.me:null])if(o?.p2)bodyPill(o.p2.userData.rig,t,{k:o.st,v:clamp(o.v/25,0,1),up:o.air?.05:0});
- jtNick();if(ch)skiBar();if(!JS.on&&(JT.m.size||SLD.wet>0)){if(!JSP.m?.parent)jspOn();jspStep(Math.min(dt,.05),0,0)}else if(!JS.on&&JSP.m?.parent)JSP.m.removeFromParent()}
+ jtNick();if(ch||!!skiShow()!==!!$('jsb'))skiBar();if(!JS.on&&(JT.m.size||SLD.wet>0)){if(!JSP.m?.parent)jspOn();jspStep(Math.min(dt,.05),0,0)}else if(!JS.on&&JSP.m?.parent)JSP.m.removeFromParent()}
 const jtClear=()=>{for(const o of JT.m.values())jtFree(o);JT.m.clear();JT.pas=''};
 {const P=PLAY.partyyacht,tk=P.tick;P.tick=function(dt){tk.call(this,dt);if(!PY.on)return;const d=Math.min(dt,.05);jtTick(d);/* friends on the decks move on while you ride past */if(!JS.on)for(const m of YN.m.values())if(m.g?.visible&&Math.hypot(m.g.position.x-YWK.x,m.g.position.z-YWK.z)<.42&&Math.abs(m.g.position.y-YWK.y)<1)m.g.visible=false;if(JS.on&&YN.m.size){ynTick(d);for(const m of YN.m.values())if(m.g){const n=m.t?.k!==8&&Math.hypot(m.g.position.x-JS.me.x,m.g.position.z-JS.me.z)<75;m.g.visible=n;if(n)ynPose(m,d)}}};
  const i0=skiIdle;skiIdle=t=>{i0(t);PY.sk?.forEach((g,i)=>{if(jtDrv(i))g.visible=false})};const f0=pyFree;pyFree=()=>{jtClear();f0()}}
