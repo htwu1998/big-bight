@@ -1,7 +1,7 @@
 // ───────── Things that happen out there ───────── a few surprises per trip, drawn from the same seed on every phone of a shared boat
 const LTEXT=(a,b)=>()=>tr(a,b);
 // which way the wind is going right now. The two readings lie one gust cycle apart, so a gust does not count
-const windWay=()=>{const d=windNow(G.w,S.hour+.698)-windNow(G.w,S.hour);return d>.7?tr('Wind picking up','起风了'):d<-.7?tr('Wind easing off','风在变小'):tr('Windy spell','一阵大风')};
+const windWay=()=>{const d=windNow(G.w,S.hour+.698)-windNow(G.w,S.hour);return d>.4?tr('Wind picking up','起风了'):d<-.4?tr('Wind easing off','风在变小'):windNow(G.w,S.hour)>11?tr('Windy spell','一阵大风'):tr('Fresh breeze','有点小风')};
 const EVS={
 // w = how likely right now, h = hours it lasts, mul/add/top/all = what it does to the fish
 birds:{w:c=>c.sea&&c.day?(c.deep?1:3.2):0,h:.9,vis:'birds',top:1.5,mul:{yellowtail:1.6,bonito:1.7,barracuda:1.5,skipjack:2,bluefin:1.7},say:LTEXT('Birds are diving! Bait is getting pushed up','鸟在往下扎！小鱼被赶上来了'),tag:LTEXT('Birds diving','海鸟扎水'),end:LTEXT('The birds moved off','鸟群飞走了')},
