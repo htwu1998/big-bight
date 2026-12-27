@@ -123,7 +123,7 @@ if (want('tutor')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats', 'landing', 'people', 'mates'].some(want)) {
+if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
@@ -286,6 +286,35 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
       if (walked < 6) o.add('the deckhand never walks'); for (const a of ['set', 'pump', 'run', 'bait', 'jig', 'drop']) if (!acts.has(a)) o.add('never seen: ' + a); window.__fast = fast; return [...o];
     });
     check(!bad.length, bad.slice(0, 5).join(', '));
+  });
+  // the photo: a big boat shows herself, the fish lies on her rail, in two people's arms or in the water beside her, never through her, and everything goes back to its place
+  await part('photo', async () => {
+    const bad = await ev(async () => {
+      window.requestAnimationFrame = () => 0; const o = [], real = R3.render; R3.render = () => {}; enter('catalina'); await Promise.all(HULLS.map(k => new Promise(r => hullLoad(k, r)))); const F = [['calico', 5], ['yellowtail', 28], ['bluefin', 160], ['swordfish', 220], ['gsb', 300], ['batray', 60]], ways = new Set(); for (const [k] of F) fish3d(k); await new Promise(r => setTimeout(r, 2000));
+      const num = v => Number.isFinite(v.x + v.y + v.z);
+      for (const b of [...HULLS, 'party', 'barge']) { G.boat = b; buildBoat(b); buildCrew(); stand(BOATS[b].st.length >> 1); G.mode = 'idle'; const n0 = scene.children.length, r0 = rig.children.length; for (const [k, w] of F) for (const a of [0, 1, 2]) { const at = `${b} ${k} ${a}`; let s; try { s = stage({sp: k, w}, a, 844, 390); } catch (e) { o.push(at + ': ' + e.message.slice(0, 80)); continue; }
+        if (!num(s.fm.position) || !num(photoCam.position) || !num(s.me.position)) o.push(at + ': nowhere'); const S1 = s.side, big = S1 && b !== 'party'; if (s.long && b !== 'skiff' && b !== 'kayak' && b !== 'barge' && !S1) o.push(at + ': posed in front of a small boat'); if (S1) { ways.add(S1.way); if (SP[k].protect && S1.way !== 'side') o.push(at + ': a protected fish out of the water'); }
+        if (rig.children.length > r0) o.push(at + ': another boat in the picture'); if (S1 && S1.way !== 'two') { scene.updateMatrixWorld(true); const p = boatG.worldToLocal(s.fm.position.clone()), l = boatG.worldToLocal(V3(s.fm.position.x - s.span * .5, s.fm.position.y, s.fm.position.z)); if (S1.way === 'side' && inHull(l.x, l.z, 0)) o.push(at + ': the fish lies inside the hull'); if (S1.way === 'rail' && Math.abs(Math.abs(l.x) - BOATS[b].land[0][0]) > .4) o.push(at + ': the fish is not on the rail'); }
+        s.back(); if (scene.children.length > n0 || boatG.rotation.y || boatG.position.length() > .001) o.push(at + ': something stays behind'); } }
+      for (const w of ['rail', 'side', 'two']) if (!ways.has(w)) o.push('never tried: ' + w); R3.render = real; G.boat = 'skiff'; buildBoat('skiff'); stand(0); return o;
+    });
+    check(!bad.length, bad.length + ': ' + bad.slice(0, 5).join(', '));
+  });
+  // a fish you keep: it lies on the deck where the game says it lies, whatever was photographed before, and a tuna finds a place on every boat
+  await part('box', async () => {
+    const bad = await ev(async () => {
+      window.requestAnimationFrame = () => 0; const o = [], real = R3.render; R3.render = () => {}; await Promise.all(HULLS.map(k => new Promise(r => hullLoad(k, r)))); const F = [['calico', 5], ['yellowtail', 28], ['bluefin', 160], ['swordfish', 220]], S0 = JSON.stringify(S); for (const [k] of F) fish3d(k); await new Promise(r => setTimeout(r, 1500));
+      const pn = performance.now.bind(performance); let T = pn(); performance.now = () => T; const step = n => { for (let i = 0; i < n; i++) { T += 33; G.t += .033; U.uT.value = G.t; draw3(.033); } }, land = (k, w) => { G.catch = {sp: k, w, lt: 1, t: 60}; G.mode = 'card'; showCatch(G.catch); const kept = !$('keep').hidden; settle(kept ? 1 : 0); G.mode = 'idle'; return kept; };
+      try {
+        S.fl = {...S.fl, own: ['yacht'], use: 'yacht'}; S.boat = 'skiff'; S.place = 'catalina'; titleOut(1); openFish(); G.pause = false; step(3);
+        for (const [k, w] of F) { stage({sp: k, w}, 0, 844, 390).back(); if (!land(k, w)) { o.push(k + ' could not be kept on the yacht'); continue; } step(60); const q = (DF.L || []).find(q => q.k === k), h = q && DF.m.get(q.key); if (!h) { o.push(k + ' is not on the deck'); continue; } scene.updateMatrixWorld(true); const c = rig.worldToLocal(h.m.localToWorld(V3(.0, 0, 0))), d = Math.hypot(c.x - q.x, c.z - q.z); if (d > h.L * .75 + .3 || Math.abs(c.y - BOATS.yacht.deck) > .6) o.push(`${k} lies ${d.toFixed(1)} m from where it should`); if (h.L > 1.35 && dfBad(q.x, q.z, q.a, h.L * .9) > 2) o.push(k + ' lies through the boat'); }
+        // dragged to the box and into the ice
+        freOn(); const q = DF.L.find(q => q.k === 'bluefin'); if (q && DF.bx && !DF.bx.no) { dfTake(q); step(20); const h = DF.m.get(q.key); if (!h?.g.rotation.z) o.push('the tuna is not dragged by its tail'); FRE.x = DF.bx.x; FRE.z = DF.bx.z + .8; step(5); const n = S.trip.log.filter(f => f.dk).length; dfStow(); step(70); if (DF.sink?.length) o.push('the tuna never gets into the ice'); if (S.trip.log.filter(f => f.dk).length !== n - 1) o.push('the tuna is still on the deck'); if (DF.c) dfDown(); } freOff(1); openMapNow();
+        // a party boat takes what is too big for your own box
+        S.boat = 'party'; S.trip = null; openFish(); G.pause = false; step(3); const t = land('bluefin', 200), f = S.trip?.log.at(-1); if (!t || !f?.kept) o.push('a big tuna has to go back on the party boat'); else if (!f.hd && !fbFits('calico', 3)) o.push('the tuna fills your box'); openMapNow();
+      } catch (e) { o.push(e.message.slice(0, 200)); } finally { performance.now = pn; R3.render = real; } Object.assign(S, JSON.parse(S0)); S.trip = null; return o;
+    });
+    check(!bad.length, bad.length + ': ' + bad.slice(0, 5).join(', '));
   });
   // friends aboard, at every place of every boat: feet on the deck, rod and line over the water, eyes where they look
   await part('mates', async () => {

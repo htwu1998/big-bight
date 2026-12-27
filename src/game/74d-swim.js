@@ -12,7 +12,7 @@ const beatHz=(len,e)=>lerp(.75,clamp(4.6/Math.pow(Math.max(.12,len),.62),2.1,9),
 const PIV=.42,noseOff=b=>{const s=b/1.0;return Math.abs(s)<1e-3?[0,0]:[-PIV+Math.sin(s*PIV)/s+0,(1-Math.cos(s*PIV))/s]};
 const fishStill=()=>{fishU.uBd.value=0;fishU.uBr.value=0;fishU.uLit.value=0};
 // ── one fish of its own ── a copy with its own beat, so a school does not swim in step
-function swimClone(k){const src=fish3d(k),g=src.clone(),D=src.userData,own={};for(const n of ['uPh','uAm','uBd','uBr','uLit'])own[n]={value:n==='uAm'?.06:0};const M=new Map(),a=[],b=[];src.traverse(o=>o.isMesh&&a.push(o));g.traverse(o=>o.isMesh&&b.push(o));b.forEach((o,i)=>{const m0=a[i].material;if(!m0.userData.swim)return;let m=M.get(m0);if(!m){m=m0.clone();m.userData={...m0.userData,own};m.onBeforeCompile=m0.onBeforeCompile;M.set(m0,m)}o.material=m;
+function swimClone(k){const src=fish3d(k),g=src.clone(),D=src.userData,own={};/* the one it is copied from may still lie where the last photo or the last fight left it */g.position.set(0,0,0);g.rotation.set(0,0,0);g.scale.set(1,1,1);for(const n of ['uPh','uAm','uBd','uBr','uLit'])own[n]={value:n==='uAm'?.06:0};const M=new Map(),a=[],b=[];src.traverse(o=>o.isMesh&&a.push(o));g.traverse(o=>o.isMesh&&b.push(o));b.forEach((o,i)=>{const m0=a[i].material;if(!m0.userData.swim)return;let m=M.get(m0);if(!m){m=m0.clone();m.userData={...m0.userData,own};m.onBeforeCompile=m0.onBeforeCompile;M.set(m0,m)}o.material=m;
   // the skin may still be loading when the copy is made
   o.onBeforeRender=()=>{if(m.map!==m0.map||m.normalMap!==m0.normalMap){m.map=m0.map;m.normalMap=m0.normalMap;m.color.copy(m0.color);m.needsUpdate=true}}});g.userData={...D,own,ph:Math.random()*6.28};return g}
 // ── the fish on your line ──
