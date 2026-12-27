@@ -11,6 +11,7 @@ Once on a new machine: `sh test/look/setup.sh`, then `. test/out/env` in every s
 | `board.mjs` | everything on the screen from "Cast off" to fishing | `node test/look/board.mjs c sport 1` |
 | `screens.mjs` | the buttons on phones, in both languages, and which lie on each other | `node test/look/screens.mjs d skiff 844x390,390x844` |
 | `same.mjs` | whether the lighter copies change the picture | `node test/look/same.mjs e party:catalina:10` |
+| `versus.mjs` | whether two builds draw the same picture, with the clock and the dice held still | `node test/look/versus.mjs f /tmp/old skiff:catalina:10` |
 | `heavy.mjs` | the heaviest shapes, for the picture and for the shadows | `node test/look/heavy.mjs party` |
 
 `lib.mjs` opens the game (`game`), goes aboard (`aboard`) and stops the clock (`still`), for a tool of your own. Without a graphics chip a picture takes a second or more, so take few and look at them properly.

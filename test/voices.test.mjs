@@ -18,6 +18,11 @@ test('guests, companion and captain have their lines recorded', () => {
     for (const a of Object.values(PWL)) for (const p of a) need(P, p[j], ['dee', 'ang2']);
     for (const p of [['Having a good time?', '玩得开心吗？'], ['Yes?', '怎么啦？'], ['What now?', '又怎么了？']]) { need(P, p[j], ['dee', 'ang2']); assert.ok(w.includes(`'${p[0]}','${p[1]}'`), p[0]); }
     need(S, ['Welcome to the bridge. Take the wheel if you like: she is yours as far as the buoys.', '欢迎来船长室。想掌舵就来，浮标以内都归你开。'][j], ['walt']);
+    // Coco and June speak with voices of their own: every line of theirs and every line all companions share
+    const f = src('86f-pal.js'), O = JSON.parse(fs.readFileSync(new URL('../src/voices-order.json', import.meta.url), 'utf8'));
+    for (const c of ['coco', 'june']) { const Q = pack('pal-' + c, l), sh = [...O.pals, ...O.pal[c][1]]; assert.equal(Object.keys(Q).length, 63); for (const p of sh) need(Q, p[j], [c]); for (const p of O.pal[c][1]) assert.ok(f.includes(p[j]) || f.includes(p[j].replace(/’/g, "\\'")), p[j]); for (const a of Object.values(PWL)) for (const p of a) need(Q, p[j], [c]); }
+    const V = JSON.parse(fs.readFileSync(new URL(`../voice/${l}.json`, import.meta.url), 'utf8')), C = JSON.parse(fs.readFileSync(new URL(`../voice/${l}-cap.json`, import.meta.url), 'utf8'));
+    for (const q of O.common) if (q[0] !== 'bridge' && !V[q[0]]) miss.push(l + ' ' + q[0]); for (const a of Object.values(O.own)) for (const q of a) if (!C[q[0]]) miss.push(l + ' ' + q[0]);
   }
   assert.deepEqual(miss, []);
 });
