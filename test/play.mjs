@@ -905,6 +905,42 @@ if (['sound', 'afoot', 'gate', 'move', 'wake', 'drift'].some(want)) {
   });
 }
 
+// ───────── the ice on Lake Tahoe ───────── its pin and its months, the walk, a hole, the tent, a trout through the ice, and home again with nothing left behind
+if (want('ice')) {
+  await open({place: 'tahoe', month: 6, gfx: 2, lang: 'en'}); await ready();
+  await part('ice', async () => {
+    const press = async on => { const [x, y] = await ev(() => { const r = $('ica').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); on ? await down(x, y) : await up(); };
+    // in July the pin is there, grey, and the card lets nobody out
+    await ev(() => { titleOut(1); openMapNow(); }); await sleep(500); await ev(() => { if (tab !== 'lake') $('tlake').click(); }); await until(() => !!$('pin-tahoeice') && !$('pin-tahoeice').hidden && !$('pin-tahoeice').classList.contains('off'), 'the pin on the map'); await sleep(700);
+    check(await ev(() => $('pin-tahoeice').classList.contains('shut') && !$('pin-tahoe').hidden && !Object.keys(PLACES).includes('tahoeice')), 'the ice looks open in July, or the lake is gone from the map');
+    await tap('#pin-tahoeice b'); await until(() => !!$('smc'), 'the card'); check(await ev(() => $('smc').querySelector('.go').disabled && /December/.test($('smc').textContent)), 'the card does not say it is shut'); await ev(() => icGo()); await sleep(200); check(await ev(() => !MG.on), 'out on the ice in July');
+    await tap('#smc .icm button:nth-child(1)'); check(await ev(() => S.month === 0 && !$('smc').querySelector('.go').disabled && !$('pin-tahoeice').classList.contains('shut')), 'January is shut too');
+    await tap('#smc .go'); await until(() => IC.on && MG.on && MG.k === 'ice' && !$('ldv'), 'the ice', 90000); await drawn('out on the ice'); check(await ev(() => !boatG || !boatG.visible || MG.sc3 === IBY.s), 'a boat on the ice');
+    // the stick walks, the other thumb looks
+    let a = await ev(() => [IC.x, IC.z, IC.yaw]); const st = await ev(() => { const r = $('ici').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await down(...st); await move(st[0], st[1] - 55); await until(a => Math.hypot(IC.x - a[0], IC.z - a[1]) > 1, 'to walk', 40000, a); await up(); check(await ev(() => IC.j === null && !IC.mv[0] && !IC.mv[1]), 'the stick is stuck');
+    await down(W * .5, H * .4); for (let i = 1; i < 6; i++) { await move(W * .5 - i * 20, H * .4); await sleep(30); } await up(); check(await ev(a => Math.abs(IC.yaw - a[2]) > .1, a), 'the view does not turn');
+    check(await ev(() => { const o = []; for (const [n, x, z] of [['the shore', 130, 0], ['the island', 34, -30], ['open water', 0, -170], ['the wall of the tent', -9 - 1.85, 84], ['a hole', IC.H[0].x, IC.H[0].z]]) if (icFree(x, z)) o.push(n); return o.join(); }) === '', 'you can walk through the shore, the island, the tent or a hole');
+    // a hole of your own: hold, through, out. Let go halfway and it waits
+    await ev(() => { IC.x = 3; IC.z = 101; IC.yaw = .1; IC.pit = -.1; }); await until(() => $('ica').textContent === 'Drill', 'the drill button'); const n = await ev(() => IC.H.length); await press(1); await until(() => IC.dl?.q.d > .25, 'the auger to bite', 40000); await drawn('drilling'); await press(0); await until(() => IC.dl.q.v < .05, 'the drill to stop', 20000); const d = await ev(() => IC.dl.q.d); await sleep(700); check(await ev(d => IC.dl.q.d - d < .02 && !IC.dl.q.up, d), 'it drills with nobody holding it');
+    await press(1); await until(() => !IC.dl, 'the hole to be through', 60000); await press(0); check(await ev(n => IC.H.length === n + 1 && IC.H[n].d === 1 && IC.mode === 'walk', n), 'no hole');
+    await until(() => $('ica').textContent === 'Sit down', 'a seat at your own hole'); await tap('#ica'); check(await ev(() => IC.mode === 'sit' && IC.rod.visible), 'you do not sit down'); await tap('#icx'); await until(() => IC.mode === 'walk' && icFree(IC.x, IC.z), 'to stand again');
+    // into the tent by its door
+    await ev(() => { IC.x = -9; IC.z = 88.6; IC.yaw = 0; IC.k.f = 1; }); await until(() => icIn(IC.x, IC.z) && IC.z < 86.2, 'to walk in at the door', 40000); await ev(() => { IC.k.f = 0; }); await until(() => IC.near?.tent, 'a stool'); await drawn('in the tent'); await tap('#ica'); check(await ev(() => IC.mode === 'sit' && !!IC.sit.h.tent), 'no seat in the tent');
+    // drop, stop, jig in time, set the hook, bring it up
+    await tap('#ica'); await until(() => IC.sit.st === 'drop' && IC.sit.z > 6, 'the line to go down', 30000); await tap('#ica'); check(await ev(() => IC.sit.st === 'set' && IC.sit.z > 3 && IC.sit.z < IC.sit.B), 'the line does not stop'); await ev(() => { IC.sit.near = 1; IC.sit.z = Math.max(IC.sit.z, 10); }); await until(() => !!IC.sit.V, 'a fish to look', 60000);
+    // the beat is kept by the clock of the game, so a slow machine can keep it too
+    await ev(() => { for (let i = 0; i < 12 && IC.sit.V.warm < 1; i++) { IC.sit.V.ph = IC.sit.V.P; icPress(); icLift(); } }); check(await ev(() => IC.sit.V.warm >= 1), 'lifts in time do not count'); await until(() => IC.sit.st === 'bite', 'the bite', 30000); await ev(() => { icPress(); icLift(); }); check(await ev(() => IC.sit.st === 'fight'), 'the hook does not set');
+    const c = await money(); await ev(() => { window.kp = setInterval(() => { if (IC.sit?.st === 'fight') { IC.sit.F.w = 2; IC.hold = IC.sit.F.run > 0 ? 0 : 1; } }, 15); }); await until(() => IC.fish.length === 1, 'the fish on the ice', 90000); await ev(() => { clearInterval(kp); IC.hold = 0; }); await until(() => IC.sit.st === 'up' && IC.fish[0].t > 2.6, 'it to lie still', 40000); await drawn('a trout in the snow');
+    check(await ev(() => { const f = IC.fish[0], p = f.m.position; return p.y > 0 && p.y < .2 && Math.hypot(p.x - f.hx, p.z - f.hz) < .8 && S.caught[f.k]?.n === 1 && S.caught[f.k].at === 'tahoeice'; }), 'the fish is not by the hole, or not in the book');
+    // the plan opens and shuts, a full look round the small screen, then home: paid once, everything put away
+    await tap('#icp'); check(await ev(() => IC.big === 1 && $('icp').getBoundingClientRect().height > innerHeight * .7), 'the plan stays small'); await tap('#icp'); check(await ev(() => !IC.big), 'the plan stays open');
+    const cover = await ev(() => { const e = ['mq', 'ica', 'icx', 'icp'].map(i => $(i)).filter(e => !e.hidden).map(e => [e.id, e.getBoundingClientRect()]); for (const [i, a] of e) for (const [j, b] of e) if (i < j && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) return i + ' and ' + j; return ''; }); check(!cover, 'on top of each other: ' + cover);
+    await tap('#mq'); await until(() => !!$('icc'), 'the catch to be counted'); await tap('#icc .go'); await until(() => !MG.on && !$('mapv').hidden, 'the map again'); check(await ev(c => S.cash > c && !S.ico && !IC.on && !IBY.s && !$('ich') && !$('icc') && !MG.sc3 && tab === 'lake' && S.place === 'tahoe', c), 'the ice is still about, or the fish was not paid for');
+    // and the lake itself is as it was
+    check(await ev(() => PLACES.tahoe.fish.cutthroat === 1 && SPOTS.tahoe.length > 3 && !$('pin-tahoe').hidden), 'the lake by boat has changed');
+  });
+}
+
 const bad = results.filter(r => r[1]);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${eng === 'webkit' ? 'Safari’s engine' : 'Chrome'}\n\n| Part | Result |\n|---|---|\n${results.map(r => `| ${r[0]} | ${r[1] ? '❌ ' + r[1].replace(/\|/g, '/') : '✅'} |`).join('\n')}\n`);
 console.log(bad.length ? `${bad.length} of ${results.length} failed` : `all ${results.length} passed`);

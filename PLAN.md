@@ -7,7 +7,7 @@ Three Claude sessions work on this game: one on Nick's Mac, and two in the cloud
 - **Friends session** (cloud, the hosting thread): the boat server, joining by code, hosting and the domain
 - **Rick, with his own Claude:** he also releases to `main`. Nick, Dec 26: a commit or push that is not from the cloud sessions or from Nick's MacBook Air is Rick's. His commits are signed `rick5790`, also on branches that start with `mac/`
 
-## Ice fishing on Lake Tahoe (Rick, Dec 27: project opened, nothing built yet)
+## Ice fishing on Lake Tahoe (Rick, Dec 27: steps 1 to 3 are in the game, 4 and 5 are open)
 
 Rick, Dec 27, later: put it on Lake Tahoe and leave it at that; **winter only**, and say so plainly (the place is on the map in the winter months and shut the rest of the year); **there is no boat there**, so nothing of the boat comes along: no hull, no deck, no rail places, no casting from a height. The place, the walking, the gear on a sled and the figures in winter clothes are modelled for a trip on foot. Emerald Bay stays the picture we build from. Rick, same day: Tahoe becomes **two places on the map**: the lake as it is now (by boat, all year), and the ice (on foot, winter only). The fish are the ones Tahoe already has.
 
@@ -33,6 +33,15 @@ What Rick's own photos and video ask for (Dec 27; "it needs the tent and the dri
 Order of work: 1 the bay, the ice, walking, and the drill making a hole; 2 the tent outside and inside with its row of holes and stools; 3 rod, jig, the fight, the four fish, the catch in the snow; 4 flasher, tip-ups, cold; 5 friends in the tent, winter clothes, voices, the trip on the map.
 
 Settled: winter months only, on foot, no boat. Still to ask: whether it needs its own licence.
+
+**What is built (Dec 27).** Steps 1 to 3, in four files:
+- `82p-icebay` the bay (`IBY`, `ibBuild`, `ibClear`): a scene of its own like the reef, thrown away when you leave. Everything about the lie of the bay comes from a few functions: `ibE` how far from the shore, `ibI` from the island, `ibD` feet of water, `ibL` the hills; change those and the picture, the walking, the plan with its depth lines (`ibPlan`) and the fish follow. Ice, snow, rock and trees are drawn by small shaders of their own (`ibMat`), the pines are painted once (`ibPines`)
+- `82q-icegear` the things: drill (`igDrill`), holes and heaps (`igHoles`, `igRing`), tent (`igTent`), stools, rods, sled. `IGP` is the list of places to sit: six in the tent, one in the open
+- `82r-iceplay` the game (`IC`): walking, `icWork` drilling, `icSitT` fishing, `icHud` the buttons. The rules stand at the top with no picture in them and are checked by `test/ice.test.mjs`: `icDrill`, `icWho` (who lives at which depth), `icBeat` and `icWait` (each fish comes to its own beat, the ring round the button shows it), `icPull` (the fight)
+- `95b-iceplace` the pin and the card on the map. `PLACES.tahoeice` is hidden from the lists like the pier, so nothing sails there; `ICM` holds the open months (December to February). It runs as a mini game named `ice` that is not on the list of trips
+- The catch goes into the logbook, and is sold when you pack up (`S.ico` keeps the money if the page is closed first)
+- Play check: `node test/play.mjs chromium ice`
+- Not there yet: flasher, tip-ups, cold and strength, friends on the ice, winter clothes (you still wear your own sleeves), voices. The drill's sound was measured, not listened to on a phone; Safari's engine is only checked by the automatic run on GitHub
 
 Also from the same pictures, as ideas, not planned: the fish held in both hands with the water behind it after a catch; float fishing on piers and still water; several rods trolling at once from the holders; helm screens that show the real speed, depth and revs.
 
