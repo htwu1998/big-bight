@@ -9,7 +9,7 @@ function plSay(k){const id=S.place,P=PLACES[id],bk=boatFor(P),B=BOATS[bk],l=trip
  if(k==='len')return tr(l[1],l[2])+(l[0]?tr(`, ${l[0]} hours`,`，${l[0]} 小时`):'');
  if(k==='wx'){const w=wxFor(id),a=Math.round(windNow(w,7)),b=Math.round(peakWind(w));return`${wxName(w)}${tr(', ','，')}${tr(`wind ${a===b?a:`${Math.min(a,b)} to ${Math.max(a,b)}`} knots`,`风 ${a===b?a:`${Math.min(a,b)} 到 ${Math.max(a,b)}`} 节`)}`}
  if(k==='cash')return prsNow()?tr(`Take ${money(prsNow())}`,`带 ${money(prsNow())}`):tr(`All ${money(S.cash)}`,`全带上 ${money(S.cash)}`);
- if(k==='pack'){PKW='';pkFix();const B=pkB();return`${B.boat?tr('Boat locker','船上储物舱'):tr(...B.n)}${tr(', ','，')}${pkUsed()}/${B.w*B.h}`}
+ if(k==='pack'){PKW='';pkFix();const B=pkB();return`${B.boat?tr('Boat locker','船上储物舱'):tr(...B.n)}${tr(', ','，')}${pkUsed()+(B.boat?lkTaken():0)}/${B.w*(B.H||B.h)}`}
  if(k==='rig'){const r=RIG();return tr(`${RODS[r.rod].n}, ${r.lb} lb ${lc(LINES[r.line].n)}`,`${RODS[r.rod].n}，${r.lb} 磅${LINES[r.line].n}`)}
  return FPL.fish||''}
 // what it costs and when you are back, on the button you leave with
