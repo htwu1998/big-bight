@@ -30,5 +30,7 @@ function goldDraw(){if(!GH.g)goldMake();const {w,h,k}=GH,u=GH.u=2*GD*Math.tan(TT
  if(TT.wide)zh?ink('开竿',0,0,206,-4,34,222):ink('Big Bight',0,0,174,-4,42,188);else if(zh){ink('开',0,0,188,-5,pad+14,206);ink('竿',0,0,188,-5,pad+186,262)}else{ink('Big',0,0,146,-5,pad+16,164);ink('Bight',0,0,146,-5,pad+68,258)}
  GH.word.material.map.dispose();GH.word.material.map.needsUpdate=true;$('titlev').classList.add('sky')}
 function goldTick(c,t){if(!GH.g)return;GH.g.visible=true;c.updateMatrixWorld();GH.g.matrix.copy(c.matrixWorld);GH.g.matrixWorldNeedsUpdate=true;const m=TT.me.position,nt=U.uNight.value;{const e=R3.toneMappingExposure,w=glowOn()?[1.75,1.46,1.14]:[2.9,2.0,1.35];GH.word.material.color.setRGB(w[0]/e,w[1]/e,w[2]/e)}if(W3.deckL){W3.deckL.position.set(m.x+1.5,m.y+1.75,m.z+1.9);W3.deckL.intensity=lerp(TT.fl??4,7,nt)}
- // the sun moves on while you look
- if(!(t<GH.next&&t>GH.next-31)){GH.next=t+30;const s=goldSun();if(Math.abs(s.look-W3.lt[0])>.12||s.k!==TT.sun.k){TT.sun=s;setLight(s.look,TT.w,TT.P0);goldDraw()}TT.sun=s;const e=$('tclk');if(e)e.textContent=s.word}}
+}
+// the time under the menu and the light over the boat go by the real clock, not by the pictures drawn: also with a page open, on a slow phone, with little motion, and at once when you come back to the tab
+function goldClock(){if(!TT.on||!TT.sun||!GH.g||document.hidden)return;const s=goldSun(),e=$('tclk');if(e&&e.textContent!==s.word)e.textContent=s.word;const turn=W3.lt&&(Math.abs(s.look-W3.lt[0])>.12||s.k!==TT.sun.k);TT.sun=s;if(!turn||open||typeof LIC!=='undefined'&&LIC.on)return;setLight(s.look,TT.w,TT.P0);goldDraw();if(calmUI.matches)titleTick(0,1)}
+setInterval(goldClock,1000);document.addEventListener('visibilitychange',goldClock);

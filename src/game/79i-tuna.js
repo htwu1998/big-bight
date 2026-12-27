@@ -30,11 +30,11 @@ PLAY.tuna={P:()=>TC.P,start(){const g=MG.g;MG.sy=.15;MG.wait=TC.fresh?1:0;TC.fre
  light(){TC.P.dh=0;setLight(S.hour,{wind:TC.wn,wdir:Math.PI-TC.wa,rain:0,cover:.35,fog:0,swell:TC.w.swell},TC.P);TC.lit=S.hour;G.lit=null},
  cam(c,a){TC.D=a<.75?12.5:a<1.2?11:10.6;TC.ly=a<1.2?1:.1;c.fov=a<.75?60:a<1.2?54:46},
  score:()=>{const L=S.trip?.log||[];return L.length?tr(`${L.length} tuna`,`${L.length} 条`):tr('No fish yet','还没鱼')},
- clock:()=>{const L=Math.max(0,5-G.out);return tr(`${hm(L)} left`,`还剩 ${hm(L)}`)},
+ clock:()=>{const L=hm(tenUp(Math.max(0,5-G.out)));return tr(`${L} left`,`还剩 ${L}`)},
  down(){TC.x0=MG.px},
  act(){if(!TC.rdy||TC.go)return;TC.go=1;const s=TC.rdy;snd.click();MG.dn=0;tunaPov(s)},
  quit(){tunaEnd()},
- tick(dt,idle){if(CO.now)dt=0;if(!TC.pb&&POV.d.boat){TC.pb=1;buildBoat(TC.k)}const t=U.uT.value,w=TC,run=MG.dn&&!idle&&!w.go,e=1+.17*(1-engOf(TC.k).run)/.45,vm=15.5*e;if(!idle&&dt){G.out+=dt/HR;S.hour=(S.hour+dt/HR)%24;S.trip&&(S.trip.out=G.out);if(Math.abs(S.hour-w.lit)>.45)this.light();if(G.out>=5&&!w.go)return tunaEnd()}
+ tick(dt,idle){if(CO.now)dt=0;if(!TC.pb&&POV.d.boat){TC.pb=1;buildBoat(TC.k)}const t=U.uT.value,w=TC,run=MG.dn&&!idle&&!w.go,e=1+.17*(1-engOf(TC.k).run)/.45,vm=15.5*e;if(!idle&&dt){clkAdd(dt*(MG.lag||1)/HR);S.trip&&(S.trip.out=G.out);if(Math.abs(S.hour-w.lit)>.45)this.light();if(G.out>=5&&!w.go)return tunaEnd()}
   const st=run?clamp((MG.px-w.x0)*3,-1,1):0;w.turn=lerp(w.turn,st,1-Math.exp(-dt*7));const v0=w.v;w.v+=((run?vm:0)-w.v)*(1-Math.exp(-dt*(run?.85:.95)));if(!run&&w.v<.25)w.v*=.96;w.h=nrm(w.h+w.turn*dt*(.25+.75*Math.min(1,w.v/7)));w.px+=Math.sin(w.h)*w.v*dt;w.pz-=Math.cos(w.h)*w.v*dt;U.uOff.value.set(w.px,w.pz);const q=w.v/15.5,ac=clamp((w.v-v0)/Math.max(dt,.004)/9,-.6,1);w.ac=lerp(w.ac||0,ac,1-Math.exp(-dt*3));
   const y0=waveAt(0,0,t),yb=waveAt(Math.sin(w.h)*2.4,-Math.cos(w.h)*2.4,t);rig.position.set(0,lerp(rig.position.y,y0*.8-.05-.03*q+Math.sin(t*7)*.02*q,1-Math.exp(-dt*9)),0);rig.rotation.set(clamp((yb-y0)*.22,-.08,.08)+.035*q+.10*Math.max(0,w.ac)+Math.sin(t*5.3)*.012*q,-w.h,-w.turn*.17*Math.min(1,q*1.4)+Math.sin(t*1.1)*.012);
   if(dt||!w.pz0){w.pz0=1;bodyHelm(w.me.userData.rig,w.turn,Math.max(0,w.ac),w.hy)}
