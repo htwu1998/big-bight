@@ -3,7 +3,7 @@
 const YN={on:0,tr:null,m:new Map(),ask:'',r:null,sh:null};
 const ynPack=(x,y,z,k)=>({a:r2(clamp(x,-7,7)),n:Math.round(clamp((z+30)*10,0,639))*1500+Math.round(clamp((y+4)*10,0,149))*10+k}),ynRead=q=>{const n=num(q.n,0,1e6)|0,k=n%10,y=(n%1500/10|0)/10-4,z=(n/1500|0)/10-30;return{x:num(q.a,-7,7),y,z,k,h:num(q.y,-7,7)}};
 // 0 on foot, 1 on a seat, 2 on a stool, 3 lying down, 4 standing at something, 5 at the mahjong table, 8 out on a jet ski, 9 not let in yet
-function ynMe(){const o=AC.on?AC.o:null;if(JS.on)return{...ynPack(0,1,24,8),y:0};if(PY.gate&&!pyPaid())return{...ynPack(YWK.x,YWK.y,YWK.z,9),y:r2(nrm(YWK.yaw))};if(o)return{...ynPack(o.hip[0],o.y,o.hip[1],o.lie?3:o.stand?4:o.mj?5:o.h>.6?2:1),y:r2(nrm(o.ry))};return{...ynPack(YWK.x,YWK.y,YWK.z,0),y:r2(nrm(YWK.yaw))}}
+function ynMe(){const o=AC.on?AC.o:null;if(JS.on)return{...ynPack(0,1,24,8),y:0};if(PY.gate&&!AC.on&&!pyPaid())return{...ynPack(YWK.x,YWK.y,YWK.z,9),y:r2(nrm(YWK.yaw))};if(o)return{...ynPack(o.hip[0],o.y,o.hip[1],o.lie?3:o.stand?4:o.mj?5:o.h>.6?2:1),y:r2(nrm(o.ry))};return{...ynPack(YWK.x,YWK.y,YWK.z,0),y:r2(nrm(YWK.yaw))}}
 const ynAll=()=>M.bt?aboard().filter(p=>!p.sameTab&&pz(p).md===7):[];
 {const p0=pub;pub=function(){if(!M.on||!M.bt||!PY.on)return p0();const w=ynMe(),o={v:1,nm:tidy(S.nick)||null,bt:M.bt,j:M.j,st:40,md:7,...w,r:YN.r,ct:M.ct,bg:M.bg,sh:YN.sh,lk:packLook(),tr:isCap()?YN.tr:null},s=JSON.stringify(o);if(s===M.last)return;M.last=s;M.room.presence(o).catch(()=>{})};
  const h0=hear;hear=ch=>{h0(ch);if(M.bt)ynHear()};

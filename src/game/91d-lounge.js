@@ -55,7 +55,7 @@ function lqTick(dt){const u=LQWM.m?.uniforms;if(u){u.t.value+=dt;u.roll.value=.0
  let nr=null,bd=9;for(const w of LQL.L){const D=Math.hypot(w.x-PR.x,w.z-PR.z),tk=LQL.tk?.w===w;if(D<w.d&&D<bd){bd=D;nr=w}w.g.visible=D<22;if(!w.g.visible)continue;let h=w.h;if(tk||!w.sit&&D<2.6&&!MS.act)h=Math.atan2(-(PR.x-w.x),-(PR.z-w.z));if(w.sit&&tk)h=w.h+clamp(nrm(h-w.h),-1.0,1.0);w.hh+=nrm(h-w.hh)*(1-Math.exp(-dt*3));w.g.rotation.y=w.hh;w.eye=D<3?MG.cam:null;
   // at the machine she plays: the button, now and then a little cheer
   if(w.w==='machine'&&!tk){w.nx=(w.nx??3)-dt;if(w.nx<0){w.nx=4+Math.random()*4;w.q={cg:[Math.random()<.16?4:1,(w.sn=(w.sn||0)+1),0]};w.cgn??=0}}
-  lvPose(w,dt,w.sit?13:0);csnOver(w,dt,w.q,.98);lvBubAt(w.g,w.id,Math.max(.6,D),w.sit?1.72:1.98);w.lab.visible=D<7&&D>.7&&!LV.bub.has(w.id)&&S.pals?.[w.k]!==undefined}
+  {const q=w.q;w.q=null;lvPose(w,dt,w.sit?13:0);w.q=q;csnOver(w,dt,q,.98)}lvBubAt(w.g,w.id,Math.max(.6,D),w.sit?1.72:1.98);w.lab.visible=D<7&&D>.7&&!LV.bub.has(w.id)&&S.pals?.[w.k]!==undefined}
  LQL.nr=nr;const T=LQL.tk;if(T){PR.mv=[0,0];if(T.f&&(T.w0-=dt)<0){const f=T.f;T.f=null;f()}}}
 function lqCard(w,q,L){palCard(w.k,q,L);const b=$('btk'),x=b?.querySelector('.x');if(!b)return;const n=b.querySelector('header b');if(S.pals?.[w.k]===undefined&&L.length>2)n.textContent={bar:tr('Someone at the bar','吧台边的姑娘'),window:tr('Someone at the window','窗边的姑娘'),machine:tr('Someone at the machine','机器前的姑娘')}[w.w];if(x)x.onclick=()=>{snd.click();lqEnd()}}
 function lqEnd(){if(!LQL.tk)return;LQL.tk=null;palCard('',null);if(MS.act?.lady)msAct(null)}

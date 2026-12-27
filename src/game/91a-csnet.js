@@ -4,12 +4,12 @@
 // cm = what your machine shows: [pull, 1 turning 2 standing, stake, win, bun round, the three pots, then the pictures on the reels]
 // The other half, what a friend looks like in there, comes with the casino files (91b)
 const CN={go:null,own:0,g:null,m:null,n:0,busy:0},CNMAX=15;
-const csnIn=()=>typeof MS!=='undefined'&&MS.on?MS.ride?0:MS.lv?1:2:PY.on&&!PY.gate?3:0,csnMates=()=>M.bt?aboard().filter(p=>!p.sameTab&&Array.isArray(pz(p).cs)):[];
+const csnIn=()=>typeof MS!=='undefined'&&MS.on?MS.ride?0:MS.lv?1:2:PY.on&&(!PY.gate||AC.on)?3:0,csnMates=()=>M.bt?aboard().filter(p=>!p.sameTab&&Array.isArray(pz(p).cs)):[];
 function csnRoom(){if(M.bt||!netOk()||!M.on||G.on||CN.go)return;M.bt=myCode();M.j=Date.now();M.wasCap=true;M.ct=M.bg=M.sh=M.rq=null;M.n=0;netOpen(M.bt,1,CNMAX);CN.own=1}
 // the code friends reach you by, '' when you are not in a casino. Asking for it opens the room
 const csnHost=()=>{const k=csnIn();if(k!==1&&k!==3)return'';csnRoom();return NET.code||M.bt||''};
 // hands: said once, seen by everybody
-const csnGest=(k,a=0)=>{CN.g=[k,Date.now(),a];M.last=''};
+const csnGest=(k,a=0)=>{CN.g=[k,Date.now(),a];if(M.bt&&csnIn()&&aboard().length>1)setTimeout(()=>{M.last='';pub()},0)};
 let csnMe=()=>null,csnShow=()=>null;                                                                 // 91b tells where you are on the Olympic and what your machine shows
 function csnOut(){const k=csnIn();if(!k)return{cs:null,cg:null,cm:null};const al=aboard().length<2&&NET.list.length<2;return{cs:al?[k,0,0,0,0,0,0]:k===3?[3,0,0,0,0,0,0]:csnMe(k)||[k,0,0,0,0,0,0],cg:al?null:CN.g,cm:al?null:csnShow()}}
 {const a=lvAll;lvAll=()=>({...a(),...csnOut()});
@@ -39,7 +39,7 @@ function csnOver(m,dt,q,d=.98){const G=Array.isArray(q?.cg)?q.cg:null,n=G?num(G[
  else if(s.k===5||s.k===6){const c=s.k===5;A('R',L([.22,.86,-.34],c?[.075,1.36,-.20]:[.24,1.34,-.30]),V3(.9,-.6,.1),c?V3(-.5,.15,-1):V3(0,1,-.1),c?V3(-.9,0,.4):V3(0,0,-1),c?.85:.12,c?.6:.1)}
  else if(s.k>6)A('R',L([.18,.82,-.32],[.10,.84,-.62]),V3(.8,-.5,.3),V3(-.1,-.1,-1),V3(0,-1,0),s.k===7?.5:.9,.4);
  else A('R',L([.20,.84,-.34],s.k===1?[.24,.93,-Math.min(.74,d*.82)]:[-.10,.92,-Math.min(.74,d*.82)]),V3(.8,-.5,.3),V3(0,-.35,-1),V3(0,-1,.2),[.12,.7,.9,1],.5);r.done()}
-{const y=ynPose;ynPose=(m,dt)=>{y(m,dt);if(m.q?.cg&&m.t.k!==3)csnOver(m,dt,m.q,.92)}}
+{const y=ynPose;ynPose=(m,dt)=>{y(m,dt);if(PY.on&&m.q&&m.t.k!==3)csnOver(m,dt,m.q,.92)}}
 // on the Avalon a hand that goes to the table, the lever or the reels says so by itself
 {const a=acHand;let t=0;acHand=function(s,p,o){if(p&&PY.on&&performance.now()-t>900&&aboard().length>1){t=performance.now();csnGest(typeof SL!=='undefined'&&SL.on?SL.on.busy?3:2:7)}return a.apply(this,arguments)};lzOn('slots',()=>{const w=slEnd;slEnd=function(m,v){if(v>0)csnGest(4);return w.apply(this,arguments)}})}
 LVS.add('cs');
