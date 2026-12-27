@@ -14,7 +14,8 @@ function ttBar(B,i,t){const bt=60/TTU.bpm,b=i%8,cy=i>>3,[r,C]=TTU.ch[b],R=B.R;
  if(cy>0)for(const [bb,q,n,l] of cy%2?TTU.a:TTU.b)if(bb===b)dsFlu(B,t+q*bt+.02,n,l*bt*.96,.5)}
 function ttStop(T=.35){if(!TTU.on)return;TTU.on=0;const B=TTU.B,x=B?.c;TTU.B=null;if(!B||x.state==='closed')return;B.m.gain.cancelScheduledValues(x.currentTime);B.m.gain.setTargetAtTime(0,x.currentTime,T);setTimeout(()=>{try{B.m.disconnect()}catch{}},T*5e3+400)}
 // the same tune plays while you stand for a picture with the catch, a little quicker (Rick, Dec 27: music for the photo)
-const ttPhoto=()=>typeof GP!=='undefined'&&!!GP.on&&!TT.on;
+// since then there is a song for that (86p); the tune only steps in when the song cannot be had
+const ttPhoto=()=>typeof GP!=='undefined'&&!!GP.on&&!TT.on&&(BGS.bad.photo||0)>2;
 function ttTune(){const ph=ttPhoto();if(!((TT.on&&!MG.on||ph)&&S.snd&&TTU.ok&&!LGE.on&&!document.hidden))return ttStop();TTU.bpm=ph?92:72;TTU.at=performance.now();snd.on();const x=snd.ctx;if(!x||x.state!=='running')return;if(TTU.on&&TTU.B.c!==x)TTU.on=0;
  if(!TTU.on){TTU.on=1;TTU.B=lgBand(x,snd.out);TTU.i=0;TTU.t=x.currentTime+.35;TTU.B.m.gain.setTargetAtTime(TTU.vol,x.currentTime,1.2)}if(TTU.t<x.currentTime+1.1){TTU.t=Math.max(TTU.t,x.currentTime+.06);ttBar(TTU.B,TTU.i++,TTU.t);TTU.t+=240/TTU.bpm}}
 {const t0=titleTick;titleTick=(dt,f)=>{t0(dt,f);ttTune()};const o0=titleOut;titleOut=m=>{ttStop();return o0(m)};

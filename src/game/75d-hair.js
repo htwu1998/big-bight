@@ -16,4 +16,4 @@ function hairShellM(h,hc){const k='hs'+h+hc;if(PPL.m[k])return PPL.m[k];const c=
 const hairK=h=>PPL.d.p['o_'+h]?clamp(PPL.d.hs[h][1]/PPL.d.hs[h][0],.3,1.1):1;
 const hairT=h=>{const t=PPL.d.tones[h];return new THREE.Vector2(t[0]*.3+t[1]*.59+t[2]*.11,PPL.d.hs[h][0])};
 // a sharp picture shows its own hairs and a soft hairline, so only the light set needs the shells
-function hairOn(g,r,h,b,x,l,up,hd){if(up||PFINE)return;const geo=hairGeo(h,b,l.hat<4?(l.hat===3?4:1):0,x);if(!geo)return;const s=new THREE.SkinnedMesh(geo,hairShellM(h,l.hcol));s.bind(r.sk,s.matrixWorld);s.frustumCulled=false;s.userData.keep=1;s.morphTargetInfluences=hd.morphTargetInfluences;g.add(s)}
+function hairOn(g,r,h,b,x,l,up,hd){if(up||PFINE)return;const geo=hairGeo(h,b,l.hat<4?(l.hat===3?4:1):l.hat===5?4:0,x);if(!geo)return;const s=new THREE.SkinnedMesh(geo,hairShellM(h,l.hcol));s.bind(r.sk,s.matrixWorld);s.frustumCulled=false;s.userData.keep=1;s.morphTargetInfluences=hd.morphTargetInfluences;g.add(s)}

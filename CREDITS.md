@@ -21,6 +21,7 @@ One line for everything in the game that was not made for it from scratch. "Made
 | | “Cassette Tape Dream” | Sharou | https://opentracks.com/en/bgm/detail/13963 | same | December 2026 |
 | | “New Departure” | FLASH☆BEAT | https://opentracks.com/en/bgm/detail/6843 | same | December 2026 |
 | | “South Wind” | FLASH☆BEAT | https://opentracks.com/en/bgm/detail/9297 | same | December 2026 |
+| Songs for the photo, for the page after the trip and for the night | Made with AI (MiniMax) for this game | Rick | `voice/radio/b1.bin`, `voice/radio/b2.bin` | | December 2026 |
 | Sound effects | Made for this game, synthesized in the browser | | `src/game/51-sound.js` | | December 2026 |
 
 ## The songs
