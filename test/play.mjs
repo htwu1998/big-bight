@@ -851,6 +851,11 @@ if (['sound', 'afoot', 'gate', 'move', 'wake', 'drift'].some(want)) {
     if (await ev(() => RDO.on === 1)) { // a song from the packed files, or one of the game's own when those cannot be had
       await until(() => !!RDO.src || !!DSC.rk || !RDO.on, 'the song to load', 30000); check(await ev(() => (RDO.src ? RDO.src.buffer.duration > 60 && RDO.src.buffer.numberOfChannels === 1 && !DSC.rk : !!LGE.dest && !!DSC.rk) && /stereo|song|音响/.test($('feed').textContent)), 'the stereo plays through the wrong speaker');
       await ev(() => { RDO.end = RDO.t; }); await until(() => !RDO.on && !RDO.src && !LGE.on && !LGE.dest, 'the stereo to go quiet', 30000); }
+    // the two songs of our own (86p): the night one after dark, softer with a fish on; the photo one takes over and goes on through the page after the trip
+    if (await ev(() => S.snd && snd.ctx?.state === 'running')) { const keep = await ev(() => { const k = [S.hour, RDO.next]; RDO.next = RDO.t + 9999; S.hour = 23; relight(1); return k; });
+      await until(() => BGS.q === 'night' && !!BGS.s, 'the song of the night', 30000); const a = await ev(() => [BGS.s.buffer.duration, BGS.s.buffer.numberOfChannels]); check(a[0] > 120 && a[1] === 2, `the night song is not whole (${a})`);
+      await ev(() => { window.TRR = TR.r; TR.r = {log: [], net: 0, out: 1}; open = 'review'; }); await until(() => BGS.q === 'photo' && !!BGS.s, 'the song of the trip page', 30000); check(await ev(() => !TTU.on), 'the title tune plays over the song');
+      await ev(k => { open = null; TR.r = window.TRR; S.sng = 0; S.hour = k[0]; RDO.next = k[1]; relight(1); }, keep); await until(() => !BGS.q && !BGS.s, 'the songs to stop', 30000); await ev(() => { delete S.sng; }); }
   });
   await part('drift', async () => {
     // a boat you run yourself is carried off the spot by wind and tide (86k-drift): the world slides, the anchor holds her, and you can motor back
