@@ -1,7 +1,7 @@
 // ───────── Before you cast off ───────── your own boat tied up at the dock, somebody loading her, friends turning up, then the bait barge on the way out. Two more shots at the head of the ride-out film, and every step can be skipped
 const DEP={zb:-92,sar:[30,8],sq:[10,6]};
 const depOn=()=>canFilm()&&S.prep!==0;
-const inHb=n=>n==='over'||n==='marina'||n==='jetty'||n==='bait'||n==='dock'&&!!RIDE.P?.sea;
+const inHb=n=>n==='over'||n==='marina'||n==='jetty'||n==='hjet'||n==='hslip'||n==='bait'||n==='dock'&&!!RIDE.P?.sea;
 // what the film shows, with the dock and the barge put in front. A kayak goes straight from the dock to the water
 {const fp=filmPlan;filmPlan=()=>{const first=!RIDE.seen?.[S.place],r=fp();if(!depOn())return r;const P=PLACES[S.place];r.L=boatFor(P)==='kayak'?['dock']:!P.sea?['dock','near','meter']:['dock',...(first?['over','bait','jetty']:['bait']),'run','near','meter'];return r}}
 // ── the panel ──

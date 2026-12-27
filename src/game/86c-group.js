@@ -11,16 +11,16 @@ function gpFish(){const L=(S.trip?.log||[]).map(f=>({k:f.k,w:+(+f.w).toFixed(2)}
 const gpLen=f=>{const D=fish3d(f.k).userData,L=inches(f.k,f.w)*.0254;return[L,L*(D.ray?1:D.len),D]};
 const gpSpan=f=>f?gpLen(f)[1]:0;
 // ── into the row ──
-function gpIn(){if(GP.on||!G.on||!M.bt)return;$('gpi')?.remove();if(gpBusy())return say(tr('Land this fish first.','先把这条鱼弄上来。'));if(FRE.on)freOff(1);if(G.mode!=='idle'){G.mode='idle';G.hold=false}if(open)closePanel(1);hush();lvShut();hidePops?.();
+function gpIn(){if(GP.on||!G.on||!M.bt&&!HM.dk)return;$('gpi')?.remove();if(gpBusy())return say(tr('Land this fish first.','先把这条鱼弄上来。'));if(FRE.on)freOff(1);if(G.mode!=='idle'){G.mode='idle';G.hold=false}if(open)closePanel(1);hush();lvShut();hidePops?.();
  GP.L=gpFish();GP.k=GP.L.length?0:-1;const f=GP.L[0]||null,n=aboard().findIndex(p=>p.sameTab);GP.ed=[1,Math.max(0,n),4,0,0,1,0,lookOf(S.look).mood,0];GP.fh=f;gpFit();
  try{GP.s=stage({sp:'calico',w:1},0,G.W,G.H)}catch(e){console.warn('photo',e);GP.s=null;return}GP.s.me.visible=GP.s.fm.visible=false;GP.on=1;GP.cn=0;GP.t=0;G.pause=true;document.body.classList.add('gp');gpPub();gpUi();gpBar()}
 // how a fish of this size is held to begin with
-function gpFit(){const e=GP.ed,f=GP.fh;if(!f){e[2]=Math.max(4,e[2]);return}const l=gpSpan(f);if(!GPF(e[2])||e[2]===3||l>1.62)e[2]=l>1.62?3:l<.42?1:0;e[3]=e[2]===0?l<.6?38:l<.9?52:60:e[2]===1?4:0;e[4]=0}
+function gpFit(){const e=GP.ed,f=GP.fh;if(!f){e[2]=Math.max(4,e[2]);return}const l=gpSpan(f);if(!GPF(e[2])||e[2]===3||l>1.62)e[2]=l>1.62?3:l<.42?1:0;e[3]=e[2]===0?l<.6?38:l<.9?52:60:e[2]===1?4:0;e[4]=0;/* a flatfish shows its brown side */if(f.k==='halibut')e[5]=-1}
 const gpPub=()=>{GP.ps=GP.ed?[...GP.ed]:null;pub()};
 function gpOut(){if(!GP.on){GP.ps=null;return}GP.on=0;clearInterval(GP.ct);for(const m of GP.fig.values())gpDrop(m);GP.fig.clear();photoCam.clearViewOffset();photoCam.userData.focus=0;GP.s?.back();GP.s=null;GP.ed=GP.ps=GP.fh=null;G.pause=false;G.fm=null;$('gpv')?.remove();document.body.classList.remove('gp');if(GP.call&&GP.call[0])GP.call=[0,Date.now()];pub();if(G.on){ui();chips()}}
 const gpDrop=m=>{m.fish?.removeFromParent();m.g.removeFromParent();freeP(m.g)};
 // ── hearing the captain ──
-function gpHear(){if(!M.bt||!G.on||PY.on){if(GP.on)gpOut();$('gpi')?.remove();GP.seen=0;return}if(GP.on)gpBar();const c=captain();if(!c||c.sameTab)return;const q=pz(c).gp,s=Array.isArray(q)?num(q[0],0,2)|0:0,n=Array.isArray(q)?num(q[1],0,9e15):0;if(!n||n===GP.seen)return;const first=GP.seen===undefined||GP.seen===0&&s!==1;GP.seen=n;
+function gpHear(){if(HM.dk)return hmHear();if(!M.bt||!G.on||PY.on){if(GP.on)gpOut();$('gpi')?.remove();GP.seen=0;return}if(GP.on)gpBar();const c=captain();if(!c||c.sameTab)return;const q=pz(c).gp,s=Array.isArray(q)?num(q[0],0,2)|0:0,n=Array.isArray(q)?num(q[1],0,9e15):0;if(!n||n===GP.seen)return;const first=GP.seen===undefined||GP.seen===0&&s!==1;GP.seen=n;
  if(s===1&&!GP.on){gpAsk(nameOf(c));lvBub(c.peer,tr('Everybody, photo!','来，大家合影！'))}else if(s===2&&GP.on&&!first)gpCount();else if(s===0){$('gpi')?.remove();if(GP.on&&$('photo').hidden&&!GP.cn)gpOut();else GP.end=1}}
 function gpAsk(nm){$('gpi')?.remove();const w=el('div','pop');w.id='gpi';w.setAttribute('role','alertdialog');w.append(el('b','',tr('Everybody, photo!','来，大家合影！')),el('small','',tr(`${nm} is calling. Bring one of your fish.`,`${nm} 在喊，带上你钓的鱼。`)));const r=el('div'),y=el('button','go',tr('Coming','来了')),n=el('button','go alt',tr('Not now','先不了'));y.id='gpy';y.onclick=()=>{snd.click();gpIn()};n.onclick=()=>{snd.click();w.remove()};r.append(y,n);w.append(r);$('fishv').append(w);snd.tone(660,.12,'triangle',.1,880);setTimeout(()=>w.isConnected&&w.remove(),9e4)}
 // ── who is in it ──
@@ -49,8 +49,8 @@ const GP_W=.86;
 // nobody stands at the rail and in the row at once
 const gpAlone=()=>{for(const m of M.mates.values())m.g.visible=false};
 // ── the lens ── wide enough for the row, about chest high, with the sea and the island above their heads
-function gpCam(W,H,ox=0,oy=0,vw=W,vh=H){const s=GP.s,n=GP.n||1,per=n>5?Math.ceil(n/2)+.5:n,w=per*GP_W+.62,f=photoCam.fov=vw>vh?38:46,t=Math.tan(f*Math.PI/360),ppm=Math.min(vw/w,vh/1.86),d=Math.max(1.9,H/(2*t*ppm)),ty=s.yb+1.27;photoCam.aspect=W/H;W===vw&&H===vh?photoCam.clearViewOffset():photoCam.setViewOffset(W,H,ox,oy,W,H);photoCam.position.set(.10*d*Math.sin(G.t*.2)*(calmUI.matches?0:.3),ty+.18+d*.035,s.zz+d);photoCam.lookAt(0,ty,s.zz);photoCam.updateProjectionMatrix();photoCam.userData.focus=d;photoCam.userData.blur=.0022}
-function gpDraw(dt){if(!M.bt||!G.on)return gpOut();gpAlone();gpSync(Math.min(dt,.1));const p=$('gpp'),r=p?.getBoundingClientRect(),W=G.W,H=G.H;if(r?.width){const wide=W>H,vw=wide?r.left-8:W,vh=wide?H-52:r.top-60;gpCam(W,H,W/2-vw/2,H/2-((wide?46:56)+vh/2),vw,vh)}else gpCam(W,H);paint(photoCam)}
+function gpCam(W,H,ox=0,oy=0,vw=W,vh=H){const s=GP.s,n=GP.n||1,per=n>5?Math.ceil(n/2)+.5:n,w=per*GP_W+.62,f=photoCam.fov=vw>vh?38:46,t=Math.tan(f*Math.PI/360),ppm=Math.min(vw/w,vh/(s.vh||1.86)),d=Math.max(1.9,H/(2*t*ppm)),ty=s.yb+(s.ty||1.27);photoCam.aspect=W/H;W===vw&&H===vh?photoCam.clearViewOffset():photoCam.setViewOffset(W,H,ox,oy,W,H);photoCam.position.set(.10*d*Math.sin(G.t*.2)*(calmUI.matches?0:.3),ty+(s.up||.18)+d*.035,s.zz+d);photoCam.lookAt(0,ty,s.zz);photoCam.updateProjectionMatrix();photoCam.userData.focus=d;photoCam.userData.blur=.0022}
+function gpDraw(dt){if(!HM.dk&&(!M.bt||!G.on))return gpOut();gpAlone();gpSync(Math.min(dt,.1));const p=$('gpp'),r=p?.getBoundingClientRect(),W=G.W,H=G.H;if(r?.width){const wide=W>H,vw=wide?r.left-8:W,vh=wide?H-52:r.top-60;gpCam(W,H,W/2-vw/2,H/2-((wide?46:56)+vh/2),vw,vh)}else gpCam(W,H);paint(photoCam)}
 {const d0=draw3;draw3=dt=>GP.on&&GP.s?gpDraw(dt):d0(dt)}
 // ── setting yourself up ──
 function gpUi(){$('gpv')?.remove();const v=el('div');v.id='gpv';const top=el('div','t'),x=el('button','gl',tr('Leave','不拍了')),st=el('b');st.id='gps';x.id='gpx';x.onclick=()=>{snd.click();gpOut()};top.append(x,st);const p=el('div');p.id='gpp';v.append(top,p);$('fishv').append(v);
