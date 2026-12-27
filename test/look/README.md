@@ -2,7 +2,7 @@
 
 They open the built game in a real browser, bring it to one situation, and leave pictures and a sheet of all of them in `test/out/`. Build first: `sh src/build.sh`.
 
-Needs Playwright (`npm i --no-save playwright`), and Pillow for the sheets (`pip install pillow numpy`). `PW=/folder/with/node_modules/`, `CHROME=/usr/bin/google-chrome`, `DIR=/another/build` to look at another build.
+Once on a new machine: `sh test/look/setup.sh`, then `. test/out/env` in every shell. It sets where Playwright (`PW`), the browser (`CHROME`) and the game's fonts (`FONTS`) are, also for `test/play.mjs`. `DIR=/another/build` looks at another build.
 
 | Tool | Shows | For example |
 |---|---|---|

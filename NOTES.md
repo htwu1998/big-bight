@@ -65,7 +65,7 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 
 ## Checking a change
 
-1. `sh src/build.sh`
+1. `sh src/build.sh`. Once on a new machine also `sh test/look/setup.sh`, and `. test/out/env` in every shell
 2. `node --test test/*.test.mjs` (rules, names, a minute)
 3. `node test/play.mjs chromium <parts>`: plays the built game with touch. The top of the file says what it needs. The list of parts is in `.github/workflows/checks.yml`
 4. Look at it: `test/look/` has tools that film a landing, take every photo, record the way from the dock to fishing and find buttons that lie on each other. See [test/look/README.md](test/look/README.md)
