@@ -7,6 +7,25 @@ Three Claude sessions work on this game: one on Nick's Mac, and two in the cloud
 - **Friends session** (cloud, the hosting thread): the boat server, joining by code, hosting and the domain
 - **Rick, with his own Claude:** he also releases to `main`. Nick, Dec 26: a commit or push that is not from the cloud sessions or from Nick's MacBook Air is Rick's. His commits are signed `rick5790`, also on branches that start with `mac/`
 
+## Ice fishing on Emerald Bay, Lake Tahoe (Rick, Dec 27: project opened, nothing built yet)
+
+Rick's idea, from a picture of an ice fishing game: our own ice fishing, set in a hard winter on Emerald Bay. We take the kind of game and its ways of fishing, never another game's name, pictures, screens or levels. Real Tahoe does not freeze; the bay skims over in the coldest winters, so the game says "a rare hard winter" and leaves it at that.
+
+What a trip there is:
+- **The place.** The bay under snow: Fannette Island with its stone tea house, the old house at the head of the bay, pines heavy with snow, the open lake beyond the mouth still dark water. You are on foot the whole time (as on a pier: no boat, no casting).
+- **Finding a spot.** The bottom under the ice decides where fish are: a plan of the bay with depth lines, drop-offs marked by nothing but the lines themselves. A sled carries the gear.
+- **The hole.** An auger, held to drill; slush skimmed out; several holes may stay open.
+- **Fishing.** A short ice rod and a jig, worked by rhythm; a flasher beside the hole shows your jig and anything that comes up to it as bands of colour, so the picture does the telling. Tip-ups at the other holes: a flag springs up when one is taken (close to how the traps work now).
+- **Fish.** Mackinaw (lake trout), rainbow and brown trout, kokanee. Caught fish lie on the ice by the hole.
+- **Cold.** Strength falls faster out in the wind; a thermos, a pop-up shelter and the sun bring it back (the strength we already have, no second meter).
+- **Friends.** The boat code as it is: friends walk the ice with you, drill their own holes.
+
+Order of work: 1 the bay, the ice, walking and the plan; 2 hole, rod, jig, the fight and the four fish; 3 flasher, tip-ups, cold and shelter; 4 friends, voices, the trip on the map.
+
+To settle with Rick before starting: how you get there (a place on the map all year, or only in the winter months), and whether it needs its own licence.
+
+Also from the same pictures, as ideas, not planned: the fish held in both hands with the water behind it after a catch; float fishing on piers and still water; several rods trolling at once from the holders; helm screens that show the real speed, depth and revs.
+
 ## Rules
 
 1. Pull `main` before starting anything.
