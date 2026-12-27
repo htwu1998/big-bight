@@ -191,3 +191,15 @@ test('friends: online is told only to people who both know each other, and a cal
   assert.equal((await pal({ ...A, key: k('z') }))[0], 403, 'another key on the same code'); assert.equal((await pal(A, 'https://elsewhere.example'))[0], 403); assert.equal((await pal({ me: 'x', key: k('a') }))[0], 400);
   await pal({ ...B, hid: 1 }); [, r] = await pal({ ...A, fr: [b] }); assert.equal(r.fr[b].on, 0); assert.equal(r.fr[b].at, undefined); await pal({ ...B, st: 'off' }); [, r] = await pal({ ...A, fr: [b] }); assert.equal(r.fr[b].on, 0); assert.ok(r.fr[b].at > 0); assert.equal(r.fr[b].bt, undefined);
 });
+
+test('friends: anybody can ask with a code, it waits for the other, and only a yes makes them friends', async () => {
+  const pal = async b => { const r = await fetch(`http://${AT}/pals`, { method: 'POST', headers: { Origin: SITE }, body: JSON.stringify(b) }); return [r.status, r.status === 200 ? await r.json() : null]; };
+  const [a, b, c] = [codeOf(), codeOf(), codeOf()], k = x => 'ask' + x + 'abcdefghijklmnop', A = { me: a, key: k('a'), nm: '<i>Nick', lk: [1, 2] }, B = { me: b, key: k('b'), nm: 'Sam' };
+  assert.equal((await pal({ ...A, fr: [b], ask: b }))[1].asked, 0, 'no such player'); await pal(B); await pal({ ...B, st: 'off' });
+  assert.equal((await pal({ ...A, fr: [b], ask: b }))[1].asked, 1); assert.equal((await pal({ ...A, fr: [b], ask: b }))[1].asked, 1); assert.deepEqual((await pal({ ...A, fr: [b] }))[1].fr, {}, 'asking alone tells nothing');
+  let [, r] = await pal({ ...B, fr: [] }); assert.equal(r.asks.length, 1, 'twice is one'); assert.equal(r.asks[0].c, a); assert.equal(r.asks[0].nm, 'iNick'); assert.deepEqual(r.asks[0].lk, [1, 2]); assert.equal((await pal(B))[1].asks.length, 1, 'it waits for an answer');
+  [, r] = await pal({ ...B, nay: [a] }); assert.equal(r.asks.length, 0); assert.deepEqual((await pal({ ...A, fr: [b] }))[1].fr, {}, 'a no is not a yes');
+  await pal({ ...A, fr: [b], ask: b }); [, r] = await pal({ ...B, fr: [a] }); assert.equal(r.asks.length, 0); assert.equal(r.fr[a].on, 1); assert.equal((await pal({ ...A, fr: [b] }))[1].fr[b].on, 1); assert.equal((await pal({ ...A, fr: [b], ask: b }))[1].asked, 2);
+  assert.equal((await pal({ ...A, fr: [b], ask: c }))[0], 400, 'whoever asks has them on the own list'); assert.equal((await pal({ ...A, key: k('z'), fr: [b], ask: b }))[0], 403);
+  for (let i = 0; i < 19; i++) { const x = codeOf(); await pal({ ...A, fr: [x], ask: x }); } const x = codeOf(); assert.equal((await pal({ ...A, fr: [x], ask: x }))[1].asked, -1, 'enough for a day');
+});

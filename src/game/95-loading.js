@@ -48,6 +48,7 @@ const LTT=[
  ['bt','Name your boat in “My boats”, with a banner and lettering of your own.','“我的船”里可以给船起名字，还能换字体、加横幅。'],
  ['bt','Fly a drone from any boat and take pictures from the air.','在自己的船上可以放无人机，从天上拍照。'],
  ['bt','Tired? A drink or something to eat brings your strength back.','没力气了？喝点东西、吃点东西就会恢复。'],
+ ['fr','Add a friend by link or by code, under “Friends”. You do not have to share a boat first.','在“朋友”里点“加好友”，发链接或输入好友码就行，不用先上同一条船。'],
  ['fr','Tap “Friends” to see who is online, and ask them along with one tap.','点“朋友”就能看到谁在线，一下就能约。'],
  ['fr','Friends can join you at sea: a small boat is free, a helicopter costs you $100.','已经出海也能叫朋友来：坐小船免费，坐直升机跳伞要花你 $100。'],
  ['fr','Everybody aboard shares one fish box.','一条船上的人共用一个鱼箱。'],
