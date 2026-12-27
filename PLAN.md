@@ -20,7 +20,15 @@ What a trip there is:
 - **Cold.** Strength falls faster out in the wind; a thermos, a pop-up shelter and the sun bring it back (the strength we already have, no second meter).
 - **Friends.** The boat code as it is: friends walk the ice with you, drill their own holes.
 
-Order of work: 1 the bay, the ice, walking and the plan; 2 hole, rod, jig, the fight and the four fish; 3 flasher, tip-ups, cold and shelter; 4 friends, voices, the trip on the map.
+What Rick's own photos and video ask for (Dec 27; "it needs the tent and the drill"). The pictures are his and stay out of the repo; faces are nobody's to copy, only the clothes and the things:
+- **The drill.** A red spiral auger on a cordless power drill. You stand over it bent forward, both hands on the drill, it bites and sinks through; you lift it out and a clean round dark hole is left with a ring of shavings round it. This is the first thing you do on the ice, so it has to feel good: hold to drill, the auger turns and goes down with the sound of it.
+- **The tent.** A pop-up hub shelter, red with a black skirt and roof, clear windows shaped like slanted triangles, grey quilted lining inside with red panels under the windows. No maker's name on it. From outside it is the one spot of colour on the white bay. Inside: a row of holes drilled down the middle, folding three-legged stools along both walls, a short rod with a small spinning reel lying on each stool, room for a whole party of friends.
+- **Fishing in the tent.** Everybody sits round the row of holes, rod tip over their own hole. Out of the wind, so strength holds.
+- **Outside.** One stool by one hole in the open, the forest low on the far shore, a flat grey sky.
+- **The catch.** Small trout laid in the snow beside the hole, frosted over.
+- **Clothes.** A long parka with a fur hood, a furry hat, tall snow boots: winter things for your own figure and for friends.
+
+Order of work: 1 the bay, the ice, walking, and the drill making a hole; 2 the tent outside and inside with its row of holes and stools; 3 rod, jig, the fight, the four fish, the catch in the snow; 4 flasher, tip-ups, cold; 5 friends in the tent, winter clothes, voices, the trip on the map.
 
 To settle with Rick before starting: how you get there (a place on the map all year, or only in the winter months), and whether it needs its own licence.
 
