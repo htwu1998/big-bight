@@ -17,7 +17,7 @@ function ttStop(T=.35){if(!TTU.on)return;TTU.on=0;const B=TTU.B,x=B?.c;TTU.B=nul
 // since then there is a song for that (86p); the tune only steps in when the song cannot be had
 const ttPhoto=()=>typeof GP!=='undefined'&&!!GP.on&&!TT.on&&(BGS.bad.photo||0)>2;
 function ttTune(){const ph=ttPhoto();if(!((TT.on&&!MG.on||ph)&&S.snd&&TTU.ok&&!LGE.on&&!document.hidden))return ttStop();TTU.bpm=ph?92:72;TTU.at=performance.now();snd.on();const x=snd.ctx;if(!x||x.state!=='running')return;if(TTU.on&&TTU.B.c!==x)TTU.on=0;
- if(!TTU.on){TTU.on=1;TTU.B=lgBand(x,snd.out);TTU.i=0;TTU.t=x.currentTime+.35;TTU.B.m.gain.setTargetAtTime(TTU.vol,x.currentTime,1.2)}if(TTU.t<x.currentTime+1.1){TTU.t=Math.max(TTU.t,x.currentTime+.06);ttBar(TTU.B,TTU.i++,TTU.t);TTU.t+=240/TTU.bpm}}
+ if(!TTU.on){TTU.on=1;TTU.B=lgBand(x,snd.oM);TTU.i=0;TTU.t=x.currentTime+.35;TTU.B.m.gain.setTargetAtTime(TTU.vol,x.currentTime,1.2)}if(TTU.t<x.currentTime+1.1){TTU.t=Math.max(TTU.t,x.currentTime+.06);ttBar(TTU.B,TTU.i++,TTU.t);TTU.t+=240/TTU.bpm}}
 {const t0=titleTick;titleTick=(dt,f)=>{t0(dt,f);ttTune()};const o0=titleOut;titleOut=m=>{ttStop();return o0(m)};
  for(const n of ['pointerdown','keydown','touchend'])addEventListener(n,()=>{TTU.ok=1},{capture:true,passive:true});
  // the page can stop asking (another view, a hidden tab): then the tune ends too
