@@ -14,7 +14,7 @@ function tmpWx(id,w,h,o={}){return{air:w.air+tmpDay(id,h),wind:windNow(w,h),sun:
 function tmpSwim(){const o={wind:0,sun:0,rain:0,shade:1,q:0,wat:1};if(MG.on&&MG.k==='dive'){if(MG.wait||MG.over||!DV.p||!DV.w)return null;const d=Math.max(0,-DV.p.y-.4),b=DVS.boat?.position,by=d<.3&&b&&Math.hypot(DV.p.x-b.x,DV.p.z-b.z)<7;return{...o,air:DV.w.water-Math.min(10,d*.6)*clamp((DV.w.water-54)/14,0,1),q:by?.8:0}}
  return PY.on&&typeof GPL!=='undefined'&&GPL.on||typeof MS!=='undefined'&&MS.on&&MS.act?.swim?{...o,air:84}:null}
 function tmpHere(){const w=tmpSwim();if(w)return w;for(const f of TMP.src){let r=null;try{r=f()}catch(e){}if(r)return r}
- if(G.on&&G.P&&!MG.on){const b=G.boat,own_=own(b)?boatSet(b):null,roof=b==='kayak'||b==='smpier'?0:b==='skiff'?(own_?.top?.5:0):.45;return tmpWx(G.P.id,G.w,S.hour,{q:CB.on?1:typeof cbInA==='function'&&FRE.on&&cbInA()?.9:0,shade:roof})}
+ if(G.on&&G.P&&!MG.on){const b=G.boat,own_=own(b)?boatSet(b):null,roof=b==='kayak'||b==='smpier'?0:b==='skiff'?(own_?.top?.5:0):.45;return tmpWx(G.P.id,G.w,S.hour,{q:/* the cabins come with a later pack */typeof CB!=='undefined'&&CB.on?1:typeof cbInA==='function'&&FRE.on&&cbInA()?.9:0,shade:roof})}
  // the two ships: warm rooms, open decks
  if(PY.on){const y=YWK.y,z=YWK.z,inn=y<PYD.d1-.6||Math.abs(y-PYD.d1)<.6&&z<8.6||Math.abs(y-PYD.d2)<.6&&z<11.4;return tmpWx('catalina',wxFor('catalina'),PY.hr??S.hour,{q:inn&&!JS.on?1:0,shade:.3})}
  if(typeof MS!=='undefined'&&MS.on&&!MS.ride)return tmpWx('catalina',wxFor('catalina'),S.hour,{q:MS.lv||MS.ww||MS.br?1:0,shade:.2});return null}
