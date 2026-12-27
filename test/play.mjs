@@ -572,13 +572,27 @@ if (['depart', 'pier', 'olympic'].some(want)) {
 }
 
 // the guard and guns, the songs on the dance floor, the run to another spot, the skipper's stereo, and the water sports off Santa Monica
-if (['sound', 'gate', 'move', 'wake', 'drift'].some(want)) {
+if (['sound', 'afoot', 'gate', 'move', 'wake', 'drift'].some(want)) {
   await open({place: 'catalina', cash: 5000, hour: 14}); await ready();
   await part('sound', async () => {
     // the sound stops by itself now and then on a phone: it comes back when asked, and when it does not, the next touch makes it anew
     await ev(() => { S.snd = 1; }); await tap('#bspot, #cv').catch(() => {}); await ev(() => snd.on()); await until(() => snd.ctx?.state === 'running', 'the sound to start');
     await ev(() => snd.ctx.suspend()); await until(() => snd.ctx.state === 'running', 'the sound to come back by itself', 15000);
     const r = await ev(() => { const old = snd.ctx; SNC.bad = 1; document.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'F15', bubbles: true})); return [snd.ctx !== old, SNC.bad, old.state]; }); check(r[0] && !r[1], 'a stuck sound is not made anew'); await until(() => snd.ctx.state === 'running' && snd.ctx.currentTime > .2, 'the new sound to run', 15000); await ev(() => { snd.click(); snd.cash(); });
+  });
+  await part('afoot', async () => {
+    // on foot on a fishing yacht: the little map lies on none of the buttons, with a gun aboard and for either hand, on four screens; the plan of places closes with its cross, beside it and with Escape
+    await ev(() => { if (MG.on) miniOut(1); S.boat = 'skiff'; S.anc = 1; gunBuy('gun', Object.keys(GUNS)[0], 1); if (TT.on) titleOut(1); openFish(0); }); await until(() => G.on && !!G.P && !G.moving && G.boat === 'skiff', 'the boat', 40000);
+    await ev(() => { const c = $('coach'); for (let i = 0; i < 6 && !c.hidden; i++) c.querySelector('button.go,button')?.click(); if (open) closePanel(1); G.boat = 'yacht'; buildBoat('yacht'); stand(0); G.mode = 'idle'; freOn(); }); await until(() => FRE.on && !!$('shm'), 'the little map');
+    for (const [w, h] of [[961, 591], [844, 390], [360, 640], [W, H]]) for (const rt of [0, 1]) {
+      await page.setViewportSize({width: w, height: h}); await ev(rt => { VW().rt = rt; const gd = gunDraw; if (!window.gunAlways) { window.gunAlways = 1; gunDraw = () => { gd(); $('gunb').hidden = false; }; } freUi(); }, rt); await sleep(700);
+      const bad = await ev(() => { shmTick(); const o = [], R = e => e.getBoundingClientRect(), a = R($('shm')); if (a.height < 80 || a.left < 0 || a.right > innerWidth || a.top < 0) o.push('off the screen'); for (const e of document.querySelectorAll('#frb button,#gunb,#frk,#frr,#wx span,#ftop>:not(.sp)')) { const b = R(e); if (b.width && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) o.push(e.id || e.textContent); } return o; });
+      check(!bad.length, `the little map at ${w} by ${h}${rt ? ', stick on the right' : ''} lies on: ${bad.join(', ')}`);
+    }
+    await ev(() => { VW().rt = 0; freUi(); }); const shown = () => ev(() => !$('deck').hidden), aboard = () => ev(() => FRE.on);
+    await tap('#fr-m'); check(await shown(), 'the plan of places does not open'); await tap('#dkx'); check(!await shown() && await aboard(), 'the cross does not close the plan');
+    await tap('#fr-m'); await down(W - 40, 130); await up(); await sleep(200); check(!await shown() && await aboard(), 'a tap beside the plan does not close it');
+    await tap('#fr-m'); await page.keyboard.press('Escape'); check(!await shown() && await aboard(), 'Escape does not close the plan alone'); await drawn('on foot on the yacht'); await ev(() => freOff(1));
   });
   await part('gate', async () => {
     const talk = () => ev(() => PYV.q?.querySelector('p')?.textContent || ''), next = () => ev(() => PYV.q?.click()), answer = i => ev(i => PYV.q?.querySelectorAll('button')[i]?.click(), i);

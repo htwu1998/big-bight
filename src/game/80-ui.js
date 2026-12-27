@@ -97,7 +97,11 @@ function deckPlan(){const D=$('deck');if(!D.hidden){D.hidden=true;return}$('pick
  const line=(a,b,c)=>{const p=el('p','l'),q=el('span');if(c){const d=el('i');d.style.background=c;q.append(d)}q.append(a);p.append(q,el('span','',b));D.append(p)};
  if(M.bt){for(const p of aboard()){const q=pz(p),g=catchOK(q.bg&&{...q.bg,n:1});line((p.sameTab?tr('You','你'):nameOf(p))+(p===captain()?tr(' (captain)','（船长）'):''),g?`${lbs(g.w)} ${lc(SP[g.k].n)}`:tr('No fish yet','还没有鱼'),p.sameTab?'#2f1450':FCOL[M.mates.get(p.peer)?.c||0])}const g=el('div','seg');SHOUT.forEach((s,i)=>{const b=el('button','',tr(...s));b.onclick=()=>{shout(i);D.hidden=true};g.append(b)});D.append(g);if(NET.up){const v=el('button','go',tr(`Invite: ${codeUp()}`,`邀请：${codeUp()}`));v.style.cssText='width:100%;margin-top:8px;min-height:46px;font-size:16px';v.onclick=invite;D.append(v)}}
  else if(B.crew){const j=G.jack;line(tr(`Jackpot, ${money(B.pot)}`,`大鱼奖 ${money(B.pot)}`),j?`${j.n||tr('You','你')}: ${lbs(j.w)} ${lc(SP[j.k].n)}`:tr('No fish yet','还没有鱼'))}
- D.hidden=false}
+ const h=el('div'),x=el('button');h.id='dkh';x.id='dkx';x.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.setAttribute('aria-label',tr('Close','关闭'));x.title=tr('Close (Esc)','关闭（Esc）');x.onclick=()=>{snd.click();deckShut()};h.append(el('b','',tr('Walk to','走到哪里')),x);D.prepend(h);D.hidden=false}
+// the plan closes with its cross, with Escape, or with a tap anywhere beside it
+function deckShut(){$('deck').hidden=true;(FRE.on?$('fr-m'):$('bdeck'))?.focus({preventScroll:true})}
+addEventListener('pointerdown',e=>{if(!$('deck').hidden&&!e.target.closest?.('#deck,#bdeck,#fr-m'))$('deck').hidden=true},true);
+addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('deck').hidden&&!open){e.preventDefault();e.stopImmediatePropagation();deckShut()}},true);
 // ── the spots around one island or lake ──
 const ISLP={catalina:['-118.45,33.39'],clemente:['-118.48,32.92'],nicolas:['-119.51,33.25'],santarosa:['-120.11,33.97'],sanmiguel:['-120.38,34.05'],santacruz:['-119.73,34.02'],coronados:['-117.25,32.41']};
 const ISLX={cortes:'M505 1003l6-2 9 5 7 7 2 6-5 1-9-5-8-6z',sbi:'M526 909l4-2 4 3 1 5-3 4-5-1-2-4z',anacapa:'M492 858.500l7-1.500 1.500 1.600-8 1.700zM501.500 857.600l4-.8.8 1-4.500.9zM507 856.700l3.500-.2v.9l-3.500.2z',coronados:'M671.500 1016l1.500-.6.700 1.600-1.600.5zM673.200 1019l1.300-.3.300 1.300-1.300.2z'};
