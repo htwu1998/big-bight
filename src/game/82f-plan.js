@@ -6,14 +6,14 @@ function plSay(k){const id=S.place,P=PLACES[id],bk=boatFor(P),B=BOATS[bk],l=trip
  if(k==='boat'){const n=own(bk)&&tidy(boatSet(bk).name);return(n?n+tr(', ','，')+lc(B.n):B.n)+(cap?tr(', ','，')+(capKey()?tr(...CPS[capKey()].n):tr('whoever is up','船长随机')):'')}
  if(k==='who')return M.want?seatsOn()<2?tr('Just you, a kayak has one seat','只有你，皮划艇一个座位'):codeUp()?tr(`Friends, boat code ${codeUp()}`,`朋友，船号 ${codeUp()}`):tr('Friends can join','朋友可以加入'):tr('Just you','就你自己');
  if(k==='when')return`${MONTHS[S.month]}${tr(', ','，')}${clock(S.hour)}`;
- if(k==='len')return tr(l[1],l[2])+(l[0]?tr(`, ${l[0]} hours`,`，${l[0]} 小时`):'');
+ if(k==='len')return tr(l[1],l[2])+(l[0]?tr(`, ${l[0]} hours`,`，${l[0]} 小时`):byNight(S.hour)?tr(', until first light','，到天亮'):tr(', until dark','，到天黑'));
  if(k==='wx'){const w=wxFor(id),a=Math.round(windNow(w,7)),b=Math.round(peakWind(w));return`${wxName(w)}${tr(', ','，')}${tr(`wind ${a===b?a:`${Math.min(a,b)} to ${Math.max(a,b)}`} knots`,`风 ${a===b?a:`${Math.min(a,b)} 到 ${Math.max(a,b)}`} 节`)}`}
  if(k==='cash')return prsNow()?tr(`Take ${money(prsNow())}`,`带 ${money(prsNow())}`):tr(`All ${money(S.cash)}`,`全带上 ${money(S.cash)}`);
  if(k==='pack'){PKW='';pkFix();const B=pkB();return`${B.boat?tr('Boat locker','船上储物舱'):tr(...B.n)}${tr(', ','，')}${pkUsed()+(B.boat?lkTaken():0)}/${B.w*(B.H||B.h)}`}
  if(k==='rig'){const r=RIG();return tr(`${RODS[r.rod].n}, ${r.lb} lb ${lc(LINES[r.line].n)}`,`${RODS[r.rod].n}，${r.lb} 磅${LINES[r.line].n}`)}
  return FPL.fish||''}
 // what it costs and when you are back, on the button you leave with
-function plFoot(){const id=S.place,bk=boatFor(PLACES[id]),l=tripLen(bk,id)[0],c=own(bk)?tripCost(id).all:seatOf(bk),b=$('pgo');if(b.disabled)return;const t=b.textContent;b.textContent='';b.append(el('b','',t),el('small','',[c?own(bk)?tr(`About ${money(c)} to run`,`开船约 ${money(c)}`):tr(`Seat ${money(c)}`,`船票 ${money(c)}`):own(bk)?'':tr('First ride free','第一次免费'),l?tr(`back around ${clock((S.hour+l)%24)}`,`约 ${clock((S.hour+l)%24)} 回来`):tr('no clock','不限时')].filter(Boolean).join(tr(', ','，')).replace(/^./,x=>x.toUpperCase())))}
+function plFoot(){const id=S.place,bk=boatFor(PLACES[id]),l=tripLen(bk,id)[0],c=own(bk)?tripCost(id).all:seatOf(bk),b=$('pgo');if(b.disabled)return;const t=b.textContent;b.textContent='';b.append(el('b','',t),el('small','',[c?own(bk)?tr(`About ${money(c)} to run`,`开船约 ${money(c)}`):tr(`Seat ${money(c)}`,`船票 ${money(c)}`):own(bk)?'':tr('First ride free','第一次免费'),l?tr(`back around ${clock((S.hour+l)%24)}`,`约 ${clock((S.hour+l)%24)} 回来`):tr(`free, half pay, back around ${clock((S.hour+darkOut(S.hour))%24)}`,`免费，收入减半，约 ${clock((S.hour+darkOut(S.hour))%24)} 回来`)].filter(Boolean).join(tr(', ','，')).replace(/^./,x=>x.toUpperCase())))}
 // the page is written as plain sections (see renderPanel). Here they become lines of the plan, and only the open one keeps its insides
 function planUi(B){const by={},keep=[];let k='';for(const n of [...B.childNodes]){const p=n.dataset?.p;if(p)k=p;if(k)(by[k]||(by[k]=[])).push(n);else keep.push(n)}
  FPL.fish=(by.fish||[]).flatMap(n=>n.querySelectorAll?[...n.querySelectorAll('.row b:first-child')].slice(0,2).map(b=>b.textContent):[]).map((t,i)=>i?lc(t):t).join(tr(', ','、'))||tr('Not much in this season','这个季节不多');
