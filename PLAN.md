@@ -7,7 +7,9 @@ Three Claude sessions work on this game: one on Nick's Mac, and two in the cloud
 - **Friends session** (cloud, the hosting thread): the boat server, joining by code, hosting and the domain
 - **Rick, with his own Claude:** he also releases to `main`. Nick, Dec 26: a commit or push that is not from the cloud sessions or from Nick's MacBook Air is Rick's. His commits are signed `rick5790`, also on branches that start with `mac/`
 
-## Ice fishing on Emerald Bay, Lake Tahoe (Rick, Dec 27: project opened, nothing built yet)
+## Ice fishing on Lake Tahoe (Rick, Dec 27: project opened, nothing built yet)
+
+Rick, Dec 27, later: put it on Lake Tahoe and leave it at that; **winter only**, and say so plainly (the place is on the map in the winter months and shut the rest of the year); **there is no boat there**, so nothing of the boat comes along: no hull, no deck, no rail places, no casting from a height. The place, the walking, the gear on a sled and the figures in winter clothes are modelled for a trip on foot. Emerald Bay stays the picture we build from.
 
 Rick's idea, from a picture of an ice fishing game: our own ice fishing, set in a hard winter on Emerald Bay. We take the kind of game and its ways of fishing, never another game's name, pictures, screens or levels. Real Tahoe does not freeze; the bay skims over in the coldest winters, so the game says "a rare hard winter" and leaves it at that.
 
@@ -30,7 +32,7 @@ What Rick's own photos and video ask for (Dec 27; "it needs the tent and the dri
 
 Order of work: 1 the bay, the ice, walking, and the drill making a hole; 2 the tent outside and inside with its row of holes and stools; 3 rod, jig, the fight, the four fish, the catch in the snow; 4 flasher, tip-ups, cold; 5 friends in the tent, winter clothes, voices, the trip on the map.
 
-To settle with Rick before starting: how you get there (a place on the map all year, or only in the winter months), and whether it needs its own licence.
+Settled: winter months only, on foot, no boat. Still to ask: whether it needs its own licence.
 
 Also from the same pictures, as ideas, not planned: the fish held in both hands with the water behind it after a catch; float fishing on piers and still water; several rods trolling at once from the holders; helm screens that show the real speed, depth and revs.
 
