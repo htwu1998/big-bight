@@ -4,7 +4,7 @@ const LTC={set:['Settings','设置里可以改'],go:['Where to go','去哪儿玩
 const LTT=[
  ['set','Text and voices each have their own language: read in one, listen in the other.','屏幕文字和人声可以分开选语言，比如看中文、听英文。'],
  ['set','Pounds and feet, kilos and meters, or jin and centimeters: pick your units.','单位可以换：磅和英尺、公斤和米，或者斤和厘米。'],
- ['set','Turn fishing tips down or off. Without them every fish earns 20% more points.','钓鱼提示可以减少或关掉。不要提示时，每条鱼多得 20% 积分。'],
+ ['set','Turn fishing tips down or off. Without them every fish earns 20% more XP.','钓鱼提示可以减少或关掉。不要提示时，每条鱼多得 20% 经验。'],
  ['set','View too fast or too slow? There are five speeds, and up and down can be swapped.','视角太快或太慢？有五档速度，上下方向也能反过来。'],
  ['set','Left-handed? Move the joystick to the right side, and make it as big as you like.','摇杆可以放左边或右边，还有四种大小。'],
  ['set','Switch on phone motion: flick the phone to cast, flick it up to set the hook.','打开“体感”，甩一下手机就能抛竿，往上一甩就是扬竿。'],
