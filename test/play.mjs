@@ -590,9 +590,9 @@ if (['sound', 'afoot', 'gate', 'move', 'wake', 'drift'].some(want)) {
       check(!bad.length, `the little map at ${w} by ${h}${rt ? ', stick on the right' : ''} lies on: ${bad.join(', ')}`);
     }
     await ev(() => { VW().rt = 0; freUi(); }); const shown = () => ev(() => !$('deck').hidden), aboard = () => ev(() => FRE.on);
-    await tap('#fr-m'); check(await shown(), 'the plan of places does not open'); await tap('#dkx'); check(!await shown() && await aboard(), 'the cross does not close the plan');
-    await tap('#fr-m'); await down(W - 40, 130); await up(); await sleep(200); check(!await shown() && await aboard(), 'a tap beside the plan does not close it');
-    await tap('#fr-m'); await page.keyboard.press('Escape'); check(!await shown() && await aboard(), 'Escape does not close the plan alone'); await drawn('on foot on the yacht'); await ev(() => freOff(1));
+    await tap('#fra'); await sleep(350); await tap('#fr-m'); check(await shown(), 'the plan of places does not open'); await tap('#dkx'); check(!await shown() && await aboard(), 'the cross does not close the plan');
+    await tap('#fra'); await sleep(350); await tap('#fr-m'); await down(W - 40, 130); await up(); await sleep(200); check(!await shown() && await aboard(), 'a tap beside the plan does not close it');
+    await tap('#fra'); await sleep(350); await tap('#fr-m'); await page.keyboard.press('Escape'); check(!await shown() && await aboard(), 'Escape does not close the plan alone'); await drawn('on foot on the yacht'); await ev(() => freOff(1));
   });
   await part('gate', async () => {
     const talk = () => ev(() => PYV.q?.querySelector('p')?.textContent || ''), next = () => ev(() => PYV.q?.click()), answer = i => ev(i => PYV.q?.querySelectorAll('button')[i]?.click(), i);

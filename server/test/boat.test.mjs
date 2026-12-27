@@ -44,6 +44,12 @@ test('two friends see each other, and the first is captain', async () => {
   b.say({ tr: { ...TRIP, s: 3 } }); await wait(150); assert.equal(a.crew[b.id].tr, undefined, 'only the captain moves the boat');
   b.say({ bye: 1 }); await wait(150); assert.equal(a.crew[b.id], undefined); a.say({ bye: 1 });
 });
+test('what friends do to each other arrives, and nonsense does not', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), good = { hd: [-12, 3, 0, 2, 0], ld: [77, 1, 2], hm: [1, 5], ar: [2, 40], av: [2, 9], en: 61, rh: [3, 1, 40, 0, 1, 2], fd: [1, 2, 3], fx: [4, 5], fp: [6, 7], ca: [1, 2], wp: 5 };
+  a.say({ bt: c, nm: 'Nick', st: 0, tr: TRIP }); a.say(good); await until(() => b.crew[a.id]?.wp === 5); for (const k in good) assert.deepEqual(b.crew[a.id][k], good[k], k);
+  await wait(300); a.say({ hd: 'x', ld: { a: 1 }, hm: [1, 2, 3, 4], av: [9e9, 'x'], en: 5000, ar: [2, 40, 5], nm: 'Nicky' }); await until(() => b.crew[a.id].nm === 'Nicky'); const q = b.crew[a.id]; for (const k of ['hd', 'ld', 'hm', 'av', 'ar']) assert.ok(q[k] === undefined || q[k] === null || Array.isArray(q[k]) && q[k].length <= good[k].length && q[k].every(v => Number.isFinite(v)), k); assert.ok(!(q.en > 100));
+  await wait(300); a.say({ hd: null, av: null, hm: null, nm: 'Nick' }); await until(() => b.crew[a.id].nm === 'Nick'); assert.ok(!b.crew[a.id].av); a.say({ bye: 1 }); b.say({ bye: 1 });
+});
 test('a party boat captain’s route reaches guests, a guest can ask, and nobody else can steer', async () => {
   const c = codeOf(), CR = [1, 1, 413759289, 15, .3, 0, 0, 2, 0, 1, 2, 0, 1, 3, 1, 3, 1.5, 0, 2, 2], a = await sail(c, { make: 1 }); a.say({ bt: c, nm: 'Nick', tr: TRIP, cr: CR }); await wait(80);
   const b = await sail(c); assert.deepEqual(b.crew[a.id].cr, CR); b.say({ bt: c, rq: [2, 4, 1.7e12], cr: [1, 0, 1] }); await wait(200);
@@ -158,4 +164,16 @@ test('the daily board: best counts, friends are picked out, codes stay private, 
   assert.equal(r.at, 2); assert.equal(r.of, 2); assert.equal(r.top[1].w, 12.35, 'a worse day must not count'); assert.equal(r.top[0].n, 'bBo/b'); assert.equal(r.fr.length, 2); assert.ok(!JSON.stringify(r).includes('fghjk'), 'a code got out'); assert.ok(!JSON.stringify(r).includes(b), 'an id got out');
   [, r] = await post({ id: c, fr: [] }); assert.ok(!JSON.stringify(r).includes('Bo') && !JSON.stringify(r).includes('Nick') && r.top.every(q => q.h >= 0 && q.h < 57600), 'a stranger sees what somebody typed'); assert.equal(r.of, 2, 'looking is not taking part'); assert.equal(r.at, 0); assert.equal(r.fr.length, 0);
   assert.equal((await post({ id: a, w: 5 }, '2020-01-01'))[0], 404); assert.equal((await post({ id: 'x', w: 5 }))[0], 400); assert.equal((await post({ id: a, w: 5 }, day, 'https://example.com'))[0], 403);
+});
+
+test('friends: online is told only to people who both know each other, and a call reaches them', async () => {
+  const pal = async (b, o = SITE) => { const r = await fetch(`http://${AT}/pals`, { method: 'POST', headers: { Origin: o }, body: JSON.stringify(b) }); return [r.status, r.status === 200 ? await r.json() : null]; };
+  const [a, b, c] = [codeOf(), codeOf(), codeOf()], k = x => 'key' + x + 'abcdefghijklmnop', A = { me: a, key: k('a'), nm: 'Nick', lk: [1, 2], st: 'sea', bt: a, pl: 'catalina' }, B = { me: b, key: k('b'), nm: '<b>Sam', lk: [3], st: 'home', bt: '', pl: 'catalina' }, C = { me: c, key: k('c'), nm: 'Who' };
+  assert.deepEqual((await pal({ ...A, fr: [b] }))[1].fr, {}, 'nobody there yet'); await pal({ ...B, fr: [a] }); await pal({ ...C, fr: [a, b] });
+  let [, r] = await pal({ ...A, fr: [b, c] }); assert.deepEqual(Object.keys(r.fr).sort(), [b, c].sort()); assert.equal(r.fr[b].on, 1); assert.equal(r.fr[b].nm, 'bSam'); assert.equal(r.fr[b].st, 'home');
+  await pal({ ...A, fr: [b] }); [, r] = await pal({ ...C, fr: [a, b] }); assert.deepEqual(r.fr, {}, 'a stranger learned something');
+  assert.deepEqual((await pal({ ...A, call: { to: b, k: 'sea', bt: a } }))[1], { called: 1 }); [, r] = await pal(B); assert.equal(r.calls.length, 1); assert.equal(r.calls[0].c, a); assert.equal(r.calls[0].bt, a); assert.equal(r.calls[0].nm, 'Nick'); assert.equal((await pal(B))[1].calls.length, 0, 'a call rings once');
+  assert.equal((await pal({ ...C, call: { to: b, k: 'sea', bt: c } }))[1].called, 0, 'a stranger cannot call'); assert.equal((await pal({ ...A, call: { to: c, k: 'sea', bt: a } }))[0], 400);
+  assert.equal((await pal({ ...A, key: k('z') }))[0], 403, 'another key on the same code'); assert.equal((await pal(A, 'https://elsewhere.example'))[0], 403); assert.equal((await pal({ me: 'x', key: k('a') }))[0], 400);
+  await pal({ ...B, hid: 1 }); [, r] = await pal({ ...A, fr: [b] }); assert.equal(r.fr[b].on, 0); assert.equal(r.fr[b].at, undefined); await pal({ ...B, st: 'off' }); [, r] = await pal({ ...A, fr: [b] }); assert.equal(r.fr[b].on, 0); assert.ok(r.fr[b].at > 0); assert.equal(r.fr[b].bt, undefined);
 });

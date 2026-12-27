@@ -140,7 +140,7 @@ function filmCam(c,t){const F=RIDE,s=F.st,u=clamp(s/F.T,0,1),e=smooth3(0,1,u),k=
  else if(n==='over'){p=[lerp(-62,-30,e),lerp(58,30,e),wz+lerp(-112,-74,e)];l=[lerp(10,4,e),lerp(2,5,e),wz+lerp(66,52,e)];f=F.tall?64:46}
  else if(n==='marina'){p=[8.4+k*2.6,lerp(1.9,4.6,e)+k*.4,wz-(F.tall?31+k*7:26+k*3)+lerp(0,-3,e)];l=[lerp(-1.5,0,e),1.7*k,F.z0*.2];f=F.tall?62:36}
  else if(n==='jetty'){p=[F.LX-3.4,4.7+.3*e,wz+F.JZ-11.5+1.0*e];l=[lerp(-2,1.5,e),lerp(2.6,1.5*k+.6,e),F.z0*.2];f=F.tall?60:42}
- else if(n==='hrun'){p=[sd*lerp(7.4,5.2,e)*k*T,lerp(2.2,3.0,e)*Math.pow(k,.6)+.8,-lerp(13,9.5,e)*k*T];l=[0,1.3*k,F.z0*.1];f=F.tall?56:42}
+ else if(n==='hrun'){p=[sd*lerp(9,6.6,e)*k*T,lerp(2.4,3.4,e)*Math.pow(k,.6)+.8,-lerp(16,12,e)*k*T];l=[0,1.3*k,F.z0*.1];f=F.tall?56:42}
  else if(n==='hjet'){p=[-F.LX-4.6,4.3+.5*e,wz-F.JZ-13];l=[0,1.5*k+.5,0];f=F.tall?62:46}
  else if(n==='hslip'){p=[sd*lerp(4.6,3.2,e)*k*T,lerp(2.6,3.6,e)*Math.pow(k,.7)+1.2,F.z1+lerp(7,9.5,e)*k*T];l=[0,1.6*k+.8,-26];f=F.tall?60:44}
  else if(n==='run'){if(F.pl.see==='whale'){p=[-sd*(6.6*k*T),2.6*k+1.1,(4.6+1.2*u)*k*T];l=[sd*(9+3*k),2.6+.7*k,-15-6*k+9*u];f=F.tall?62:46}else if(F.pl.see==='birds'){p=[-sd*(3.4+.8*u)*k*T,3.4*k+1,(9.6-1.4*u)*k*T];l=[sd*3.4,2.2,-26];f=F.tall?58:44}else{const a=lerp(.62,1.18,e);p=[sd*Math.sin(a)*(10.6*k+3)*T,lerp(1.5,2.7,e)*Math.pow(k,.5)+.5,-Math.cos(a)*(10.6*k+3)*T+F.z0*.25];l=[sd*1.6,1.15*k,F.z0*.42];f=F.tall?56:42}}

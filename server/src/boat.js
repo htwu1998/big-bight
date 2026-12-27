@@ -8,6 +8,8 @@ import { daily } from './daily.js';
 export { Daily } from './daily.js';
 import { harbor } from './harbor.js';
 export { Harbor } from './harbor.js';
+import { pals } from './pals.js';
+export { Pals } from './pals.js';
 
 const CODE = /^[a-hj-km-np-z2-9]{5}$/;                        // no i, l, o, 0 or 1: they are easy to misread
 const AWAY = 5e3, HAND = 9e4, GONE = 6e5, QUIET = 5e4;        // shown as away, captain passed on, seat given up, no sign of life
@@ -25,6 +27,7 @@ export default {
     if (p === '/' || p === '/boats') return new Response('The Big Bight boat server is running.\n');
     if (p.startsWith('/daily/')) return daily(req, env, p.slice(7), known);
     if (p.startsWith('/harbor/')) return harbor(req, env, p.slice(8), known);
+    if (p === '/pals') return pals(req, env, known);
     if (p.startsWith('/me/')) return players(req, env, p.slice(4), known);
     if (p === '/bag' || p.startsWith('/bag/')) return bags(req, env, p);
     const code = p.match(/^\/boat\/([a-z0-9]+)$/)?.[1];
@@ -55,6 +58,9 @@ const SAY = {
   // fp = what I do with somebody else's: [whose, number, 1 carrying 2 in the box 3 put down, x ×20, z ×20], ca = what I carry, wp = how often I hosed the deck clean
   fd: v => list(v, 96, -9999, 99999), fx: v => list(v, 160, -1, 99999), fp: v => list(v, 30, -9999, 99999), ca: v => list(v, 2, -1, 99999), wp: v => fin(v, 0, 1e6),
   // hd = [look up or down ×100, 1 torch + 2 water running + 4 reloading, who the gun points at, who gets wet, whose eyes the torch is in], ld = the ride out on the captain's phone: [which, shot, what turns up]
+  // ar = how friends come out to a boat that is already fishing: [1 by boat, 2 by helicopter and parachute; seconds she has been out], av = your own way there: [how, seconds on the way]
+  ar: v => list(v, 2, 0, 1e6), av: v => list(v, 2, 0, 60),
+  pc: v => typeof v === 'string' && CODE.test(v) ? v : null,                                       // your own boat code, so friends find each other again. Not on an open boat
   // hm = heading home: [1 finishing the last cast, 2 on the way, which time]
   hm: v => list(v, 2, 0, 1e9),
   hd: v => list(v, 5, -999, 999), ld: v => list(v, 3, 0, 1e9),
@@ -113,7 +119,7 @@ export class Boat extends DurableObject {
     if (p.off) this.back(p);
     // the captain switched to a bigger or smaller boat before leaving
     if ('max' in d && p.host) { const max = Math.max(2, Math.min(SEATS, +d.max || 4)); for (const x of this.crew.values()) { x.max = max; this.keep(x); } }
-    const o = clean(d, p.code), left = p.s.bt; if (p.open) { delete o.nm; delete o.tx; } if ((o.tr || o.cr || o.gp) && this.captain() !== p) { delete o.tr; delete o.cr; delete o.gp; }   // only the captain moves the boat and calls everybody together for a photo
+    const o = clean(d, p.code), left = p.s.bt; if (p.open) { delete o.nm; delete o.tx; delete o.pc; } if ((o.tr || o.cr || o.gp) && this.captain() !== p) { delete o.tr; delete o.cr; delete o.gp; }   // only the captain moves the boat and calls everybody together for a photo
     if (!Object.keys(o).length) return;
     Object.assign(p.s, o); this.note(p); this.tell(p.id, o); if (!left && o.bt) this.port();
     if (now - this.swept > 15e3) this.tidy();

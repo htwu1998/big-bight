@@ -11,14 +11,15 @@ function cmPin(x,f,X,Z,W,H,big){const r=big?9:6,px=clamp(X,r+3,W-r-3),pz1=clamp(
  else if(f.up){x.fillStyle='#fff';x.beginPath();x.moveTo(r+1,-r-5);x.lineTo(r+5,-r+1);x.lineTo(r-3,-r+1);x.fill()}x.restore()}
 const cmInk=c=>{const k=new THREE.Color(c);return .3*k.r+.6*k.g+.1*k.b>.32?'#1b0d2b':'#fff'};
 // ── what a friend is up to, in words ──
-function cmWhere(p){const q=pz(p),L=Array.isArray(q.lv)?q.lv:[],B=BOATS[G.boat];if(q.aw)return tr('Away for a moment','暂时离开');if(q.md===7)return tr('On the party yacht','在派对游艇上');
- const act={4:['having a drink','喝着饮料'],5:['taking a selfie','在自拍'],6:['with the binoculars','拿着望远镜'],7:['hosing the deck','在冲甲板'],8:['carrying a fish','抱着鱼'],9:['with the net','拿着抄网'],10:['dancing','在跳舞'],12:['holding on','扶着船边'],13:['sitting','坐着'],14:['lying down','躺着']}[num(L[5],0,14)|0];
+function cmWhere(p){const n=typeof stOf==='function'?stOf(p):null,t=cmDoes(p);return n===null||pz(p).aw?t:t+tr(`, strength ${Math.round(n/5)*5}`,`，体力 ${Math.round(n/5)*5}`)}
+function cmDoes(p){const q=pz(p),L=Array.isArray(q.lv)?q.lv:[],B=BOATS[G.boat];if(q.aw)return tr('Away for a moment','暂时离开');if(q.md===7)return tr('On the party yacht','在派对游艇上');
+ const act={4:['having a drink','喝着饮料'],5:['taking a selfie','在自拍'],6:['with the binoculars','拿着望远镜'],7:['hosing the deck','在冲甲板'],8:['carrying a fish','抱着鱼'],9:['with the net','拿着抄网'],10:['dancing','在跳舞'],12:['holding on','扶着船边'],13:['sitting','坐着'],14:['lying down','躺着'],15:['at the rod holder','在船边插竿'],16:['holding a gun','拿着枪']}[num(L[5],0,20)|0];
  if(num(L[0],0,2)===2){const x=num(L[1],-30,30),y=num(L[2],-3,14),z=num(L[3],-40,40),R=CBR[G.boat],at=cmUp(G.boat,y)?['On the flybridge','在二楼']:R&&z<R.z1&&z>R.z0&&Math.abs(x)<R.x&&y<B.deck+(R.cut?1:.05)?['In the cabin','在船舱里']:z<-1?['On the bow','在船头']:['On the deck','在甲板上'];return tr(at[0]+(act?', '+act[0]:''),at[1]+(act?'，'+act[1]:''))}
  const s=B?.st[num(q.st,0,B.st.length-1)|0],n=s?.n||'',md=num(q.md,0,9)|0;return n+(md===3||md===5?tr(', fighting a fish','，正在遛鱼'):md===6?tr(', holding a gun','，拿着枪'):act?tr(', '+act[0],'，'+act[1]):tr(', fishing','，在钓鱼'))}
 // ── the icon ── green when somebody is on the line with you
 const CMI={k:''};
 const cmMates=()=>M.bt?aboard().filter(p=>!p.sameTab):[],cmOn=()=>cmMates().filter(p=>!pz(p).aw).length,cmDock=()=>netOk()?NET.list.filter(p=>!p.sameTab&&!pz(p).aw).length:0;
-const cmAway=()=>frList().reduce((n,f)=>n+(FRN.on[f.c]?.who?.length||0),0);
+let cmAway=()=>frList().reduce((n,f)=>n+(FRN.on[f.c]?.who?.length||0),0);
 function cmIcon(){for(const [id,at] of [['cmi',$('cash2')],['cmm',$('ava')]]){if(!at)continue;let b=$(id);const sea=id==='cmi',show=frOn()&&(!sea||G.on&&!TC.on&&seatsOn()>1),n=sea?cmOn():Math.max(cmDock(),cmAway());if(!b){b=el('button','pill cmi');b.id=id;b.innerHTML=hic('pals')+'<b></b><i></i>';b.onclick=e=>{e.stopPropagation();snd.click();sea?cmPop():panel('friends')};at.before(b)}
   const k=[show,n,LANG].join();if(b.dataset.k===k)continue;b.dataset.k=k;b.hidden=!show||!sea&&!n;b.classList.toggle('on',n>0);b.children[1].textContent=n||'';const t=n?tr(`${n} friend${n>1?'s':''} online`,`${n} 个朋友在线`):tr('Friends: nobody online','朋友：现在没人在线');b.setAttribute('aria-label',t);b.title=t}
  if($('cmp'))cmFill()}
