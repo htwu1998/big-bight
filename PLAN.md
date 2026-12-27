@@ -297,3 +297,4 @@ Write them as: what is needed, in which file, and why.
 - Title page: seated in the kayak the camera sat at the waterline and every swell went over it (the picture went black from below). It rides higher and never under; a swell that reaches it now and then slaps the glass, and the drops run down the picture (79-title, 84e3-titlesplash).
 - The Avalon's membership card is offered by a quiet line and the button beside your cash, never by a sheet over your game.
 - Boat cards say "Owned", not "Yours".
+- Yacht: the companion sits in the fighting chair when that is her place (she stood up through the seat). The cabin fridge's door hangs on its own box (it hung a third of a door to one side), the boat's outer copy of the door steps aside while you are in the cabin, the little map makes room for the fridge's list, and you duck through the cabin door.
