@@ -18,5 +18,5 @@ function splDraw(cv,dt){const S=SPL;if(!S.on)return;const W=innerWidth,H=innerHe
   // and the one who does it hears about it
   if(out&&JS.me.k<2&&!JT.pas&&S.mc<=0){const T=[...[...JT.m.values()].filter(o=>!o.hide).map(o=>[o.nm,o.x,o.z]),...[...YN.m].filter(([,m])=>m.g?.visible&&m.g.position.y<1.6&&m.g.position.z>21).map(([id,m])=>[nameOf(ynAll().find(p=>p.peer===id)||{}),m.g.position.x,m.g.position.z])];S.b??={};for(const [n,a,b] of T){const h=splHit(JS.me,a,b);S.b[n]=Math.max(0,(S.b[n]||0)+(h>.08?h*dt*3.2:-dt*.8));if(S.b[n]>.34){S.b={};S.mc=9;say(tr(`You drenched ${n}`,`你把 ${n} 溅成落汤鸡了`));break}}}};
  pyFree=()=>{SPL.on=0;SPL.k=0;SPL.L=[];SPL.a=0;SPL.c?.remove();q0()}}
-{const p0=paint;let t=0;paint=c=>{p0(c);if(SPL.on&&PY.on){const n=performance.now(),dt=clamp((n-t)/1000,0,.05);t=n;splDraw(R3.domElement,dt)}}}
+{const p0=paint;let t=0;paint=c=>{p0(c);if(SPL.on&&(PY.on||WSP.on)){const n=performance.now(),dt=clamp((n-t)/1000,0,.05);t=n;splDraw(R3.domElement,dt)}}}
 document.head.append(Object.assign(document.createElement('style'),{textContent:'#splc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}'}));
