@@ -1,5 +1,5 @@
-# The two songs Rick made for this game with MiniMax (src/game/86p-songs.js): one for the photo with the catch and the page after the trip, one for fishing at night.
-# Packed like the skipper's songs (radio.py): AAC, two channels, into voice/radio/bN.bin, which only the game reads. On a Mac: python3 src/songs.py photo.mp3 night.mp3
+# The three songs Rick made for this game with MiniMax (src/game/86p-songs.js): for the photo with the catch, for the page after the trip, for fishing at night.
+# Packed like the skipper's songs (radio.py): AAC, two channels, into voice/radio/bN.bin, which only the game reads. On a Mac: python3 src/songs.py photo.mp3 trip.mp3 night.mp3
 import sys,os,subprocess,tempfile
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','voice','radio')
 for i,f in enumerate(sys.argv[1:]):
