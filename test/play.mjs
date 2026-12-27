@@ -434,6 +434,11 @@ if (want('dine')) {
   await open({place: 'catalina', cash: 5000, hour: 19}); await ready();
   await part('dine', async () => {
     await ev(() => { titleOut(1); S.dnd = {o: 0, d: 0, g: null}; miniIn('partyyacht'); }); await until(() => PY.on && PY.g && PPL.ok && !YLD.on, 'the yacht'); await sleep(900);
+    // the Avalon's two sliding doors (79y3-doors): the bridge door stops you until you tap it and shuts again behind you; the galley door opens by itself
+    await ev(() => { $('pytalk')?.remove(); PYV.q = null; PY.gate = 0; }); await until(() => !!YWK.R && !!YDR.L[1].P, 'the walking plan and the doors', 60000);
+    { const r = await ev(async () => { const T = n => { for (let i = 0; i < n; i++) PLAY.partyyacht.tick(.05); }, put = (x, y, z) => { const [q] = wkNear(x, y, z); [YWK.x, YWK.y, YWK.z] = q; YWK.ey = YWK.y; wkSet(); }, B = YDR.L[1], G = YDR.L[0], o = {}; put(0, PYD.d2, -7.1); T(4); o.shut = B.o === 0 && wkFit(0, B.z, PYD.d2) === null; o.btn = AC.spots.find(s => s.k === 'brdoor').near(); o.plan = YWK.R.some(p => Math.abs(p[1] - PYD.d2) < .3 && p[2] < -9);
+        ydrOpen(); T(30); o.open = B.o === 1 && wkFit(0, B.z, PYD.d2) !== null; put(.3, PYD.d2, -3.0); T(40); o.again = B.o === 0; put(.2, PYD.d1, -2.6); T(30); o.gfar = G.o === 0; put(.1, PYD.d1, -5.9); T(30); o.gnear = G.o === 1; return o; });
+      check(r.shut && r.btn && r.plan && r.open && r.again, 'the bridge door does not stop you, open on a tap or shut behind you: ' + JSON.stringify(r)); check(r.gfar && r.gnear, 'the galley door does not open by itself: ' + JSON.stringify(r)); }
     await ev(() => { $('pytalk')?.remove(); PYV.q = null; PY.gate = 0; let t0 = performance.now(); window.dineClock = setInterval(() => { const t = performance.now(), n = Math.max(4, Math.min(100, Math.round((t - t0) / 50))); t0 = t; for (let i = 0; i < n; i++) if (PY.on && DN.on) PLAY.partyyacht.tick(.05); }, 60); YWK.x = DN.x - .8; YWK.z = DN.z + 1.2; YWK.y = PYD.d1; dnSit(); });
     await until(() => !!$('dnm') || !!$('dnb'), 'the table'); const c = await money();
     await ev(() => { dnMenu(); }); await until(() => !!$('dnm'), 'the menu'); check(await ev(() => /[a-z]/i.test($('dnm').textContent) && /[\u4e00-\u9fff]/.test($('dnm').textContent)), 'the menu is not in two languages');
