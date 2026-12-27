@@ -395,3 +395,4 @@ Write them as: what is needed, in which file, and why.
   - The daily challenge has today's date, and only fish in season (`DCL`, `dcFor`). The words under the bite graph come from the curve itself
   - Distances on the water in feet through `tr`, the party yacht is called the Avalon, the empty gun slot says what a gun is for and where to get one
   - `test/data.test.mjs` holds the real positions, the state's records and the seasons. A new fish, place, lure or challenge has to pass it
+- [x] Dec 27. What fish earn you is called experience now (经验, XP; it was points, 分), everywhere outside the casinos and the small games that have a score of their own (Rick). `S.pts` in the save keeps its name.
