@@ -2,8 +2,8 @@
 // js = [which ski, x ×10, z ×10, heading ×100, speed ×10, steering ×100, 0 drives 1 sits behind]
 const JT={m:new Map(),pas:'',p2:null,n:'',sp:0,no:0};
 // the rides of the others, as they were last heard
-const jtAll=()=>YN.on||M.bt?ynAll().map(p=>({id:p.peer,q:pz(p),nm:nameOf(p)})).filter(e=>Array.isArray(e.q.js)&&e.q.js.length>=7).map(e=>{const j=e.q.js.map((v,i)=>num(v,-9999,9999));return{...e,k:j[0]?1:0,x:j[1]/10,z:j[2]/10,h:j[3]/100,v:j[4]/10,st:clamp(j[5]/100,-1,1),s:j[6]?1:0,sig:e.q.js.join()}}):[];
-const jtDrv=k=>[...JT.m.values()].find(o=>o.k===k),jtSec=k=>jtAll().find(e=>e.s&&e.k===k);
+const jtAll=()=>YN.on||M.bt?ynAll().map(p=>({id:p.peer,q:pz(p),nm:nameOf(p)})).filter(e=>Array.isArray(e.q.js)&&e.q.js.length>=7).map(e=>{const j=e.q.js.map((v,i)=>num(v,-9999,9999));return{...e,k:clamp(Math.round(j[0]),0,2),x:j[1]/10,z:j[2]/10,h:j[3]/100,v:j[4]/10,st:clamp(j[5]/100,-1,1),s:j[6]?1:0,sig:e.q.js.join()}}):[];
+const jtDrv=k=>[...JT.m.values()].find(o=>o.k===k),jtSec=k=>k>1?null:jtAll().find(e=>e.s&&e.k===k);
 {const y0=ynMe;ynMe=()=>{const r=y0(),m=JS.me;return{...r,js:JS.on&&m?[m.k,Math.round(m.x*10),Math.round(m.z*10),Math.round(nrm(m.h)*100),Math.round(m.v*10),Math.round(m.st*100),JT.pas?1:0]:null}}}
 // ── the one who sits behind ── knees outside the driver's, arms round the waist
 function bodyPill(r,t=0,o={}){const hip=r.J[0].y,k0=o.k||0,v=o.v||0;stance(r,{lean:.17+v*.10,dip:hip-.55-(o.up||0),hz:.03,step:0,hd:-.12-v*.04,hy:-k0*.30+(1-v)*.18*Math.sin(t*.5),tw:-k0*.08,sw:-k0*.12,br:Math.sin(t*2.1+1)*.01});for(const s of 'LR'){const k=s==='L'?-1:1,a=r.J[r.i(s+' Foot')].clone();a.x=k*.345;a.z=-.30;r.reach(s+' Thigh',s+' Calf',s+' Foot',a,V3(k*.8,.40,-1));r.setW(r.i(s+' Foot'),new THREE.Quaternion());r.reach(s+' UpperArm',s+' Forearm',s+' Hand',V3(k*.135,.86-(s==='L'?.03:0),-.58),V3(k*1,-.55,.35));r.hand(s,V3(-k*.75,-.05,-.62),V3(-k*.62,-.1,.78),.75,.5)}r.done()}
@@ -29,13 +29,13 @@ function jtRide(id){const o=JT.m.get(id),e=jtAll().find(q=>q.id===id&&!q.s);if(!
 function jtNick(){const n=JS.nk;if(!n)return;const h=!!jtDrv(n.k)||!!JT.pas;if(!!n.hide!==h){n.hide=h;n.g.visible=n.w.visible=!h}}
 // ── every frame on board ──
 function jtTick(dt){const L=jtAll(),D=L.filter(e=>!e.s),seen=new Set();let ch=0;
- for(const e of D){seen.add(e.id);let o=JT.m.get(e.id);if(o&&(o.k!==e.k||o.lk!==JSON.stringify(e.q.lk))){jtFree(o);JT.m.delete(e.id);o=null}if(!o){o=jtNew(e);o.id=e.id;o.nm=e.nm;o.lk=JSON.stringify(e.q.lk);JT.m.set(e.id,o);ch=1;if(!JS.on)say(tr(`${e.nm} is out on a jet ski`,`${e.nm} 骑摩托艇出去了`))}
-  const mine=JT.pas===e.id;o.hide=mine;o.g.visible=o.w.visible=!mine;const s=L.find(q=>q.s&&q.k===e.k);if(!!s!==!!o.p2){s?jtSit(o,lookOf(s.q.lk),JTV[2]):jtUp(o);ch=1}if(!mine)jtMove(o,e,dt);const nr=jtNear(o);if(nr!==o.nr){o.nr=nr;ch=1}}
+ for(const e of D){seen.add(e.id);let o=JT.m.get(e.id);if(o&&(o.k!==e.k||o.lk!==JSON.stringify(e.q.lk))){jtFree(o);JT.m.delete(e.id);o=null}if(!o){o=jtNew(e);o.id=e.id;o.nm=e.nm;o.lk=JSON.stringify(e.q.lk);JT.m.set(e.id,o);ch=1;if(!JS.on)say(e.k>1?tr(`${e.nm} is out on a foil board`,`${e.nm} 踩着水翼板出去了`):tr(`${e.nm} is out on a jet ski`,`${e.nm} 骑摩托艇出去了`))}
+  const mine=JT.pas===e.id;o.hide=mine;o.g.visible=o.w.visible=!mine;const s=e.k<2&&L.find(q=>q.s&&q.k===e.k);if(!!s!==!!o.p2){s?jtSit(o,lookOf(s.q.lk),JTV[2]):jtUp(o);ch=1}if(!mine)jtMove(o,e,dt);const nr=jtNear(o);if(nr!==o.nr){o.nr=nr;ch=1}}
  for(const [k,o] of JT.m)if(!seen.has(k)){jtFree(o);JT.m.delete(k);ch=1}
  // two reached for the same one: the one with the later number sits behind
- if(JS.on&&!JT.pas){const e=D.find(q=>q.k===JS.me.k);if(e&&String(e.id)<String(aboard().find(p=>p.sameTab)?.peer||'')){if((JT.tie=(JT.tie||0)+dt)>.5){JT.tie=0;skiEnd();jtRide(e.id)}}else JT.tie=0}
+ if(JS.on&&!JT.pas&&JS.me.k<2){const e=D.find(q=>q.k===JS.me.k);if(e&&String(e.id)<String(aboard().find(p=>p.sameTab)?.peer||'')){if((JT.tie=(JT.tie||0)+dt)>.5){JT.tie=0;skiEnd();jtRide(e.id)}}else JT.tie=0}
  // on your own ski: who sits behind you
- if(JS.on&&!JT.pas){const s=L.find(q=>q.s&&q.k===JS.me.k);if(!!s!==!!JS.me.p2){if(s){jtSit(JS.me,lookOf(s.q.lk),JTV[2]);say(tr(`${s.nm} got on behind you. Hold tight!`,`${s.nm} 坐到你后面了，开稳点！`));snd.thud?.(.2,150)}else{jtUp(JS.me);say(tr('Your passenger got off','后座的朋友下去了'))}}}
+ if(JS.on&&!JT.pas&&JS.me.k<2){const s=L.find(q=>q.s&&q.k===JS.me.k);if(!!s!==!!JS.me.p2){if(s){jtSit(JS.me,lookOf(s.q.lk),JTV[2]);say(tr(`${s.nm} got on behind you. Hold tight!`,`${s.nm} 坐到你后面了，开稳点！`));snd.thud?.(.2,150)}else{jtUp(JS.me);say(tr('Your passenger got off','后座的朋友下去了'))}}}
  // the driver is back at the stern, or gone
  if(JT.pas&&!D.some(e=>e.id===JT.pas)){const n=JT.n;skiEnd();say(tr(`${n} brought you back`,`${n} 把你送回来了`))}
  const t=U.uT.value;for(const o of [...JT.m.values(),JS.on?JS.me:null])if(o?.p2)bodyPill(o.p2.userData.rig,t,{k:o.st,v:clamp(o.v/25,0,1),up:o.air?.05:0});

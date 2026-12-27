@@ -1,8 +1,8 @@
 // ───────── Fishing off the yacht ───────── the bathing platform is a fishing spot of its own: same water, same rods, with the party behind you
 // the yacht lies turned against the island, so everything on it is turned the same way here: x, z and heading aboard become x, z and heading on the water
 const FY={c:Math.cos(-PYISLE),s:Math.sin(-PYISLE),re:0,cr:[]},fyAt=(x,z)=>[x*FY.c+z*FY.s,z*FY.c-x*FY.s];
-Object.assign(BOATS,{pyacht:{n:'The Avalon',sea:1,d:'Fish off the bathing platform.',deck:1.02,cost:0,max:1,roll:.12,mate:1,st:[[.7,23.85,180,'Stern','船尾'],[-3.75,22.7,-90,'Port corner','左后角'],[3.75,22.7,90,'Starboard corner','右后角']].map(([x,z,h,n,zh])=>{const [X,Z]=fyAt(x,z),o={x:X,z:Z,h:nrm(h*Math.PI/180+PYISLE),n};reg(o,'n',zh);return o}),
- land:[[.7,24.62,180],[4.12,22.9,90],[-4.12,22.9,-90]].map(([x,z,h])=>[...fyAt(x,z),h+PYISLE*180/Math.PI,1.02,.5,1])}});
+Object.assign(BOATS,{pyacht:{n:'The Avalon',sea:1,d:'Fish off the bathing platform.',deck:1.02,cost:0,max:1,roll:.12,mate:1,st:[[.7,26.75,180,'Stern','船尾'],[-3.8,27.0,-90,'Port corner','左后角'],[3.8,27.0,90,'Starboard corner','右后角']].map(([x,z,h,n,zh])=>{const [X,Z]=fyAt(x,z),o={x:X,z:Z,h:nrm(h*Math.PI/180+PYISLE),n};reg(o,'n',zh);return o}),
+ land:[[.7,28.5,180],[4.4,27.1,90],[-4.4,27.1,-90]].map(([x,z,h])=>[...fyAt(x,z),h+PYISLE*180/Math.PI,1.02,.5,1])}});
 reg(BOATS.pyacht,'n','阿瓦隆号');reg(BOATS.pyacht,'d','站在亲水平台上钓鱼。');LENS.pyacht=LENS.skiff;
 for(const [o,f,e,z] of I18)if(o===BOATS.pyacht||BOATS.pyacht.st.includes(o))o[f]=tr(e,z);
 const fyOn=()=>G.on&&G.boat==='pyacht';
@@ -14,7 +14,7 @@ function fyFree(){for(const c of FY.cr)if(c.g){c.g.removeFromParent();freeP(c.g)
  // the ship is not also over there, and the boats around it keep their places
  const ps=pyvShow;pyvShow=()=>{if(G.boat!=='pyacht')return ps();PYV.g?.removeFromParent();TF.at?.removeFromParent();const g=TF.at=new THREE.Group();g.rotation.y=-PYISLE;TF.L=tfPut(g,S.trip?.boat==='pyacht'?null:myHull(PLACES.catalina));scene.add(g)};
  // in the picture you stand on the platform with the decks behind you
- const sg=stage;stage=(...a)=>{const r=sg(...a);if(G.boat==='pyacht'){boatG.rotation.y=PYISLE;boatG.position.set(-.7,-.25,-21.8)}return r};
+ const sg=stage;stage=(...a)=>{const r=sg(...a);if(G.boat==='pyacht'){boatG.rotation.y=PYISLE;boatG.position.set(-.7,-.25,-24.7)}return r};
  const dp=deckPlan;deckPlan=()=>{if(!fyOn())return dp();const st=BOATS.pyacht.st,h=st.map(s=>s.h);st.forEach(s=>s.h=nrm(s.h-PYISLE));dp();st.forEach((s,i)=>s.h=h[i]);$('plan')?.querySelectorAll('button').forEach((b,i)=>b.style.left=(i?30:13)+'%')};
  const gs=goSpot;goSpot=(...a)=>fyOn()?say(tr('The Avalon is at anchor','阿瓦隆号抛着锚，不挪位置'),1):gs(...a)}
 // ── over the side, and back to the party ──

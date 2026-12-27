@@ -1,15 +1,15 @@
 // ───────── The slide at the Avalon's stern ───────── from the upper deck round the starboard side and into the sea. You sit down, go, splash, swim back and climb the ladder. Friends on board see all of it
 // The whole ride is a function of its own clock, so a friend's screen only has to know when it began: sl = [number of the ride, clock ×10]
 const SLD={on:0,t:0,id:0,me:null,out:0,ph:-1,fr:new Map(),wet:0,again:0,cp:null};
-const SLPT=[[2.6,5.52,14.95],[2.6,5.50,15.6],[2.85,5.06,16.9],[3.7,4.22,18.7],[4.62,3.32,20.5],[4.98,2.42,22.4],[4.75,1.55,24.3],[4.34,.96,25.9],[4.2,.74,27.0]],SLR=.44,SLA=[2.6,5.4,14.1];
+const SLPT=[[2.6,5.52,14.95],[2.6,5.50,15.6],[2.85,5.06,16.9],[3.7,4.22,18.7],[4.70,3.50,20.5],[5.16,2.78,22.9],[5.28,2.06,25.4],[5.12,1.42,27.9],[4.80,.96,29.8],[4.62,.74,31.0]],SLR=.44,SLA=[2.6,5.4,14.1];
 let slCv=null;const slCurve=()=>slCv||(slCv=new THREE.CatmullRomCurve3(SLPT.map(p=>V3(...p)),false,'centripetal'));
 // a point of the bed with its three directions: along, to starboard, up out of the bed
 function slFrame(u){const c=slCurve(),p=c.getPointAt(clamp(u,0,1)),t=c.getTangentAt(clamp(u,0,1)),s=V3().crossVectors(t,V3(0,1,0)).normalize(),n=V3().crossVectors(s,t);return{p,t,s,n}}
 // how fast you go: the slope pulls, the wet bed and the air hold back
 let slTb=null;function slTab(){if(slTb)return slTb;const L=slCurve().getLength(),U=[];let d=.55,v=.7;while(d<L&&U.length<900){U.push(d/L);const t=slFrame(d/L).t,h=Math.hypot(t.x,t.z);v=Math.max(.7,v+(9.8*(-t.y)-9.8*.05*h-.030*v*v)*.01);d+=v*.01}return slTb={U,T:U.length*.01,v,L,u0:.55/L}}
-const SLDT={a:1.7,air:.36,wet:1.9,up:2.7},SLEND=[2.2,1.0,24.0];
+const SLDT={a:1.7,air:.36,wet:1.9,up:2.7},SLEND=[2.92,1.0,27.1];
 // where each part of the ride begins
-let slTm=null;function slTimes(){if(slTm)return slTm;const Q=slTab(),e=slFrame(1),a=SLDT.a,b=a+Q.T,c=b+SLDT.air+SLDT.wet,run=Q.v*SLDT.air+Q.v*.42*(1-Math.exp(-SLDT.wet*2.4)),h=V3(e.t.x,0,e.t.z).normalize(),B=e.p.clone().addScaledVector(h,run),L=V3(2.8,0,25.45),d=c+Math.hypot(B.x-L.x,B.z-L.z)/1.18+.5;return slTm={a,b,c,d,e:d+SLDT.up,B,L,h,E:e}}
+let slTm=null;function slTimes(){if(slTm)return slTm;const Q=slTab(),e=slFrame(1),a=SLDT.a,b=a+Q.T,c=b+SLDT.air+SLDT.wet,run=Q.v*SLDT.air+Q.v*.42*(1-Math.exp(-SLDT.wet*2.4)),h=V3(e.t.x,0,e.t.z).normalize(),B=e.p.clone().addScaledVector(h,run),L=V3(2.92,0,29.25),d=c+Math.hypot(B.x-L.x,B.z-L.z)/1.18+.5;return slTm={a,b,c,d,e:d+SLDT.up,B,L,h,E:e}}
 // the body at any moment. H is the hip, or the seat while you sit; yaw, lean (rx) and k: 0 sitting down, 1 sliding, 2 in the air and under, 3 swimming, 4 climbing
 function slAt(t){const M=slTimes(),Q=slTab(),W=waveAt(4,29,U.uT.value)*.7;
  if(t<M.a){const f=slFrame(Q.u0),u=t/M.a,w=smooth3(0,.42,u),d=smooth3(.42,1,u);return{k:0,u,H:V3(lerp(SLA[0],f.p.x,w),lerp(SLA[1]+.95,f.p.y+.10,d),lerp(SLA[2],f.p.z-.02,w)),yaw:Math.PI,rx:0,sit:d}}
@@ -17,7 +17,7 @@ function slAt(t){const M=slTimes(),Q=slTab(),W=waveAt(4,29,U.uT.value)*.7;
  const yB=Math.atan2(-M.h.x,-M.h.z);
  if(t<M.c){const q=t-M.b,a=Math.min(q,SLDT.air),w=Math.max(0,q-SLDT.air),x=Q.v*a+Q.v*.42*(1-Math.exp(-w*2.4)),p=M.E.p.clone().addScaledVector(M.h,x),y0=M.E.p.y+.10+.35*SLDT.air-4.9*SLDT.air*SLDT.air;p.y=w>0?lerp(lerp(y0,-1.15,smooth3(0,.30,w)),-.62+W,smooth3(.38,1.25,w)):M.E.p.y+.10+.35*a-4.9*a*a;return{k:2,u:q/(M.c-M.b),w,H:p,yaw:yB,rx:lerp(0,.25,smooth3(0,.4,q))*(1-smooth3(.5,1.1,w)),sit:1-smooth3(.1,.7,w)}}
  if(t<M.d){const u=(t-M.c)/(M.d-M.c),e=smooth3(0,.12,u)*.12+u*.88,x=lerp(M.B.x,M.L.x,e)+.55*Math.sin(Math.PI*u),z=lerp(M.B.z,M.L.z,e),y1=Math.atan2(M.B.x-M.L.x-.9,M.B.z-M.L.z),y=yB+nrm(y1-yB)*smooth3(0,.22,u)+nrm(0-y1)*smooth3(.72,1,u),pr=smooth3(.04,.24,u)*(1-smooth3(.84,1,u));return{k:3,u,H:V3(x,lerp(-.62,-.16,pr)+W,z),yaw:y,rx:-1.38*pr,pr,sit:0}}
- const u=clamp((t-M.d)/SLDT.up,0,1),y=smooth3(0,.70,u),o=smooth3(.62,1,u);return{k:4,u,H:V3(lerp(M.L.x,SLEND[0],smooth3(.72,1,u)),lerp(-.62,1.0+.95,y),lerp(lerp(25.45,24.85,y),SLEND[2],o)),yaw:0,rx:-.10*(1-o),sit:0,o}}
+ const u=clamp((t-M.d)/SLDT.up,0,1),y=smooth3(0,.70,u),o=smooth3(.62,1,u);return{k:4,u,H:V3(lerp(M.L.x,SLEND[0],smooth3(.72,1,u)),lerp(-.62,1.0+.95,y),lerp(lerp(29.25,28.65,y),SLEND[2],o)),yaw:0,rx:-.10*(1-o),sit:0,o}}
 // ── the body ── sitting with the legs out and the arms in the air, treading water, a crawl, and hand over hand up the ladder
 function slPose(r,q,t){const hip=r.J[0].y,F=s=>r.J[r.i(s+' Foot')].clone(),leg=(s,a,b)=>r.reach(s+' Thigh',s+' Calf',s+' Foot',a,b),arm=(s,a,b,f,p,c=.25)=>{r.reach(s+' UpperArm',s+' Forearm',s+' Hand',a,b);r.hand(s,f,p,c,.3)};
  if(q.k===3){const p=q.pr,a=t*4.6;stance(r,{lean:0,dip:.02,step:.02,wide:.04,hd:.62*p,hy:.22*Math.sin(a)*p,sw:.05*Math.sin(a)*p,br:0});for(const s of 'LR'){const k=s==='L'?-1:1,c=a+(k<0?0:Math.PI),f=F(s);f.z+=.13*Math.sin(t*11+(k<0?0:Math.PI));f.y+=.05;leg(s,f,V3(0,.1,-1));const sn=Math.sin(c),up=V3(k*(.23+.07*Math.max(0,-sn)),1.30+.62*Math.cos(c),-.10-.40*Math.max(0,sn)+.26*Math.max(0,-sn)),td=V3(k*(.48+.12*Math.sin(t*3)),1.12,-.28);arm(s,td.lerp(up,p),V3(k*.8,-.1,.6),V3(0,lerp(-.2,1,p*Math.max(0,Math.cos(c))),-.6),V3(-k*.1,-.3,-1),.1)}return r.done()}
@@ -67,7 +67,7 @@ const M_bt=()=>!!M.bt;
  P.start=function(){st.call(this);const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({map:signArt('WATER SLIDE','#0c5c78','#ffd25a',512,128),roughness:.55,transparent:true,alphaTest:.5});for(const s of [0,Math.PI]){const q=add(g,new THREE.PlaneGeometry(1.5,.375),m,2.6,PYD.d2+2.42,15.02+(s?-.035:.035));q.rotation.y=s}g.traverse(o=>o.userData.keep=1);PY.g.add(g)};
  const f0=pyFree;pyFree=()=>{sldEnd();for(const id of [...SLD.fr.keys()])sldLose(id);SLD.again=0;f0()};
  const y0=ynMe;ynMe=()=>({...y0(),sl:SLD.on?[SLD.id,Math.round(SLD.t*10)]:null});
- const r0=skiRide;skiRide=k=>{if(SLD.on)return;r0(k);if(JS.on)JS.rk?.push([4.6,25.2,.4])}}
+ const r0=skiRide;skiRide=k=>{if(SLD.on)return;r0(k);if(JS.on)JS.rk?.push([5.3,25,.5],[5.1,28,.5],[4.7,30.6,.4])}}
 PYSTOPS.push({k:'slide',n:['Water slide','滑梯'],p:[2.6,7.02,13.75],t:[2.7,6.5,16]});
 AC.spots.push({k:'slide',near:()=>acAt(SLA[0],PYD.d2,SLA[2]+.15,1.05),btn:()=>[[tr('Slide into the sea','滑到海里'),sldGo]]},{k:'slagain',near:()=>SLD.again>0&&acNearY(1.0)&&YWK.z>22,btn:()=>[[tr('Slide again','再滑一次'),sldAgain]]});
 SHP.d2.push(['Water slide','滑梯',2.6,14.4,'sea']);
@@ -78,7 +78,7 @@ function slBuild(K){const N=44,F=[];for(let i=0;i<=N;i++)F.push(slFrame(i/N));co
  for(const s of [-1,1])for(let i=0;i<N;i++)K.tube('gloss',at(i/N,s*96*R,SLR+.025),at((i+1)/N,s*96*R,SLR+.025),.045,'#ff7a2a');for(const e of [0,1]){let p=null;for(let i=0;i<=14;i++){const q=at(e,lerp(-96,96,i/14)*R,SLR+.025);if(p)K.tube('gloss',p,q,.040,'#ff7a2a');p=q}}
  // legs: down to the main deck, to the bulwark, to the hull, and a pair at the stern
  const leg=(u,...T)=>{const p=at(u,0,SLR+.06);for(const t of T)K.tube('steel',p,t,.032,PYC.steel);let a=null;for(let i=0;i<=10;i++){const q=at(u,lerp(-94,94,i/10)*R,SLR+.066);if(a)K.tube('steel',a,q,.022,PYC.steel);a=q}},ux=z=>{let b=0,d=9;for(let i=0;i<=N;i++){const e=Math.abs(F[i].p.z-z);if(e<d){d=e;b=i}}return b/N};
- leg(ux(17.5),[2.75,PYD.d1,17.6],[3.45,PYD.d1,17.6]);leg(ux(19.7),[4.05,pySheer(19.4),19.2],[4.05,pySheer(20.1),20.2]);leg(ux(22.3),[4.18,1.05,21.6],[4.18,1.05,23.0]);leg(ux(25.0),[3.95,.75,24.45],[4.05,.25,24.35]);
+ leg(ux(17.5),[2.75,PYD.d1,17.6],[3.45,PYD.d1,17.6]);leg(ux(19.7),[4.05,pySheer(19.4),19.2],[4.05,pySheer(20.1),20.2]);leg(ux(22.3),[4.18,1.05,21.6],[4.18,1.05,23.0]);leg(ux(25.3),[4.25,1.0,24.9],[4.25,1.0,25.9]);leg(ux(28.0),[4.10,.95,27.4],[4.22,.3,27.3]);
  // the gate
  const y=PYD.d2;for(const s of [-1,1])K.cyl('steel',.028,.028,2.62,2.6+s*.60,y+1.31,15.02,PYC.steel,14);K.tube('steel',[2.0,y+2.62,15.02],[3.2,y+2.62,15.02],.028,PYC.steel);K.tube('steel',[2.0,y+2.20,15.02],[3.2,y+2.20,15.02],.018,PYC.steel);for(const s of [-1,1])for(let i=0;i<2;i++)K.tube('steel',[2.6+s*.60,y+.95-.45*i,15.02],[2.6+s*.60,y+.95-.45*i,15.45],.018,PYC.steel);K.box('teak',1.15,.10,.55,2.6,y+.05,14.72,PYC.teak)}
 {const r=pyRooms;pyRooms=(K,far)=>{r(K,far);slBuild(K)}}
