@@ -251,6 +251,8 @@ A second ship, off Santa Monica, for people who do not want to buy a boat first.
 - [x] Boarding the Avalon without a stop (`81g-ride`): the tables' files, the ship, the people and the shaders are all made ready behind the picture whichever way you set out. At a phone's speed the longest stop after it went from 2 seconds to 0.15
 - [x] The jet ski buttons show on the stern platform only (`skiShow`), looked at all the time (Rick, Dec 26)
 - [x] The version stands under the start menu (`VERN`, year.month.day.time of the build; Rick, Dec 26)
+- [x] **The Olympic's pool deck** (`84b2-pooldeck`; Rick's photograph, Dec 26): the pool is let into the teak (the shader that cuts the stairwell cuts this hole too), a slatted drain around it, chrome rails, shade sails, beds and stools with striped skirts, a long sofa, a round bar about the mast with three drinks, a ring over it, lamps on wires. A friend in the pool stands chest deep. The name on Rick's photograph is not used
+- [x] The welcome on the Olympic runs across the top once as one thin line (`tkSay` in `84c-startender`; Rick, Dec 26)
 - [ ] The tender hand's line about guns has no English voice yet: the made one came out badly and was left out. The guard's lines about the gun are in the made voice in both languages; in Chinese his other lines are recorded, so these three want recording too
 
 ## Later
