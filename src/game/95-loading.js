@@ -49,6 +49,7 @@ const LTT=[
  ['bt','Fly a drone from any boat and take pictures from the air.','在自己的船上可以放无人机，从天上拍照。'],
  ['bt','Tired? A drink or something to eat brings your strength back.','没力气了？喝点东西、吃点东西就会恢复。'],
  ['av','Dining with friends? There is one menu at the table: order, then hand it on, or ask for it.','和朋友一起用餐时，桌上只有一本菜单：点完递给下一位，没拿到也可以开口要。'],
+ ['ol','The Olympic has a beach club at her stern: through the gate in the rail of the top deck, down a curved stair to the water, and off the ladder for a swim.','奥林匹克号船尾有海滩俱乐部：从顶层甲板船尾的小门下去，沿弧形楼梯走到水边，还能从泳梯下海游泳。'],
  ['av','The other guests aboard change with every visit.','阿瓦隆号上的客人每次登船都不一样。'],
  ['fr','Add a friend by link or by code, under “Friends”. You do not have to share a boat first.','在“朋友”里点“加好友”，发链接或输入好友码就行，不用先上同一条船。'],
  ['fr','Tap “Friends” to see who is online, and ask them along with one tap.','点“朋友”就能看到谁在线，一下就能约。'],
