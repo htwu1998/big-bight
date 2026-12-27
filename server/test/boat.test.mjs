@@ -73,7 +73,7 @@ test('friends on the yacht: jet ski, drone, slide and the card tables arrive, an
   a.say({ v: 1, nm: 'Ann', bt: c, j: 1, md: 7, ...good });
   await until(() => b.crew[a.id]?.tb, 'the hand of cards'); for (const k in good) assert.deepEqual(b.crew[a.id][k], good[k], k);
   a.say({ tb: Array(40).fill(1), js: 'x', dn: null, sl: [1, 2, 3, 4] }); await until(() => b.crew[a.id].tb === null, 'junk gone'); for (const k of ['js', 'dn', 'sl']) assert.equal(b.crew[a.id][k], null, k);
-  a.close(); b.close();
+  a.ws.close(); b.ws.close();
 });
 test('a code nobody opened, a code in use, and a full boat', async () => {
   const c = codeOf(); assert.equal((await sail(c)).closed, 4404);
