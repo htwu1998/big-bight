@@ -392,3 +392,4 @@ Write them as: what is needed, in which file, and why.
   - The loss card stays until it is closed or the next cast starts (`lostAt`), and there is one for every loss, also when the boat moves off (`linesUp`, reason `left`). The three numbers of the fight have names
   - Sinking: the ruler says feet a second and seconds to the bottom (`stkEta`), and the landing says how long it took
   - `f.spent` is the fish that gave up. The tired arms (88j, the ice) used the same name, so tired arms offered "Skip" and landed the fish: theirs is `f.armd` now
+- [x] Dec 27. What fish earn you is called experience now (经验, XP; it was points, 分), everywhere outside the casinos and the small games that have a score of their own (Rick). `S.pts` in the save keeps its name.
