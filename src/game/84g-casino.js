@@ -88,7 +88,7 @@ function ocSolve(x,z){const r=.27,{W,L}=OC;for(let n=0;n<4;n++)for(const [a,b,c,
 // built in steps, each with its share of the bar. Then the outside gives the graphics card its memory back, before the first look at the room asks for more
 function ocLoad(){return lzSteps('star',[[2,tr('Rolling in the machines','正在搬机器进来'),()=>{ocBuild()}],[2,tr('Guests are taking their seats','客人正在入座'),()=>{ocGuests()}],[3,tr('Turning on the lights','正在开灯'),async()=>{if(!MS.on)return;ocIn();gpuRest();await lzPaint()}]],tr('One moment, the casino is opening','请稍等，赌场马上开门')).then(lzHide,e=>{console.warn(e);lzHide()})}
 function ocIn(){const g=ocBuild(),sh=MS.ship;g.position.set(0,MSD.D-OC.DY,0);sh.add(g);escPut(g);OC.vis=sh.children.filter(c=>c!==g&&c.visible);for(const c of OC.vis)c.visible=false;if(MS.w){OC.wv=MS.w.visible;MS.w.visible=false}
-  OC.keep={x:ESC.up,z:25.05,yaw:0,sun:sunL.intensity,cs:sunL.castShadow,hi:hemi.intensity,hc:hemi.color.clone(),hg:hemi.groundColor.clone(),L:[MS.L1,MS.L2].map(l=>[l.parent,l.position.clone(),l.color.clone(),l.intensity,l.distance])};ocLit();MS.lv=1;MS.dy=-OC.DY;document.body.classList.add('ocd');OC.t=0;ocHook('in')}
+  OC.keep={x:ESC.up,z:ESC.uz,yaw:Math.PI/2,sun:sunL.intensity,cs:sunL.castShadow,hi:hemi.intensity,hc:hemi.color.clone(),hg:hemi.groundColor.clone(),L:[MS.L1,MS.L2].map(l=>[l.parent,l.position.clone(),l.color.clone(),l.intensity,l.distance])};ocLit();MS.lv=1;MS.dy=-OC.DY;document.body.classList.add('ocd');OC.t=0;ocHook('in')}
 let ocDown=()=>{};
 // ocTaken: is somebody on that seat (91b)
 let ocTaken=()=>false;
@@ -121,7 +121,7 @@ function ocTick(dt){OC.t+=dt;const t=OC.t,m=OC.on;if(OC.ring)OC.ring.offset.x=t*
 // ── hooks into the ship ──
 {const st=PLAY.star.start;PLAY.star.start=function(){st.call(this);MS.lv=0;MS.dy=0;
   // the way down on the top deck: two escalators in an open well (84n-escalator)
-  const at=[4.9,25.2];if(!MS.dk.userData.oc){MS.dk.userData.oc=1;const g=new THREE.Group();MS.dk.add(g);escBuild(g);MS.box.push([3.3,6.75,25.5,30.75])}
-  MS.spots.push({k:'casino',at:at,r:1.75,btn:()=>[[tr('Down to the casino','下楼去赌场'),ocDown,{big:1}]]})};
+  const at=[2.7,28.4],[cx,cz]=ESC.C,ro=ESC.RO+.05;if(!MS.dk.userData.oc){MS.dk.userData.oc=1;const g=new THREE.Group();MS.dk.add(g);escBuild(g);MS.box.push([cx,cx+ro,cz-ro,cz+ro],[cx-ro,cx,cz,cz+ro],[2.2,5.6,cz+ro+.05,cz+ro+.5])}
+  MS.spots.push({k:'casino',at:at,r:1.6,btn:()=>[[tr('Down to the casino','下楼去赌场'),ocDown,{big:1}]]})};
  const so=msSolve;msSolve=(x,z)=>MS.lv?ocSolve(x,z):so(x,z);const mn=msNear;msNear=f=>MS.lv?ocNear(f):mn(f);const tk=PLAY.star.tick;PLAY.star.tick=function(dt){tk.call(this,dt);if(MS.on&&MS.lv)ocTick(Math.min(dt,.05))};
  const gl=msGlow;msGlow=()=>{gl();if(MS.lv)ocLit()};const fr=msFree;msFree=()=>{try{ocUp(1)}catch(e){}for(const c of OC.cr){c.p.removeFromParent();freeP(c.p)}OC.cr=[];ocFree();fr();gpuRest([MS.dk])}}

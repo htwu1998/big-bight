@@ -44,7 +44,7 @@ function sbSwim(){const x0=PR.x,z0=PR.z,y0=SBD.PY+1.62;let u=0;PR.yaw=Math.PI;PR
 function sbOut(){msBtns([]);msFade(()=>{PR.x=0;PR.z=61.75;PR.yaw=0;PR.pit=.02;SBW.y=SBD.PY;MS.dy=SBW.y-MSD.D;MS.ey=1.62;msAct(null);snd.thud?.(.06,150)})}
 // ── the lift ── three stops. The casino is fetched and lit on the way, as on the escalator
 async function sbLiftGo(to){if(MS.act||MS.ride)return;msBtns([]);snd.tone(660,.12,'sine',.05);const f=$('msf');f?.classList.add('on');await new Promise(r=>setTimeout(r,380));if(!MS.on)return;
- if(MS.lv&&to!=='casino'){ocBack();msGlow()}if(to==='casino'){MS.bc=0;MS.dy=0;if(!MS.lv)await ocLoad();if(!MS.on)return;if(MS.lv)ocThere()}
+ if(MS.lv&&to!=='casino'){ocBack();msGlow()}if(to==='casino'){MS.bc=0;MS.dy=0;if(!MS.lv)await ocLoad();if(!MS.on)return;if(MS.lv){ocThere();PR.x=1.6;PR.z=23.6;PR.yaw=-Math.PI/2}}
  else if(to==='top'){MS.bc=0;MS.dy=0;PR.x=-4.6;PR.z=24.7;PR.yaw=Math.PI;PR.pit=-.04}else{MS.bc=1;PR.x=0;PR.z=55.3;PR.yaw=Math.PI;PR.pit=-.03;SBW.y=SBD.PY;MS.dy=SBW.y-MSD.D}
  f?.classList.remove('on');snd.tone(880,.18,'sine',.05);MS.near='-';if(!MS.lv)sbName();msNear(1)}
 const SBLF={top:['Lift to the top deck','坐电梯上顶层甲板'],casino:['Lift to the casino','坐电梯去赌场'],beach:['Lift to the beach club and the boat','坐电梯去海滩俱乐部和小船']};
@@ -97,5 +97,5 @@ function ocLife(dt){if(!OC.cr.length)return;const e=OCL.ev;if(!e){if((OCL.t-=dt)
   if(!MS.bc)return;MS.L1.position.y=2.6+MS.dy;if(sunL.castShadow&&!MS.ride){sunL.target.position.y=MS.act?.sea?1:SBW.y;sunL.position.copy(sunL.target.position).addScaledVector(_sd,44);sunL.target.updateMatrixWorld()}};
  const ac=msAct;msAct=A=>{ac(A);if(MS.bc&&!A)sbName()};
  const so=msSolve;msSolve=(x,z)=>{if(MS.bc){const r=sbSolve(x,z);if(!r[3]&&SBW.y>MSD.D-.01&&r[1]<38.86&&!MS.act){MS.bc=0;MS.dy=0;MS.near='-';sbName();return so(x,z)}return r}if(!MS.lv&&!MS.act&&!MS.ride&&z>38.9&&Math.abs(x)<.36&&PR.z>38.3){MS.bc=1;SBW.y=MSD.D;MS.dy=0;MS.near='-';sbName();return sbSolve(x,z)}return so(x,z)};const mn=msNear;msNear=f=>MS.bc?sbNear(f):mn(f);const fr=msFree;msFree=()=>{MS.bc=0;SBW.f?.removeFromParent();if(MSB.m?.parent===MS.ship)MSB.m.removeFromParent();fr()};
- {const o=ocNear;ocNear=f=>{o(f);if(f)SBW.lk=0;if(MS.near==='up'&&!MS.act){if(!SBW.lk){SBW.lk=1;msBtns([[tr('Back up to the top deck','回上面的甲板'),()=>ocUp()],...msLift('casino').map(b=>[b[0],b[1],{alt:1}])])}}else SBW.lk=0};(OC.on2.in??=[]).push(()=>{MS.bc=0;MS.dy=-OC.DY})}
+ {const o=ocNear;/* the lift's door is in the side wall of the passage, a few steps before the escalator */ocNear=f=>{o(f);if(f)SBW.lk=0;const lf=!MS.act&&MS.near==='up'&&PR.x<1.95&&PR.z>22.5&&PR.z<24.8;if(lf){if(!SBW.lk){SBW.lk=1;msBtns(msLift('casino'))}}else if(SBW.lk){SBW.lk=0;MS.near='-';o(1)}};(OC.on2.in??=[]).push(()=>{MS.bc=0;MS.dy=-OC.DY})}
  const at=shmAt;shmAt=()=>{const r=at();if(!r||r.k!=='star'||!MS.bc)return r;if(MS.act?.sea)return null;return{...r,k:'sbay',n:['Beach club','海滩俱乐部'],mk:sbMap,P:SBP,C:r.C.filter(p=>p.z>46)}}}
