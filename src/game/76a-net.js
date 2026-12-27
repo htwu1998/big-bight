@@ -11,7 +11,7 @@ const inviteUrl=()=>(LIVE&&/github\.io$/.test(location.hostname)?NEW_HOME+'/':lo
 // the same shape the Claude version hands out, so the rest of the game cannot tell them apart
 const netRoom={peers:()=>NET.list,presence(o){NET.me=o;if(o.bt){const first=!NET.board;NET.board=1;netSend();if(first)netNews()}else if(NET.board)netQuit();return Promise.resolve()}};
 function netNews(){NET.list=[...NET.crew].map(([id,p])=>({peer:'p'+id,by:null,kind:'viewer',sameTab:id===NET.id,presence:id===NET.id&&NET.me.bt===NET.code?{...NET.me,j:p.j,aw:0}:p}));NET.hear?.();
- if(NET.want){const b=boatsOut().find(x=>x.bt===NET.want);if(b){NET.want='';netSay('');joinBoat(b.bt);if(!M.bt)netQuit()}else if(NET.up)netSay(tr('Found the boat. You hop on as soon as the captain casts off.','找到船了，船长一出发你就上船。'))}
+ if(NET.want){const b=boatsOut().find(x=>x.bt===NET.want);if(b){NET.want='';netSay('');joinBoat(b.bt);if(!M.bt&&!LTS.jn)netQuit()}else if(NET.up)netSay(tr('Found the boat. You hop on as soon as the captain casts off.','找到船了，船长一出发你就上船。'))}
  inviteChip()}
 // only what changed goes out, and nothing about how you stand while there is nobody to see it
 const STAND=['y','a','r','md'];
