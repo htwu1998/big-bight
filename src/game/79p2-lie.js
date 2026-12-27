@@ -1,6 +1,6 @@
 // ───────── Lying on a sunbed ───────── the back against the raised end, the legs out along the mattress, one knee up a little, a hand on the stomach and one beside you (Rick, Dec 27: the people on the Olympic's beds knelt in the cushion)
 // Made for a bed whose mattress is .39 above the floor the figure stands on, with the raised end behind them
-function bodyLie(r,t=0){const d=r.ds||0,b=Math.sin(t*.5+d*1.7),q=d%2?1:-1,hip=r.J[0].y,top=.39,hy=top+.105;r.clear();r.hip.set(0,-(hip-hy),.06);r.e('Pelvis',.62,0,0);r.e('Spine',.14,q*.02,0);r.e('Spine1',.12,0,0);r.e('Spine2',.02+Math.sin(t*1.3+d)*.008,0,0);r.e('Neck',-.22+.02*b,(q*.16+b*.22)*.4,0);r.e('Head',-.24,(q*.16+b*.22)*.6,0);r.fk();
+function bodyLie(r,t=0){const d=r.ds||0,b=Math.sin(t*.5+d*1.7),q=d%2?1:-1,hip=r.J[0].y,top=.39,hy=top+.105;r.clear();r.hip.set(0,-(hip-hy),.06);r.e('Pelvis',.84,0,0);r.e('Spine',.07,q*.02,0);r.e('Spine1',.05,0,0);r.e('Spine2',.02+Math.sin(t*1.3+d)*.008,0,0);r.e('Neck',-.22+.02*b,(q*.16+b*.22)*.4,0);r.e('Head',-.24,(q*.16+b*.22)*.6,0);r.fk();
  for(const s of 'LR'){const k=s==='L'?-1:1,up=k===q,H=r.J[r.i(s+' Thigh')],a=V3(k*.10+q*.02,top+(up?.075:.07),H.z-(up?.66:.86));r.reach(s+' Thigh',s+' Calf',s+' Foot',a,V3(k*.08,1,-.25));r.setW(r.i(s+' Foot'),new THREE.Quaternion().setFromEuler(new THREE.Euler(up?.25:.95,-k*.22,0,'YXZ')));
   const lap=k===q;r.reach(s+' UpperArm',s+' Forearm',s+' Hand',lap?V3(k*.06,hy+.20,H.z-.16):V3(k*.33,top+.05,H.z+.02),V3(k*.9,-.3,.5));r.hand(s,lap?V3(-k*.7,-.1,-.6):V3(k*.1,-.2,-1),V3(0,-1,lap?-.3:0),.25,.3)}r.done()}
 PYPOSE.lie=bodyLie;
