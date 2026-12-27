@@ -22,7 +22,7 @@ function pwRoam(d){const m=PLG.m,g=m.g,p=g.position,R=PW.roam;g.visible=true;if(
   if(pwSeated()&&!PW.free&&PW.try!==AC.run+(DN.on?'d':'')){PW.try=AC.run+(DN.on?'d':'');if(pwSit())return}if(!pwSeated())PW.try=null;
   if(PW.free)return pwRoam(d);t0(dt)}}
 // ── what you can say to her ── one card: how she is, and three things to do
-function pwMenu(){const m=PLG.m;if(!m||PW.gone)return;const k=m.k,v=pwMood(),N=`${palN(k)} ${pwHearts(v)}`,line=v>=70?tr('Having a good time?','玩得开心吗？'):v>=35?tr('Yes?','怎么啦？'):tr('What now?','又怎么了？');pyTalk([[N,line,[tr('Chat','聊聊天'),PW.free?tr('Come with me','跟我走'):tr('Go and look around','你随便逛逛'),tr('Tease her','逗逗她')]]],i=>{if(i<0||PLG.m!==m)return;
+function pwMenu(){const m=PLG.m;if(!m||PW.gone)return;const k=m.k,v=pwMood(),N=`${palN(k)} ${pwHearts(v)}`,lp=v>=70?['Having a good time?','玩得开心吗？']:v>=35?['Yes?','怎么啦？']:['What now?','又怎么了？'],line=tr(...lp);spLoad('pal');pyTalk([[N,line,[tr('Chat','聊聊天'),PW.free?tr('Come with me','跟我走'):tr('Go and look around','你随便逛逛'),tr('Tease her','逗逗她')],,[k,lp]]],i=>{if(i<0||PLG.m!==m)return;
   if(i===0){const t=PW.chat=PW.chat.filter(x=>performance.now()-x<60000);t.push(performance.now());if(t.length>3){pwAdd(-4);return void palSay(k,pwPick(PWL.low))}pwAdd(3);m.gx={k:Math.random()<.5?0:1,t:0};PLG.n=((PLG.n??-1)+1)%PALB.yacht.length;return void plgSay(PALB.yacht[PLG.n])}
   if(i===1){PW.free=PW.free?0:1;PW.roam=null;PW.rt=2;PLG.p=null;PLG.tr.length=0;return void palSay(k,pwPick(PW.free?PWL.free:PWL.follow))}
   palSay(k,pwPick(PWL.tease),{pri:2});pwAdd(-18)})}

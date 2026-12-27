@@ -1,8 +1,8 @@
 // ───────── The berth in the bow ───────── the sport fisher's salon ended in a wall behind its little stairs, and the skylight on the foredeck was only a picture. Now the stairs lead to a berth under the foredeck, and the skylight is its hatch: lift it and drop down onto the bed, or climb out of it from below (Rick, Dec 27)
-const FPK={y:.75,za:-3.55,zb:-7.70,bed:-4.22,top:1.22,hz:-7.15,lid:null,a:0,open:0,near:0};
+const FPK={y:.75,za:-3.55,zb:-7.70,bed:-4.22,top:1.22,hz:-7.15,lid:null,a:0,open:0,near:0,hn:0,hl:null};
 // half the width of the room at a place along the boat, and the underside of the deck over it
 const fpkW=z=>lerp(1.18,.27,Math.pow(clamp((FPK.za-z)/(FPK.za-FPK.zb),0,1),1.15)),fpkH=z=>z>-5.1?lerp(2.86,2.01,clamp((FPK.za-z)/1.55,0,1)):2.01+(-5.1-z)*.19;
-CBR.yacht.use.push({k:'bed',x:.05,z:-3.92,s:[0,-5.05,0,FPK.top-CBR.yacht.d],fp:1});
+CBR.yacht.use.push({k:'bed',x:.05,z:-3.92,s:[0,-4.66,0,FPK.top-CBR.yacht.d],fp:1});
 {const p0=cbParts;cbParts=k=>{const L=p0(k);if(k!=='yacht')return L;const K=new PYKit(),F=FPK,y=F.y,I=ABCO.in,H=3.02,wood='#d9c9b4';
   // the passage between the two bulkheads, floor and sides
   K.grid('walnut',1,1,(u,v)=>[lerp(-.33,.50,u),y,lerp(-3.30,F.za-.01,v)],'#ffffff');for(const x of [-.33,.50])K.grid('walnut',1,1,(u,v)=>[x,lerp(y-.1,H,v),lerp(-3.05,F.za,u)],wood);K.grid('ceil',1,1,(u,v)=>[lerp(-.33,.50,u),CBR.yacht.d+1.86,lerp(-3.05,F.za,v)],'#efeee8');
@@ -35,8 +35,16 @@ function fpkLid(){if(!boatG)return;const g=new THREE.Group(),y=BOATS.yacht.deck+
  FPK.lid=p;FPK.a=0;FPK.open=0;FPK.near=0;boatG.add(g)}
 {const bb=buildBoat;buildBoat=k=>{FPK.lid=null;bb(k);if(k==='yacht'&&boatG?.children.length)fpkLid()}}
 const fpkDeck=(x,z)=>{const d=BOATS.yacht.deck;for(let t=1;t<2;t+=.15){const f=freFloor(x,z,d+t);if(f!=null)return f}return d+1.4};
-function fpkTurn(){FPK.open=FPK.open?0:1;snd.thud?.(.22,FPK.open?150:95);snd.tone(FPK.open?420:300,.04,'triangle',.05);cbBar()}
+// it is one lid for everybody aboard: whoever moved it last is right. hl = [open, how often it has been moved], and the higher count wins, so no two clocks have to agree
+function fpkTell(){FPK.hn++;FPK.hl=[FPK.open?1:0,FPK.hn];if(typeof pub==='function'&&M.bt)pub()}
+function fpkTurn(){FPK.open=FPK.open?0:1;snd.thud?.(.22,FPK.open?150:95);snd.tone(FPK.open?420:300,.04,'triangle',.05);fpkTell();cbBar()}
 function fpkDown(){if(CB.b||CB.on||!FRE.on)return;snd.click();CB.b=1;cbFade(()=>{CB.b=0;if(!FRE.on||G.boat!=='yacht')return;cbIn();Object.assign(FRE,{x:.05,z:-3.92,y:FPK.y,fy:0,yaw:0});cbSit(CBR.yacht.use.find(u=>u.fp));freUi()})}
-function fpkUp(){if(CB.b||!CB.on)return;snd.click();CB.b=1;cbFade(()=>{CB.b=0;if(!FRE.on)return;cbUp(1);cbOut(1);FPK.open=1;Object.assign(FRE,{x:.02,z:FPK.hz+.95,y:fpkDeck(.02,FPK.hz+.95),fy:0,way:0,stuck:0,yaw:0,pit:-.45});freUi();cbBar()})}
-{const t0=cbTick;cbTick=dt=>{t0(dt);if(fpkStoop()>0){if(!CB.dk)CB.dk=1;/* bent that far you would look into your own collar */if(fpkStoop()>.04&&typeof BW!=='undefined'&&BW.me)BW.me.visible=false}const p=FPK.lid;if(!p||W3.bk!=='yacht'||G.boat!=='yacht')return;FPK.a=lerp(FPK.a,FPK.open,1-Math.exp(-dt*6));const e=FPK.a*FPK.a*(3-2*FPK.a);p.rotation.x=-.19-1.18*e;const n=FRE.on&&!CB.on&&!CB.sit&&!FRE.self&&Math.hypot(FRE.x,FRE.z-FPK.hz)<1.3&&FRE.y>BOATS.yacht.deck+1?1:0;if(n!==FPK.near){FPK.near=n;cbBar()}}
+function fpkUp(){if(CB.b||!CB.on)return;snd.click();CB.b=1;cbFade(()=>{CB.b=0;if(!FRE.on)return;cbUp(1);cbOut(1);if(!FPK.open){FPK.open=1;fpkTell()}Object.assign(FRE,{x:.02,z:FPK.hz+.95,y:fpkDeck(.02,FPK.hz+.95),fy:0,way:0,stuck:0,yaw:0,pit:-.45});freUi();cbBar()})}
+{const t0=cbTick;cbTick=dt=>{t0(dt);if(fpkStoop()>0){if(!CB.dk)CB.dk=1;/* bent that far you would look into your own collar */if(fpkStoop()>.04&&typeof BW!=='undefined'&&BW.me)BW.me.visible=false}const p=FPK.lid;if(!p||W3.bk!=='yacht'||G.boat!=='yacht')return;const n=FRE.on&&!CB.on&&!CB.sit&&!FRE.self&&Math.hypot(FRE.x,FRE.z-FPK.hz)<1.3&&FRE.y>BOATS.yacht.deck+1?1:0;if(n!==FPK.near){FPK.near=n;cbBar()}}
  const b0=cbBar;cbBar=()=>{b0();/* put the rod away and take it up again beside the hatch: the button has to come back */if(!FRE.on)FPK.near=0;const b=$('cbb');if(!b||G.boat!=='yacht')return;const add=(t,f,on)=>{const q=el('button',on?'on':'',t);q.onclick=f;b.append(q);b.hidden=false};if(FPK.near&&!CB.on&&FRE.on){if(FPK.open){add(tr('Climb down','下去'),fpkDown,1);add(tr('Close the hatch','关上'),fpkTurn)}else add(tr('Open the hatch','打开天窗'),fpkTurn,1)}else if(CB.on&&CB.sit?.u.fp)add(tr('Out by the hatch','从天窗出去'),fpkUp)}}
+// the lid swings whether you walk about or stand at the rail, and for a friend's hand as for your own
+{const d0=draw3;draw3=dt=>{d0(dt);const p=FPK.lid;if(!p)return;FPK.a=lerp(FPK.a,FPK.open,1-Math.exp(-dt*6));const e=FPK.a*FPK.a*(3-2*FPK.a);p.rotation.x=-.19-1.18*e};
+ const a0=lvAll;lvAll=()=>{const o=a0();o.hl=G.on&&G.boat==='yacht'?FPK.hl:null;return o};
+ const n0=netNews;netNews=()=>{n0();if(!G.on||G.boat!=='yacht')return;for(const p of lvMates()){const h=pz(p).hl;if(!Array.isArray(h))continue;const n=num(h[1],0,9e9)|0;if(n>FPK.hn){FPK.hn=n;const o=h[0]?1:0;if(o!==FPK.open){FPK.open=o;snd.thud?.(.16,o?150:95);cbBar()}}}}}
+// lying on the berth, head aft: friends get told where the feet are and which way the body lies (the rule for the other beds would lay you in the passage)
+{const p0=lvPos;lvPos=()=>{const r=p0(),u=CB.sit?.u;if(r&&u?.fp&&FRE.on){const [x,z,,h]=u.s;return[2,lvR(x),lvR(CBR.yacht.d+h+.10),lvR(z-1.66),0,14]}return r}}
