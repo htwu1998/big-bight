@@ -7,6 +7,33 @@ Three Claude sessions work on this game: one on Nick's Mac, and two in the cloud
 - **Friends session** (cloud, the hosting thread): the boat server, joining by code, hosting and the domain
 - **Rick, with his own Claude:** he also releases to `main`. Nick, Dec 26: a commit or push that is not from the cloud sessions or from Nick's MacBook Air is Rick's. His commits are signed `rick5790`, also on branches that start with `mac/`
 
+## Ice fishing on Emerald Bay, Lake Tahoe (Rick, Dec 27: project opened, nothing built yet)
+
+Rick's idea, from a picture of an ice fishing game: our own ice fishing, set in a hard winter on Emerald Bay. We take the kind of game and its ways of fishing, never another game's name, pictures, screens or levels. Real Tahoe does not freeze; the bay skims over in the coldest winters, so the game says "a rare hard winter" and leaves it at that.
+
+What a trip there is:
+- **The place.** The bay under snow: Fannette Island with its stone tea house, the old house at the head of the bay, pines heavy with snow, the open lake beyond the mouth still dark water. You are on foot the whole time (as on a pier: no boat, no casting).
+- **Finding a spot.** The bottom under the ice decides where fish are: a plan of the bay with depth lines, drop-offs marked by nothing but the lines themselves. A sled carries the gear.
+- **The hole.** An auger, held to drill; slush skimmed out; several holes may stay open.
+- **Fishing.** A short ice rod and a jig, worked by rhythm; a flasher beside the hole shows your jig and anything that comes up to it as bands of colour, so the picture does the telling. Tip-ups at the other holes: a flag springs up when one is taken (close to how the traps work now).
+- **Fish.** Mackinaw (lake trout), rainbow and brown trout, kokanee. Caught fish lie on the ice by the hole.
+- **Cold.** Strength falls faster out in the wind; a thermos, a pop-up shelter and the sun bring it back (the strength we already have, no second meter).
+- **Friends.** The boat code as it is: friends walk the ice with you, drill their own holes.
+
+What Rick's own photos and video ask for (Dec 27; "it needs the tent and the drill"). The pictures are his and stay out of the repo; faces are nobody's to copy, only the clothes and the things:
+- **The drill.** A red spiral auger on a cordless power drill. You stand over it bent forward, both hands on the drill, it bites and sinks through; you lift it out and a clean round dark hole is left with a ring of shavings round it. This is the first thing you do on the ice, so it has to feel good: hold to drill, the auger turns and goes down with the sound of it.
+- **The tent.** A pop-up hub shelter, red with a black skirt and roof, clear windows shaped like slanted triangles, grey quilted lining inside with red panels under the windows. No maker's name on it. From outside it is the one spot of colour on the white bay. Inside: a row of holes drilled down the middle, folding three-legged stools along both walls, a short rod with a small spinning reel lying on each stool, room for a whole party of friends.
+- **Fishing in the tent.** Everybody sits round the row of holes, rod tip over their own hole. Out of the wind, so strength holds.
+- **Outside.** One stool by one hole in the open, the forest low on the far shore, a flat grey sky.
+- **The catch.** Small trout laid in the snow beside the hole, frosted over.
+- **Clothes.** A long parka with a fur hood, a furry hat, tall snow boots: winter things for your own figure and for friends.
+
+Order of work: 1 the bay, the ice, walking, and the drill making a hole; 2 the tent outside and inside with its row of holes and stools; 3 rod, jig, the fight, the four fish, the catch in the snow; 4 flasher, tip-ups, cold; 5 friends in the tent, winter clothes, voices, the trip on the map.
+
+To settle with Rick before starting: how you get there (a place on the map all year, or only in the winter months), and whether it needs its own licence.
+
+Also from the same pictures, as ideas, not planned: the fish held in both hands with the water behind it after a catch; float fishing on piers and still water; several rods trolling at once from the holders; helm screens that show the real speed, depth and revs.
+
 ## Rules
 
 1. Pull `main` before starting anything.
@@ -328,3 +355,6 @@ Write them as: what is needed, in which file, and why.
 - [x] Dec 27. Hatches on every boat with a bunk (`FPH` in 86e2: yacht, cabin, express, sport): a lid on the foredeck over the bunk, laid on the deck once you walk there (the small cabin boat's lies on the hatch its picture already has), down onto the bunk and out again. With the yacht's lid up you see sky from below: the deck's own hatch is cut out of the hull while you are inside (`cbCut` wrap), and the pane (`fpkpane`) goes. On the other three the ceiling keeps a pane of daylight, no sky.
 - [x] Dec 27. Friends on the Olympic see each other in White Waves and on the bridge: `cs[0]` is 4 and 5 there (`csnIn`), figures hang on `WW.g` / `WHL.g` (`cmRoom`, `cmPar`). Joining a friend who is in one of them brings you to the top deck. The beach club stays 2, as 84q already handles it.
 - [x] Dec 27. The casino on the Olympic's plan before your first visit: `shmOc` builds the casino once, keeps where machines and walls stand (`OC.plan`) and takes it apart again.
+- [x] Dec 27. Company on the Olympic (`86o-palstar.js`): whoever you invited comes into the casino, White Waves and onto the bridge (`psPar`), into the pool and the sea off the beach club beside you (in a two piece: `psWear` swaps to the sunbathers' figure with her face and hair, since her clothes are one picture each; `psDeep` hides what is under the clear water), takes a free sunbed and a place in the hot tub, dances at the light show, stands by your machine and cheers when it pays. Her card is a chip in the top bar (`#plgs`). At the stern she now stands on the platform with you; before she hung at top deck height. Rick, Dec 27: this is far enough. Where something would be hard or cost frames, she makes an excuse and leaves instead; no chair in White Waves, pool bar stool or slide for her.
+- [x] Dec 27. People out of the picture are not drawn (top of `75-people.js`): every part of a figure had frustum culling switched off, so twenty people behind your back still had their bones moved and were drawn. Parts bound to a person's skeleton (`sk.ppl`) now carry one ball round the whole figure (2.3 m) and cannot switch culling off. Measured on the Olympic's top deck looking out to sea: bone uploads from about 1,700 a second to none.
+- [x] Dec 27. The yacht's two spare rods stand in their holders (`yrSpare` in 73k): they were 14 cm beside the rings.
