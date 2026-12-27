@@ -21,6 +21,8 @@ const sgLeft=F=>F.spent?0:clamp((F.st-.15)/.85,0,1);
  addEventListener('keydown',e=>{if(!G.on||G.pause||open||G.mode!=='sink'||!biteOn(G.bite)||!(/^(Space|Enter|NumpadEnter)$/.test(e.code)||/^( |Enter|Spacebar)$/.test(e.key))||/INPUT|TEXTAREA/.test(e.target?.tagName||''))return;e.preventDefault();e.stopImmediatePropagation();KEYS.on=1;hkBy='key';if(!e.repeat)press()},true);
  // the first lure in the water gets one line on what makes it different from bait
  const st=step;let was='';step=dt=>{st(dt);if(G.mode!==was){was=G.mode;if(was==='sink'&&G.E&&lureMv()&&!TU.on)coach('lure')}}}
+// Escape closes the card of the lost fish before anything else
+addEventListener('keydown',e=>{if(e.code==='Escape'&&G.on&&!open&&!$('lost').hidden){e.preventDefault();e.stopImmediatePropagation();lostOff()}},true);
 document.head.append(Object.assign(document.createElement('style'),{textContent:`#cue{text-wrap:balance}#cuei{display:inline-grid;vertical-align:-5px;margin-right:9px}#cuei[hidden]{display:none}#cuei svg{width:25px;height:25px}
 #cue[data-s=look]{box-shadow:inset 5px 0 0 #9fc6ff}#cue[data-s=look] #cuei{color:#9fc6ff}#cue[data-s=tap]{box-shadow:inset 5px 0 0 #ffd08a}#cue[data-s=tap] #cuei{color:#ffd08a;animation:sgt .5s infinite alternate}#cue[data-s=take]{background:var(--gari);color:#241003}#cue[data-s=rock]{box-shadow:inset 5px 0 0 #ff8a5c}#cue[data-s=rock] #cuei{color:#ffb08a}@keyframes sgt{to{transform:translateY(3px)}}
 #act.shy{background:rgba(25,10,46,.45)}#act.shy span{background:rgba(32,14,52,.78);color:#f6e0ce;box-shadow:inset 0 0 0 2px rgba(246,224,206,.45);font-size:21px}#act.shy span small{opacity:.9}
