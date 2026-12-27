@@ -10,23 +10,26 @@ const TMSW={bigbear:14,crowley:15,tahoe:14,castaic:12,sanvicente:11,clearlake:12
 const tmpSun=(h,c,r)=>clamp(Math.sin((h-6.2)/13*Math.PI),0,1)*(1-.8*clamp(c||0,0,1))*(1-clamp(r||0,0,1));
 // the weather of a place at an hour, as a source
 function tmpWx(id,w,h,o={}){return{air:w.air+tmpDay(id,h),wind:windNow(w,h),sun:tmpSun(h,w.cover,w.rain),rain:w.rain||0,sea:PLACES[id]?.sea&&G.on?w.swell:0,q:0,shade:0,...o}}
-function tmpHere(){for(const f of TMP.src){let r=null;try{r=f()}catch(e){}if(r)return r}
+// in the water: `air` is the water's own temperature, `wat` says so. Water takes your warmth far faster than air: it feels twenty five degrees colder and wears you down twice as fast. The deeper, the colder, most of all in summer. Beside the boat you warm up on something hot they hand down. The pools of the ships are heated: they do nothing to you, but you climb out wet
+function tmpSwim(){const o={wind:0,sun:0,rain:0,shade:1,q:0,wat:1};if(MG.on&&MG.k==='dive'){if(MG.wait||MG.over||!DV.p||!DV.w)return null;const d=Math.max(0,-DV.p.y-.4),b=DVS.boat?.position,by=d<.3&&b&&Math.hypot(DV.p.x-b.x,DV.p.z-b.z)<7;return{...o,air:DV.w.water-Math.min(10,d*.6)*clamp((DV.w.water-54)/14,0,1),q:by?.8:0}}
+ return PY.on&&typeof GPL!=='undefined'&&GPL.on||typeof MS!=='undefined'&&MS.on&&MS.act?.swim?{...o,air:84}:null}
+function tmpHere(){const w=tmpSwim();if(w)return w;for(const f of TMP.src){let r=null;try{r=f()}catch(e){}if(r)return r}
  if(G.on&&G.P&&!MG.on){const b=G.boat,own_=own(b)?boatSet(b):null,roof=b==='kayak'||b==='smpier'?0:b==='skiff'?(own_?.top?.5:0):.45;return tmpWx(G.P.id,G.w,S.hour,{q:CB.on?1:typeof cbInA==='function'&&FRE.on&&cbInA()?.9:0,shade:roof})}
  // the two ships: warm rooms, open decks
  if(PY.on){const y=YWK.y,z=YWK.z,inn=y<PYD.d1-.6||Math.abs(y-PYD.d1)<.6&&z<8.6||Math.abs(y-PYD.d2)<.6&&z<11.4;return tmpWx('catalina',wxFor('catalina'),PY.hr??S.hour,{q:inn&&!JS.on?1:0,shade:.3})}
  if(typeof MS!=='undefined'&&MS.on&&!MS.ride)return tmpWx('catalina',wxFor('catalina'),S.hour,{q:MS.lv||MS.ww||MS.br?1:0,shade:.2});return null}
 // wind chill below fifty, a breeze that takes a little off above it, sun and rain on top
-function tmpFeel(s){const o=1-clamp(s.q||0,0,1),mph=(s.wind||0)*1.15*o,T=s.air;let f=T<=50&&mph>3?35.74+.6215*T-35.75*Math.pow(mph,.16)+.4275*T*Math.pow(mph,.16):T-mph*.22*clamp((78-T)/20,0,1);f+=(9*(s.sun||0)-7*(s.rain||0))*(1-(s.shade||0))*o-14*TMP.w*o;/* a room is at room warmth */return lerp(f,70,1-o)}
+function tmpFeel(s){const o=1-clamp(s.q||0,0,1),mph=(s.wind||0)*1.15*o,T=s.air;if(s.wat)return lerp(T-25,70,1-o);let f=T<=50&&mph>3?35.74+.6215*T-35.75*Math.pow(mph,.16)+.4275*T*Math.pow(mph,.16):T-mph*.22*clamp((78-T)/20,0,1);f+=(9*(s.sun||0)-7*(s.rain||0))*(1-(s.shade||0))*o-14*TMP.w*o;/* a room is at room warmth */return lerp(f,70,1-o)}
 // what the place does to you: -1 to 1, nothing between fifty two and eighty two
 const tmpPush=(f,q=0)=>{const k=1-clamp(q,0,1),c=clamp((52-f)/42,0,1)*(1-tmpCoat()),h=clamp((f-82)/22,0,1);return(h-c)*k};
 // a roof keeps most of the rain off; out of the rain you dry in a few minutes, in a room in half a minute
-function tmpWet(dt,r){const q=clamp(r.q||0,0,1),in_=clamp(r.rain||0,0,1)*(1-q)*(1-.8*(r.shade||0));TMP.w=in_>.04?Math.max(TMP.w,TMP.w+(Math.min(1,in_*1.3)-TMP.w)*(1-Math.exp(-dt/40))):TMP.w*Math.exp(-dt/lerp(110-60*(r.sun||0),14,q));if(in_<=.04&&TMP.w<.01)TMP.w=0;TMP.r=(1-q)*clamp(.6*clamp(((r.wind||0)-17)/16,0,1)+.6*clamp(((r.sea||0)-4)/4.5,0,1),0,1)}
+function tmpWet(dt,r){if(r.wat){TMP.w=1;TMP.r=0;return}const q=clamp(r.q||0,0,1),in_=clamp(r.rain||0,0,1)*(1-q)*(1-.8*(r.shade||0));TMP.w=in_>.04?Math.max(TMP.w,TMP.w+(Math.min(1,in_*1.3)-TMP.w)*(1-Math.exp(-dt/40))):TMP.w*Math.exp(-dt/lerp(110-60*(r.sun||0),14,q));if(in_<=.04&&TMP.w<.01)TMP.w=0;TMP.r=(1-q)*clamp(.6*clamp(((r.wind||0)-17)/16,0,1)+.6*clamp(((r.sea||0)-4)/4.5,0,1),0,1)}
 function tmpStep(dt,r){tmpWet(dt,r);const f=TMP.f=tmpFeel(r),q=TMP.q=clamp(r.q||0,0,1),w=tmpPush(f,q),b=TMP.b,back=Math.abs(w)<Math.abs(b)||w*b<0;TMP.b=w+(b-w)*Math.exp(-dt/(back?lerp(26,9,q):48));if(!w&&Math.abs(TMP.b)<.004)TMP.b=0;
  const a=Math.abs(TMP.b),lose=a>.12?(a-.12)/.88:0,trip=G.on&&!!S.trip;
  if(TMP.r>.05&&G.mode!=='fight')stAdd(-TMP.r*(trip?8*dt/HR:.06*dt));
  // by the trip's clock out on the water, by your own where no clock runs. Inside, the day itself stops wearing you down as well
- if(lose&&q<1)stAdd(-lose*(1-q)*(trip?18*dt/HR:.15*dt));if(q>0&&trip&&G.mode!=='fight')stAdd(q*4*(stSleepy()?1.8:1)*dt/HR);
- if(a>.42&&q<.5&&!(TMP.said&(TMP.b<0?1:2))){TMP.said|=TMP.b<0?1:2;const c=TMP.b<0?tr('You are chilled through. Get inside, or drink something hot.','冻透了，进屋里待会儿，或者喝点热的。'):tr('Too much sun. Find some shade or a cold drink.','晒得发晕，找个阴凉，或者喝点凉的。');G.on?feed(c):say(c)}}
+ if(lose&&q<1)stAdd(-lose*(1-q)*(trip&&!r.wat?18*dt/HR:.15*dt)*(r.wat?2:1));if(q>0&&trip&&G.mode!=='fight')stAdd(q*4*(stSleepy()?1.8:1)*dt/HR);
+ if(a>.42&&q<.5&&!(TMP.said&(TMP.b<0?1:2))){TMP.said|=TMP.b<0?1:2;const c=TMP.b<0?tr('You are chilled through. Get inside, or drink something hot.','冻透了，进屋里待会儿，或者喝点热的。'):tr('Too much sun. Find some shade or a cold drink.','晒得发晕，找个阴凉，或者喝点凉的。');r.wat&&MG.on?dvCue(tr('The water is getting to you. Come up beside the boat and warm up.','水太冷了，浮到船边暖一暖。'),1):G.on?feed(c):say(c)}}
 function tmpTick(){const n=performance.now(),dt=Math.min(1.2,(n-(TMP.t||n))/1000);TMP.t=n;if(document.hidden||!dt)return;const r=G.on&&(G.pause||G.moving)||TT.on||RIDE.on?undefined:tmpHere();if(r===undefined)return tmpDraw();/* a new trip, or another ship, starts comfortable */const k=G.on?S.trip||1:r?2:0;if(k!==TMP.h0){TMP.h0=k;TMP.said=0;TMP.b=TMP.w=TMP.r=0}TMP.on=r?1:0;if(r)tmpStep(dt,r);tmpDraw()}
 // ── what you see of it ── a small sign beside the weather only when the place is too cold or too hot for you, and frost or glare at the edge of the picture
 let tmpV=null;function tmpDraw(){if(!tmpV){tmpV=el('div');tmpV.id='tmv';tmpV.setAttribute('aria-hidden','true');document.body.append(tmpV)}const b=TMP.on?TMP.b:0,o=Math.round(clamp((Math.abs(b)-.22)/.6,0,1)*(calmUI.matches?.6:.9)*20)/20;if(tmpV._o!==o){tmpV._o=o;tmpV.style.opacity=o}const c=b<0?'c':'h';if(o&&tmpV.className!==c)tmpV.className=c;tmpChip()}

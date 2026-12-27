@@ -604,6 +604,11 @@ if (games.some(want)) {
     else await move(W * .5, H * .5); // a mouse steers by where it points, so it rests in the middle
     await sleep(300);
     await ev(() => { const f = DV.f.find(f => f.k === 'calico' && !f.gone); window.tf = f; f.w = 4; f.len = dvLen('calico', 4) * .0254; f.sp = 0; DV.p.set(0, -4, -3); DV.v.set(0, 0, 0); DV.yaw = 0; DV.pit = 0; DV.air = 1; DV.ld = 1; f.p.set(0, -4, -5.4); f.v.set(0, 0, 0); f.yaw = 0; f.pt = 0; f.al = -99; f.bt = 0; f.g = f.p.clone(); f.t = 99; f.gr = null; });
+    // cold water wears you down, warm water does not, the boat's side warms you, and climbing out of a pool leaves you wet (80d)
+    { const r = await ev(() => { const o = {}, keep = [DV.p.clone(), DV.w, TMP.b, TMP.w, TMP.said, {...stT()}]; TMP.said = 3; const go = (t, p, sec) => { DV.w = {...DV.w, water: t}; DV.p.set(...p); stT().en = 80; const s = tmpSwim(); for (let i = 0; i < sec * 5; i++) tmpStep(.2, s); return +(stEn() - 80).toFixed(2); };
+        TMP.b = 0; o.cold = go(56, [0, -5, -30], 120); o.b = TMP.b; dvTemp(); o.sign = $('dvt').children.length; o.boat = go(56, [DVS.boat.position.x + 1, -.33, DVS.boat.position.z + 2], 40); o.b2 = TMP.b; TMP.b = 0; o.warm = go(76, [0, -1, -30], 120); o.wet = TMP.w; dvTemp(); o.none = $('dvt').children.length;
+        DV.p.copy(keep[0]); [DV.w, TMP.b, TMP.w, TMP.said] = keep.slice(1, 5); Object.assign(stT(), keep[5]); return o; });
+      check(r.cold < -4 && r.b < -.35 && r.sign === 2, 'cold water did nothing: ' + JSON.stringify(r)); check(r.boat > -2 && r.b2 > -.15, 'the boat did not warm you: ' + JSON.stringify(r)); check(r.warm === 0 && r.wet === 1 && r.none === 0, 'warm water: ' + JSON.stringify(r)); }
     const press = async q => { const r = !cdp ? [W * .5, H * .5] : await ev(q => { const r = $(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q); await down(...r); };
     await press('dvf'); await until(() => !!(DV.F || DV.s?.back || tf.gone), 'the shaft to fly', 20000); await up(); check(await ev(() => !!DV.F || tf.gone), 'a shot from eight feet missed');
     await ev(() => { if (DV.F) DV.F.e = 0; }); await press('dvf'); await until(() => DV.bag.length === 1, 'the fish to come in', 40000); await up(); check(await ev(() => !DV.bag[0].s), 'a legal bass was called short');
