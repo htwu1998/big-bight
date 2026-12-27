@@ -1,6 +1,6 @@
 // ───────── By the windows ───────── four wide panes on each side of the casino deck with the sea outside at the hour it is, chairs and sofas beside them, and three women who would not mind some company
 // the picture outside is worked out for the way you look, so it is as far away as the sea is; it leans a little when she rolls. No second scene is drawn for it
-const LQWM={m:null},LQWZ=[-17.5,-2.5,2.5,17.5];
+const LQWM={m:null},LQWZ=[(-17.5-OCF),-2.5,2.5,17.5];
 const LQV=`varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,LQF=`varying vec3 vP;uniform float t,night,roll;uniform vec3 top,hor,sea,sun,sunC;
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 void main(){vec3 d=normalize(vP-cameraPosition);float c=cos(roll),s=sin(roll);d=vec3(d.x*c-d.y*s,d.x*s+d.y*c,d.z);d.y+=.012*sin(t*.31+d.z);float az=atan(d.z,abs(d.x))+step(0.,d.x)*9.;vec3 q;
@@ -22,8 +22,8 @@ function lqSky(){const u=LQWM.m?.uniforms;if(!u)return;const h=(((PY.hr??18)%24)
  day?u.sun.value.set(Math.cos(e*Math.PI),.03+.75*Math.sin(e*Math.PI),.38).normalize():u.sun.value.set(-.86,.30,-.35).normalize()}
 // ── chairs ── {x,z,ry: the way you face, h, k}. Outside a chair it is where a friend's body goes as well
 const LQS=[];
-for(const s of [-1,1]){for(const z of [-17.5,-2.5,17.0])for(const q of [-1,1])if(!(z===17&&s>0&&q>0))LQS.push({x:s*6.25,z:z+q*1.02,ry:q<0?Math.PI:0,h:.47,s});if(s>0)for(const q of [-1,1])LQS.push({x:4.62,z:2.5+q*.42,ry:-Math.PI/2,h:.47,s,sofa:1})}
-{const p=[-17.5,-2.5,17.0];LQS.T=[];for(const s of [-1,1]){for(const z of p)LQS.T.push([s*6.32,z,.27]);}LQS.T.push([5.75,2.5,.34],[-6.35,2.5,.24,1.05])}
+for(const s of [-1,1]){for(const z of [(-17.5-OCF),-2.5,17.0])for(const q of [-1,1])if(!(z===17&&s>0&&q>0))LQS.push({x:s*6.25,z:z+q*1.02,ry:q<0?Math.PI:0,h:.47,s});if(s>0)for(const q of [-1,1])LQS.push({x:4.62,z:2.5+q*.42,ry:-Math.PI/2,h:.47,s,sofa:1})}
+{const p=[(-17.5-OCF),-2.5,17.0];LQS.T=[];for(const s of [-1,1]){for(const z of p)LQS.T.push([s*6.32,z,.27]);}LQS.T.push([5.75,2.5,.34],[-6.35,2.5,.24,1.05])}
 const lqRb=(w,h,d,r)=>{const s=new THREE.Shape(),a=w/2-r*.5,b=d/2-r*.5,q=r;s.moveTo(-a+q,-b);s.lineTo(a-q,-b);s.quadraticCurveTo(a,-b,a,-b+q);s.lineTo(a,b-q);s.quadraticCurveTo(a,b,a-q,b);s.lineTo(-a+q,b);s.quadraticCurveTo(-a,b,-a,b-q);s.lineTo(-a,-b+q);s.quadraticCurveTo(-a,-b,-a+q,-b);return new THREE.ExtrudeGeometry(s,{depth:h-r,bevelThickness:r/2,bevelSize:r/2,bevelSegments:3,curveSegments:5}).rotateX(-Math.PI/2).translate(0,r/2,0)};
 function lqBuild(){const g=OC.g,W=OC.W,P=[],G=[],D=[],bx=(A,w,h,d,c,x,y,z,ry=0)=>A.push([new THREE.BoxGeometry(w,h,d),c,at4(x,y,z,0,ry)]);
  LQWM.m=new THREE.ShaderMaterial({vertexShader:LQV,fragmentShader:LQF,uniforms:{t:{value:0},night:{value:0},roll:{value:0},top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sea:{value:new THREE.Color()},sunC:{value:new THREE.Color()},sun:{value:V3(0,1,0)}}});lqSky();
@@ -49,7 +49,7 @@ const lqWomen=()=>{const R=seeded(((Date.now()-288e5)/864e5|0)%9973+3);/* those 
 const lqTaken=k=>LQL.L.some(w=>w.sk===k);
 function lqPeople(q){if(LQL.L.length||!PPL.ok)return;const ks=Array.isArray(q)?q:lqWomen(),m=OC.mach.find((m,i)=>i>23&&m.th>3&&m.th<8&&!m.busy&&Math.abs(m.x)>2)||OC.mach.find(m=>!m.busy);spLoad('pal');LQL.L=[{k:ks[0],w:'bar',x:ROS[4],z:ROSZ,y:.27,h:0,sk:'bar4',sit:1,d:1.7},{k:ks[1],w:'window',x:-6.52,z:1.62,y:0,h:Math.PI/2-.12,d:1.9},{k:ks[2],w:'machine',x:m.sx,z:m.sz,y:.01,h:m.ry,sit:1,m,d:1.6}].filter(w=>w.k);
  for(const w of LQL.L){if(w.m)w.m.busy=1;w.g=palLady(w.k,0);w.g.position.set(w.x,w.y,w.z);w.hh=w.g.rotation.y=w.h;shady(w.g);w.g.traverse(o=>{if(o.isMesh)o.frustumCulled=false});w.lab=nameTag(palN(w.k),FCOL[3]);w.lab.position.y=w.sit?1.62:2;w.lab.visible=false;w.g.add(w.lab);OC.g.add(w.g);w.t={k:0,h:0};w.v=0;w.id='pal_'+w.k;w.q={cg:null};if(w.w!=='machine')lqGlass(w,w.w==='bar'?5:0)}}
-function lqGlass(w,i){const d=ROD[i],gl=w.gl=dkGlass({...d,b:null});dkFill(gl,.7);gl.scale.setScalar(1);OC.g.add(gl);if(w.w==='bar')gl.position.set(w.x+.24,RB.top,-15.86);else gl.position.set(-6.35,1.066,2.42)}
+function lqGlass(w,i){const d=ROD[i],gl=w.gl=dkGlass({...d,b:null});dkFill(gl,.7);gl.scale.setScalar(1);OC.g.add(gl);if(w.w==='bar')gl.position.set(w.x+.24,RB.top,(-15.86-OCF));else gl.position.set(-6.35,1.066,2.42)}
 function lqOff(){lqEnd();for(const w of LQL.L){w.g.removeFromParent();freeP(w.g);w.gl?.removeFromParent();LV.bub.get(w.id)?.s?.removeFromParent();LV.bub.delete(w.id)}LQL.L=[];LQL.nr=null;LQL.key=''}
 function lqTick(dt){const u=LQWM.m?.uniforms;if(u){u.t.value+=dt;u.roll.value=.020*Math.sin(u.t.value*.52)+.008*Math.sin(u.t.value*.83+1);if((LQL.sk=(LQL.sk||0)-dt)<0){LQL.sk=2;lqSky()}}
  let nr=null,bd=9;for(const w of LQL.L){const D=Math.hypot(w.x-PR.x,w.z-PR.z),tk=LQL.tk?.w===w;if(D<w.d&&D<bd){bd=D;nr=w}w.g.visible=D<22;if(!w.g.visible)continue;let h=w.h;if(tk||!w.sit&&D<2.6&&!MS.act)h=Math.atan2(-(PR.x-w.x),-(PR.z-w.z));if(w.sit&&tk)h=w.h+clamp(nrm(h-w.h),-1.0,1.0);w.hh+=nrm(h-w.hh)*(1-Math.exp(-dt*3));w.g.rotation.y=w.hh;w.eye=D<3?MG.cam:null;
