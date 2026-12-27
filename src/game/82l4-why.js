@@ -1,0 +1,9 @@
+// ───────── Buttons that say why ───────── a grey button gives its reason, and a sentence that tells you to do something has the button for it (Nick's playtest, Dec 27, point 48)
+// how much is missing, on every button with a price you can not pay yet. The price is read off the button, so new things for sale need nothing here
+function whyShort(B){for(const b of B.querySelectorAll('button.go:disabled')){if(b.querySelector('.whs'))continue;const m=b.textContent.match(/\$([\d,]+)/),c=m?+m[1].replace(/,/g,''):0;if(!(c>S.cash))continue;b.append(el('small','whs',tr(`${money(Math.ceil(c-S.cash))} short`,`还差 ${money(Math.ceil(c-S.cash))}`)))}}
+// the engine service: at eight hours it opens, at forty it is due
+function whySvc(B){const b=B.querySelector('[data-bo=svc]');if(!b||!b.disabled||b.parentNode.querySelector('.whv'))return;const w=wearOfBoat(BSH.k);if(w<8){const s=b.parentNode.querySelector('span');s.append(el('small','whv',tr('Nothing to do yet, due at 40\u00a0h','现在不用做，满 40 小时再来')))}}
+{const r0=renderPanel;renderPanel=(...a)=>{const q=r0(...a),B=$('pbody');whyShort(B);if(open==='boat')whySvc(B);return q}}
+// the records tell you to make an account, and now they take you there
+{const c0=renderCrew;renderCrew=async B=>{await c0(B);if(open!=='crew'||cloud||window.claude?.use||!netOk()||$('whacc'))return;const n=[...B.querySelectorAll('p.note')].pop();if(!n)return;const d=el('div','btns'),b=el('button','go',tr('Make an account','注册账号'));d.id='whacc';b.onclick=e=>{e.stopPropagation();snd.click();panel('save','crew')};d.append(b);n.after(d)}}
+document.head.append(Object.assign(document.createElement('style'),{textContent:'#pbody{overflow-x:hidden}.whs{display:block;font:600 13px/1.15 Barlow,"PingFang SC",sans-serif;opacity:.95;white-space:nowrap}.whv{display:block;font:600 14px/1.3 Barlow,"PingFang SC",sans-serif;color:var(--soft)}'}));
