@@ -14,6 +14,7 @@ function nextMood(f){let s=f.style;const e=f.st,q=Math.random(),m=f.mood;if(e<.1
  if(s==='dig')return q<.6?['dig',rnd(1.4,2.3)*(.5+.5*e)]:['shake',rnd(1.4,2.2)];if(s==='run')return q<.75?['run',rnd(1.8,3.6)*(.45+.55*e)*f.big]:['shake',rnd(1.4,2.2)];if(s==='jump')return q<.55?['jump',1.35]:['run',rnd(1.6,2.8)*(.45+.55*e)];return q<.5?['shake',rnd(1.4,2.6)]:['run',rnd(1.6,3)*(.4+.6*e)]}
 // cranking while a strong fish takes line twists and wears it. Small fish can not pull hard enough for it to matter
 const TWIST=.30,EASE=.07;
+// f.armd: arms that are done (88j) still hold the rod up, so a rest you are forced to take does not lose the fish
 // f.hs: the finger that set the hook, or that was winding when the fish took, is still down. It does not wind against the first run; it starts when the fish stops
 function fightStep(f,hold,dt,drag){const q=f.q;f.t+=dt;f.mt-=dt;const was=f.mood;if(f.mt<=0)[f.mood,f.mt]=nextMood(f);const m=f.mood,go=m==='run'||m==='jump';if(f.hs){if(go)hold=false;else f.hs=0}f.rl=hold;let k=MOOD[m];if(m==='shake')k+=.24*Math.sin(f.t*13);
  if(!f.sw&&f.st<.31&&f.st>.16&&f.w>14&&f.trophy){f.sw=1;f.st=Math.min(.62,f.st+.26);f.mood='run';f.mt=rnd(2.2,3.4);f.wind2=1;k=1}
@@ -28,7 +29,7 @@ function fightStep(f,hold,dt,drag){const q=f.q;f.t+=dt;f.mt-=dt;const was=f.mood
  if(pm>.2&&slip<=0)v-=pm*3.2;else if(pm<-.2&&hold&&slip<=0)v*=1+Math.min(.5,-pm*.28);f.v=v;if(m!=='jump'||v>0){const o=Math.max(1,Math.hypot(f.h,f.d));if(v<0){const u=Math.min(1,-v*dt/o);f.h*=1-u;f.d*=1-u*(f.d<8?.5:1)}else{const dn=m==='dig'?.95:f.style==='bull'?.55:m==='run'?(f.d<25?.12:.3):.3;f.d=Math.min(f.D-.5,f.d+v*dt*dn);f.h+=v*dt*Math.sqrt(1-dn*dn)}}
  if(m==='tired'||(m==='steady'&&f.st<.5))f.d=Math.max(1,f.d-dt*(1+f.st));f.out=Math.hypot(f.h,f.d);
  if(go&&was!==m)f.av=rnd(-.34,.34)*(f.w>10?1.4:1);f.av*=1-dt*.7;f.az+=f.av*dt*(go?1:.35);
- if(!hold&&!go&&slip<=0&&!f.spent)f.slack+=dt*(m==='dig'||m==='heavy'?0:m==='charge'?.6:.3)*(f.grip||1)*(q.easy||1);else f.slack=Math.max(0,f.slack-dt*1.7);
+ if(!hold&&!go&&slip<=0&&!f.spent&&!f.armd)f.slack+=dt*(m==='dig'||m==='heavy'?0:m==='charge'?.6:.3)*(f.grip||1)*(q.easy||1);else f.slack=Math.max(0,f.slack-dt*1.7);
  if(m==='dig'&&f.rocks>.05)f.snag=Math.max(0,f.snag+dt*.6*f.rocks*(1-.45*Math.abs(ln))*(slip>0?.42+1.15*Math.sqrt(slip):hold?-.25:.8));else f.snag=Math.max(0,f.snag-dt*.5);
  f.twist=clamp((f.twist||0)+(hold&&go&&slip>0?dt*TWIST*clamp((f.P-7)/13,0,1)*(q.easy||1):-dt*EASE),0,1);
  if(m==='jump')f.toss=Math.max(0,f.toss+dt*(hold?(.98+.35*(1-q.give))*(f.grip||1)*(q.easy||1):-.4));else f.toss=Math.max(0,f.toss-dt*.7);
