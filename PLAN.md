@@ -291,3 +291,9 @@ Write them as: what is needed, in which file, and why.
 - And for the backpack: `52-save` (a save code counts what waits at home), `78b-sonar` (no sonar on the water unless it is packed), `79e-trip` (`boxFull` asks `fbFits`), `79f-boat` (the fish box row says cells, and the cooler left the boat page), `80-ui` (two lines about a full box)
 - Small edits the cloud session made in other sessions' files, please keep them: `72b-pov` (`povGet` waits for `early()` before hands, reels and lures), `75e-hd` (sharp pictures wait for `late()`), `74b-fish` (the garibaldi has no picture to fetch), `54c-luck` (`biteK` counts the tide), and on the server `wrangler.jsonc` (class `Daily`, migration v4) and one line in `boat.js`
 - For the cloud session to know: the friends session changed two of its files for the new address, `82-offline` (bigbight.app keeps an offline copy too) and the save page in `79-title` (a moving code)
+
+## Dec 27, later
+- Surfing is told whole: the changing hut on the sand, a board off the rack, the walk down, the paddle out lying on the board, sitting and waiting, the wave; after the third wave the paddle back and the walk up the beach. One button skips each part. A surf-guitar tune of the game's own plays while you surf (87i-surf).
+- Title page: seated in the kayak the camera sat at the waterline and every swell went over it (the picture went black from below). It rides higher and never under; a swell that reaches it now and then slaps the glass, and the drops run down the picture (79-title, 84e3-titlesplash).
+- The Avalon's membership card is offered by a quiet line and the button beside your cash, never by a sheet over your game.
+- Boat cards say "Owned", not "Yours".

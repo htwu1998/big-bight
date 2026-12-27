@@ -1,7 +1,7 @@
 // ───────── Strength aboard the ships ───────── (Rick, Dec 27) the same number as on a fishing trip, in sight beside your cash on the Avalon and the Olympic. Gambling wears you down: every stake costs a little. Food and drink bring it back as they always did, and at home you are rested again
 // SHS.c: your cash a moment ago, to see a stake go; SHS.w: what you were told
 const SHS={c:null,w:0,e:null};
-const shsPlay=()=>typeof OC!=='undefined'&&MS.on&&MS.lv&&!!OC.on||PY.on&&AC.on&&!DN.on&&!(typeof LN!=='undefined'&&LN.o);
+const shsPlay=()=>typeof OC!=='undefined'&&MS.on&&MS.lv&&!!OC.on||PY.on&&AC.on&&!DN.on&&!JS.on&&!(typeof LN!=='undefined'&&LN.o)&&!(typeof DK!=='undefined'&&DK.on);
 function shsTick(){if(!csOn())return;const c=S.cash;if(SHS.c!==null&&c<SHS.c&&shsPlay()){const a=stEn();stAdd(-clamp((SHS.c-c)/250,.25,.8));const b=stEn();if(a>=30&&b<30)say(tr('You are getting tired. Eat or drink something. At home you would sleep it off.','你有点累了，吃点喝点能缓过来，回家睡一觉就满了。'),1);else if(a>=8&&b<8)say(tr('You can hardly keep your eyes open. Time for a meal, or for home.','眼睛都快睁不开了，该去吃点东西，或者回家。'),1)}SHS.c=c;
  const h=$('cstop');if(!h)return;let e=$('shsn');if(!e||e.parentNode!==h){e=el('div','c');e.id='shsn';e.append(el('span','','♥'),el('b'));h.insertBefore(e,h.children[1]||null)}const v=Math.round(stEn()),t=String(v);if(e.lastChild.textContent!==t){e.lastChild.textContent=t;e.classList.toggle('lo',v<30);e.setAttribute('aria-label',stWord())}}
 {const w=P=>{const t=P.tick;P.tick=function(dt){t.call(this,dt);shsTick()}};w(PLAY.partyyacht);lzOn('star',()=>{w(PLAY.star);
