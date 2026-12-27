@@ -305,3 +305,5 @@ Write them as: what is needed, in which file, and why.
 - The Avalon's name boards say AVALON.
 - The Olympic's deck map also shows the decks that are not open yet (staterooms, spa and theatre, crew and engine room): pale, hatched, marked "not open yet".
 - Santa Monica's water sports docks: fenders, a yellow line at the brink, coils of rope, life rings, lamps, a bench, a ladder, paddles by the hut, a NO FISHING board. The angler on the pier rail above the docks is gone.
+- The Avalon (Dec 27): all four slot machines stand in the upper lounge by the starboard glass, where a sofa was (73c SLMV moves everything that knows their place). The main deck's restaurant has, besides the table for six, two tables for two by the glass and two for one by the sideboard, with guests. The two free chairs on your side of the long table stand apart from yours and the waiter's last step is clear of them.
+  Still to do aboard her: the pool (enter it, water at its sides), the bridge door (slides, opens on a tap), the galley door (slides by itself), the waiter's idle work and serving the other guests, talking to guests who have names and remember you, your sleeve when you eat.
