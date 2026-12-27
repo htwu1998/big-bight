@@ -49,7 +49,7 @@ function icButtons(){const s=IC.sit,F=s.F,V=s.V,m=s.st,hold=!!IC.hold,go=!!F&&F.
  // the ways of the lure, and how fast you wind
  if(m==='set'&&!V?.near&&!s.tip)icAs({mode:'sink',rv:s.turn?RVX*.28*(IC.ar?1:RSP[rspd()]*1.3):0},()=>{spdUi();/* here the bar is not about speed: it says how much the fish likes what you do */const e=$('spd'),t=V&&s.way?ICW[V.k][s.way]:-1,wn=t>=0?RETR()[s.way]:'',w=t>=.9?tr(`In the zone: ${lc(wn)}`,`正好：${wn}`):t>=0&&t<.4?tr(`Not ${lc(wn)}`,`它不爱${wn}`):'';e.dataset.z=t>=.9?2:t>=0&&t<.4?0:1;e.dataset.a=t>=.9?'z':'';$('spz').hidden=true;if($('spdw').textContent!==w)$('spdw').textContent=w;$('spm').style.left=(V?clamp(V.warm,0,1)*100:0)+'%'});else if(!$('spd').hidden)$('spd').hidden=true;
  const fg=$('fgt'),on=m==='fight'&&showBar();if(fg.hidden===on)fg.hidden=!on;if(on)icAs({mode:'fight',q:{B:ICB,drag:icDr()*ICB,cap:300},F:{...F,ten:F.ten*ICB,out:F.d,snap:clamp((F.ten-.84)/.16,0,1),slack:clamp((F.slk||0)/3.6,0,1),snag:0,toss:0,st:F.e,warn:F.ten>.84?2:(F.slk||0)>1?1:0}},gauge);
- $('stow').style.visibility=m==='up'?'visible':'hidden'}
+ $('stow').style.visibility=$('bag').style.visibility=m==='up'?'visible':'hidden'}
 const icSkip=()=>{const s=IC.sit,F=s?.F;return!!F&&s.st==='fight'&&F.e<=.02&&!(F.run>0)};
 // everything, twenty times a second, or at once
 function icShow(dt){if(dt!==1&&(ICU.t-=dt)>0)return;ICU.t=.05;if(!IC.on)return;const w=IC.mode!=='sit',card=!!IC.cd;IC.near=IC.mode==='walk'?icNear():null;const st=card?'card':w?'walk':'sit';if(ICU.k.st!==st){ICU.k.st=st;icWalkUi(st==='walk');document.body.classList.toggle('icheld',card);$('wx').hidden=card;$('feed').style.visibility=card?'hidden':'';if(st!=='sit'){$('dep').hidden=true;$('may').hidden=true;$('picker').hidden=true}}
