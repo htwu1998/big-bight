@@ -22,6 +22,8 @@ function aBody(r,t,L,o={}){const s=r.sd||0,w=aV(t,s+3,o.T||7,1.25,i=>(aH(s,i+31)
  stance(r,{step:0,...o,wide:(o.wide??.03),dip:(o.dip??.014)+.012*Math.abs(w),hx,hz:(o.hz||0)+.007*aN(t*.8,s+8),pr:.075*w,py:.05*w+y*.05,sw:-.115*w+.012*aN(t,s+2)+(o.sw||0),tw:(o.tw||0)+y*.30,hy:y*.85,hd:L.p,br:.020*br+(o.br||0),sh:.035+.030*br*.5+(o.sh||0),lean:(o.lean||0)+.012*n});
  for(const q of 'LR'){const k=q==='L'?-1:1,f=smooth3(.1,.9,-w*k),a=r.J[r.i(q+' Foot')].clone();const sp=o.ft?aStep(t,s+3,o.T||7,1.25,k):null;a.x+=k*((o.wide??.03)+.035*f);a.z+=k*(o.step??.012)-.055*f;a.y+=.010*f;if(sp){a.x+=sp[0]*o.ft;a.z+=sp[1]*o.ft;a.y+=sp[3]*o.ft+Math.abs(sp[4])*.25}r.reach(q+' Thigh',q+' Calf',q+' Foot',a,V3(k*(.22+.35*f),0,-1));r.setW(r.i(q+' Foot'),new THREE.Quaternion().setFromEuler(new THREE.Euler(-.07*f+(sp?sp[4]-sp[3]*3:0),-k*(.14+.24*f)+(sp?sp[2]*o.ft:0),0,'YXZ')))}return{hx,w,n,br}}
 // the wrist that puts the knuckles under the chin, wherever the head is
+// where the elbow of one arm is, as it was drawn last: what the other hand takes hold of. Kept inside the space before the chest, so a hand never follows an elbow that hangs at the side
+const ACH=[.10,-.03,-.105,.05,.25,0,.25,1,.9,-.6,-.35],aElbow=(r,m)=>{const e=r.p[r.i((m<0?'L':'R')+' Forearm')];return e?[clamp(e.x,-.30,.30),clamp(e.y,1.02,1.34),clamp(e.z,-.34,-.04)]:[m*.2,1.2,-.16]};
 const aChin=(r,k)=>{const i=r.i('Head'),q=V3(k*.018,-.040,-.095).applyQuaternion(r.w[i]).add(r.p[i]);return[q.x+k*.020,q.y-.108,q.z-.004]};
 // what the hands can do. Every entry gives, for the side k, the wrist, the way the elbow goes, the fingers' way, the palm's way, the curl and the thumb. m is the hand that leads
 const aRest=(r,k,x,t,s)=>[[x*.8+k*(.258+r.wd),.90+.012*k,-.035+.018*aN(t*.9,s+k)],[k*.7,-.1,1],[-k*.06,-1,-.24],[-k,-.05,-.25],[.32,.42,.50,.58],.28];
@@ -31,7 +33,8 @@ const AHS={
  clasp:(r,k,x,t,s,m)=>[[x+k*.070,.965+.006*aN(t,s),-.215-(k===m?.034:0)],[k*.9,-.55,.35],[-k*.80,-.55,-.12],[0,-.15,1],[.45,.5,.55,.6],.3],
  // an open hand that goes with what is being said
  talk:(r,k,x,t,s,m)=>{if(k!==m)return AHS.hip(r,k,x,t,s,-m);const a=aN(t*3.1,s+5),b=aN(t*2.4,s+11);return[[x+k*(.215+.045*b),1.13+.060*a,-.27-.035*b],[k*.8,-.8,.4],[-k*(.10-.35*b),.35+.35*a,-1],[-k*(.75-.25*a),.55,.05],[.22,.28,.34,.40],.12]},
- chin:(r,k,x,t,s,m)=>k===m?[aChin(r,k),[k*.6,-1,.05],[-k*.22,1,.06],[-k*.25,.0,1],[.75,1.0,1.1,1.15],.3]:[[x*.6-k*.075,1.085,-.265],[k*.9,-.6,.35],[-k,.06,-.12],[0,.55,1],[.4,.45,.5,.5],.3]};
+ // the other hand holds the elbow of the arm that thinks: it hung palm up in front of the stomach, a hand's width from anything (Rick, Dec 27)
+ chin:(r,k,x,t,s,m)=>{if(k===m)return[aChin(r,k),[k*.6,-1,.05],[-k*.22,1,.06],[-k*.25,.0,1],[.75,1.0,1.1,1.15],.3];const e=aElbow(r,m),H=ACH;return[[e[0]+k*H[0],e[1]+H[1],e[2]+H[2]],[k*H[8],H[9],H[10]],[-k,H[3],H[4]],[k*H[5],H[6],H[7]],[.85,.95,1.0,1.05],.45]}};
 const aMix=(A,B,u,k=0)=>{if(u<=0)return A;if(u>=1)return B;const R=A.map((v,i)=>i===5?lerp(v,B[5],u):v.map((q,j)=>lerp(q,B[i][j],u)));
  // a palm that turns over goes round by the thumb side, not through nothing; so do the fingers
  for(const i of [2,3]){const a=A[i],b=B[i],c=(a[0]*b[0]+a[1]*b[1]+a[2]*b[2])/(Math.hypot(...a)*Math.hypot(...b));if(c<.3)R[i][i===3?0:2]-=(i===3?k||1:1)*Math.sin(Math.PI*u)*(.3-c)*.9}return R};
