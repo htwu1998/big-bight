@@ -46,11 +46,13 @@ async function part(name, f) {
 
 // ── one finger. Chrome gets real touch events; Safari's engine here only takes a pointer
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: pts.map(([x, y]) => ({x, y, id: 0}))});
-const down = async (x, y) => { if (cdp) return touch('touchStart', [[x, y]]); await page.mouse.move(x, y); await page.mouse.down(); };
+// a finger waits until a loading picture is gone, as anybody would
+const clear = () => until(() => !document.querySelector('#ldv:not(.off), #yld:not(.off), #lzv:not(.off)'), 'the loading picture to go', 60000);
+const down = async (x, y) => { await clear(); if (cdp) return touch('touchStart', [[x, y]]); await page.mouse.move(x, y); await page.mouse.down(); };
 const move = (x, y) => cdp ? touch('touchMove', [[x, y]]) : page.mouse.move(x, y);
 const up = () => cdp ? touch('touchEnd', []) : page.mouse.up();
 async function tap(q, hold = 60) {
-  await until(q => { const e = document.querySelector(q); return e && e.getClientRects().length; }, q + ' to show', 30000, q);
+  await until(q => { const e = document.querySelector(q); return e && e.getClientRects().length; }, q + ' to show', 30000, q); await clear();
   // a row of buttons can still be filling or sliding, and the finger would come down on the one next to it: wait until it stands still
   await ev(async q => { let was = '', same = 0; for (let i = 0; i < 40 && same < 3; i++) { const e = document.querySelector(q); e?.scrollIntoView({block: 'center'}); const r = e?.getBoundingClientRect(), k = r ? [r.x, r.y, r.width].map(Math.round).join() : ''; same = k && k === was ? same + 1 : 0; was = k; await new Promise(d => setTimeout(d, 50)); } }, q);
   const [x, y, by] = await ev(q => { const e = document.querySelector(q); e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, h = document.elementFromPoint(x, y); return [x, y, e.contains(h) ? '' : h ? h.id || h.className || h.tagName : 'nothing']; }, q);
@@ -163,7 +165,7 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
     if (await ev(() => TT.on)) await tap('#tfri'); else await ev(() => { if (G.on) goHome(); if (open) closePanel(1); panel('friends'); }); await until(() => open === 'friends' && !!$('bcode'), 'the page to join a boat');
     // letter by letter, the way a person types it. Lower case, a space, and a letter that codes never use
     await tap('.hull'); await page.keyboard.type('k7 o'); check(await ev(() => $('frn').innerText.replace(/\s/g, '') === 'K7' && /never use/.test($('nst').textContent)), 'typing a code: ' + await ev(() => $('frn').innerText + '|' + $('nst').textContent));
-    check(await ev(() => $('pbody').querySelector('.fr2 .go').disabled), 'Join is on before the code is whole'); await page.keyboard.type('mzq'); await until(() => NET.want === 'k7mzq' || /k7mzq/i.test($('nst')?.textContent || '') || !!$('nst')?.textContent, 'the fifth letter to join by itself');
+    check(await ev(() => $('pbody').querySelector('.frj .go').disabled), 'Join is on before the code is whole'); await page.keyboard.type('mzq'); await until(() => NET.want === 'k7mzq' || /k7mzq/i.test($('nst')?.textContent || '') || !!$('nst')?.textContent, 'the fifth letter to join by itself');
     // a whole invite works in the same place
     await ev(() => { frStop(); const i = $('bcode'); window.gotCode = ''; const j = frJoin; frJoin = c => { window.gotCode = codeIn(c); frJoin = j; }; i.value = 'Come fish https://bigbight.app/#boat-ab23c now'; i.oninput(); }); await until(() => window.gotCode === 'ab23c', 'a pasted link to be read');
     // opening a boat leads to the plan, with the code on the bow
@@ -354,7 +356,7 @@ if (want('maps')) {
 if (want('bar')) {
   await open({place: 'catalina', cash: 5000, hour: 14}); await ready();
   await part('bar', async () => {
-    await ev(() => { titleOut(1); miniIn('partyyacht'); }); await until(() => PY.on && PY.g && PPL.ok, 'the yacht'); await sleep(900);
+    await ev(() => { titleOut(1); miniIn('partyyacht'); }); await until(() => PY.on && PY.g && PPL.ok && !YLD.on, 'the yacht'); await sleep(900);
     await ev(() => { $('pytalk')?.remove(); PYV.q = null; PY.gate = 0; /* a slow picture must not slow the clock down: it makes up for the time a frame took */ let t0 = performance.now(); window.barClock = setInterval(() => { const t = performance.now(), n = Math.max(4, Math.min(100, Math.round((t - t0) / 50))); t0 = t; for (let i = 0; i < n; i++) if (PY.on && AC.on) PLAY.partyyacht.tick(.05); }, 60); });
     const btn = async t => { await until(t => [...document.querySelectorAll('#acb button')].some(b => b.textContent === t && !b.disabled), `the button “${t}”`, 60000, t); await ev(t => [...document.querySelectorAll('#acb button')].find(b => b.textContent === t).click(), t); };
     const pick = async t => { await until(t => [...document.querySelectorAll('#acm button')].some(b => b.textContent.includes(t)), `“${t}” on the menu`, 20000, t); await ev(t => [...document.querySelectorAll('#acm button')].find(b => b.textContent.includes(t)).click(), t); };
@@ -403,7 +405,7 @@ if (want('pal')) {
     // she follows you on both yachts, up the stairs of the first and out of the tender on the second
     await ev(() => { S.cash = Math.max(S.cash, 2000); });
     for (const y of ['partyyacht', 'star']) {
-      await ev(y => miniIn(y), y); if (y === 'partyyacht') { await until(() => PY.on && PY.g && PPL.ok && !!PLG.m, 'the yacht', 90000); await sleep(900); /* past the guard */ await ev(() => { PY.gate = 0; PY.scan = null; PYV.q?.remove(); PYV.q = null; $('pytalk')?.remove(); pyGo(PYSTOPS.findIndex(s => s.k === 'dance'), 1); }); }
+      await ev(y => miniIn(y), y); if (y === 'partyyacht') { await until(() => PY.on && PY.g && PPL.ok && !!PLG.m && !YLD.on, 'the yacht', 90000); await sleep(900); /* past the guard */ await ev(() => { PY.gate = 0; PY.scan = null; PYV.q?.remove(); PYV.q = null; $('pytalk')?.remove(); pyGo(PYSTOPS.findIndex(s => s.k === 'dance'), 1); }); }
       await until(y => PLG.on === y && !!PLG.m && (y === 'star' ? MS.on : !!PLG.p), 'her aboard ' + y, 90000, y);
       if (y === 'star') { await until(() => PLG.m.g.visible, 'her in the tender'); check(await ev(() => PLG.m.g.parent === MSB.m), 'she is not in the tender'); await ev(() => msRideEnd()); await until(() => !MS.ride && !!PLG.p, 'to step aboard'); }
       const from = await ev(() => { const q = plgMe(); (PLG.on === 'star' ? PR : YWK).k.f = 1; return [q.x, q.z]; }); await until(a => { const q = plgMe(); return Math.hypot(q.x - a[0], q.z - a[1]) > 1.5; }, 'to walk on ' + y, 90000, from); await ev(() => { YWK.k = {}; PR.k = {}; });
@@ -506,7 +508,7 @@ if (games.some(want)) {
   });
   // aboard the yacht, out on a jet ski with the walking stick, back, and off the yacht again, all by touch
   await part('jetski', async () => {
-    await ev(() => { S.cash = 5000; if (MG.on) miniOut(); if (open) closePanel(1); if (!TT.on) titleIn(); miniIn('partyyacht'); }); await until(() => PY.on && PY.g && PPL.ok, 'the yacht');
+    await ev(() => { S.cash = 5000; if (MG.on) miniOut(); if (open) closePanel(1); if (!TT.on) titleIn(); miniIn('partyyacht'); }); await until(() => PY.on && PY.g && PPL.ok && !YLD.on, 'the yacht');
     // the guard is not what this is about
     await ev(() => { PY.gate = 0; PY.scan = null; PYV.q?.remove(); PYV.q = null; $('pytalk')?.remove(); const g = PY.cr.find(c => c.d[7].nm === 'guard'); if (g) { g.d[1] = 99; if (g.g) g.g.position.x = 99; } pyGo(PYSTOPS.findIndex(s => s.k === 'ski'), 1); });
     const at = () => ev(() => { const r = $('wk').querySelector('i').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); let [x, y] = await at();

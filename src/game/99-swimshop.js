@@ -70,3 +70,5 @@ function swmDone(){save();if(M.bt||M.on)pub();if(PY.on&&AC.on&&AC.me&&!AC.o?.swi
 function fdSign(){const g=new THREE.Group();for(const s of [-1,1]){const T=signArt('FOREDECK','#12405a','#ffcf6b',512,112),m=add(g,new THREE.PlaneGeometry(.98,.214),new THREE.MeshStandardMaterial({map:T,transparent:true,alphaTest:.5,roughness:.6,emissive:'#ffffff',emissiveMap:T,emissiveIntensity:.3}),s*3.09,PYD.d2+2.20,(PYSD[0]+PYSD[1])/2);m.rotation.y=-s*Math.PI/2}g.traverse(o=>o.userData.keep=1);return g}
 acStart.push(()=>PY.g.add(fdSign()));
 AC.spots.push({k:'fdoor',near:()=>acAt(2.6,PYD.d2,-3.8,1.5)||acAt(-2.6,PYD.d2,-3.8,1.5),btn:()=>[[tr('Out to the foredeck','去前甲板'),()=>{snd.click();pyGo(PYSTOPS.findIndex(s=>s.k==='fore'))}]]});
+// ── on the way to the Avalon ── however you set out for her, everything is made ready behind the picture first (81g-ride). This has to stay the last wrapper of miniIn: what the others do right after it needs the ship to be there
+{const mi=miniIn;miniIn=k=>{if(k!=='partyyacht'||YLD.on||PYQ||!R3||!PPL.ok)return mi(k);if(!YLD.still)ylStill();if(open)closePanel(1);ylRun(()=>mi(k),tr('Coming aboard the Avalon','正在登上阿瓦隆号'),ylTip())}}

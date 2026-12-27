@@ -13,8 +13,6 @@ async function ylRun(go,h,p){if(YLD.on)return;YLD.on=1;YLD.gate=null;ylShow(h,p)
  ylBar(1);await ylFrame()}catch(e){console.error(e)}YLD.on=0;const w=$('yld');if(w){w.classList.add('off');setTimeout(()=>w.remove(),420)}const g=YLD.gate;YLD.gate=null;g?.()}
 // the tables and machines arrive under the same picture. When the line fails go() asks for them again, on the page with a second try
 async function ylCards(){try{const N=LZK.partyyacht.filter(n=>LZ[n].st!==2);for(let i=0;i<N.length;i++){await lzText(N[i],p=>ylBar(.12+.2*(i+p)/N.length));lzRun(N[i]);await ylFrame()}}catch(e){console.warn('cards',e)}}
-// however you set out for her, everything is made ready behind the picture first
-{const mi=miniIn;miniIn=k=>{if(k!=='partyyacht'||YLD.on||PYQ||!R3||!PPL.ok)return mi(k);if(!YLD.still)ylStill();if(open)closePanel(1);ylRun(()=>mi(k),tr('Coming aboard the Avalon','正在登上阿瓦隆号'),ylTip())}}
 {const mt=miniTick;miniTick=dt=>{if(!YLD.on)mt(dt)};
  // the guard waits until you can see him
  const gt=pyGate;pyGate=()=>{if(!YLD.on)return gt();const on=PY.g,fr=PY.fr,re=FY.re;PY.gate=1;Object.assign(YWK,{x:.12,z:24.05,y:1,ey:1,yaw:0,pit:-.03});wkSet();wkUi();YLD.gate=()=>{if(!PY.on||PY.g!==on)return;const a=[PY.fr,FY.re];PY.fr=fr;FY.re=re;gt();[PY.fr,FY.re]=a}}}
