@@ -26,9 +26,9 @@ const tmpPush=(f,q=0)=>{const k=1-clamp(q,0,1),c=clamp((52-f)/42,0,1)*(1-tmpCoat
 function tmpWet(dt,r){if(r.wat){TMP.w=1;TMP.r=0;return}const q=clamp(r.q||0,0,1),in_=clamp(r.rain||0,0,1)*(1-q)*(1-.8*(r.shade||0));TMP.w=in_>.04?Math.max(TMP.w,TMP.w+(Math.min(1,in_*1.3)-TMP.w)*(1-Math.exp(-dt/40))):TMP.w*Math.exp(-dt/lerp(110-60*(r.sun||0),14,q));if(in_<=.04&&TMP.w<.01)TMP.w=0;TMP.r=(1-q)*clamp(.6*clamp(((r.wind||0)-17)/16,0,1)+.6*clamp(((r.sea||0)-4)/4.5,0,1),0,1)}
 function tmpStep(dt,r){tmpWet(dt,r);const f=TMP.f=tmpFeel(r),q=TMP.q=clamp(r.q||0,0,1),w=tmpPush(f,q),b=TMP.b,back=Math.abs(w)<Math.abs(b)||w*b<0;TMP.b=w+(b-w)*Math.exp(-dt/(back?lerp(26,9,q):48));if(!w&&Math.abs(TMP.b)<.004)TMP.b=0;
  const a=Math.abs(TMP.b),lose=a>.12?(a-.12)/.88:0,trip=G.on&&!!S.trip;
- if(TMP.r>.05&&G.mode!=='fight')stAdd(-TMP.r*(trip?8*dt/HR:.06*dt));
+ if(TMP.r>.05&&G.mode!=='fight')stAdd(-TMP.r*(trip?STM.rough*dt/HR:.06*dt));
  // by the trip's clock out on the water, by your own where no clock runs. Inside, the day itself stops wearing you down as well
- if(lose&&q<1)stAdd(-lose*(1-q)*(trip&&!r.wat?18*dt/HR:.15*dt)*(r.wat?2:1));if(q>0&&trip&&G.mode!=='fight')stAdd(q*4*(stSleepy()?1.8:1)*dt/HR);
+ if(lose&&q<1)stAdd(-lose*(1-q)*(trip&&!r.wat?STM.cold*dt/HR:.15*dt)*(r.wat?2:1));if(q>0&&trip&&G.mode!=='fight')stAdd(q*STM.room*(stSleepy()?1.8:1)*dt/HR);
  if(a>.42&&q<.5&&!(TMP.said&(TMP.b<0?1:2))){TMP.said|=TMP.b<0?1:2;const c=TMP.b<0?tr('You are chilled through. Get inside, or drink something hot.','冻透了，进屋里待会儿，或者喝点热的。'):tr('Too much sun. Find some shade or a cold drink.','晒得发晕，找个阴凉，或者喝点凉的。');r.wat&&MG.on?dvCue(tr('The water is getting to you. Come up beside the boat and warm up.','水太冷了，浮到船边暖一暖。'),1):G.on?feed(c):say(c)}}
 function tmpTick(){const n=performance.now(),dt=Math.min(1.2,(n-(TMP.t||n))/1000);TMP.t=n;if(document.hidden||!dt)return;const r=G.on&&(G.pause||G.moving)||TT.on||RIDE.on?undefined:tmpHere();if(r===undefined)return tmpDraw();/* a new trip, or another ship, starts comfortable */const k=G.on?S.trip||1:r?2:0;if(k!==TMP.h0){TMP.h0=k;TMP.said=0;TMP.b=TMP.w=TMP.r=0}TMP.on=r?1:0;if(r)tmpStep(dt,r);tmpDraw()}
 // ── what you see of it ── a small sign beside the weather only when the place is too cold or too hot for you, and frost or glare at the edge of the picture

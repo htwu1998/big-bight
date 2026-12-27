@@ -446,6 +446,43 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
   });
 }
 
+// ───────── what a trip costs, your strength, the wind and the points (Nick's playtest, Dec 27) ─────────
+if (want('economy')) {
+  await open({}); await ready();
+  await part('economy', async () => {
+    const bad = await ev(async () => {
+      const o = [], raf = window.requestAnimationFrame, wait = ms => new Promise(r => setTimeout(r, ms)), S0 = JSON.stringify(S); window.requestAnimationFrame = () => 0; S.snd = 0; S.prep = 0; S.tips.off = 1;
+      const go = (place, hour) => { S.trip = null; Object.assign(S, {place, hour, boat: 'skiff', sky: 'clear'}); openFish(); G.pause = false; while (CO.now) coachOut(1); TU.on = 0; G.pause = false; };
+      const run = (h, f) => { const end = G.out + h; while (G.out < end && G.on) { step(.05); G.pause = false; f?.(); } };
+      try {
+        if (TT.on) titleOut(1);
+        // a trip has an end unless you ask for none, for this one trip, on every boat
+        for (const len of [undefined, 0, 1, 2, 3]) for (const b of Object.keys(LENS)) { S.len = len; S.nc = 0; if (!tripLen(b, 'catalina')[0]) o.push(`${b} goes out with no clock by itself, len ${len}`); }
+        S.len = 0; S.place = 'clearlake'; S.hour = 6.6; FPL.open = 'len'; panel('trip'); await wait(200); document.querySelector('[data-set="len"][data-v="3"]').click(); const foot = $('pgo').textContent; if (!S.nc || !/7:30/.test(foot)) o.push('the plan does not say when a trip with no clock ends: ' + foot); closePanel(1);
+        go('clearlake', 6.6); if (!S.trip.relax || !(Math.abs(S.trip.lim - 12.9) < .2)) o.push(`no clock ends after ${S.trip.lim} hours`); G.out = S.trip.lim - .05; S.hour = 19.4; run(.12); if (!HM.ph) o.push('a trip with no clock never ends'); HM.ph = 0; S.trip.out = 5; closeTrip(); openMapNow(); if (S.nc || S.len) o.push('no clock is still picked for the next trip'); for (const h of [0, 3.9, 4, 6, 10, 13.5, 14.9, 15, 17.6, 21, 23.9]) if (!(darkOut(h) > 2 && darkOut(h) <= 15.6)) o.push(`from ${h} no clock runs ${darkOut(h)} hours`);
+        // the wind takes its time, and what the news says is what it does
+        for (const amp of [0, 1]) { go('catalina', 10.2); S.trip.len = 0; S.trip.evs = [{t: 0, q: 0, r: amp, a: .3}]; evGo(S.trip.evs[0], 'blow'); let w = windNow(G.w, S.hour), at = G.out, top = w, m = 0, lie = 0; const w0 = w;
+          run(7, () => { if (G.out - at < .1) return; const n = windNow(G.w, S.hour), d = (n - w) / (G.out - at); m = Math.max(m, Math.abs(d)); top = Math.max(top, n); if (d < -1.5 && /picking up/.test(evChip())) lie++; w = n; at = G.out; });
+          if (m > 14) o.push(`the wind changes by ${m.toFixed(1)} knots in an hour`); if (top < w0 + 5) o.push(`the wind builds from ${w0.toFixed(1)} to only ${top.toFixed(1)}`); if (lie) o.push('the wind drops while the sign says it picks up'); if (G.w0.wind > S.trip.evs[0].f0 + .5) o.push('the wind never settles again'); S.trip = null; openMapNow(); }
+        // water follows the season and the sun
+        const c = [0, 6, 11].map(m => tempAt('clearlake', m)); if (!(c[0] < 48 && c[1] > 77 && c[2] < 52)) o.push('Clear Lake in January, July, December: ' + c.map(Math.round)); go('clearlake', 5); const cold = G.w.water; S.hour = 16; localWx(); if (!(G.w.water - cold > 2 && G.w.water - cold < 6)) o.push(`the lake warms by ${(G.w.water - cold).toFixed(1)} degrees in a day`);
+        // strength: a morning of waiting costs little, a rest and a sandwich bring it back, and nobody is sent to a yacht
+        go('clearlake', 7); S.trip.evs = []; run(3); if (stEn() < 92) o.push(`three quiet hours leave ${stEn().toFixed(0)}`); S.trip.en = 50; const out = G.out; $('wx').onclick({target: document.querySelector('#wx .c-heart')}); if ($('rsc').hidden) o.push('the heart opens nothing'); $('rscg').click(); await wait(900); if (!(Math.abs(stEn() - 70) < 1.5 && Math.abs(G.out - out - .5) < .05)) o.push(`half an hour of rest: strength ${stEn().toFixed(1)}, ${(G.out - out).toFixed(2)} h`); const e0 = stEn(); document.querySelector('#rsc [data-k="a"]').click(); if (Math.abs(stEn() - e0 - 25) > .5 || frBox().a !== 0) o.push('the sandwich does nothing'); rscShow(''); S.trip.en = 36; stAdd(-2); if (/yacht/.test($('feed').textContent) || !/heart/.test($('feed').textContent)) o.push('tired: ' + $('feed').textContent);
+        // every point says where it came from
+        S.trip.xp = S.trip.xw = null; G.mode = 'wind'; G.wt = 1; G.pow = .9; G.hold = true; release(); G.bite = {k: 'largemouth', w: 2, st: 'take', t: .3, win: 2, T: 1}; G.mode = 'sink'; hook(); const x = S.trip.xp, why = Object.values(S.trip.xw).reduce((a, q) => a + q[1], 0); if (x.cast !== 7 || !x.sense || why !== x.cast + x.sense) o.push(`points ${JSON.stringify(x)}, explained ${why}`); if (!/\+\d+ /.test($('xpl').textContent)) o.push('no line for the points'); if (!/hands|land/i.test(xpNone(S.trip))) o.push('nothing about the skills that got none'); if (!/ XP to level /.test(growHtml()) || !/more lake fish/.test(growHtml())) o.push('the skills page counts without a unit'); G.F = null; G.mode = 'idle'; G.hold = false;
+        // each event says what it does, in both languages, and stays on the list
+        for (const l of ['en', 'zh']) { LANG = l; for (const k in EVS) { const sea = !/hatch|shad/.test(k), P = placeAt(sea ? 'catalina' : 'tahoe', 0), t = evDoes({k, p: P.id, s: 1, g: '', r: .5, a: .5}, P); if (!t || /undefined|NaN/.test(t)) o.push(`${l} ${k}: ${t}`); } } LANG = 'en'; S.trip.evs = [{t: 0, q: 0, r: .9, a: .2}, {t: 1, q: 0, r: .2, a: .2}]; evGo(S.trip.evs[0], 'shad'); S.trip.evs[0].on = 2; evGo(S.trip.evs[1], 'tagfish'); if (evLog().length !== 2 || evLog()[0].k !== 'tagfish') o.push('the list of events is wrong');
+        // both cards fit, however the phone is held
+        for (const k of ['st', 'ev']) { rscShow(k); await wait(250); /* where it comes to rest: on a slow machine it is still sliding in */ $('rsc').getAnimations().forEach(a => a.finish()); const r = $('rsc').getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight || r.height < 90) o.push(`the ${k} card is off the screen`); } rscShow(''); S.trip = null; openMapNow();
+        // the kit does not charge for what you own, and the head start stays
+        const f = S.own.finder, b = S.fbs, bt = S.own.bt, sk = JSON.stringify(boatSet('skiff')); S.own.kit = 0; S.own.finder = 0; S.fbs = 0; S.own.bt = []; const full = fbT() ? 0 : kitC(); S.fbs = 1; if (full && kitC() !== full - 90) o.push(`the kit costs ${kitC()} with a box of your own, ${full} without`); S.fbs = b; S.own.finder = f; S.own.bt = bt; ST.tab = 'kit'; if (!/data-gift/.test(storeHtml())) o.push('the head start is gone');
+      } catch (e) { o.push(e.stack.split('\n').slice(0, 3).join(' ')); }
+      window.requestAnimationFrame = raf; S = JSON.parse(S0); return o;
+    });
+    check(!bad.length, bad.length + ': ' + bad.slice(0, process.env.ALL ? 99 : 5).join(' | '));
+  });
+}
+
 // ───────── the party boat: a captain with a plan, and spots that differ ─────────
 if (want('captains') || want('spots')) {
   await open({boat: 'party', len: 1, rides: 2, place: 'clemente', cash: 5000, spot: {clemente: 2}}); await ready();
