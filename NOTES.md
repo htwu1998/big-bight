@@ -48,6 +48,8 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 - No island is picked when the chart opens. Depths and money are whole numbers on screen
 - Every text and every voice in both languages, with separate settings for each
 - The gun button shows only while a seal or sea lion is near
+- Something new to play is told on the start screen: add it to `NEWS` in `99z6-news.js` with its picture (`pov/news/`) in the same release. Never a note for a repair, and it never opens by itself without one
+- Continue goes where you were, not always out to sea (`S.at`, `99z5-continue`)
 - What the game says about the real world is checked, not remembered: positions, state records, seasons and protection are in `test/data.test.mjs`, with the source
 - Loading belongs at the start: better a longer wait behind the film's last picture than a stutter in the middle of a trip
 - Speed is never bought with something you can see. Cut what cannot be seen, and prove it with `test/look/same.mjs`
