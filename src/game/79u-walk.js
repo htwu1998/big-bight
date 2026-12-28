@@ -39,7 +39,7 @@ const wkKey={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',KeyD:'r',Arrow
 for(const [n,v] of [['keydown',1],['keyup',0]])addEventListener(n,e=>{const k=wkKey[e.code];if(!k)return;if(!v){YWK.k[k]=0;return}if(!PY.on||!PY.ws||PY.gate||JS.on||open)return;YWK.k[k]=1;e.preventDefault()});
 const wkLet=()=>{YWK.k={};YWK.j=YWK.l=null;YWK.mv=[0,0];const b=$('wk')?.querySelector('b');if(b)b.style.transform=''};addEventListener('blur',wkLet);document.addEventListener('visibilitychange',()=>document.hidden&&wkLet());
 // ── daylight, sunset or night ── one button goes round them; pyNext is what comes after the hour it is now
-function pyLight(h){PY.hr=h;setLight(h,{wind:1.5,wdir:.7,rain:0,cover:.4,fog:0,swell:.12},MG.P);if(pyNext(h)[1]===0){hemi.color.set('#8d7f78');hemi.groundColor.set('#4a4446');hemi.intensity*=1.5}PY.hm=hemi.intensity;const b=$('pyh');if(b)b.textContent=[tr('Daylight','换成白天'),tr('Sunset','换成日落'),tr('Night','换成夜晚')][pyNext(h)[1]]}
+function pyLight(h){PY.hr=h;setLight(h,shSky(h,{wind:1.5,wdir:.7,rain:0,cover:.4,fog:0,swell:.12}),MG.P);if(pyNext(h)[1]===0){hemi.color.set('#8d7f78');hemi.groundColor.set('#4a4446');hemi.intensity*=1.5}PY.hm=hemi.intensity;const b=$('pyh');if(b)b.textContent=[tr('Daylight','换成白天'),tr('Sunset','换成日落'),tr('Night','换成夜晚')][pyNext(h)[1]]}
 const pyNext=h=>h>=19.6||h<6?[15.6,0]:h>17.6?[21.8,2]:[18.3,1];
 // ── the guard ──
 PYCREW.unshift(['beach',.12,0,22.55,180,'guard',2,{shirt:11,pants:7,top:4,bot:1,hat:4,eyes:0,build:2,hair:3,nm:'guard'}]);
