@@ -7,8 +7,8 @@ function goldSun(now=new Date()){const q={};for(const p of new Intl.DateTimeForm
  const K=[[0,20.5],[up-1.1,20.5],[up-.5,20.05],[up-.15,5.75],[up+.6,6.35],[up+1.6,6.95],[noon-1.5,17.35],[noon+.5,17.55],[dn-1.5,18.15],[dn-.35,18.62],[dn+.1,18.95],[dn+.5,19.5],[dn+1.1,20.2],[dn+1.6,20.5],[24,20.5]];
  let i=1;while(i<K.length-1&&K[i][0]<=h)i++;const [a,x]=K[i-1],[b,y]=K[i],jump=Math.abs(y-x)>3,look=jump?x:lerp(x,y,clamp((h-a)/(b-a),0,1)),M=Math.round(h*60)%1440,H=M/60|0,c=tr(`${H%12||12}:${String(M%60).padStart(2,'0')} ${H<12?'am':'pm'}`,`${H}:${String(M%60).padStart(2,'0')}`);
  return{h,up,dn,look,k:look<5?'night':look<7.2?'dawn':look<18.4?'day':look<19.75?'gold':'night',word:S.place==='catalina'?tr(`${c} in Avalon`,`阿瓦隆 ${c}`):tr(`${c} in California`,`加州 ${c}`)}}
-// what the start screen does not show waits its turn: this opens once the picture is up, or as soon as anybody goes somewhere else
-let FST=null;const early=()=>FST||(FST=new Promise(r=>{const a=performance.now(),f=()=>{G.on||MG.on||open||RIDE.on||!TT.on&&!$('mapv').hidden||TT.on&&TT.me&&TT.t>.3&&PPL.ok&&POV.d.boat||performance.now()-a>15000?r():setTimeout(f,90)};setTimeout(f,90)}));
+// what the start screen does not show waits its turn: this opens once the picture is up, or as soon as anybody goes somewhere else. Up means with every picture of the clothes and faces: hands, reels and rods (1.4 MB) used to be fetched beside them and held them back (Dec 28)
+let FST=null;const early=()=>FST||(FST=new Promise(r=>{const a=performance.now(),f=()=>{G.on||MG.on||open||RIDE.on||!TT.on&&!$('mapv').hidden||TT.on&&TT.me&&TT.t>.3&&PPL.ok&&POV.d.boat&&!PPL.left||performance.now()-a>15000?r():setTimeout(f,90)};setTimeout(f,90)}));
 // the sharp pictures of your angler come after everything you need to fish
 let LST=null;const late=()=>LST||(LST=early().then(()=>new Promise(r=>{const a=performance.now();(function f(){POV.d.lures||performance.now()-a>20000?r():setTimeout(f,150)})()})));
 // the color laid over the sky: from the top of the screen down to the horizon, and how strong
