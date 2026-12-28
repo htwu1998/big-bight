@@ -3,8 +3,8 @@
 const icWind=t=>clamp(.55+.33*Math.sin(t*.11)+.24*Math.sin(t*.043+2)+.10*Math.sin(t*.71),.12,1.2),icSun=t=>ibS(.70,.90,Math.sin(t*.0205+.4));
 // what it is like out here, for the one temperature of the whole game (80d): a hard winter's day, the wind, the sun, the tent. How cold you get, what it costs and what you see of it comes from there
 {TMP.src.push(()=>IC.on&&MG.on&&MG.k==='ice'?{air:22,wind:4+20*(IC.wd??.5),sun:IC.su||0,rain:0,q:.8*(IC.in||0),shade:0}:null);
- // the parka, the hat and the boots: on the ice everybody has them on, elsewhere whoever took them from the wardrobe
- TMP.coat.push(()=>{if(IC.on)return .7;const l=lookOf(S.look);return(l.top===WNT.top?.55:0)+(l.hat===WNT.hat?.08:0)+(l.boot===WNT.boot?.07:0)})}
+ // a winter coat, the hat and the boots: on the ice whoever owns a coat has them on (99z4), elsewhere whoever took them from the wardrobe
+ TMP.coat.push(()=>{if(IC.on&&(IC.lent||wcTop()))return .7;const l=lookOf(S.look);return(wcIs(l.top)?.55:0)+(l.hat===WNT.hat?.08:0)+(l.boot===WNT.boot?.07:0)})}
 const icBody=()=>TMP.b;
 // work costs strength, a rest in the tent gives it back once you are warm
 const icWorn=(work,F,hold)=>-(work?.16:0)-(F?(hold?1:.35)*(.05+.012*Math.min(25,F.F||0)):0),icRest=(inn,b)=>inn>.8&&b>-.2?.16:0;
