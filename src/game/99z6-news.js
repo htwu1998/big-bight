@@ -1,12 +1,15 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none
 const NEWS=[
+ {n:10,d:'2026-12-28',L:[
+  ['helm',['Hands on the wheel','亲手掌舵'],['Put the rod down, then take the wheel. The small button changes the view','放下鱼竿，点“掌舵”。小按钮切换第一、第三人称']],
+  ['scooter',['Underwater scooter','水下推进器'],['Tackle shop, under Diving. You dive from the tanks on the aft deck of a big boat','渔具店的“潜水”。大船后甲板的气瓶架旁边下水']]]},
  {n:9,d:'2026-12-28',L:[
   ['flybridge',['Fish from the flybridge','在二楼钓鱼'],['The sportfishing yacht: climb the ladder, take the rod','海钓游艇：爬上二楼，拿竿']]]},
  {n:8,d:'2026-12-28',L:[
-  ['wheel',['Drive the boat, find hot spots','自己开船找鱼窝'],['Take the wheel, on your boat. Mark a good place and come back to it. From Regular (600 XP) on','船上的“掌舵”按钮，找到好地方就标记，下次再来。600 经验开放']]]},
+  ['wheel',['Drive the boat, find hot spots','自己开船找鱼窝'],['Put the rod down, then take the wheel. Mark a good place and come back to it. From Regular (600 XP) on','放下鱼竿，点“掌舵”，找到好地方就标记，下次再来。600 经验开放']]]},
  {n:7,d:'2026-12-28',L:[
-  ['dive',['Four dives, alone or with friends','四种潜水，一个人或和朋友'],['The Dive button on your boat, or More trips. From First mate on','船上的“下水”按钮，或“更多玩法”。升到大副开放']],
+  ['dive',['Four dives, alone or with friends','四种潜水，一个人或和朋友'],['By the tanks on the aft deck of a big boat, or More trips. From First mate on','大船后甲板的气瓶架旁边，或“更多玩法”。升到大副开放']],
   ['spear',['Spearguns, tips, suits and fins','鱼枪、枪头、潜水服和脚蹼'],['Tackle shop, under Diving','渔具店的“潜水”']]]},
  {n:6,d:'2026-12-28',L:[
   ['wall',['Hang your own pictures','挂自己的照片'],['Underwater lounge, the Avalon','阿瓦隆号水下观景厅']]]},

@@ -1,0 +1,27 @@
+// ───────── The underwater scooter ───────── (Rick, Dec 28: "an expensive underwater scooter you can buy") both hands on the grips, it goes where you look. Its price, speed and battery stand in 82m2
+// DV.mo: running, DV.mk: how far it is up in your hands (0 to 1), DV.mb: what is left in the battery
+const dvMoHas=()=>dvUse('s')==='sc';
+let DVMG=null;
+// a torpedo with its nose to -z, a ring round the propeller at the back and a grip on either side. Orange and black, as everything that must not get lost
+function dvScoG(fog){const g=new THREE.Group(),G=DVMG||(DVMG=(()=>{const m=L=>{const g=mergeGeos(L);g.userData={keep:1};return g},at=(g,x,y,z,rx=0,ry=0,rz=0)=>g.applyMatrix4(at4(x,y,z,rx,ry,rz)),lathe=L=>new THREE.LatheGeometry(L.map(([r,z])=>new THREE.Vector2(r,z)),36).rotateX(-Math.PI/2);
+  return{
+   snorkt:m([lathe([[0,.44],[.030,.437],[.060,.42],[.084,.385],[.097,.33],[.100,.27],[.100,.02],[.094,-.02]]),lathe([[.150,-.045],[.158,-.050],[.160,-.075],[.158,-.150],[.150,-.158],[.146,-.150],[.146,-.052],[.150,-.045]])]),
+   dark:m([lathe([[.094,-.02],[.072,-.075],[.044,-.115],[.022,-.150],[0,-.155]]),lathe([[.1015,.255],[.1035,.25],[.1035,.225],[.1015,.22]]),lathe([[.1015,.06],[.1035,.055],[.1035,.03],[.1015,.025]]),
+    ...[0,1,2].map(i=>{const a=Math.PI/2+i*2.094;return at(new THREE.BoxGeometry(.085,.012,.05),Math.cos(a)*.108,Math.sin(a)*.108,.095,0,0,a)}),
+    ...[-1,1].flatMap(s=>[at(new THREE.BoxGeometry(.075,.022,.040),s*.126,0,.02,0,s*.25,0),at(new THREE.CylinderGeometry(.0155,.0155,.115,16),s*.166,-.004,.022,.25,0,0),at(new THREE.SphereGeometry(.0175,14,10),s*.166,.054,.007),at(new THREE.SphereGeometry(.0175,14,10),s*.166,-.062,.037)])]),
+   steel:m([lathe([[0,.4405],[.018,.440],[.020,.432]]),...[-1,1].map(s=>at(new THREE.CylinderGeometry(.007,.007,.045,10),s*.152,.006,-.004,.25,0,0))]),
+   blade:m([0,1,2].map(i=>at(new THREE.BoxGeometry(.118,.034,.005),0,0,0,.62,0,0).applyMatrix4(at4(0,0,0)).translate(.072,0,0).applyMatrix4(new THREE.Matrix4().makeRotationZ(i*2.094))))}})());
+ for(const k of ['snorkt','dark','steel']){const o=new THREE.Mesh(G[k],dvMt(k,fog));o.userData.keep=1;g.add(o)}const p=new THREE.Mesh(G.blade,dvMt('steel',fog));p.userData.keep=1;p.position.z=.105;g.add(p);g.userData.prop=p;g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=!!fog}});return g}
+function dvMotor(on){const D=DV;on=on?1:0;if(!!D.mo===!!on)return;if(on){if(!dvMoHas()||D.F||D.s||D.hold||D.out||D.over||MG.wait)return;if(D.mb<=0)return dvSay(tr('The battery is empty','推进器没电了'));if(!S.dvm){S.dvm=1;save();dvCue(tr('It goes where you look. Tap again to put it away and shoot','看哪边就往哪边走，再点一下收起来才能射击'))}}D.mo=on;snd.tone(on?150:260,.16,'sawtooth',.05,on?300:110);buzz?.(on?20:10)}
+// one step: gives how fast it pulls, 0 when it is away. The stick back eases it off
+function dvMoStep(dt,my){const D=DV;if(!D.mo)return 0;if(D.F||D.out||D.over||D.hold){dvMotor(0);return 0}D.mb=Math.max(0,D.mb-dt/DVSC.sc.T);if(D.mb<=0){dvMotor(0);dvCue(tr('The scooter is out of battery. Fins from here','推进器没电了，接下来靠脚蹼'));return 0}
+ if((D.mh=(D.mh||0)-dt)<0){D.mh=.24;const v=D.v.length();snd.tone(84+v*16,.30,'sawtooth',.018,88+v*16);snd.hiss(.28,260+v*60,.030,.7,220)}
+ return DVSC.sc.v*(my<-.25?.35:1)}
+function dvMoDraw(dt){const D=DV,g=D.scg;if(!g)return;D.mk=lerp(D.mk,D.mo?1:0,1-Math.exp(-dt*8));const k=smooth3(0,1,D.mk),t=MG.tt;g.visible=k>.02;g.position.set(Math.sin(t*1.2)*.004,lerp(-.72,-.265,k)+Math.sin(t*1.9)*.004+(D.mo?Math.sin(t*61)*.0006:0),lerp(-.45,-.74,k));g.rotation.set(lerp(-.5,.10,k),-(D.tr||0)*.10,-(D.tr||0)*.16);if(D.mo)g.userData.prop.rotation.z+=dt*(12+D.v.length()*9);if(D.gun){D.gun.visible=k<.45;if(k>.02)D.gun.position.y-=k*.5}
+ const b=$('dvm');if(b){b.classList.toggle('on',!!D.mo);const q=Math.round(D.mb*60);if(b._q!==q){b._q=q;b.style.setProperty('--l',D.mb);b.classList.toggle('lo',D.mb<.2)}}}
+HIC.scoot='<path d="M9 8h8c3 0 4.500 2 4.500 4s-1.500 4-4.500 4H9z"/><path d="M9 6.500v11M5 7.500v9M5 12h4M13 16v3.500h3"/>';
+{const st=PLAY.dive.start;PLAY.dive.start=function(){DV.mo=0;DV.mk=0;DV.mb=1;DV.mh=0;DV.scg=null;st.call(this);if(!dvMoHas())return;const g=DV.scg=dvScoG();if(POV.ok)try{const r=dvHandOn('seat',.166,-.006,.022,.25,V3(.20,-.30,.36)),l=new THREE.Group();l.scale.x=-1;l.add(dvHandOn('seat',.166,-.006,.022,.25,V3(.20,-.30,.36)));g.add(r,l)}catch(e){console.warn('scooter hands',e)}g.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false}});g.visible=false;MG.cam.add(g);DV.hands.push(g);
+  const b=el('div','dvk');b.id='dvm';b.innerHTML=`<i>${hic('scoot')}</i>`;b.setAttribute('aria-label',tr('Scooter','推进器'));$('dvh').append(b)};
+ const tk=PLAY.dive.tick;PLAY.dive.tick=function(dt,idle){tk.call(this,dt,idle);if(DVS.s&&DV.scg)dvMoDraw(Math.min(dt,.05))};
+ const mc=miniClear;miniClear=()=>{DV.mo=0;DV.scg=null;mc()}}
+document.head.append(Object.assign(document.createElement('style'),{textContent:`#dvm{right:calc(33px + var(--sr,0px));bottom:calc(220px + env(safe-area-inset-bottom,0px));width:72px;height:72px;border:0;background:conic-gradient(#9fe0c8 calc(var(--l,1)*360deg),rgba(32,14,52,.75) 0)}#dvm.lo{background:conic-gradient(#ff5a3c calc(var(--l,1)*360deg),rgba(32,14,52,.75) 0)}#dvm i{position:absolute;inset:5px;border-radius:50%;background:rgba(32,14,52,.92);display:grid;place-items:center}#dvm.on i{background:var(--gari);color:#200a22}#dvm svg.i{width:36px;height:36px}@media(max-height:480px){#dvm{width:62px;height:62px;bottom:14px;right:calc(196px + var(--sr,0px))}}`}));

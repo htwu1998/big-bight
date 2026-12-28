@@ -24,8 +24,10 @@ const DVI={
 const DVY={s3:{n:['3 mm wetsuit','3 毫米潜水服'],d:['For warm water, summer and fall.','水暖的时候穿，夏天和秋天。'],c:0,w:0,k:1},s5:{n:['5 mm wetsuit','5 毫米潜水服'],d:['For the northern islands and for spring.','去北边的岛、春天下水穿它。'],c:260,w:9,k:.97},s7:{n:['7 mm wetsuit with hood','7 毫米带帽潜水服'],d:['Warm in any water here, and a little stiff.','这里的水都不怕冷，稍微有点僵。'],c:480,w:18,k:.92}};
 // ── fins ── k: how fast, a: how much air a kick costs
 const DVJ={f1:{n:['Rubber fins','橡胶脚蹼'],d:['Short and sturdy.','短而结实。'],c:0,k:1,a:1},f2:{n:['Long blades','长脚蹼'],d:['Freediving fins: faster, and less air for each kick.','自由潜长蹼，更快，每一下更省气。'],c:180,k:1.14,a:.9},f3:{n:['Carbon blades','碳纤维长蹼'],d:['The fastest there are.','最快的一种。'],c:560,k:1.26,a:.82,ulk:'dive2'}};
-const DVGK={g:DVU,t:DVI,y:DVY,f:DVJ},DVG0={g:'reef',t:'flop',y:'s3',f:'f1'},DVGN={g:['Spearguns','鱼枪'],t:['Tips','枪头'],y:['Wetsuits','潜水服'],f:['Fins','脚蹼']};
-const dvGr=k=>DVU[k]||DVI[k]||DVY[k]||DVJ[k],dvHas=k=>!(dvGr(k)?.c)||(S.own.dv||[]).includes(k);
+// ── the scooter ── (Rick, Dec 28) it pulls you along with both hands on the grips. v: how fast, T: seconds the battery lasts. 82n4 drives it
+const DVSC={s0:{n:['Just your fins','只用脚蹼'],d:['Leave the scooter on deck.','推进器留在船上。'],c:0},sc:{n:['Underwater scooter','水下推进器'],d:['Hold on and it pulls you along, twice as fast as your fins and easy on your breath. Fish hear the motor, so put it away before you shoot. The battery lasts 4 minutes.','双手握住就拉着你走，比脚蹼快一倍，还省气。马达声会吓跑鱼，射击前先收起来。电池能用 4 分钟。'],c:5800,v:3.4,T:240}};
+const DVGK={g:DVU,t:DVI,y:DVY,f:DVJ,s:DVSC},DVG0={g:'reef',t:'flop',y:'s3',f:'f1',s:'s0'},DVGN={s:['Scooter','推进器'],g:['Spearguns','鱼枪'],t:['Tips','枪头'],y:['Wetsuits','潜水服'],f:['Fins','脚蹼']};
+const dvGr=k=>DVU[k]||DVI[k]||DVY[k]||DVJ[k]||DVSC[k],dvHas=k=>!(dvGr(k)?.c)||(S.own.dv||[]).includes(k);
 // what you dive with. S.dvg holds the choice, S.own.dv what was bought
 const dvUse=c=>{const k=S.dvg?.[c];return DVGK[c][k]&&dvHas(k)?k:DVG0[c]},dvIt=c=>DVGK[c][dvUse(c)];
 function dvPick(k){const c=Object.keys(DVGK).find(q=>DVGK[q][k]);if(!c||!dvHas(k))return false;S.dvg={...S.dvg,[c]:k};save();return true}
