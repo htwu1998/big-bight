@@ -7,6 +7,8 @@ const CN={go:null,own:0,g:null,m:null,n:0,busy:0},CNMAX=15;
 const csnIn=()=>IC.on?6:typeof MS!=='undefined'&&MS.on?MS.ride?0:MS.lv?1:MS.ww?4:MS.br?5:2:PY.on&&(!PY.gate||AC.on)?3:0,csnMates=()=>M.bt?aboard().filter(p=>!p.sameTab&&Array.isArray(pz(p).cs)):[];
 function csnRoom(){if(M.bt||!netOk()||!M.on||G.on||CN.go)return;M.bt=myCode();M.j=Date.now();M.wasCap=true;M.ct=M.bg=M.sh=M.rq=null;M.n=0;netOpen(M.bt,1,CNMAX);CN.own=1}
 // the code friends reach you by, '' when you are not in a casino. Asking for it opens the room
+// a list of friends opens your room by itself as soon as you are aboard. While nobody has come, it must not keep you from what you do alone (Dec 28: whoever had ever fished with a friend found no way to fish off the Avalon's stern)
+const csnAlone=()=>!M.bt||!!CN.own&&aboard().length<2&&NET.list.length<2;
 const csnHost=()=>{if(!csnIn())return'';csnRoom();return NET.code||M.bt||''};
 // hands: said once, seen by everybody
 const csnGest=(k,a=0)=>{CN.g=[k,Date.now(),a];if(M.bt&&csnIn()&&aboard().length>1)setTimeout(()=>{M.last='';pub()},0)};

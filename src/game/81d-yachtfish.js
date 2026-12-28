@@ -19,11 +19,11 @@ function fyFree(){for(const c of FY.cr)if(c.g){c.g.removeFromParent();freeP(c.g)
  const gs=goSpot;goSpot=(...a)=>fyOn()?say(tr('The Avalon is at anchor','阿瓦隆号抛着锚，不挪位置'),1):gs(...a)}
 // ── over the side, and back to the party ──
 function fyGo(b){PY.back=null;miniClear();MG.on=0;$('miniv').hidden=true;document.body.classList.remove('title');$('fishv').hidden=false;S.place='catalina';S.trip=b?.trip||null;enter('catalina',{b:'pyacht',s:0,h:b?.hour??S.hour,w:b?.w0||{...wxFor('catalina'),rk:Math.random()}});G.out=b?.out||0;if(!S.trip){tripStart();S.trip.yt=1;S.trip.tank=30}relight(1);chrome();ui();save();say(tr('Fishing off the stern of the Avalon','在阿瓦隆号船尾开钓'))}
-function fyIn(){if(!PY.on||PY.gate||JS.on||AC.on)return;const b=PY.back;pyFree();fyGo(b)}
+function fyIn(){if(!PY.on||PY.gate||JS.on||AC.on)return;const b=PY.back;/* the empty room for friends closes here, and opens again when you come back up (91a) */if(M.bt)csnBye();pyFree();fyGo(b)}
 function fyBack(){if(!fyOn()||G.moving||G.walk||open)return;if(G.mode!=='idle')return say(tr('Reel in first','先把线收回来'),1);const b={out:G.out,w0:G.w0,hour:S.hour,trip:S.trip,st:0};linesUp();capHush();buildBoat('skiff');FY.re=PY.fr=1;PY.h0=S.hour;miniIn('partyyacht');PY.h0=null;FY.re=PY.fr=0;if(PY.on){PY.back=b;miniUi()}}
 {const mo=miniOut;miniOut=to=>{const b=PY.back;if(!to&&b?.trip?.boat==='pyacht')return fyGo(b);mo(to)};
  // no second search when you only stepped down to fish
  const gt=pyGate;pyGate=()=>{if(!FY.re)return gt();PY.gate=0;const c=PY.cr.find(c=>c.d[7].nm==='guard');if(c){c.d=[...c.d];c.d[1]=-1.5;c.d[3]=21.9;c.away=1}Object.assign(YWK,{x:.7,y:1,ey:1,z:23.2,yaw:0,pit:.02});wkSet();wkUi();skiBar();$('mc').textContent=''};
- AC.spots.unshift({k:'fish',near:()=>!M.bt&&acNearY(1.0)&&YWK.z>19.6,btn:()=>[[tr('Fish off the stern','在船尾钓鱼'),fyIn]]});
+ AC.spots.unshift({k:'fish',near:()=>csnAlone()&&acNearY(1.0)&&YWK.z>19.6,btn:()=>[[tr('Fish off the stern','在船尾钓鱼'),fyIn]]});
  $('bdeck').onclick=()=>deckPlan();const e=$('bspot'),o=e.onclick,l=e.lastElementChild;e.onclick=v=>fyOn()?fyBack():o.call(e,v);
  const en=enter;enter=(...a)=>{en(...a);const y=G.boat==='pyacht';if(y||e.dataset.fy){e.dataset.fy=y?1:'';const c=S.trip?.cap;l.dataset.en=y?'Back aboard':c?'Route':'Move spot';l.dataset.zh=y?'回船上玩':c?'航线':'换钓点';l.textContent=tr(l.dataset.en,l.dataset.zh)}}}

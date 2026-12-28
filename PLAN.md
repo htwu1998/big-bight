@@ -468,3 +468,4 @@ Write them as: what is needed, in which file, and why.
   - The lighter and darker water over a place is `uHs` in the sea's own shader (70-world), on only during a trip (`uHsK`)
   - Friends: the captain drives, `at` in the boat's news (76-mates, server/src/boat.js) tells the others where she is and which places are marked. Nobody drives while a friend has a fish on or dives. The party boat's skipper looks around when asked (`capAsk('look')`)
   - Checks: `wheel` in `test/play.mjs`, one in `server/test`
+- Dec 28, the red checks: whoever has a friend on the list can fish off the Avalon's stern again (`csnAlone` in 91a: your own empty room for friends is no company), the row of buttons on the ice stands still while a finger is on it (`ICU.dn`, 99z). Checks: every question to the page has an end, `casino` is a part of its own, `afoot` waits for pictures and not for a time, `boats` tells a seam from a hole, `light` asks for 15 % less instead of 20
