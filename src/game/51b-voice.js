@@ -6,12 +6,12 @@ const vLang=()=>S.vlang==='zh'||S.vlang==='en'?S.vlang:LANG==='zh'?'zh':'en';
 const vText=k=>VL[k]?.[LANG==='zh'?2:1]||'';
 function voxLoad(){const l=vLang();if(!voxOn())return Promise.resolve(0);if(VOX.lang===l&&VOX.p)return VOX.p;VOX.lang=l;VOX.buf={};VOX.d=null;return VOX.p=fetch(`voice/${l}.json`).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{if(VOX.lang===l)VOX.d=d;return 1}).catch(e=>{console.warn('voices did not load',e);VOX.p=null;VOX.lang='';return 0})}
 // how each voice reaches you: over the deck speaker, over the radio, from down the rail, or right here
-function voxCh(fx){if(VOX.ch[fx])return VOX.ch[fx];const c=snd.ctx,i=c.createGain(),bq=(t,f,q=.7,g=0)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.gain.value=g;return b},link=(...n)=>{for(let j=1;j<n.length;j++)n[j-1].connect(n[j])},crush=k=>{const w=c.createWaveShaper(),a=new Float32Array(1024);for(let j=0;j<1024;j++){const x=j/511.5-1;a[j]=Math.tanh(x*k)/Math.tanh(k)}w.curve=a;return w},echo=(from,t,fb,wet)=>{const d=c.createDelay(.6),g=c.createGain(),w=c.createGain(),l=bq('lowpass',2200);d.delayTime.value=t;g.gain.value=fb;w.gain.value=wet;link(from,d,l,w,snd.out);link(l,g,d)};let e;
+function voxCh(fx){if(VOX.ch[fx])return VOX.ch[fx];const c=snd.ctx,i=c.createGain(),bq=(t,f,q=.7,g=0)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.gain.value=g;return b},link=(...n)=>{for(let j=1;j<n.length;j++)n[j-1].connect(n[j])},crush=k=>{const w=c.createWaveShaper(),a=new Float32Array(1024);for(let j=0;j<1024;j++){const x=j/511.5-1;a[j]=Math.tanh(x*k)/Math.tanh(k)}w.curve=a;return w},echo=(from,t,fb,wet)=>{const d=c.createDelay(.6),g=c.createGain(),w=c.createGain(),l=bq('lowpass',2200);d.delayTime.value=t;g.gain.value=fb;w.gain.value=wet;link(from,d,l,w,snd.oV);link(l,g,d)};let e;
  if(fx==='pa'){e=bq('peaking',1500,.8,5);link(i,bq('highpass',380),crush(2.6),bq('lowpass',3600),e);echo(e,.135,.22,.26)}
  else if(fx==='radio'){e=bq('peaking',1700,1,6);link(i,bq('highpass',520,.9),crush(5),bq('lowpass',2700,.9),e)}
  else if(fx==='far'){e=bq('lowpass',2600);link(i,bq('highpass',220),e);echo(e,.07,.15,.35)}
  else{e=bq('peaking',2400,.8,2);link(i,e);echo(e,.043,.08,.12)}
- const p=c.createStereoPanner?.()||c.createGain();link(e,p,snd.out);return VOX.ch[fx]={i,p}}
+ const p=c.createStereoPanner?.()||c.createGain();link(e,p,snd.oV);return VOX.ch[fx]={i,p}}
 const voxBuf=k=>new Promise(ok=>{if(VOX.buf[k])return ok(VOX.buf[k]);const b=VOX.d?.[k];if(!b||!snd.ctx)return ok(null);const a=Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,done=q=>ok(VOX.buf[k]=q);try{const r=snd.ctx.decodeAudioData(a,done,()=>ok(null));r?.catch?.(()=>ok(null))}catch{ok(null)}});
 const myVox=()=>sexOf(lookOf(S.look))==='f'?'.f':'.m';
 // say one of these lines. pri: 0 chatter, 1 news, 2 it is happening now. A bigger line cuts in, a smaller one is dropped

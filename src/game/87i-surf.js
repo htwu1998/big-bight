@@ -87,7 +87,7 @@ function srTick(dt,t){const f=SRF,K=WSP.key,H0=f.H,C=f.C;if(!f.W)return;srmTick(
  srSpray(dt);
  // the eye: behind and out in front of the face, so you see the wall and the lip; in the barrel right behind, low, looking out of it
  const P0=PR.mv,asp=WSP.asp<.8;WSP.sy=f.y+.8;wspEye(dt,{x:lerp(1.4,1.9,f.tl),y:f.y+lerp(1.05,.75,f.tl),z:lerp(-.35,.05,f.tl)},Math.PI/2-lerp(f.yo=lerp(f.yo??.9,lerp(1.12,.72,smooth3(3,11,f.s)),1-Math.exp(-dt*1.6)),.13,f.tl),lerp(asp?7.4:6.7,3.7,f.tl),lerp(.13,.035,f.tl),lerp(56,70,f.tl),1);
- f.rr=(f.rr||0)-dt;if(f.rr<0){f.rr=.34;const n=clamp(1.2-Math.abs(f.s-b)/22,.15,1)*f.a;snd.hiss(.16,420+380*f.tl,.10+.16*n,.62,170);if(f.tl>.5)snd.hiss(.2,2100,.06,.5,900)}
+ f.rr=(f.rr||0)-dt;if(f.rr<0){f.rr=.34;const n=clamp(1.2-Math.abs(f.s-b)/22,.15,1)*f.a;snd.hiss(.16,420+380*f.tl,.10+.16*n,.62,170,1);if(f.tl>.5)snd.hiss(.2,2100,.06,.5,900,1)}
  if((WSP.ut=(WSP.ut||0)+dt)>.2){WSP.ut=0;srUi()}}
 // ── the whole of it, from the sand (Rick, Dec 27) ── the changing hut, a board from the rack, the paddle out; after the last wave the paddle back and the walk up the beach. One button skips each part
 const srSandY=(x,z)=>-1.6+4.2*smooth3(-62,8,z-192)+.18*Math.sin(x*.05+(z-192)*.1),SRH={x:-300,z:178,rx:-305,rz:175.8};
@@ -125,7 +125,7 @@ function srmBar(B,i,t){const bt=60/SRM.bpm,s=bt/4,b=i%4,cy=i>>2,[r,C]=SRM.ch[b];
  [0,0,7,0,12,0,7,0].forEach((n,j)=>dsBass(B,t+j*2*s,r+n,s*1.8,j%2?.8:1));if(i>0)for(const x of [2,6,10,14])dsGtr(B,t+x*s,[r+12,...C],.7);
  if(cy>0)for(const [bb,q,n,l] of SRM.m)if(bb===b)for(let k=0;k<Math.round(l*4);k++)srmPick(B,t+(q*4+k)*s,n+(cy%2?0:12),k?.72:1)}
 function srmStop(){if(!SRM.on)return;SRM.on=0;const B=SRM.B,x=B?.c;SRM.B=null;if(!B||x.state==='closed')return;B.m.gain.cancelScheduledValues(x.currentTime);B.m.gain.setTargetAtTime(0,x.currentTime,.3);setTimeout(()=>{try{B.m.disconnect()}catch{}},1900)}
-function srmTick(){if(!(WSP.on&&WSP.k==='surf'&&S.snd&&!document.hidden))return srmStop();SRM.at=performance.now();snd.on();const x=snd.ctx;if(!x||x.state!=='running')return;if(SRM.on&&SRM.B.c!==x)SRM.on=0;if(!SRM.on){SRM.on=1;SRM.B=lgBand(x,snd.out);SRM.i=0;SRM.t=x.currentTime+.3;SRM.B.m.gain.setTargetAtTime(SRM.vol,x.currentTime,.8)}if(SRM.t<x.currentTime+1.0){SRM.t=Math.max(SRM.t,x.currentTime+.06);srmBar(SRM.B,SRM.i++,SRM.t);SRM.t+=240/SRM.bpm}}
+function srmTick(){if(!(WSP.on&&WSP.k==='surf'&&S.snd&&!document.hidden))return srmStop();SRM.at=performance.now();snd.on();const x=snd.ctx;if(!x||x.state!=='running')return;if(SRM.on&&SRM.B.c!==x)SRM.on=0;if(!SRM.on){SRM.on=1;SRM.B=lgBand(x,snd.oM);SRM.i=0;SRM.t=x.currentTime+.3;SRM.B.m.gain.setTargetAtTime(SRM.vol,x.currentTime,.8)}if(SRM.t<x.currentTime+1.0){SRM.t=Math.max(SRM.t,x.currentTime+.06);srmBar(SRM.B,SRM.i++,SRM.t);SRM.t+=240/SRM.bpm}}
 setInterval(()=>{if(SRM.on&&performance.now()-SRM.at>900)srmStop()},450);
 WSM.surf=[srStart,srTick];
 PLAY.surf={P:()=>placeAt('catalina',0),start(){wspStart('surf')},cam(c,a){WSP.asp=a},down(){},move(){},score:()=>tr(`${Math.round(SRF.pts)} points`,`${Math.round(SRF.pts)} 分`),tick(dt){wspTick(dt)},quit(){srqOut();if(SRF.st!=='over'&&SRF.pts>=1){SRF.st='over';MG.n=Math.round(SRF.pts);return miniEnd()}wspLeave()}};
