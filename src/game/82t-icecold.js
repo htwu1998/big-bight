@@ -18,4 +18,4 @@ function icBreaths(s){const c=canv(64,64),x=c.getContext('2d'),g=x.createRadialG
 function icBox(){FRE.ck=null;const b=frBox();b.h=4;return b}
 function icDrinkT(dt){const q=FRE.dr;if(!q)return;if(q.g.parent!==MG.cam)MG.cam.add(q.g);G.W=cv.clientWidth;G.H=cv.clientHeight;freSip(dt);IC.qp=(IC.qp||0)+(FRE.sip||0)*.10}
 // ── arms ── the blue bar of a fight on the boat (88j): the same arms, the same numbers. F.F: how hard it pulls, in pounds
-function icArms(F,hold,dt){F.F=(F.run>0?9:5.5)*(F.P||.7)*(.45+.55*F.e)+1;const a=F.arm??100;armStep(F,hold,dt);/* the reel in the backpack may be an electric one. It is not on this rod */if(hold&&power())F.arm=Math.max(0,F.arm-Math.max(0,a-F.arm)*2.33);const k=stTired();F.u=clamp((F.spent?1:clamp((ARMS.low-F.arm)/ARMS.low,0,1)*.35)+.3*k,0,1);}
+function icArms(F,hold,dt){F.F=(F.run>0?9:5.5)*(F.P||.7)*(.45+.55*F.e)+1;const a=F.arm??100;armStep(F,hold,dt);/* the reel in the backpack may be an electric one. It is not on this rod */if(hold&&power())F.arm=Math.max(0,F.arm-Math.max(0,a-F.arm)*2.33);const k=stTired();F.u=clamp((F.armOut?1:clamp((ARMS.low-F.arm)/ARMS.low,0,1)*.35)+.3*k,0,1);}

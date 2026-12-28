@@ -32,17 +32,21 @@ function shapeUp(f,s,P){const u={},ks=Object.keys(f).filter(k=>!SP[k].protect);l
  if(!fam.length){let t=0;const q={};for(const k of ks)if(!TROPH.includes(k))t+=q[k]=Math.pow(u[k],.5);const big=ks.reduce((a,k)=>a+(TROPH.includes(k)?u[k]:0),0);for(const k in q)f[k]*=q[k]/t*(T-big)*.95/u[k];return}
  const sh=fam.length>1?[.36,.26]:[.54],left=1-sh.reduce((a,b)=>a+b,0),rest=ks.filter(k=>!fam.includes(k)),R=rest.reduce((a,k)=>a+u[k],0)||1,cut=Math.min(1,left*T/R);for(const k of rest)if(!TROPH.includes(k))f[k]*=cut;fam.forEach((k,i)=>{const w=sh[i]*T/u[k];f[k]*=TROPH.includes(k)?clamp(w,1,1.2):w})}
 const allFish=id=>{const o={};SPOTS[id].forEach((s,i)=>{const f=fishOf(placeAt(id,i));for(const k in f)o[k]=Math.max(o[k]||0,f[k])});for(const k in o)if(o[k]<.05)delete o[k];return o};
-const placesOf=k=>Object.values(PLACES).filter(p=>SPOTS[p.id].some((s,i)=>placeAt(p.id,i).fish[k])||onlyVis(k)&&VIS[k][p.id]>.3);
+// The one list of what lives around a place, most common first. The card on the map, the trip page and the logbook all read it, so they can not disagree
+const kindsAt=id=>{const f=allFish(id);return Object.keys(f).sort((a,b)=>f[b]-f[a])};
+const placesOf=k=>Object.values(PLACES).filter(p=>allFish(p.id)[k]||onlyVis(k)&&VIS[k][p.id]>.3);
+// a fish nobody may keep in California can not be the goal of a trip, and every page that leaves it out says why
+const protTxt=()=>tr('Protected, no retention in California','受保护，加州不许保留');
 // wind and swell at a spot: calm behind the island, rough on the side that faces the weather
 function shelter(w,s){if(s.kind==='deep'||s.kind==='reef')return 1.12;const c=Math.cos((w.dir-s.b)*Math.PI/180);return c<0?1+.52*c:1+.16*c}
 const leeWord=x=>x<.8?tr('Sheltered','背风'):x>1.05?tr('Exposed','迎风'):tr('Some wind','有点风');
 const SIDE=b=>tr(['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(b/45)%8],['北','东北','东','东南','南','西南','西','西北'][Math.round(b/45)%8]);
 // ── boats ── st = places to stand, clockwise from the bow: [x, z, heading in degrees, english, chinese]
 const BOATS={
-skiff:{n:'Your skiff',d:'Just you and the water. You pick every spot.',deck:.6,cost:0,max:4,roll:1,st:[[0,.55,0,'Bow','船头'],[.20,.92,90,'Starboard side','右舷'],[0,2.35,180,'Stern','船尾'],[-.20,.92,-90,'Port side','左舷']]},
+skiff:{n:'Your skiff',d:'24 feet of open deck with a hardtop over the wheel. Just you and the water, and you pick every spot.',deck:.6,cost:0,max:4,roll:1,st:[[0,.55,0,'Bow','船头'],[.20,.92,90,'Starboard side','右舷'],[0,2.35,180,'Stern','船尾'],[-.20,.92,-90,'Port side','左舷']]},
 party:{n:'Party boat',sea:1,d:'An 80-foot sportboat with a crew and a full rail. They chum, gaff, retie your knots and lend deep-drop gear.',deck:1.5,cost:40,max:15,roll:.42,crew:1,pot:150,/* fifteen places. The seventh number says which regular (RAIL in 73-boats) stands there when the rail is not full of friends */st:[[0,-10.1,0,'Bow','船头'],[1.12,-8.55,38,'Right of the bow','船头右侧',6],[1.95,-6.1,68,'Starboard bow','右前'],[2.14,-2.3,86,'Starboard, forward','右舷前段',8],[2.14,.6,90,'Starboard rail','右舷'],[2.14,3.5,90,'Starboard, midship','右舷中段',0],[2.10,6.2,94,'Starboard, aft','右舷后段',1],[1.75,9.75,135,'Starboard corner','右后角'],[0,10.15,180,'Stern','船尾'],[-1.75,9.75,-135,'Port corner','左后角'],[-2.10,5.9,-94,'Port, aft','左舷后段',4],[-2.14,3.3,-90,'Port, midship','左舷中段',3],[-2.14,.6,-90,'Port rail','左舷'],[-1.95,-6.1,-68,'Port bow','左前'],[-1.12,-8.55,-38,'Left of the bow','船头左侧',7]]},
 barge:{n:'Pontoon party boat',lake:1,d:'Flat deck, shade and room for everyone. A few locals come along.',deck:.78,cost:20,max:6,roll:.6,crew:1,pot:80,st:[[0,-2.3,0,'Bow','船头'],[.25,-1.5,90,'Starboard front','右前'],[.25,1.5,90,'Starboard back','右后'],[0,2.35,180,'Stern','船尾'],[-.25,1.5,-90,'Port back','左后'],[-.25,-1.5,-90,'Port front','左前']]}};
-for(const [k,n,d] of [['skiff','自己的小艇','只有你和大海，钓点随你挑。'],['party','海钓包船','80 英尺的钓船，有船员，船边站满人。他们会撒活饵、帮你搭钩、重新绑结，还借深海钓具。'],['barge','浮筒派对船','甲板平、有遮阳、位子多，还有几位本地钓友同船。']]){reg(BOATS[k],'n',n);reg(BOATS[k],'d',d)}
+for(const [k,n,d] of [['skiff','自己的小艇','24 英尺的敞开式钓船，驾驶台上有顶棚。只有你和大海，钓点随你挑。'],['party','海钓包船','80 英尺的钓船，有船员，船边站满人。他们会撒活饵、帮你搭钩、重新绑结，还借深海钓具。'],['barge','浮筒派对船','甲板平、有遮阳、位子多，还有几位本地钓友同船。']]){reg(BOATS[k],'n',n);reg(BOATS[k],'d',d)}
 for(const k in BOATS)BOATS[k].st=BOATS[k].st.map(([x,z,h,n,zh,j])=>{const o={x,z,h:h*Math.PI/180,n,...(j>=0?{j}:{})};reg(o,'n',zh);return o});
 let TGB=null;   // the captain's boat, while their film plays on your phone (90)
 const boatFor=(P,k=S.boat)=>TGB||k!=='skiff'&&(P.sea?'party':'barge')||(tooFar(P.id)?'party':myHull(P));

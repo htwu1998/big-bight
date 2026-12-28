@@ -45,9 +45,9 @@ test('two friends see each other, and the first is captain', async () => {
   b.say({ bye: 1 }); await wait(150); assert.equal(a.crew[b.id], undefined); a.say({ bye: 1 });
 });
 test('what friends do to each other arrives, and nonsense does not', async () => {
-  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), good = { hd: [-12, 3, 0, 2, 0], ld: [77, 1, 2], hm: [1, 5], ar: [2, 40], av: [2, 9], en: 61, rh: [3, 1, 40, 0, 1, 2], fd: [1, 2, 3], fx: [4, 5], fp: [6, 7], ca: [1, 2], wp: 5 };
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), good = { hd: [-12, 3, 0, 2, 0], ld: [77, 1, 2], hm: [1, 5], ar: [2, 40], av: [2, 9], en: 61, rh: [3, 1, 40, 0, 1, 2], fd: [1, 2, 3], fx: [4, 5], fp: [6, 7], ca: [1, 2], pk: 14, hl: [1, 3], wp: 5 };
   a.say({ bt: c, nm: 'Nick', st: 0, tr: TRIP }); a.say(good); await until(() => b.crew[a.id]?.wp === 5); for (const k in good) assert.deepEqual(b.crew[a.id][k], good[k], k);
-  await wait(300); a.say({ hd: 'x', ld: { a: 1 }, hm: [1, 2, 3, 4], av: [9e9, 'x'], en: 5000, ar: [2, 40, 5], nm: 'Nicky' }); await until(() => b.crew[a.id].nm === 'Nicky'); const q = b.crew[a.id]; for (const k of ['hd', 'ld', 'hm', 'av', 'ar']) assert.ok(q[k] === undefined || q[k] === null || Array.isArray(q[k]) && q[k].length <= good[k].length && q[k].every(v => Number.isFinite(v)), k); assert.ok(!(q.en > 100));
+  await wait(300); a.say({ hd: 'x', ld: { a: 1 }, hm: [1, 2, 3, 4], av: [9e9, 'x'], en: 5000, ar: [2, 40, 5], pk: 9e9, hl: [1, 2, 3], nm: 'Nicky' }); await until(() => b.crew[a.id].nm === 'Nicky'); const q = b.crew[a.id]; for (const k of ['hd', 'ld', 'hm', 'av', 'ar']) assert.ok(q[k] === undefined || q[k] === null || Array.isArray(q[k]) && q[k].length <= good[k].length && q[k].every(v => Number.isFinite(v)), k); assert.ok(!(q.en > 100)); assert.ok(!(q.pk > 200)); assert.ok(!q.hl || q.hl.length === 2);
   await wait(300); a.say({ hd: null, av: null, hm: null, nm: 'Nick' }); await until(() => b.crew[a.id].nm === 'Nick'); assert.ok(!b.crew[a.id].av); a.say({ bye: 1 }); b.say({ bye: 1 });
 });
 test('a party boat captain’s route reaches guests, a guest can ask, and nobody else can steer', async () => {
