@@ -536,6 +536,50 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'gauges', 
   });
 }
 
+// ───────── what opens later: old players keep everything, new ones earn it, and the fishing clock counts only fishing ─────────
+if (want('unlock')) {
+  await open({}); await ready();
+  await part('unlock', async () => {
+    // a brand new game first, as it comes: nothing is set by hand
+    await open({casts: 0, cash: 0, pts: 0, tips: {}, lic: 1}); await ready(); check(await ev(() => S.all === 0 && Object.keys(ULK.k).every(k => !ulkOpen(k))), 'something is open in a new game');
+    await ev(() => panel('mini')); const first = await ev(() => [...document.querySelectorAll('#pbody [data-mini]')].map(b => b.dataset.mini).join()); check(first === 'practice', 'a new game offers ' + first); await open({}); await ready();
+    const bad = await ev(async () => {
+      const o = [], raf = window.requestAnimationFrame, S0 = JSON.stringify(S), on = ULK.on; window.requestAnimationFrame = () => 0; S.snd = 0;
+      const code = s => readCode(saveCode(s));
+      try {
+        // the save this page opened with has fish money and no mark: it is from before
+        if (S.all !== 1) o.push('a save from before is not marked'); ULK.on = 0; S.all = 0; S.pts = 0; S.fsec = 0; S.trips = 0; for (const k in ULK.k) if (!ulkOpen(k)) o.push(k + ' is locked while the switch is off');
+        ULK.on = 1; for (const k in ULK.k) if (ulkOpen(k) || !ulkOpen(k, 1) || !/\d|first/.test(ulkSay(k))) o.push(k + ' is open for a beginner, or closed to a guest');
+        for (const k in ULK.k) { const q = ULK.k[k]; S.pts = q.xp || 0; S.trips = q.trips || 0; S.fsec = (q.min || 0) * 60; if (!ulkOpen(k)) o.push(k + ' does not open when it is earned'); S.pts--; S.trips--; S.fsec--; if (ulkOpen(k)) o.push(k + ' opens too early'); }
+        // save codes carry both, and one made before this counts as an old player
+        S.pts = 50; S.fsec = 777.4; S.all = 0; let r = code(S); if (r?.all !== 0 || r?.fsec !== 777) o.push(`a new player's code brings ${r?.all}, ${r?.fsec}`); S.all = 1; if (code(S)?.all !== 1) o.push('an old player\'s code loses the mark');
+        const old = {...S}; delete old.all; delete old.fsec; if (code(old)?.all !== 1 || ulkOld(old) !== 1) o.push('a save without a mark is not an old one'); if (ulkOld(fresh()) !== 0) o.push('a new game counts as an old one');
+        // starting over keeps it, and a beginner who starts over stays a beginner
+        for (const a of [1, 0]) { S.all = a; S.pts = 900; swapSave({...fresh()}); if (S.all !== a) o.push(`starting over turns ${a} into ${S.all}`); }
+        // the clock: only with a line on its way or in the water
+        if (TT.on) titleOut(1); Object.assign(S, {place: 'clearlake', boat: 'skiff', hour: 8}); openFish(); while (CO.now) coachOut(1); TU.on = 0; G.pause = false; S.fsec = 0; G.mode = 'idle'; for (let i = 0; i < 40; i++) step(.05); if (S.fsec) o.push('standing around counts as fishing'); G.mode = 'sink'; G.pause = true; step(.05); if (S.fsec) o.push('a pause counts as fishing'); G.pause = false;
+        G.mode = 'wind'; G.hold = true; G.pow = .9; G.wt = 1; release(); for (let i = 0; i < 60; i++) { G.bite = null; step(.05); G.pause = false; } if (!(S.fsec > 2 && S.fsec < 3.1)) o.push(`three seconds of fishing count as ${S.fsec}`);
+        // doors: a beginner is turned away before any fare is paid, a guest and an old player are not
+        S.trip = null; openMapNow(); Object.assign(S, {all: 0, pts: 0, fs: 0, trips: 0, cash: 5000}); for (const k in ULK.of) { miniIn(k); if (MG.on || TC.on || YLD.on) { o.push(k + ' lets a beginner in'); miniOut(); } } wspBook('surf'); msGo(); if (S.cash !== 5000 || MG.on) o.push('a fare is taken for a trip that is closed'); if (!ulkOpen('party', 1)) o.push('a guest is turned away');
+        const rows = () => { panel('mini'); const r = [...document.querySelectorAll('#pbody [data-mini]')].map(b => b.dataset.mini), n = document.querySelectorAll('.ulkn .row').length; closePanel(1); return [r.join(), n]; };
+        let q = rows(); if (q[0] !== 'practice' || q[1] !== 3) o.push('a beginner sees ' + q); S.trips = 1; S.pts = 700; q = rows(); if (!/net/.test(q[0]) || !/surf/.test(q[0]) || /dive|star|tuna/.test(q[0]) || q[1] !== 2) o.push('at regular you see ' + q); S.all = 1; q = rows(); if (q[0].split(',').length !== Object.keys(MINI).length || q[1]) o.push('an old player sees ' + q);
+        for (const l of ['en', 'zh']) { LANG = l; S.all = 0; S.pts = 0; S.trips = 0; S.fsec = 0; const t = ulkNextHtml() + ulgHtml(); if (/undefined|NaN/.test(t)) o.push(l + ': ' + t); } LANG = 'en';
+        // it tells you when something opens
+        S.pts = 1700; LVQ.length = 0; addPts(200); if (!LVQ.some(t => /diving/i.test(t) && /lobster/i.test(t))) o.push('nothing is said when diving opens: ' + LVQ.join()); LVQ.length = 0;
+        // goals: a landed fish, a depth and a bait, a sale and a purchase
+        S.gl = {}; S.tut = {st: 'done', p: {}, n: {}, x: {}}; ulgDid('l'); if (ulgNow()[0] !== 'db') o.push('the first goal does not end'); ulgDid('d'); if (ulgNow()[0] !== 'db') o.push('half a goal counts'); ulgDid('b'); ulgDid('s'); save(); S.cash -= 5; S.tk = {...S.tk, 'sink.1': [30, 0]}; save(); if (ulgNow()) o.push('goals left: ' + JSON.stringify(S.gl)); LVQ.length = 0;
+        // buttons: few before the first fish, all after the first trip
+        S.gl = {}; S.caught = {}; S.trips = 0; S.trip = null; S.tut = null; S.casts = 0; delete S.tips.off; openFish(); while (CO.now) coachOut(1); ui(); const vis = q => getComputedStyle($(q)).visibility; if (vis('bag') !== 'hidden' || vis('act') === 'hidden' || vis('dep') === 'hidden') o.push('the first screen shows the wrong buttons'); S.caught = {calico: {n: 1, best: 2}}; ui(); if (vis('bag') === 'hidden' || vis('stow') !== 'hidden') o.push('after the first fish the wrong buttons show'); S.trips = 1; ui(); if (vis('stow') === 'hidden') o.push('after the first trip a button is still missing');
+        // two lost the same way bring the help back, one does not; whoever skipped the lessons is left alone
+        const lose = w => { G.mode = 'fight'; G.q = rigStats(); G.F = newFight('calico', 3, G.q, 30, 40, 60, 0); endFight(w); }; tuEnd('done'); lose('snap'); if (TU.on) o.push('one lost fish brings the lessons back'); lose('slack'); if (TU.on) o.push('two different losses bring the lessons back'); lose('slack'); if (!TU.on || tuP('reel') > .5 || tuP('cast') < .8) o.push('two of a kind bring no help'); for (const k of TUC) S.tut.p[k] = .9; G.mode = 'idle'; tuCheck(); if (TU.on || !$('coach').hidden) o.push('the help does not leave quietly'); S.tut.st = 'skip'; lose('snap'); lose('snap'); if (TU.on) o.push('help for somebody who skipped it');
+        S.tut.st = 'done'; S.trip = null; openMapNow(); S.lp = Date.now() - 15 * 864e5; openFish(); while (CO.now) coachOut(1); if (!TU.on) o.push('no help after two weeks away'); tuEnd('done');
+      } finally { ULK.on = on; S.trip = null; openMapNow(); S = JSON.parse(S0); window.requestAnimationFrame = raf; }
+      return o;
+    });
+    check(!bad.length, bad.length + ': ' + bad.slice(0, 5).join(', '));
+  });
+}
+
 // ───────── what a trip costs, your strength, the wind and the points (Nick's playtest, Dec 27) ─────────
 if (want('economy')) {
   await open({}); await ready();
