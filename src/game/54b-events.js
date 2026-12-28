@@ -24,7 +24,7 @@ function EVX(){const e=evNow();if(!e)return NOFX;const d=EVS[e.k];if(e.k==='radi
 const evFor=k=>{const x=EVX();return(x.mul[k]||1)>1||!!x.add[k]};
 const wxNow=()=>{localWx();relight(1)};
 // when things may happen on this trip. What happens is picked at the time, from what fits
-function evPlan(seed){const R=seeded((Math.round(seed*100)*7919|0)+7),T=S.trip,L=T.len||9,o=[];let t=.35+R()*.8;while(t<L-.4&&o.length<5){o.push({t,q:R(),r:R(),a:R()});t+=1.3+R()*1.9}T.evs=o}
+function evPlan(seed){const R=seeded((Math.round(seed*100)*7919|0)+7),T=S.trip,L=T.lone?9/* friends who come later work out the same list, and they know no length */:T.len||9,o=[];let t=.35+R()*.8;while(t<L-.4&&o.length<5){o.push({t,q:R(),r:R(),a:R()});t+=1.3+R()*1.9}T.evs=o}
 function evCtx(){const h=S.hour,w=G.w;return{sea:!!G.P.sea,deep:!!G.P.deep,h,day:h>6&&h<19.3,night:h>19.6||h<5.6,mo:S.month,e:OCEAN().e,fog:w.fog,rain:w.rain>.2,wind:windNow(w,h),cap:isCap()}}
 function stepEv(){const T=S.trip;if(!T?.evs||M.bt&&!G.P||TC.on||MG.on)return;const now=evNow();
  if(now&&G.out>now.t1){now.on=2;EVS[now.k].off?.(now);const x=EVS[now.k].end;if(x)feed(x(now));evGone();return}
