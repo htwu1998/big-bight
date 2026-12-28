@@ -93,3 +93,4 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 Every push to any branch runs all of it in Chrome's and Safari's engine under Actions.
 - Rays of the renderer (`Raycaster`) against a whole boat cost about 5 ms each on the cloud machine. Never one per picture: make a map once (see `gullMap` in 99b-gulls) and ask that.
 - three.js throws when a ray without a camera meets a sprite (a floating name), and the landing scene shoots such rays at the whole boat: a friend beside you broke your landing. `THREE.Sprite.prototype.raycast` does nothing now (73-boats). A check with friends aboard has to send real names over real people, not only numbers.
+- Marks on hot spots are saved as numbers (`S.hsp`, and in the save code). Never change how `hsList` (99x3) rolls its places, the order of `HSK`, or the shore shapes it asks (`landOf`): every mark a player has would then point at something else. New kinds go at the end, and only for new spots.

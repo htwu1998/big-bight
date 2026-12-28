@@ -1,7 +1,7 @@
 // ───────── What opens later ───────── (Nick, Dec 27: a new player should not meet everything at once, diving comes with experience, and the party ships after some time spent fishing. The order is his pick, "Balanced")
 // Ranks and fishing time open things, nothing is bought. S.all = 1: a player from before this, everything stays open for them for good, also after starting over. S.fsec = seconds (S.fs is the sea's own number, 54-ocean) really spent fishing: casting, waiting, fighting, landing
 // xp is S.pts, min is minutes of S.fsec, trips is S.trips. n: what it is called when it opens
-const ULK={on:1,k:{quick:{trips:1,n:['quick games','小游戏']},wheel:{xp:600,soon:1,n:['taking the wheel','自己掌舵']},beach:{xp:600,n:['Santa Monica pier and beach','圣塔莫尼卡的栈桥和海滩']},dive:{xp:1800,n:['diving and spearfishing','潜水打鱼']},lobster:{xp:1800,n:['lobster night','龙虾之夜']},traps:{xp:1800,n:['trap boat shift','龙虾笼船上工']},tuna:{xp:4200,n:['tuna chase','追金枪鱼']},dive2:{xp:4200,n:['the harder dives','更难的潜水']},party:{min:30,n:['the Avalon and the Olympic','阿瓦隆号和奥林匹克号']}},
+const ULK={on:1,k:{quick:{trips:1,n:['quick games','小游戏']},wheel:{xp:600,n:['taking the wheel','自己掌舵']},beach:{xp:600,n:['Santa Monica pier and beach','圣塔莫尼卡的栈桥和海滩']},dive:{xp:1800,n:['diving and spearfishing','潜水打鱼']},lobster:{xp:1800,n:['lobster night','龙虾之夜']},traps:{xp:1800,n:['trap boat shift','龙虾笼船上工']},tuna:{xp:4200,n:['tuna chase','追金枪鱼']},dive2:{xp:4200,n:['the harder dives','更难的潜水']},party:{min:30,n:['the Avalon and the Olympic','阿瓦隆号和奥林匹克号']}},
  // what each special trip belongs to. What is not in here is always open
  of:{partyyacht:'party',star:'party',pier:'beach',wake:'beach',sail:'beach',yak:'beach',jet:'beach',surf:'beach',dive:'dive',lobster:'lobster',traps:'traps',tuna:'tuna',net:'quick',squid:'quick',scoop:'quick',run:'quick',pool:'quick',num:'quick'}};
 // is it open? guest: along with a friend, which always works
@@ -25,7 +25,7 @@ const ULKM=/^(wind|fly|sink|fight|land)$/;
  const wb=wspBook;wspBook=(k,...a)=>ulkNo('beach')?undefined:wb(k,...a);const mg=msGo;msGo=(...a)=>S.trip?.ms||!ulkNo('party',ulkGuest())?mg(...a):undefined;
  const pb=pyBoard;pyBoard=()=>ulkNo('party',ulkGuest())?undefined:pb();const pi=pyInvite;pyInvite=()=>{if(ulkOpen('party',ulkGuest()))return pi();PYV.off=0;PYV.wait=60};
  const sm=smCard;smCard=()=>ulkOpen('beach')?sm():chartCard(tr('Santa Monica Pier','圣塔莫尼卡栈桥'),[tr('Fishing from the planks, surfing, parasailing, jet skis and kayaks.','栈桥钓鱼、冲浪、拖伞、摩托艇和皮划艇。'),ulkSay('beach')],[])}
-const ulkNews=L=>{if(L.length)lvUp(tr(`Now open: ${ulkNames(L)}. Look under More trips`,`新开放：${ulkNames(L)}。在“更多玩法”里`))};
+const ulkNews=L=>{if(!L.length)return;/* the wheel is on your own boat, the rest is a trip of its own */const w=L.includes('wheel'),o=L.length>1||!w;lvUp(tr(`Now open: ${ulkNames(L)}. ${o?'Look under More trips':'Tap the wheel on your own boat'}`,`新开放：${ulkNames(L)}。${o?'在“更多玩法”里':'在自己船上点舵轮'}`))};
 // ── the page of special trips ── only what is open, and in a line or two what comes next
 const ulkNext=()=>{const L=Object.keys(ULK.k).filter(k=>!ulkOpen(k)&&!ULK.k[k].soon),x=Math.min(...L.map(k=>ULK.k[k].xp||1e9)),o=[];if(L.includes('quick'))o.push(['quick']);const r=L.filter(k=>ULK.k[k].xp===x);if(r.length)o.push(r);if(L.includes('party'))o.push(['party']);return o};
 const ulkNextHtml=()=>{const L=ulkNext();return L.length?`<h3>${tr('Opens next','接下来开放')}</h3><div class="rows ulkn">${L.map(q=>`<div class="row bx"><div><b>${ulkNames(q)}</b><small>${ulkSay(q[0])}</small></div></div>`).join('')}</div>`:''};

@@ -53,7 +53,7 @@ jobs:
           - part: quick games
             run: economy unlock practice num net pool squid scoop run backpack depart pier olympic bar pal
           - part: long games
-            run: lobster traps jetski tuna dive boatdive shop sound afoot gate move wake drift ice icegear icecrew coats
+            run: lobster traps jetski tuna dive boatdive wheel shop sound afoot gate move wake drift ice icegear icecrew coats
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
