@@ -1177,7 +1177,7 @@ if (['sound', 'afoot', 'gate', 'move', 'wake', 'drift'].some(want)) {
 
 // ───────── the ice on Lake Tahoe ───────── its pin and its months, the walk, a hole, the tent, a trout through the ice, and home again with nothing left behind. All of it on the sea's own screen
 if (want('ice')) {
-  await open({place: 'tahoe', month: 6, gfx: 2, lang: 'en', icn: 9}); await ready();
+  await open({place: 'tahoe', month: 6, gfx: 2, lang: 'en', icn: 9, own: {wc: ['parka']}}); await ready();
   await part('ice', async () => {
     const mid = q => ev(q => { const r = $(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q), hold = async q => down(...await mid(q));
     // in July the strip in Tahoe's card is there, grey, and the card behind it lets nobody out
@@ -1225,7 +1225,7 @@ if (want('ice')) {
 
 // ───────── more on the ice ───────── the flasher, flag lines, the cold, winter clothes and friends
 if (want('icegear') || want('icecrew')) {
-  await open({place: 'tahoe', month: 0, gfx: 2, lang: 'en', icn: 5}); await ready(); await ev(() => { titleOut(1); if (open) closePanel(1); icGo(); }); await until(() => IC.on && !$('ldv'), 'the ice', 90000);
+  await open({place: 'tahoe', month: 0, gfx: 2, lang: 'en', icn: 5, own: {wc: ['parka']}}); await ready(); await ev(() => { titleOut(1); if (open) closePanel(1); icGo(); }); await until(() => IC.on && !$('ldv'), 'the ice', 90000);
   await part('icegear', async () => {
     // the flasher: dark with nothing down there, a band for a fish, redder the nearer it comes to the jig, and no words on it
     const px = V => ev(V => { const s = IC.sit; s.V = V; s.wn = []; s.gh = []; s.t = 0; const c = IC.fx.userData.c; ilDial(c, s); const d = c.getContext('2d').getImageData(0, 0, 256, 256).data; let r = 0, g = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] > 180 && d[i + 1] < 110) r++; if (d[i + 1] > 110 && d[i] < 130 && d[i + 1] > d[i + 2] * 1.3) g++; } s.V = null; return [r, g]; }, V);
@@ -1247,7 +1247,7 @@ if (want('icegear') || want('icecrew')) {
   await part('icecrew', async () => {
     await ev(() => { if (IC.sit) { IC.sit.st = 'up'; icStand(); } });
     // your own clothes, in the picture and in the wardrobe
-    check(await ev(() => { const l = icWear(), g = person(l, 'stand', {small: 1}); let n = 0; g.traverse(o => { if (o.isMesh && o.geometry.attributes.aH) n++; }); freeP(g); return l.top === 7 && l.hat === 5 && l.boot === 15 && n >= 6 && l.shirt === lookOf(S.look).shirt; }), 'no parka, fur hat and boots'); check(await ev(() => { let n = 0; IC.dr.traverse(o => { if (o.isMesh && o.geometry.attributes.aH) n++; }); return n === 2; }), 'your own sleeves are not the parka’s'); check(await ev(() => LOOKN.top === 8 && LOOKN.hat === 6 && LOOKN.boot === 16 && wear(lookOf(S.look), () => '', (k, a) => a.map(n => n[0]).join()).includes('Fur hat')), 'the wardrobe does not have them');
+    check(await ev(() => { const l = icWear(), g = person(l, 'stand', {small: 1}); let n = 0; g.traverse(o => { if (o.isMesh && o.geometry.attributes.aH) n++; }); freeP(g); return l.top === 7 && l.hat === 5 && l.boot === 15 && n >= 6 && l.shirt === lookOf(S.look).shirt; }), 'no parka, fur hat and boots'); check(await ev(() => { let n = 0; IC.dr.traverse(o => { if (o.isMesh && o.geometry.attributes.aH) n++; }); return n === 2; }), 'your own sleeves are not the parka’s'); check(await ev(() => LOOKN.top === 40 && LOOKN.hat === 6 && LOOKN.boot === 16 && wear(lookOf(S.look), () => '', (k, a) => a.map(n => n[0]).join()).includes('Fur hat')), 'the wardrobe does not have them');
     // three friends: one walks, one drills, one sits in the tent. Their holes, flags and fish are there for everybody, their seat is not
     await ev(() => { Object.assign(M, {on: true, room: netRoom, bt: 'abcde', j: 5}); Object.assign(NET, {code: 'abcde', board: 1, id: 1}); const lk = f => LK.map(k => ({face: f, shirt: f % 5, hatc: 3})[k] || 0); window.fr = (i, x, z, h, a, n, more = {}) => { NET.crew.set(i, {bt: 'abcde', nm: 'Mate' + i, j: i + 5, lk: lk(i * 4), cs: [6, x + 200, z + 300, h, a, n, 0], ct: {k: 'rainbow', w: 2, n: 1}, ...more}); netNews(); };
       IC.x = 0; IC.z = 112; IC.yaw = 0; IC.pit = -.1; fr(2, 0, 107, 0, 0, 0); fr(3, 5, 105, 0, 1, 30); const p = IGP[0]; fr(4, p.sx, p.sz, 1.57, 3, 0, {ih: [80, 2000], ik: [80, 2000, 0, 0, 0, 1], iq: [0, 20, 200, 5000, 0]}); });
@@ -1259,6 +1259,26 @@ if (want('icegear') || want('icecrew')) {
     check(await ev(() => { const h = {x: 8, z: 104, d: 1, own: 1}; IC.H.push(h); IC.x = 8; IC.z = 105; ilSet(h); const t = h.tip, o = icmOut(), c = icmMe(); ilUp(t, 'kokanee', 1); fr(2, 8.6, 104, 0, 6, 40, {ig: [1, t.id, Date.now()]}); return c[0] === 6 && c[1] === 208 && c[2] === 405 && o.ih.includes(160) && o.ik.length === 6; }), 'the news about you is wrong'); await until(() => !IC.tp.some(t => !t.by), 'your flag to be taken in by a friend');
     // where the friends page says you are, and everybody gone again
     check(await ev(() => csnIn() === 6 && olState().pl === 'tahoeice'), 'nobody knows you are on the ice'); await ev(() => { NET.crew.clear(); netNews(); }); await until(() => !IC.mt.size && !IC.tp.some(t => t.by), 'them to go home'); await ev(() => { M.bt = null; NET.code = ''; NET.board = 0; miniOut('map'); }); check(await ev(() => !IC.on && !IBY.s && !$('icq') && !$('icmm') && !M.bt), 'something of the ice is left');
+  });
+}
+// ───────── winter coats: bought in their shop, asked for at the edge of the ice; fishing shirts are for everybody ─────────
+if (want('coats')) {
+  await open({place: 'tahoe', month: 0, gfx: 2, lang: 'en', icn: 5, cash: 500}); await ready(); const ice = async () => { await ev(() => { titleOut(1); if (open) closePanel(1); icGo(); }); await until(() => IC.on && !$('ldv'), 'the ice', 90000); };
+  await part('coats', async () => {
+    // the first time a parka is lent, the second time you stand there in your own clothes and freeze
+    await ice(); await until(() => !!$('wcn'), 'the word about the coat'); check(await ev(() => /No winter coat/.test($('wcn').textContent) && icWear().top === 7 && tmpCoat() === .7), 'no parka is lent the first time'); await ev(() => icPress()); check(await ev(() => !IC.dl), 'the drill starts under the word'); await tap('#wcn .alt'); check(await ev(() => !$('wcn') && !IC.ov), 'the word does not go'); await ev(() => { miniOut('map'); $('tlake').click(); });
+    await ice(); await until(() => !!$('wcn'), 'the word the second time'); check(await ev(() => icWear().top === lookOf(S.look).top && tmpCoat() < .3 && packLook()[LK.indexOf('top')] === lookOf(S.look).top), 'a second parka is lent'); await tap('#wcn .go:not(.alt)'); await until(() => open === 'coats' && !IC.on, 'the coat shop');
+    // too dear, then one you can pay, with both its colours
+    await tap('.wdt[data-coat="21"]'); check(await ev(() => $('wcgo').disabled), 'a coat for more than you have can be bought'); await tap('.wdt[data-coat="9"]'); await tap('.sws [data-coat="10"]'); await tap('#wcgo'); check(await ev(() => S.cash === 380 && S.look.top === 10 && wcHas(9) && wcHas(10) && !wcHas(8) && $('wcgo').disabled), 'the coat is not bought');
+    // in the closet: what you own, and the fishing shirts; the coat waits there while you wear another
+    await ev(() => panel('me')); check(await ev(() => { const v = [...document.querySelectorAll('#pbody .wdt[data-look]')].map(e => +e.dataset.v); return v.join() === [...FISHTOPS, 9, 10].join() && !document.querySelector('#pbody [data-look="top"][data-v="7"]'); }), 'the closet has the wrong clothes'); await ev(() => document.querySelector('#pbody .wdt[data-v="26"]').click()); check(await ev(() => S.look.top === 26), 'a fishing shirt can not be put on');
+    await ice(); check(await ev(() => !$('wcn') && icWear().top === 10 && tmpCoat() === .7), 'the coat you own is not on you, or the word comes all the same');
+    // who had the parka on when it was free keeps it, and nobody is dressed in a coat by chance
+    check(await ev(() => { const s = JSON.stringify(S); adopt({...JSON.parse(s), own: {...S.own, wc: undefined}, look: {...S.look, top: 7}}); const k = wcHas(7); adopt(JSON.parse(s)); let n = 0; for (let i = 0; i < 300; i++) if (wcIs(randLook(i).top)) n++; return k && !n; }), 'the old parka is lost, or coats are given away');
+    // every garment on a man and a woman, near and plain: whole, dressed, and no coat's skirt narrower than the coat above it
+    const bad = await ev(() => { const o = []; for (const t of [...WNTOPS, ...FISHTOPS]) for (const f of [2, 7]) for (const fine of [0, 1]) { try { const g = person({...lookOf(S.look), face: f, top: t, bot: WRD[t].wt ? 3 : 1, boot: 15}, 'stand', {fine}); let n = 0; g.traverse(q => { if (q.isMesh) { const p = q.geometry.attributes.position; n += p.count; for (let i = 0; i < p.count; i += 7) if (!Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i))) { o.push(t + ' has a hole'); break; } } }); if (n < 3000) o.push(t + ' is thin ' + n); freeP(g); } catch (e) { o.push(t + ' ' + e.message); } } if (LOOKN.top !== WRD.length) o.push('LOOKN.top'); return o; }); check(!bad.length, bad.slice(0, 4).join(', '));
+    // the pictures: one place in the sheet for each
+    check(await ev(async () => { for (const f of 'mf') { const i = new Image(); i.src = `pov/wear_${f}.webp`; await i.decode(); if (i.width !== 1350 || i.height !== 210 * Math.ceil(WDP.length / 9)) return false; } return true; }), 'the sheet of pictures does not fit the clothes: run src/wear.mjs');
   });
 }
 
