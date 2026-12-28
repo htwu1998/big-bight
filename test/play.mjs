@@ -139,6 +139,8 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'fade', 'oops', 'strike', 'los
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
+    // the pictures asked for ahead of time are the ones the angler everybody starts with really wears
+    await until(() => PPL.left === 0 && localStorage.getItem(PPSK), 'the angler to be dressed'); { const q = await ev(() => { const l = JSON.parse(localStorage.getItem(PPSK)); return [PPS0.filter(f => !l.includes(f)), l.filter(f => !PPS0.includes(f))]; }); check(q[0].length < 4 && q[1].length < 4, 'the first pictures (PPS0) are others by now: not needed ' + q[0].join() + ', missing ' + q[1].join()); }
     // every way in is on the screen, none covers another, and the clock keeps to its corner
     const v = page.viewportSize(); for (const [w, h] of [[390, 664], [952, 538], [844, 390], [820, 1180], [v.width, v.height]]) { await page.setViewportSize({ width: w, height: h }); await sleep(500);
       const bad = await ev(() => { const P = [...document.querySelectorAll('#tmenu>button,#topt>button,#tclk')].map(e => [e.id, e.getBoundingClientRect()]).filter(q => q[1].width), o = []; P.forEach(([n, r], i) => { if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) o.push(n + ' is off the screen'); P.slice(0, i).forEach(([m, q]) => r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1 && o.push(n + ' on ' + m)); }); return P.length < 8 ? 'buttons are missing' : o.join(', '); }); check(!bad, `the start screen at ${w}x${h}: ${bad}`); } });
