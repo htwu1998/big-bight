@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none
 const NEWS=[
+ {n:9,d:'2026-12-28',L:[
+  ['flybridge',['Fish from the flybridge','在二楼钓鱼'],['The sportfishing yacht: climb the ladder, take the rod','海钓游艇：爬上二楼，拿竿']]]},
  {n:8,d:'2026-12-28',L:[
   ['wheel',['Drive the boat, find hot spots','自己开船找鱼窝'],['Take the wheel, on your boat. Mark a good place and come back to it. From Regular (600 XP) on','船上的“掌舵”按钮，找到好地方就标记，下次再来。600 经验开放']]]},
  {n:7,d:'2026-12-28',L:[
