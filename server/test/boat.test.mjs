@@ -217,3 +217,10 @@ test('a diver from the boat is seen by the others, and nothing else gets through
   b.say({ dv: [1, 2, 3, 4, 5, 6, 7, 8, 9] }); await until(() => a.crew[b.id]?.dv === null); assert.equal(a.crew[b.id].dv, null);
   b.say({ dv: null, md: 0 }); await until(() => a.crew[b.id]?.md === 0); assert.equal(a.crew[b.id].dv, null); a.ws.close(); b.ws.close();
 });
+
+test('where the boat lies and that she is under way reach the others, and nothing longer does', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), at = [240, -310, 0, 1, 157, 120, 5]; a.say({ bt: c, nm: 'Nick', st: 0, tr: { ...TRIP, at } });
+  await until(() => b.crew[a.id]?.tr?.at); assert.deepEqual(b.crew[a.id].tr.at, at);
+  b.say({ bt: c, nm: 'Rick', st: 1 }); a.say({ tr: { ...TRIP, at: [9e9, 'x', 0, 0, 0, 0, 0] } }); await until(() => b.crew[a.id]?.tr?.at?.[0] === 1500); assert.deepEqual(b.crew[a.id].tr.at, [1500, 0, 0, 0, 0, 0, 0]);
+  a.say({ tr: { ...TRIP, at: [1, 2, 3, 4, 5, 6, 7, 8] } }); await until(() => b.crew[a.id]?.tr?.at === null); a.ws.close(); b.ws.close();
+});

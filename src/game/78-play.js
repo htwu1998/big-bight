@@ -2,7 +2,7 @@
 const cv=$('cv');const G={on:false,boat:'skiff',st:0,hdg:0,cx:0,cz:.55,eye:2.32,walk:null,latch:false,mode:'off',t:0,yaw:0,pit:0,yawT:0,hold:false,free:false,L:{h:0,d:0},az:0,zone:1,crank:0,spool:0,bend:.05,tw:0,pow:0,bits:[]};
 const ZN=()=>zoneNames(G.P);const zoneNames=P=>P.deep?[tr('Upper ledge','上层台阶'),tr('The drop','断崖下'),tr('Slope','斜坡'),tr('Outer slope','外侧斜坡')]:P.sea?[tr('Kelp edge','海藻边'),tr('Open water','开阔水域'),P.id==='cortes'?tr('High spot','礁顶'):tr('Rocky point','礁石区'),tr('Outside','外侧深水')]:[P.id==='clearlake'?tr('Tule edge','芦苇边'):tr('Weed edge','水草边'),tr('Main basin','湖心'),tr('Rocky point','石岸'),tr('Outside','外侧深水')];
 // which water you are facing depends on where you stand as well as where you look
-const zoneOf=y=>{const a=nrm(G.hdg+y);return Math.abs(a)>1.48?3:a<-.32?0:a>.32?2:1};const zoneFt=(z=G.zone,P=G.P)=>Math.round(P.ft*(P.deep?[.72,1,.86,1.08]:P.sea?[.3,1,.55,1.12]:[.35,1,.6,1.05])[z]);
+const zoneOf=y=>{const a=nrm(G.hdg+y);return Math.abs(a)>1.48?3:a<-.32?0:a>.32?2:1};/* 1 on the spot itself. Where you have driven to, the bottom lies higher or lower (99x3-wheel) */let hereK=()=>1;const zoneFt=(z=G.zone,P=G.P)=>Math.round(P.ft*(P===G.P?hereK():1)*(P.deep?[.72,1,.86,1.08]:P.sea?[.3,1,.55,1.12]:[.35,1,.6,1.05])[z]);
 function views(){const h=G.hdg,o=[];const sd=Math.abs(h)>1.3&&Math.abs(h)<1.8?Math.sign(h):0;for(const [z,a] of [[0,sd<0?-1.36:-.78],[1,0],[2,sd>0?1.36:.82]]){const r=nrm(a-h);if(Math.abs(r)<(sd?.9:1.22))o.push({z,y:r})}const H=nrm(h);if(Math.abs(H)>.9)o.push({z:3,y:nrm((Math.abs(H)>1.7?H:Math.sign(H)*1.95)-h)});return o.sort((p,q)=>p.y-q.y)}
 const windTo=()=>(G.w.dir+180)*Math.PI/180-(G.P.dh||0);
 const gauss=(x,s)=>Math.exp(-((x/s)**2));

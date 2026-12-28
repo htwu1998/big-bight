@@ -81,7 +81,8 @@ const SAY = {
   ih: v => list(v, 60, -9999, 9999), ik: v => list(v, 24, -9999, 1e6), iq: v => list(v, 60, -9999, 9999), ig: v => list(v, 3, 0, 9e15),
   // diving from the boat: [which dive, x ×10, y ×10, z ×10, heading ×100, up or down ×100, 0 swimming 1 a fish on 2 a lobster in hand, gun + 4 × long fins]
   dv: v => list(v, 8, -9999, 9999),
-  tr: v => v && typeof v === 'object' ? { p: text(v.p, 24), s: fin(v.s, 0, 99), b: text(v.b, 16), h: fin(v.h, 0, 24), mo: fin(v.mo, 0, 11), oc: text(v.oc, 12), w: list(v.w, 12, -360, 360) } : null
+  // where the boat trip is, and at = where she lies on that water: [x, z, at anchor, under way, heading ×100, speed ×10, the captain's marks]
+  tr: v => v && typeof v === 'object' ? { p: text(v.p, 24), s: fin(v.s, 0, 99), b: text(v.b, 16), h: fin(v.h, 0, 24), mo: fin(v.mo, 0, 11), oc: text(v.oc, 12), w: list(v.w, 12, -360, 360), ...(v.at ? { at: list(v.at, 7, -1500, 1500) } : {}) } : null
 };
 const clean = (d, code) => { const o = {}; for (const k in SAY) if (Object.hasOwn(d, k)) o[k] = SAY[k](d[k], code); return o; };
 
