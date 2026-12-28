@@ -25,3 +25,5 @@ float fcLash(vec2 u){float a=0.;for(int i=0;i<2;i++){vec2 d=u-(i==0?vec2(.4345,.
 `;
 // lashes, clearer eyes. And the light in the eye: every one of those games paints it, wherever the sun is
 const FCIN='{vec2 a=vec2(abs(vMapUv.x-.5)-.0655,vMapUv.y-.7150);float u=exp(-pow(a.x/.030,2.)-pow((a.y+.013)/.014,2.));sk=mix(sk,sk*vec3(1.05,1.12,1.15),u);}sk*=1.-.80*fcLash(vMapUv);sk=mix(sk,sk*1.18+.012,gEye);',FCOUT=`if(gEye>.5){vec3 V=normalize(vViewPosition),R=reflect(-V,normalize(vNormal));float a=smoothstep(.955,.975,dot(R,normalize(vec3(-.38,.52,.76)))),b=smoothstep(.985,.995,dot(R,normalize(vec3(.42,-.20,.88))));outgoingLight+=vec3(.85,.90,.95)*(a+.25*b)*(.25+.75*saturate(reflectedLight.indirectDiffuse.g*3.));}`;
+// The women's wardrobe (75h) has faces of its own, shaped and painted over the same heads: they stay exactly as they are
+{const off=f=>(...a)=>{const o=FCE.on;FCE.on=0;try{return f(...a)}finally{FCE.on=o}};lady=off(lady);ldScalp=off(ldScalp)}

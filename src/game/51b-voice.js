@@ -31,7 +31,7 @@ run(F){const t=G.t;if(F.t<3.5||t-(VOX.run||-99)<16||F.v<5.5)return;VOX.run=t;vs(
 jump(){vs(['jmp1'],['m_jmp'],{pri:2})},
 tired(){if(HL()<2&&CREWED())vx('tir1')},
 color(){vs(['col1','col2'],['m_col'],{pri:2})},
-gaff(c){if(CREWED())vx(useNet(c)?['net1']:['gaf1','gaf2'],{pri:2,at:.5})},
+gaff(c){if(CREWED()&&!LAN.hp)vx(useNet(c)?['net1']:['gaf1','gaf2'],{pri:2,at:.5})},
 land(c){const big=c.w>60||c.w>SP[c.sp].rec*.5;if(CREWED()){vx(big?['ln4','ln5']:['ln1','ln2','ln3'],{pri:2});if(big||c.w>25)vx(['ln2','ln5'],{over:1,fx:'far',at:1.2,pan:.6})}else vx(big||c.w>18?['m_ln2']:['m_ln1'],{pri:2})},
 lost(why){if(CREWED())vx(why==='snap'||why==='chafe'?['los2']:['los1','los3'],{at:.35});else vx(['m_los'],{at:.35})},
 lion(){vs(['sea1'],['m_sea'],{pri:2})},

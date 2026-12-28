@@ -70,6 +70,8 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 - **A test page without a graphics chip draws one picture a second.** Someone who plays there looks, thinks and presses five seconds late. Check what the game did (`hookLog()`) before you change the rules for everybody
 - **Merges.** Two sides adding files to the one line in `src/make.sh` is the usual conflict. `node src/join.mjs` joins them
 - **People moved like dolls** as long as every pose was written with sines. The Rocketbox library has 417 animations for the very bones we use (MIT); `75s-moves.js` plays seventeen. Put a hand to work after `mvStance`, never before it. How far a figure's arm goes is `r.al`: a fixed .52 or .58 in a pose is wrong since the arms were shortened.
+- **A head is shaped twice if nobody looks out**: `partGeo('h_…')` now gives the new face, and `75h-ladies.js` shapes and paints its own over a head. `75t-faces.js` therefore builds `lady` with `FCE.on=0`, and such heads and skins have `|old` in their key. Whatever else draws its own face over a head needs the same.
+- A dive from the boat (`DV.bt`, 99x2) is still that trip: `S.trip` stays, `G.on` is off. Whatever ends the dive goes through `DV.bt.end()`, which waits for the picture being drawn: taking the scene away in the middle of one stopped the game. md 7 used to mean "on the yacht": now it is the yacht only without `dv`.
 
 ## Tools for 3D, and what we do not use
 
@@ -91,3 +93,5 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 
 Every push to any branch runs all of it in Chrome's and Safari's engine under Actions.
 - Rays of the renderer (`Raycaster`) against a whole boat cost about 5 ms each on the cloud machine. Never one per picture: make a map once (see `gullMap` in 99b-gulls) and ask that.
+- three.js throws when a ray without a camera meets a sprite (a floating name), and the landing scene shoots such rays at the whole boat: a friend beside you broke your landing. `THREE.Sprite.prototype.raycast` does nothing now (73-boats). A check with friends aboard has to send real names over real people, not only numbers.
+- Marks on hot spots are saved as numbers (`S.hsp`, and in the save code). Never change how `hsList` (99x3) rolls its places, the order of `HSK`, or the shore shapes it asks (`landOf`): every mark a player has would then point at something else. New kinds go at the end, and only for new spots.

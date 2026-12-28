@@ -1,7 +1,7 @@
 // ───────── The radio itself ───────── (the station is 86i-radio) a splash-proof radio stands on the small boats, a clip-on puck lies on the kayak, and the big ones have speakers built into a wall or the roof.
 // RDK: b = built-in speakers; at = where, each tried in turn until one fits: [x, y over the deck, z, which way to look for a surface, how far, which way it faces]. The surface itself is found on the boat, so another roof or console does not leave a radio in the air
 const RDK={kayak:{k:'puck',at:[[[.17,.9,-.80,'d',1.2,0],[0,.9,-.86,'d',1.2,0]]]},
- skiff:{k:'box',at:[[[0,1.62,1.74,'d',1.0,0],[0,1.5,1.40,'d',1.2,0]]]},hardtop:{k:'box',at:[[[-.62,1.5,-.02,'d',1.2,.35],[-.62,1.5,.1,'d',1.2,.35]]]},cabin:{k:'box',at:[[[.42,1.45,.62,'d',1.2,-.25],[.55,1.45,.62,'d',1.2,-.25]]]},barge:{k:'box',at:[[[.02,1.4,-.62,'d',1.3,.2]]]},
+ skiff:{k:'box',at:[[[0,1.62,1.74,'d',1.0,0],[0,1.5,1.40,'d',1.2,0]]]},hardtop:{k:'box',at:[[[-.46,1.45,-1.28,'d',.6,.28],[-.46,1.45,-1.22,'d',.6,.28]]]/* on the port dash: the padded seat it used to stand on is for you */},cabin:{k:'box',at:[[[.42,1.45,.62,'d',1.2,-.25],[.55,1.45,.62,'d',1.2,-.25]]]},barge:{k:'box',at:[[[.02,1.4,-.62,'d',1.3,.2]]]},
  pilot:{b:1,at:[[[-.72,.62,2.4,'f',2.6]],[[.72,.62,2.4,'f',2.6]]]},longhaul:{b:1,at:[[[-.95,.62,3.2,'f',3.2]],[[.95,.62,3.2,'f',3.2]]]},
  express:{b:1,at:[[[-.78,1.0,1.15,'u',2]],[[.78,1.0,1.15,'u',2]]]},sport:{b:1,at:[-.52,.52].map(x=>[1.3,1.0,.7,.4,.1,-.2,-.5].map(z=>[x,1.0,z,'u',2.4]))},yacht:{b:1,at:[[[-1.05,1.0,2.55,'u',2.4]],[[1.05,1.0,2.55,'u',2.4]]]},party:{b:1,at:[-1.5,1.5].map(x=>[1.86,1.7,1.55].map(y=>[x,y,8.6,'f',5]))}};
 const DRR={b:null,p:[],m:null,lit:-1};

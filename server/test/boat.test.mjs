@@ -45,9 +45,9 @@ test('two friends see each other, and the first is captain', async () => {
   b.say({ bye: 1 }); await wait(150); assert.equal(a.crew[b.id], undefined); a.say({ bye: 1 });
 });
 test('what friends do to each other arrives, and nonsense does not', async () => {
-  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), good = { hd: [-12, 3, 0, 2, 0], ld: [77, 1, 2], hm: [1, 5], ar: [2, 40], av: [2, 9], en: 61, rh: [3, 1, 40, 0, 1, 2], fd: [1, 2, 3], fx: [4, 5], fp: [6, 7], ca: [1, 2], pk: 14, hl: [1, 3], wp: 5 };
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), good = { hd: [-12, 3, 0, 2, 0], ld: [77, 1, 2], hm: [1, 5], ar: [2, 40], av: [2, 9], en: 61, rh: [3, 1, 40, 0, 1, 2], fd: [1, 2, 3], fx: [4, 5], fp: [6, 7], ca: [1, 2], pk: 14, hl: [1, 3], nw: [3, 4, 250, 2, 1], nh: [1, 3, 2], wp: 5 };
   a.say({ bt: c, nm: 'Nick', st: 0, tr: TRIP }); a.say(good); await until(() => b.crew[a.id]?.wp === 5); for (const k in good) assert.deepEqual(b.crew[a.id][k], good[k], k);
-  await wait(300); a.say({ hd: 'x', ld: { a: 1 }, hm: [1, 2, 3, 4], av: [9e9, 'x'], en: 5000, ar: [2, 40, 5], pk: 9e9, hl: [1, 2, 3], nm: 'Nicky' }); await until(() => b.crew[a.id].nm === 'Nicky'); const q = b.crew[a.id]; for (const k of ['hd', 'ld', 'hm', 'av', 'ar']) assert.ok(q[k] === undefined || q[k] === null || Array.isArray(q[k]) && q[k].length <= good[k].length && q[k].every(v => Number.isFinite(v)), k); assert.ok(!(q.en > 100)); assert.ok(!(q.pk > 200)); assert.ok(!q.hl || q.hl.length === 2);
+  await wait(300); a.say({ hd: 'x', ld: { a: 1 }, hm: [1, 2, 3, 4], av: [9e9, 'x'], en: 5000, ar: [2, 40, 5], pk: 9e9, hl: [1, 2, 3], nw: [1, 2, 3, 4, 5, 6], nh: ['x'], nm: 'Nicky' }); await until(() => b.crew[a.id].nm === 'Nicky'); const q = b.crew[a.id]; for (const k of ['hd', 'ld', 'hm', 'av', 'ar', 'nw', 'nh']) assert.ok(q[k] === undefined || q[k] === null || Array.isArray(q[k]) && q[k].length <= good[k].length && q[k].every(v => Number.isFinite(v)), k); assert.ok(!(q.en > 100)); assert.ok(!(q.pk > 200)); assert.ok(!q.hl || q.hl.length === 2);
   await wait(300); a.say({ hd: null, av: null, hm: null, nm: 'Nick' }); await until(() => b.crew[a.id].nm === 'Nick'); assert.ok(!b.crew[a.id].av); a.say({ bye: 1 }); b.say({ bye: 1 });
 });
 test('a party boat captain’s route reaches guests, a guest can ask, and nobody else can steer', async () => {
@@ -209,4 +209,18 @@ test('friends: anybody can ask with a code, it waits for the other, and only a y
   await pal({ ...A, fr: [b], ask: b }); [, r] = await pal({ ...B, fr: [a] }); assert.equal(r.asks.length, 0); assert.equal(r.fr[a].on, 1); assert.equal((await pal({ ...A, fr: [b] }))[1].fr[b].on, 1); assert.equal((await pal({ ...A, fr: [b], ask: b }))[1].asked, 2);
   assert.equal((await pal({ ...A, fr: [b], ask: c }))[0], 400, 'whoever asks has them on the own list'); assert.equal((await pal({ ...A, key: k('z'), fr: [b], ask: b }))[0], 403);
   for (let i = 0; i < 19; i++) { const x = codeOf(); await pal({ ...A, fr: [x], ask: x }); } const x = codeOf(); assert.equal((await pal({ ...A, fr: [x], ask: x }))[1].asked, -1, 'enough for a day');
+});
+
+test('a diver from the boat is seen by the others, and nothing else gets through with it', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c); a.say({ bt: c, nm: 'Nick', st: 0, tr: TRIP }); b.say({ bt: c, nm: 'Rick', st: 1, md: 7, dv: [2, 15, -148, -30, 157, -20, 1, 6] });
+  await until(() => a.crew[b.id]?.dv); assert.deepEqual(a.crew[b.id].dv, [2, 15, -148, -30, 157, -20, 1, 6]);
+  b.say({ dv: [1, 2, 3, 4, 5, 6, 7, 8, 9] }); await until(() => a.crew[b.id]?.dv === null); assert.equal(a.crew[b.id].dv, null);
+  b.say({ dv: null, md: 0 }); await until(() => a.crew[b.id]?.md === 0); assert.equal(a.crew[b.id].dv, null); a.ws.close(); b.ws.close();
+});
+
+test('where the boat lies and that she is under way reach the others, and nothing longer does', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), at = [240, -310, 0, 1, 157, 120, 5]; a.say({ bt: c, nm: 'Nick', st: 0, tr: { ...TRIP, at } });
+  await until(() => b.crew[a.id]?.tr?.at); assert.deepEqual(b.crew[a.id].tr.at, at);
+  b.say({ bt: c, nm: 'Rick', st: 1 }); a.say({ tr: { ...TRIP, at: [9e9, 'x', 0, 0, 0, 0, 0] } }); await until(() => b.crew[a.id]?.tr?.at?.[0] === 1500); assert.deepEqual(b.crew[a.id].tr.at, [1500, 0, 0, 0, 0, 0, 0]);
+  a.say({ tr: { ...TRIP, at: [1, 2, 3, 4, 5, 6, 7, 8] } }); await until(() => b.crew[a.id]?.tr?.at === null); a.ws.close(); b.ws.close();
 });

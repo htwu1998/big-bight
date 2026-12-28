@@ -57,6 +57,8 @@ const SAY = {
   // fish on the deck and the box everybody shares: fd = [number, kind, weight ×10, 2 in my hands, x ×20, z ×20] for each of mine still on the planks, fx = [kind, weight ×10] for each in the box,
   // fp = what I do with somebody else's: [whose, number, 1 carrying 2 in the box 3 put down, x ×20, z ×20], ca = what I carry, wp = how often I hosed the deck clean
   fd: v => list(v, 96, -9999, 99999), fx: v => list(v, 160, -1, 99999), fp: v => list(v, 30, -9999, 99999), ca: v => list(v, 2, -1, 99999), wp: v => fin(v, 0, 1e6),
+  // helping each other with the net: nw = my fish is close [which fight, kind, weight ×10, 1 coming up 2 in reach 3 landed, who helps], nh = I have the net for somebody [whose, which fight, 1 ready 2 now]
+  nw: v => list(v, 5, -1, 99999), nh: v => list(v, 3, 0, 99999),
   // hd = [look up or down ×100, 1 torch + 2 water running + 4 reloading, who the gun points at, who gets wet, whose eyes the torch is in], ld = the ride out on the captain's phone: [which, shot, what turns up]
   // ar = how friends come out to a boat that is already fishing: [1 by boat, 2 by helicopter and parachute; seconds she has been out], av = your own way there: [how, seconds on the way]
   ar: v => list(v, 2, 0, 1e6), av: v => list(v, 2, 0, 60),
@@ -77,7 +79,10 @@ const SAY = {
   cs: v => list(v, 7, -60, 999), cg: v => list(v, 3, -1, 9e15), cm: v => list(v, 23, -9, 1e9),
   // on the ice of Lake Tahoe (cs = [6, x + 200, z + 300, heading, act, …]). ih: holes I drilled, two numbers each. ik: my flag lines, six each. iq: my fish in the snow, five each. ig: I pulled in a line of yours [whose, which, when]
   ih: v => list(v, 60, -9999, 9999), ik: v => list(v, 24, -9999, 1e6), iq: v => list(v, 60, -9999, 9999), ig: v => list(v, 3, 0, 9e15),
-  tr: v => v && typeof v === 'object' ? { p: text(v.p, 24), s: fin(v.s, 0, 99), b: text(v.b, 16), h: fin(v.h, 0, 24), mo: fin(v.mo, 0, 11), oc: text(v.oc, 12), w: list(v.w, 12, -360, 360) } : null
+  // diving from the boat: [which dive, x ×10, y ×10, z ×10, heading ×100, up or down ×100, 0 swimming 1 a fish on 2 a lobster in hand, gun + 4 × long fins]
+  dv: v => list(v, 8, -9999, 9999),
+  // where the boat trip is, and at = where she lies on that water: [x, z, at anchor, under way, heading ×100, speed ×10, the captain's marks]
+  tr: v => v && typeof v === 'object' ? { p: text(v.p, 24), s: fin(v.s, 0, 99), b: text(v.b, 16), h: fin(v.h, 0, 24), mo: fin(v.mo, 0, 11), oc: text(v.oc, 12), w: list(v.w, 12, -360, 360), ...(v.at ? { at: list(v.at, 7, -1500, 1500) } : {}) } : null
 };
 const clean = (d, code) => { const o = {}; for (const k in SAY) if (Object.hasOwn(d, k)) o[k] = SAY[k](d[k], code); return o; };
 

@@ -1,9 +1,16 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none
 const NEWS=[
+ {n:8,d:'2026-12-28',L:[
+  ['wheel',['Drive the boat, find hot spots','自己开船找鱼窝'],['Take the wheel, on your boat. Mark a good place and come back to it. From Regular (600 XP) on','船上的“掌舵”按钮，找到好地方就标记，下次再来。600 经验开放']]]},
+ {n:7,d:'2026-12-28',L:[
+  ['dive',['Four dives, alone or with friends','四种潜水，一个人或和朋友'],['The Dive button on your boat, or More trips. From First mate on','船上的“下水”按钮，或“更多玩法”。升到大副开放']],
+  ['spear',['Spearguns, tips, suits and fins','鱼枪、枪头、潜水服和脚蹼'],['Tackle shop, under Diving','渔具店的“潜水”']]]},
+ {n:6,d:'2026-12-28',L:[
+  ['wall',['Hang your own pictures','挂自己的照片'],['Underwater lounge, the Avalon','阿瓦隆号水下观景厅']]]},
  {n:5,d:'2026-12-28',L:[
   ['storm',['A storm outside, a lamp inside','外面暴雨，里面点灯'],['Any boat with a cabin','有船舱的船']],
-  ['remote',['Six channels and a remote','电视六个台，拿遥控器换'],['The yacht, below','游艇船舱']]]},
+  ['remote',['Seven channels and a remote','电视七个台，拿遥控器换'],['The yacht, below','游艇船舱']]]},
  {n:4,d:'2026-12-27',L:[
   ['ice',['Ice fishing','冰钓'],['Lake Tahoe, December to February','太浩湖，十二月到二月']],
   ['coat',['Winter coats','冬装店'],['Tackle shop','渔具店']],
@@ -27,9 +34,9 @@ const NEWS=[
 const nwSeen=()=>S.nw??NEWS[0].n-1,nwNew=()=>NEWS.some(e=>e.n>nwSeen()),nwDay=d=>dayTxt(d,{month:'long',day:'numeric'});
 let nwAt=0;// what counted as new when the page was opened
 function newsPage(B){B.replaceChildren();for(const e of NEWS){const s=el('section','nw'+(e.n>nwAt?' on':'')),g=el('div','nwg');s.append(el('h3','',nwDay(e.d)));for(const [k,t,w] of e.L){const c=el('figure'),i=el('img'),f=el('figcaption');i.src=`pov/news/${k}.webp`;i.loading='lazy';i.width=640;i.height=360;i.alt='';f.append(el('b','',tr(...t)),el('small','',tr(...w)));c.append(i,f);g.append(c)}s.append(g);B.append(s)}}
-{const p=panel;panel=(k,f)=>{if(k==='news'){nwAt=nwSeen();if(S.nw!==NEWS[0].n){S.nw=NEWS[0].n;if(played())save()}}p(k,f);if(k==='news'){$('ptitle').textContent=tr('What’s new','更新');newsPage($('pbody'))}};const r=renderPanel;renderPanel=()=>open==='news'?newsPage($('pbody')):r();
+{const p=panel;panel=(k,f)=>{if(k==='news'){nwAt=nwSeen();if(S.nw!==NEWS[0].n){S.nw=NEWS[0].n;if(played())save()}}p(k,f);if(k==='news'){$('ptitle').textContent=tr('What’s new','最新内容');newsPage($('pbody'))}};const r=renderPanel;renderPanel=()=>open==='news'?newsPage($('pbody')):r();
  const b=el('button','pill');b.id='tnews';b.onclick=()=>{snd.click();panel('news')};$('lang').after(b);
  // by itself only on the start screen, only with something new, never over another page, a license, a save to choose or on the way to a friend. Somebody who has not fished yet finds everything new and is not told
  let w=0;const pop=()=>{w=0;if(!TT.on||open||S.planned||!nwNew())return;if(!played())return;if(LIC.on||pend||NET.want||M.bt||document.hidden||MG.on||!$('photo').hidden){w=setTimeout(pop,2500);return}panel('news')};
- const t=titleUi;titleUi=()=>{t();b.textContent=tr('News','更新');if(TT.on&&!played())S.nw=NEWS[0].n;/* at once: whoever leaves this page quickly and comes back with a first fish is not told either */if(TT.on&&!w&&nwNew())w=setTimeout(pop,1100)/* soon, before a finger is on its way to a button */}}
+ const t=titleUi;titleUi=()=>{t();b.textContent=tr('News','最新内容');if(TT.on&&!played())S.nw=NEWS[0].n;/* at once: whoever leaves this page quickly and comes back with a first fish is not told either */if(TT.on&&!w&&nwNew())w=setTimeout(pop,1100)/* soon, before a finger is on its way to a button */}}
 document.head.append(Object.assign(document.createElement('style'),{textContent:`.nw{margin:0 0 22px}#pbody .nw h3{margin:0 0 9px}.nwg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.nw figure{margin:0}.nw img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:rgba(32,14,52,.12)}.nw figcaption{padding:6px 2px 0}.nw b,.nw small{display:block}.nw b{font:700 20px/1.1 var(--cond),"PingFang SC",sans-serif}html:lang(zh-CN) .nw b{font-size:17.5px}.nw small{font:600 14.5px/1.25 Barlow,"PingFang SC",sans-serif;opacity:.78;margin-top:2px}.nw.on figure:first-child{grid-column:1/-1}.nw.on figure:first-child b{font-size:26px}html:lang(zh-CN) .nw.on figure:first-child b{font-size:23px}@media(min-width:760px){.nwg{grid-template-columns:repeat(3,minmax(0,1fr))}.nw.on figure:first-child{grid-column:span 2;grid-row:span 2}}@media(max-height:500px){.nw.on figure:first-child{grid-column:auto;grid-row:auto}.nw.on figure:first-child b,html:lang(zh-CN) .nw.on figure:first-child b{font-size:inherit}}#topt .pill{white-space:nowrap;flex:none}@media(max-width:430px){/* a fifth button leaves no room for the clock: it stands on the line of the version */body #titlev{padding-bottom:calc(25px + env(safe-area-inset-bottom,0px))}#tclk{position:fixed;right:20px;bottom:calc(3px + env(safe-area-inset-bottom,0px));font-size:13px;line-height:1.2;text-shadow:0 1px 3px rgba(18,8,32,.9)}#tver{left:20px;right:auto;text-align:left}}`}));

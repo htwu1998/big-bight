@@ -16,7 +16,7 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 const skiOne=(k,x,z,h)=>({k,x,z,h,v:0,sl:0,tq:0,yr:0,rv:0,vy:0,y:0,rl:0,pt:0,st:0,air:0,tr:[],tt:0,g:new THREE.Group()});
 function skiRider(o,look){const p=person(look,'stand',{small:1});shady(p);p.position.set(0,.28,.29);o.p=p;o.g.add(p)}
 function skiRide(k){if(JS.on||!PY.on)return;const [x,z,h]=jsPark[k],n=1-k,[nx,nz,nh]=jsPark[n];JS.on=1;JS.k=k;JS.key={};JS.tc=[0,0];JS.ly=JS.used=JS.stk=0;JS.x0=undefined;JS.back=PYSTOPS.findIndex(s=>s.k==='ski');PY.at=0;PY.ws=null;PY.yaw=PY.pit=0;MG.dn=0;JS.far=0;$('jsb')?.remove();$('pyb').style.display='none';
- setLight(PY.hr,{wind:6,wdir:.7,rain:0,cover:.4,fog:0,swell:1.5},MG.P);JS.hm=hemi.intensity;
+ setLight(PY.hr,shSky(PY.hr,{wind:6,wdir:.7,rain:0,cover:.4,fog:0,swell:1.5},1),MG.P);JS.hm=hemi.intensity;
  RIDE.run??={value:0};JS.me=skiOne(k,x,z,h);JS.nk=skiOne(n,nx,nz,nh);for(const o of [JS.me,JS.nk]){o.g.rotation.order='YXZ';o.g.add(...skiModel(o.k));o.w=wakeMesh();o.w.scale.set(.4,1,.4);o.f=skiFoam();o.g.add(o.f);scene.add(o.g,o.w)}jspOn();for(const g of PY.sk)g.visible=false;if(PY.sksign)PY.sksign.visible=false;
  if(PPL.ok){skiRider(JS.me,S.look);skiRider(JS.nk,skiNick())}const tag=nameTag('Nick','#ffb27a');if(tag){tag.position.y=2.15;JS.nk.g.add(tag)}
  // rocks near the shore, so you can not ride through them
