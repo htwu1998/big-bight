@@ -135,7 +135,7 @@ if (want('tutor')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'gauges', 'practice', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'help', 'words', 'light', 'tidy', 'ready'].some(want)) {
+if (['title', 'friends', 'dress', 'trip', 'reel', 'fade', 'strike', 'losses', 'gauges', 'practice', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'help', 'words', 'light', 'tidy', 'ready'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
@@ -235,6 +235,26 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'gauges', 
     const rb = await ev(() => { const o = [], b = $('rhb'), l = $('rlv'), h = [b.hidden, l.hidden]; b.hidden = l.hidden = false; const a = b.getBoundingClientRect(); for (const e of l.querySelectorAll('.pl')) { const r = e.getBoundingClientRect(); if (a.left < r.right && r.left < a.right && a.top < r.bottom && r.top < a.bottom) o.push([a, r].map(q => [q.left, q.top, q.right, q.bottom].map(Math.round)).join(' on ')); } [b.hidden, l.hidden] = h; return o; });
     check(!rb.length, 'the rod holder button lies on the lever: ' + rb[0]);
     check(!hw.length, 'the winding hand is in the side of the reel: ' + hw.join(', '));
+  });
+  // the screen fades back while you fish, but what you need at that moment is there and hears a finger (Dec 28: Drop, Skip reeling, Skip in a landing, the drag and the way out did not)
+  await part('fade', async () => {
+    await fishing(); const bad = [], look = (when, ids, clearly = []) => ev(([when, ids, clearly]) => ids.map(id => { const e = $(id), r = e.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); let o = 1; for (let q = e; q && q !== document.body; q = q.parentElement) o *= +getComputedStyle(q).opacity;
+      return !r.width || getComputedStyle(e).visibility === 'hidden' ? `${when}: ${id} is not there` : !e.contains(h) ? `${when}: a tap on ${id} goes to ${h?.id || h?.tagName}` : o < (clearly.includes(id) ? .95 : .4) ? `${when}: ${id} can be tapped but not seen (${o.toFixed(2)})` : ''; }).filter(Boolean), [when, ids, clearly]);
+    const rest = p => until(p => document.body.dataset.phase === p, 'the screen of ' + p, 30000, p).then(() => sleep(1500));
+    const s0 = await ev(() => { const o = [S.hudctx, S.sgr, step]; delete S.hudctx; window.__st = step; step = () => {}; return o.slice(0, 2); });
+    try {
+      for (const [w, h] of [[W, H], [390, 844]]) { await page.setViewportSize({width: w, height: h}); const at = w > h ? 'sideways, ' : 'upright, ';
+        await ev(() => { G.F = null; G.bite = null; G.free = false; G.stuck = null; G.hold = false; G.L = {h: 30, d: 20, still: 0}; G.D = 120; G.mode = 'sink'; ui(); }); await rest('sink'); bad.push(...await look(at + 'waiting', ['lf', 'act', 'back', 'dm', 'dp'], ['lf', 'act']));
+        if (!bad.length) { await tap('#lf'); check(await ev(() => G.free === true), at + 'Drop does not let line out'); await tap('#lf'); check(await ev(() => !G.free), at + 'Stop does not stop it'); }
+        await ev(() => { G.F = newFight('calico', 3, rigStats(), 50, 30, 180, .2); G.F.st = .1; G.F.spent = 1; G.lion = null; G.mode = 'fight'; ui(); }); await rest('fight'); bad.push(...await look(at + 'a tired fish', ['lf', 'act', 'dm', 'dp'], ['lf', 'act', 'dm', 'dp']));
+        await ev(() => { G.F.spent = 0; ui(); }); await sleep(700); check(await ev(() => getComputedStyle($('lf')).visibility === 'hidden'), at + 'Skip reeling stays for a fish that still fights');
+        // a real landing: Skip reeling brings the fish to the boat, and the big button skips that too
+        await ev(() => { G.F.spent = 1; G.F.d = 3; step = window.__st; ui(); }); await until(() => document.body.dataset.phase === 'fight', 'the fight again', 30000); await sleep(700); if (bad.length) await ev(() => skipReel()); else await tap('#lf');
+        await until(() => G.mode === 'land' && LAN.on, at + 'Skip reeling to bring the fish in', 40000); await rest('land'); if (await ev(() => G.mode === 'land' && !!LAN.on)) bad.push(...await look(at + 'landing', ['act'])); else bad.push(at + 'the landing was over before anyone could look');
+        if (!bad.length) { /* the first half second of a landing takes no skip, on purpose */ await until(() => G.mode === 'card' || G.land > .6, at + 'the landing to take a skip', 30000); if (await ev(() => G.mode === 'land')) { await tap('#act'); await until(() => LAN.skip || G.mode === 'card', at + 'Skip to skip the landing', 8000); } } else await ev(() => { LAN.skip = 1; });
+        await until(() => G.mode === 'card', at + 'the catch card', 60000); await ev(() => { settle(0); step = () => {}; ui(); }); await until(() => !document.body.dataset.phase, 'the whole screen', 30000); }
+    } finally { await ev(s => { step = window.__st; G.F = null; G.free = false; if (G.mode !== 'card' && G.mode !== 'land') G.mode = 'idle'; if (s[0] === undefined || s[0] === null) delete S.hudctx; else S.hudctx = s[0]; ui(); }, s0); await page.setViewportSize({width: W, height: H}); }
+    check(!bad.length, bad.join('; '));
   });
   // the button says "Set it": every tap hooks, none of them winds line, and Space and Enter do the same
   await part('strike', async () => {

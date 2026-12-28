@@ -30,15 +30,17 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 #lname b{font:700 24px/1 var(--cond)}#lname small{font:600 14px/1 Barlow,sans-serif;margin-left:5px;opacity:.85}#lname svg.i{width:40px;height:40px}#rname{display:grid;justify-items:center;gap:3px}#rname svg.i{width:32px;height:32px}#rname b small{font:600 14px/1 Barlow,sans-serif}
 #fgt p b{font-size:22px!important}#fgt p span{display:inline-flex;align-items:center;gap:6px}#fgt svg.i{width:20px;height:20px}#outf svg:nth-of-type(2){margin-left:9px}#dr p{display:flex;justify-content:center;align-items:center;gap:7px}#dr p svg.i{width:22px;height:22px;display:block}
 @media(max-width:374px){.duo .side{width:42px!important}.duo{gap:4px}}`}));
-// ───────── The screen by moments ───────── while you fish, only what this moment needs stays bright: the rest fades back and returns when nothing is happening. S.hudctx=0 (Settings, "Only what the moment needs") keeps the whole screen. No phase, or a moment this does not know, shows everything
+// ───────── The screen by moments ───────── while you fish, only what this moment needs stays bright: the rest fades back and returns when nothing is happening. S.hudctx=0 (Settings, "Only what the moment needs") keeps the whole screen. What you need at that moment never fades away or stops hearing a finger: Drop and Stop, the drag, the anchor and the top row while the bait is down, Skip reeling, Skip while a fish comes aboard (it all did on Dec 28; check: fade). No phase, or a moment this does not know, shows everything
 {const PH={wind:'cast',fly:'cast',sink:'sink',fight:'fight',land:'land',card:'reveal'};let cur='~';
  const ph=()=>{if(S.hudctx===0||!G.on)return'';const m=G.mode;if(m==='sink'&&G.bite&&typeof biteOn==='function'&&biteOn(G.bite))return'bite';return PH[m]||''};
  const tk=()=>{const p=ph();if(p===cur)return;cur=p;if(p)document.body.dataset.phase=p;else delete document.body.dataset.phase};
- setInterval(tk,200);tk();
+ // while a fish comes aboard the big button says Skip: then it stays
+ const tl=()=>{tk();document.body.classList.toggle('lsk',cur==='land'&&!!LAN.on)};setInterval(tl,200);tk();
  const ALL='#ftop,#wx,#may,#feed,#sonar,#inv,#zl,#zr,#dul,#dur,#banc,#lf,#rg,#dr,#dep,#spd,#fgt,#cue,#act';
  document.head.append(Object.assign(document.createElement('style'),{textContent:`#fishv :is(${ALL}){transition:opacity .15s ease}
 body[data-phase="cast"] #fishv :is(#ftop,#wx,#may,#feed,#sonar,#inv,#zl,#zr,#dul,#dur,#banc,#lf,#rg,#dr,#dep,#spd,#fgt){opacity:0;pointer-events:none;transition:opacity .5s ease}
-body[data-phase="sink"] #fishv :is(#ftop,#wx,#may,#feed,#inv,#dul,#dur,#banc,#lf,#rg,#dr,#fgt){opacity:0;pointer-events:none;transition:opacity .5s ease}
+body[data-phase="sink"] #fishv :is(#wx,#may,#feed,#inv,#dul,#dur,#rg,#fgt){opacity:0;pointer-events:none;transition:opacity .5s ease}
+body[data-phase="sink"] #fishv :is(#ftop,#banc,#dr){opacity:.6;transition:opacity .5s ease}
 body[data-phase="bite"] #fishv :is(#ftop,#wx,#may,#feed,#sonar,#inv,#zl,#zr,#dul,#dur,#banc,#lf,#rg,#dr,#dep,#spd,#fgt){opacity:.3;pointer-events:none;transition:opacity .5s ease}
-body[data-phase="fight"] #fishv :is(#ftop,#wx,#may,#feed,#sonar,#inv,#dul,#dur,#banc,#lf,#rg,#dep,#spd){opacity:0;pointer-events:none;transition:opacity .5s ease}
-body[data-phase="land"] #fishv :is(${ALL}),body[data-phase="reveal"] #fishv :is(${ALL}){opacity:0;pointer-events:none;transition:opacity .5s ease}`}))}
+body[data-phase="fight"] #fishv :is(#ftop,#wx,#may,#feed,#sonar,#inv,#dul,#dur,#banc,#lf:not(.skip),#rg,#dep,#spd){opacity:0;pointer-events:none;transition:opacity .5s ease}
+body[data-phase="land"] #fishv :is(${ALL.replace(',#act','')}),body[data-phase="land"]:not(.lsk) #fishv #act,body[data-phase="reveal"] #fishv :is(${ALL}){opacity:0;pointer-events:none;transition:opacity .5s ease}`}))}
