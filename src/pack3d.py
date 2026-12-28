@@ -18,7 +18,7 @@ def one(f):
     h=json.dumps(d,separators=(',',':'),ensure_ascii=False).encode();raw=struct.pack('<4sIII',b'BBP1',len(h),len(b),CH)+h+bytes(ms)+b''.join(out)
     z=gzip.compress(raw,9,mtime=0);p=f[:-5]+'.pk';open(p,'wb').write(z);return os.path.basename(f),len(gzip.compress(open(f,'rb').read(),9)),len(z)
 if __name__=='__main__':
-    F=[O+'people/people.json']+sorted(glob.glob(O+'pov/*.json'))
+    F=[O+'people/people.json',O+'people/moves.json']+sorted(glob.glob(O+'pov/*.json'))
     A=[a for a in sys.argv[1:] if a!='-f']
     if A:F=A
     elif '-f' not in sys.argv:F=[f for f in F if not os.path.exists(f[:-5]+'.pk') or os.path.getmtime(f[:-5]+'.pk')<os.path.getmtime(f)]
