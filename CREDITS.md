@@ -27,6 +27,7 @@ One line for everything in the game that was not made for it from scratch. "Made
 | | “Male vocals, cinematic” (radio broadcast ad) | vishiv | Pixabay 465115, `voice/radio/a2.bin` | Pixabay Content License | December 2026 |
 | | Station calls and adverts, English and Chinese | written for this game, voice made with AI (MiniMax) by Rick | `voice/radio/a3.bin` to `a25.bin` | | December 2026 |
 | K-pop channel of the boat radio | “Neon Tide”, “Sugar Reel”, “Midnight Ferry” | written for this game | `src/kpop.js`, `voice/radio/k1.bin` to `k3.bin` | | December 2026 |
+| Film on the television in the yacht's cabin and over the casino bar | 13 seconds of “California’s Free Fishing Day 2026”, cropped, without its sound and badge | California Department of Fish and Wildlife | https://www.youtube.com/watch?v=NVwosjkV_o0, `pov/tv/freeday.mp4` | In general public domain, https://wildlife.ca.gov/Conditions-of-Use. The department has no part in this game and does not endorse it | December 2026 |
 | Sound effects | Made for this game, synthesized in the browser | | `src/game/51-sound.js` | | December 2026 |
 
 ## The songs
