@@ -15,7 +15,7 @@ function airStep(){if(!G.P||!G.w0||TC.on)return;const dh=clamp(G.out-AIR.at,0,3)
  if(AIR.w!==null&&!(M.bt&&!isCap())){const a=w.wind;w.wind+=clamp(AIR.w-w.wind,-AIR.up*dh,AIR.up*dh);w.swell+=clamp(AIR.s-w.swell,-AIR.sw*dh,AIR.sw*dh);if((AIR.p+=Math.abs(w.wind-a))>1){AIR.p=0;pub()}if(Math.abs(w.wind-AIR.w)<.01&&Math.abs(w.swell-AIR.s)<.01)AIR.w=null}
  AIR.q+=clamp((S.trip&&evNow()?.k==='warm'?2:0)-AIR.q,-AIR.wm*dh,AIR.wm*dh);localWx()}
 // time you let go by: with the clock's button, asleep, or on a rest. Waiting is resting (stNap in 80b)
-function airWait(h){S.hour=(S.hour+h)%24;const o=G.w0;if(S.sky==='auto'&&!evNow()&&Math.random()<.15*h){G.w0={...makeWeather(S.place,S.month,'auto'),rk:Math.random()};airTo(G.w0.wind,G.w0.swell);G.w0.wind=o.wind;G.w0.swell=o.swell}G.out+=h;stNap(h);airStep();relight(1);G.here=presence();chips()}
+function airWait(h){clkAdd(h);const o=G.w0;if(S.sky==='auto'&&!evNow()&&Math.random()<.15*h){G.w0={...makeWeather(S.place,S.month,'auto'),rk:Math.random()};airTo(G.w0.wind,G.w0.swell);G.w0.wind=o.wind;G.w0.swell=o.swell}stNap(h);airStep();relight(1);G.here=presence();chips()}
 {const l0=localWx;localWx=()=>{l0();if(G.P&&!TC.on)G.w.water=airWater()};
  const e0=enter;enter=(...a)=>{Object.assign(AIR,{w:null,q:0,at:0,p:0});const r=e0(...a);AIR.at=G.out;return r};
  const s0=stepEv;stepEv=()=>{airStep();return s0()}}
