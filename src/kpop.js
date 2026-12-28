@@ -49,11 +49,12 @@ function kpBar(q,B,i,t){const K=q.kp,L=kpPlan(q),[k,b,last,nx,hn]=L[i%L.length],
  if(d==='h')for(let x=0;x<16;x+=2)dsBass(B,at(x),C.r+(x%4?12:0),s*1.7,x%4?1.05:.7);
  if(d==='t'){kpSub(B,at(0),C.r,s*(b%2?3:6.5));kpSub(B,at(b%2?3:7),C.r,s*3);kpSub(B,at(10),C.r,s*5.5,b%4===3?.75:0)}
  if(d==='p')dsBass(B,t,C.r,s*14,.5);
+ if(d==='i'){dsBass(B,t,C.r,s*14,.55);for(const x of [4,12])kpSnap(B,at(x),.8)}
  // chords
  if(d==='h')for(const [x,l] of [[0,3],[3,3],[6,2],[10,2],[12,3]])for(const [j,n] of [...C.c,C.c[0]+12].entries())dsStr(B,at(x),n+12,l*s*.8,.046,(j-1.5)*.45,5200);
  if(d==='v')for(const x of [0,6,11])dsPno(B,at(x),C.c,s*3,.8);
- if(d==='p'||d==='b'||d==='t'||d==='i')C.c.forEach((n,j)=>dsStr(B,t,n+12,s*15.4,d==='p'?.030+.006*b:.036,(j-1)*.5,d==='p'?1600+700*b:2200));
- if(d==='i'||d==='h'||d==='b'){const A=[...C.c,C.c[0]+12,C.c[1]+12];for(let x=0;x<16;x++)if(d!=='h'||x%2)dsArp(B,at(x),A[[0,2,4,3,1,3,4,2][(x+b)%8]]+12,d==='h'?.5:.55+.03*b)}
+ if(d==='p'||d==='b'||d==='t'||d==='i')C.c.forEach((n,j)=>dsStr(B,t,n+12,s*15.4,d==='p'?.030+.006*b:d==='i'?.085:.036,(j-1)*.5,d==='p'?1600+700*b:2200));
+ if(d==='i'||d==='h'||d==='b'){const A=[...C.c,C.c[0]+12,C.c[1]+12];for(let x=0;x<16;x++)if(d!=='h'||x%2)dsArp(B,at(x),A[[0,2,4,3,1,3,4,2][(x+b)%8]]+12,d==='h'?.5:d==='i'?1.9+.2*b:.55+.03*b)}
  // the tune. The chorus is doubled lower, and from the third on a second voice joins above
  if(k!=='i')for(const [x,n,l] of kpBarM(q,k,b)){const y=at(x),w=l*s*.93,N=n+T;K.ld==='vox'?kpVox(B,y,N,w,k==='h'?.29:k==='p'?.21:.19,k==='v'?1:x%8===0?0:l<3?1:0,k==='v'?0:.05):kpPlk(B,y,N,w,k==='h'?.19:.12);if(k==='h'){K.ld==='vox'?kpPlk(B,y,N,w,.055,-.3):kpVox(B,y,N,w,.10,2,.25);dsStr(B,y,N-12,w,.028,0,2600,1);if(big){const u=C.c.map(e=>e+24).filter(e=>e>N).sort((a,z)=>a-z)[0];if(u&&u-N<10)kpVox(B,y,u,w,.075,0,-.35)}}}
  // short calls between the lines
