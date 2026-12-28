@@ -14,7 +14,7 @@ const rvWet=()=>G.on&&(G.mode==='sink'&&!biteOn(G.bite)||G.mode==='fight');
  const u0=ui;ui=()=>{u0();rvUi()};const i0=icShow;icShow=dt=>{i0(dt);if(IC.on)rvUi()};
  const f0=fightStep;fightStep=(f,hold,dt,drag)=>{if(f!==G.F||!G.on)return f0(f,hold,dt,drag);const k=rspd(),q=f.q;if(k){f.q={...q,hand:(q.hand||1)*RLV.HAND[k],lift:q.lift*RLV.LIFT[k]};try{return f0(f,hold,dt,drag)}finally{f.q=q}}
   const {h,d}=f,sl=f.slack,ts=f.toss;f0(f,false,dt,Math.max(drag,q.B*1.2));if(f.v>0){f.h=h;f.d=d;f.v=0;f.out=Math.hypot(h,d)}f.slack=Math.max(0,sl-dt*1.7);if(f.mood==='jump')f.toss=ts+dt*.9*(f.grip||1)*(q.easy||1);return f};
- const a0=armStep;armStep=(f,hold,dt)=>{const a=f.arm??100;a0(f,hold,dt);if(hold)f.arm=clamp(a+(f.arm-a)*RLV.ARM[rspd()],0,100)};
+ const a0=armStep;armStep=(f,hold,dt)=>{const a=f.arm??100;a0(f,hold,dt);/* done is done: at nothing it stays at nothing */if(hold&&f.arm>0)f.arm=clamp(a+(f.arm-a)*RLV.ARM[rspd()],0,100)};
  const c0=icPull;icPull=(F,hold,dt,R)=>{const k=rspd(),d=F.d;if(k){const r=c0(F,hold,dt,R);if(hold&&F.v<0&&!r){F.d=Math.max(0,F.d+F.v*dt*(RLV.HAND[k]-1));if(k>1)F.ten+=dt*.3}return r}const r=c0(F,F.run>0,dt,R);F.d=Math.min(d,F.d);F.v=0;F.slk=0;return r==='off'?'':r}}
 // ── the picture ── a dark fan on the rim of the button, a lever with a round grip that carries the light sign
 {const T=Math.PI/180,{R0,R1,st}=RLV,p=(r,a)=>`${(r*Math.sin(a*T)).toFixed(1)} ${(-r*Math.cos(a*T)).toFixed(1)}`,w=st*1.5,m=(R0+R1)/2+1,sec=(a,b,r,q)=>`M${p(r,a)}A${r} ${r} 0 0 1 ${p(r,b)}L${p(q,b)}A${q} ${q} 0 0 0 ${p(q,a)}Z`;
