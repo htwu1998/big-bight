@@ -16,8 +16,8 @@ function tmpSwim(){const o={wind:0,sun:0,rain:0,shade:1,q:0,wat:1};if(MG.on&&MG.
 function tmpHere(){const w=tmpSwim();if(w)return w;for(const f of TMP.src){let r=null;try{r=f()}catch(e){}if(r)return r}
  if(G.on&&G.P&&!MG.on){const b=G.boat,own_=own(b)?boatSet(b):null,roof=b==='kayak'||b==='smpier'?0:b==='skiff'?(own_?.top?.5:0):.45;return tmpWx(G.P.id,G.w,S.hour,{q:/* the cabins come with a later pack */typeof CB!=='undefined'&&CB.on?1:typeof cbInA==='function'&&FRE.on&&cbInA()?.9:0,shade:roof})}
  // the two ships: warm rooms, open decks
- if(PY.on){const y=YWK.y,z=YWK.z,inn=y<PYD.d1-.6||Math.abs(y-PYD.d1)<.6&&z<8.6||Math.abs(y-PYD.d2)<.6&&z<11.4;return tmpWx('catalina',wxFor('catalina'),PY.hr??S.hour,{q:inn&&!JS.on?1:0,shade:.3})}
- if(typeof MS!=='undefined'&&MS.on&&!MS.ride)return tmpWx('catalina',wxFor('catalina'),S.hour,{q:MS.lv||MS.ww||MS.br?1:0,shade:.2});return null}
+ if(PY.on){const y=YWK.y,z=YWK.z,inn=y<PYD.d1-.6||Math.abs(y-PYD.d1)<.6&&z<8.6||Math.abs(y-PYD.d2)<.6&&z<11.4;return tmpWx('catalina',shWx()||wxFor('catalina'),PY.hr??S.hour,{q:inn&&!JS.on?1:0,shade:.3})}
+ if(typeof MS!=='undefined'&&MS.on&&!MS.ride)return tmpWx('catalina',shWx()||wxFor('catalina'),S.hour,{q:MS.lv||MS.ww||MS.br?1:0,shade:.2});return null}
 // wind chill below fifty, a breeze that takes a little off above it, sun and rain on top
 function tmpFeel(s){const o=1-clamp(s.q||0,0,1),mph=(s.wind||0)*1.15*o,T=s.air;if(s.wat)return lerp(T-25,70,1-o);let f=T<=50&&mph>3?35.74+.6215*T-35.75*Math.pow(mph,.16)+.4275*T*Math.pow(mph,.16):T-mph*.22*clamp((78-T)/20,0,1);f+=(9*(s.sun||0)-7*(s.rain||0))*(1-(s.shade||0))*o-14*TMP.w*o;/* a room is at room warmth */return lerp(f,70,1-o)}
 // what the place does to you: -1 to 1, nothing between fifty two and eighty two
