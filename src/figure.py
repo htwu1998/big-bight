@@ -10,6 +10,7 @@ import warnings;warnings.simplefilter('ignore',DeprecationWarning)
 import numpy as np
 import bpy
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 from mathutils.interpolate import poly_3d_calc
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 import glb
@@ -41,7 +42,7 @@ def moves(B,par,A,T):
     R=[None]*len(B);M=[]
     for i,n in enumerate(B):
         k=NEXT.get(n)
-        if n=='Head':r,L=np.eye(3),np.eye(3)*s
+        if n in ('Head','Pelvis'):r,L=np.eye(3),np.eye(3)*s     # the pelvis too: elsewhere its bone is a stub of 3 cm, stretched it would tear
         elif n.endswith('Hand'):r=frame(T,ix,n[0])@frame(A,ix,n[0]).T;L=r*s
         elif k:
             a,t=A[ix[k]]-A[i],T[ix[k]]-T[i];la,lt=np.linalg.norm(a),np.linalg.norm(t);p=R[par[i]] if 'Finger' in n else np.eye(3);r=arc(p@a,t)@p;u=t/lt;L=(np.eye(3)*s+np.outer(u,u)*(lt/la-s))@r
@@ -81,23 +82,89 @@ def read(f,B):
             for k,a in w.items():
                 if K and k in K:S[j]+=a*(tr(co(K[k].data,n))-V)
         out.append((o,V,W,S))
+    if A[ix['L UpperArm']][0]>0:        # looks the other way than ours: half a turn about the upright
+        h=np.array([-1.,1,-1]);A=A*h;out=[(o,V*h,W,S*h) for o,V,W,S in out]
     return A,out
-def thin(o,V,F,U,want):
-    """the triangles brought down to about want: places, corners' points, corners' uv"""
+def thin(o,V,F,U,want,care=None):
+    """the triangles brought down to about want: places, corners' points, corners' uv. care: 0..1 a point, where to keep more of them"""
+    V0,F0,U0=V,F,U;_,a,I=np.unique(V.round(6),axis=0,return_index=True,return_inverse=True);F2=I.reshape(-1)[F];ok=(F2[:,0]!=F2[:,1])&(F2[:,1]!=F2[:,2])&(F2[:,0]!=F2[:,2]);V=V[a];F=F2[ok];U=None if U is None else U[np.repeat(ok,3)]        # points doubled along texture seams made one, or thinning opens the seams
     m=bpy.data.meshes.new('t');m.from_pydata(V.tolist(),[],F.tolist())
     if U is not None:m.uv_layers.new(name='uv').data.foreach_set('uv',U.astype('f4').ravel())
     q=bpy.data.objects.new('t',m);bpy.context.scene.collection.objects.link(q)
     if want<len(F):
         d=q.modifiers.new('d','DECIMATE');d.ratio=want/len(F);d.use_collapse_triangulate=True
+        if care is not None:
+            k=q.vertex_groups.new(name='care')
+            for i,x in enumerate(care[a]):k.add([i],float(x),'REPLACE')
+            d.vertex_group='care';d.invert_vertex_group=True;d.vertex_group_factor=CARE
     e=q.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();e.calc_loop_triangles();T=np.empty(len(e.loop_triangles)*3,'i4');e.loop_triangles.foreach_get('loops',T);P=np.empty(len(e.vertices)*3,'f4');e.vertices.foreach_get('co',P)
     vi=np.empty(len(e.loops),'i4');e.loops.foreach_get('vertex_index',vi);uv=None
     if U is not None:uv=np.empty(len(e.loops)*2,'f4');e.uv_layers[0].data.foreach_get('uv',uv);uv=uv.reshape(-1,2)[T]
-    P=P.reshape(-1,3).astype(float);bpy.data.objects.remove(q);return P,vi[T],uv
-def onto(V,F,P,*L):
+    P=P.reshape(-1,3).astype(float);bpy.data.objects.remove(q);c=vi[T]
+    if U0 is not None:uv=patches(V0,F0,U0,P,c)
+    return P,c,uv
+CARE=1.;CUT=.25
+def pieces(F,n):
+    """for each point the lowest point it hangs together with"""
+    p=np.arange(n)
+    while True:
+        q=p.copy();m=p[F].min(1)
+        for k in range(3):np.minimum.at(q,F[:,k],m)
+        q=q[q]
+        if (q==p).all():return p
+        p=q
+def patches(V,F,U,P,c):
+    """the uv of a thinned skin read anew off the full one, each triangle within one patch of the picture: across two it would show the black between them"""
+    isl=pieces(F,len(V))[F[:,0]];Vl=V.tolist();tree=lambda f:BVHTree.FromPolygons(Vl,F[f].tolist());whole=tree(np.arange(len(F)));mid=P[c].reshape(-1,3,3).mean(1);of=isl[[whole.find_nearest(x)[2] for x in mid]];uv=np.zeros((len(c),2));of=np.repeat(of,3)
+    for k in np.unique(of):
+        f=np.flatnonzero(isl==k);t=tree(f)
+        for i in np.flatnonzero(of==k):
+            q,_,j,_=t.find_nearest(P[c[i]]);j=f[j];w=np.array(poly_3d_calc([Vl[x] for x in F[j]],q));w=np.clip(w,0,1) if np.isfinite(w).all() else np.ones(3)/3;uv[i]=w@U[3*j:3*j+3]/max(w.sum(),1e-9)
+    return uv
+def ladders(F,n):
+    """hair, brows, lashes: many strips of 2 or 3 points a row, rows one after another. [(first point, columns, rows)] or nothing"""
+    p=pieces(F,n);u,cnt=np.unique(p,return_counts=True)
+    if len(u)<100 or (np.diff(p)<0).any():return None
+    t=np.bincount(p[F[:,0]],minlength=n)[u];o=[]
+    for a,k,f in zip(u,cnt,t):
+        c=2 if f==k-2 else 3
+        if k%c or f!=2*(c-1)*(k//c-1):return None
+        o.append((int(a),c,k//c))
+    return o
+def strips(L,V,U,C,want,keep=1.,wide=1.):
+    """strips made simpler along their length, none torn and, with keep 1, none left out: (points of the old mesh, their places, corners)"""
+    if keep<1:L=[l for i,l in enumerate(L) if int(i*keep)!=int((i-1)*keep) or i==0]
+    X=np.column_stack([V,U*.03,C[:,3:]*.01])       # a fade or a jump in the picture counts like a bend
+    def rows(l,tol):
+        a,c,n=l;Q=X[a:a+c*n].reshape(n,-1);use={0,n-1};st=[(0,n-1)]
+        while st:
+            i,j=st.pop()
+            if j-i<2:continue
+            t=np.linspace(0,1,j-i+1)[1:-1,None];cl=Q[i:j+1].reshape(j-i+1,c,-1)[:,0,:3];g=np.r_[0,np.cumsum(np.linalg.norm(np.diff(cl,axis=0),axis=1))];t=(g[1:-1]/max(g[-1],1e-9))[:,None];d=np.abs(Q[i+1:j]-(Q[i]*(1-t)+Q[j]*t)).max(1);k=int(d.argmax())
+            if d[k]>tol:use.add(i+1+k);st+=[(i,i+1+k),(i+1+k,j)]
+        return sorted(use)
+    lo,hi=0.,.05
+    for _ in range(12):
+        tol=(lo+hi)/2;R=[rows(l,tol) for l in L]
+        if sum(2*(l[1]-1)*(len(x)-1) for l,x in zip(L,R))>want:lo=tol
+        else:hi=tol
+    R=[rows(l,hi) for l in L];ids=[];T=[];P=[]
+    for (a,c,n),x in zip(L,R):
+        for i,y in enumerate(x):
+            q=np.arange(a+y*c,a+y*c+c);v=V[q];P.append(v.mean(0)+(v-v.mean(0))*wide)
+            if i:
+                b=len(ids)
+                for k in range(c-1):T+=[b-c+k,b-c+k+1,b+k,b-c+k+1,b+k+1,b+k]
+            ids+=q.tolist()
+    return np.array(ids),np.concatenate(P),np.array(T)
+def onto(V,F,P,*L,way=None):
     """values of the points V, read off where P lies on the triangles"""
     t=BVHTree.FromPolygons(V.tolist(),F.tolist());I=np.empty((len(P),3),int);w=np.empty((len(P),3))
     for i,p in enumerate(P):
-        q,_,f,_=t.find_nearest(p);I[i]=F[f];w[i]=poly_3d_calc([V[j] for j in F[f]],q)
+        q,_,f,e=t.find_nearest(p)
+        if way is not None:q,_,f,_=min(t.find_nearest_range(p,e+.004) or [(q,_,f,e)],key=lambda h:h[3]+.004*(1-float(way[i]@np.array(h[1]))))      # where lips or lids touch: the one that faces the same way
+        I[i]=F[f];w[i]=poly_3d_calc([V[j] for j in F[f]],q)
+    flat=~np.isfinite(w).all(1)|(np.clip(np.nan_to_num(w),0,1).sum(1)<1e-6);w[flat]=1/3     # a triangle without area: its three corners evenly
     w=np.clip(w,0,1);w/=np.maximum(w.sum(1,keepdims=True),1e-9);return [(a[I]*w.reshape(len(P),3,*[1]*(a.ndim-1))).sum(1) for a in L]
 def normals(P,F):
     N=np.zeros_like(P);n=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])
@@ -105,7 +172,16 @@ def normals(P,F):
     return N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-12)
 def picture(im,px,alpha,tmp):
     """a picture of the file, smaller, as bytes for the glb"""
-    im=im.copy();w,h=im.size;k=min(1,px/max(w,h,1));im.scale(max(1,round(w*k)),max(1,round(h*k)));s=bpy.context.scene.render.image_settings;s.file_format='PNG' if alpha else 'JPEG';s.color_mode='RGBA' if alpha else 'RGB';s.quality=88
+    im=im.copy();w,h=im.size;k=min(1,px/max(w,h,1));im.scale(max(1,round(w*k)),max(1,round(h*k)));s=bpy.context.scene.render.image_settings
+    if not alpha and im.channels==4:
+        A=np.array(im.pixels[:],'f4').reshape(im.size[1],im.size[0],4);ok=A[...,3]>.98       # pixels half over the edge are already darkened
+        if not ok.all():
+            for _ in range(24):
+                n=np.zeros(ok.shape);t=np.zeros(A.shape,'f4')
+                for d,x in((1,0),(-1,0),(1,1),(-1,1)):z=np.roll(ok,d,x);n+=z;t+=np.roll(A,d,x)*z[...,None]
+                new=~ok&(n>0);A[new]=t[new]/n[new][:,None];ok=ok|new
+            A[...,3]=1;im.pixels.foreach_set(A.ravel())
+    s.file_format='PNG' if alpha else 'JPEG';s.color_mode='RGBA' if alpha else 'RGB';s.quality=88
     f=os.path.join(tmp,'p');im.file_format=s.file_format;im.filepath_raw=f;im.save();return open(f,'rb').read(),'image/png' if alpha else 'image/jpeg'
 def tex(m,*socket):
     """the picture behind one input of a material, or nothing"""
@@ -114,6 +190,43 @@ def tex(m,*socket):
         n=q.pop(0)
         if n.type=='TEX_IMAGE':return n.image
         q+=[l.from_node for i in n.inputs for l in i.links]
+def nodes_of(m):return list(m.node_tree.nodes) if m and m.node_tree else []
+def tint(m):
+    """the plain colour a material's picture is multiplied by"""
+    for n in nodes_of(m):
+        if n.type=='MIX' and n.data_type=='RGBA' and n.blend_type=='MULTIPLY':
+            for i in n.inputs:
+                if i.type=='RGBA' and i.enabled and not i.links:return [float(x) for x in i.default_value[:3]]+[1.]
+def tiling(m):
+    """how often a material's pictures repeat"""
+    return next(([float(n.inputs['Scale'].default_value[0]),float(n.inputs['Scale'].default_value[1])] for n in nodes_of(m) if n.type=='MAPPING'),[1,1])
+def tones(m):
+    """the colours painted on the points, or nothing"""
+    if not m.color_attributes:return None
+    a=m.color_attributes[0];c=np.empty(len(a.data)*4,'f4');a.data.foreach_get('color',c);c=c.reshape(-1,4).astype(float)
+    if a.domain=='POINT':return c
+    v=np.empty(len(m.loops),'i4');m.loops.foreach_get('vertex_index',v);o=np.zeros((len(m.vertices),4));np.add.at(o,v,c);return o/np.maximum(np.bincount(v,minlength=len(o)),1)[:,None]
+def notice(f):
+    """the owner's notice inside a glb"""
+    with open(f,'rb') as h:
+        h.seek(12);n=int.from_bytes(h.read(4),'little');h.read(4);return json.loads(h.read(n))['asset'].get('copyright')
+PLAN=(('teeth',900),('hair cards',12000),('body',9000),('brow',2000),('lashes',1000),('eye',500))     # triangles at --tris 24000, the clothes share 9000
+def worth(V,F,W,S,B):
+    """how much a point of the skin deserves its triangles: head, neck and hands more than what clothes cover, lips and lids most, the inside of the mouth and what else nobody sees nothing"""
+    head=W[:,B.index('Head')]>.5;k=.35*W[:,[i for i,b in enumerate(B) if b in('Head','Neck') or 'Hand' in b or 'Finger' in b]].sum(1)
+    t=BVHTree.FromPolygons(V.tolist(),F.tolist());N=normals(V,F);R=[np.array(x)/np.linalg.norm(x) for x in((0,0,-1),(.6,0,-1),(-.6,0,-1),(1,0,-.3),(-1,0,-.3),(0,1,-.5),(0,-.7,-1),(1,.4,.6),(-1,.4,.6),(0,.3,1))]
+    seen=np.ones(len(V),bool)
+    for i in np.flatnonzero(head):seen[i]=any(N[i]@x>.05 and t.ray_cast(V[i]+N[i]*3e-4,x)[0] is None for x in R)
+    k[~seen]=0;x=np.abs(V[:,0]);k[head&seen&(x>.87*x[head].max())]=.75        # the ears
+    for j,at in((0,.5),(1,.3)):        # lips and lids, with what lies just behind their edge: without it they stand open
+        d=np.linalg.norm(S[j],axis=1)
+        if d.max()>0:
+            q=np.flatnonzero(seen&(d>at*d.max()));near=KDTree(len(q))
+            for i in q:near.insert(V[i],int(i))
+            near.balance()
+            for i in np.flatnonzero(head):
+                if near.find(V[i])[2]<.007:k[i]=.85
+    return k
 def bring(src,dst,sex='m',tris=14000,px=1024):
     d=ppl();B,par=d['b'],d['par'];T=np.array(d['j'][sex],float);A,L=read(src,B);M,s=moves(B,par,A,T);g=glb.Glb();tmp=tempfile.mkdtemp();doc={'images':[],'textures':[],'materials':[],'meshes':[],'samplers':[{'wrapS':10497,'wrapT':10497}]};done={};rows=[]
     parts=[]
@@ -121,32 +234,43 @@ def bring(src,dst,sex='m',tris=14000,px=1024):
         V2=carry(M,V,W);S2=np.stack([carry(M,V+q,W)-V2 for q in S]);m=o.data;m.calc_loop_triangles();n=len(m.loop_triangles);v=np.empty(n*3,'i4');m.loop_triangles.foreach_get('vertices',v);l=np.empty(n*3,'i4');m.loop_triangles.foreach_get('loops',l);mi=np.empty(n,'i4');m.loop_triangles.foreach_get('material_index',mi);U=None
         if m.uv_layers:U=np.empty(len(m.loops)*2,'f4');m.uv_layers.active.data.foreach_get('uv',U);U=U.reshape(-1,2)[l]
         for k in np.unique(mi):
-            c=np.repeat(mi==k,3);parts.append((o.name,m.materials[k] if len(m.materials) else None,V2,W,S2,v[c].reshape(-1,3),None if U is None else U[c]))
-    share=np.array([len(p[5])**.6*(1.6 if p[4].any() else 1) for p in parts]);share*=tris/share.sum()
+            c=np.repeat(mi==k,3);parts.append((tones(m),o.name,m.materials[k] if len(m.materials) else None,V2,W,S2,v[c].reshape(-1,3),None if U is None else U[c]))
+    share=np.array([len(p[6])**.6*(1.6 if p[5].any() else 1) for p in parts]);fix=[next((k for w,k in PLAN if w in p[1].lower()),0)*min(1,tris/24000) for p in parts];loose=np.array([not k for k in fix]);share=np.where(loose,share*(min(tris,9000*tris/24000 if any(fix) else tris)/max(share[loose].sum(),1e-9)),fix)
     def image(im,alpha):
         if im is None:return None
         if (im.name,alpha) not in done:
             b,t=picture(im,px,alpha,tmp);g.bin+=b'\0'*(-len(g.bin)%4);g.views.append({'buffer':0,'byteOffset':len(g.bin),'byteLength':len(b)});g.bin+=b;doc['images'].append({'bufferView':len(g.views)-1,'mimeType':t,'name':im.name});doc['textures'].append({'source':len(doc['images'])-1,'sampler':0});done[im.name,alpha]=len(doc['textures'])-1
         return {'index':done[im.name,alpha]}
     prim=[]
-    for (name,mat,V,W,S,F,U),want in zip(parts,share):
-        P,c,uv=thin(None,V,F,U,max(12,int(want)));ok=np.repeat((lambda q:(q[:,0]!=q[:,1])&(q[:,1]!=q[:,2])&(q[:,0]!=q[:,2]))(c.reshape(-1,3)),3);c=c[ok];uv=None if uv is None else uv[ok]
-        w,*sh=onto(V,F,P,W,*S);Nn=normals(P,c.reshape(-1,3));top=np.argsort(-w,1)[:,:4];ww=np.take_along_axis(w,top,1);ww/=ww.sum(1,keepdims=True);q=np.round(ww*255);q[:,0]+=255-q.sum(1);top[q==0]=0
+    for (C,name,mat,V,W,S,F,U),want in zip(parts,share):
+        L=ladders(F,len(V)) if U is not None else None;hair='hair cards' in name.lower()
+        if L:
+            u0=np.zeros((len(V),2));u0[F.ravel()]=U;C4=np.ones((len(V),4)) if C is None else C;few=1. if hair else min(1,want/4/len(L));ids,P,c=strips(L,V,u0,C4,want,few,1 if hair else 1/few**.5);uv=u0[ids][c];w,cc,sh=W[ids],C4[ids].copy(),[x[ids] for x in S]
+            if not hair:cc[:,3]=np.clip(cc[:,3]/few**.5,0,1)      # fewer, wider and denser: as dark from afar
+        else:
+            hold=worth(V,F,W,S,B) if 'body' in name.lower() else None
+            P,c,uv=thin(None,V,F,U,max(12,int(want)),hold);ok=np.repeat((lambda q:(q[:,0]!=q[:,1])&(q[:,1]!=q[:,2])&(q[:,0]!=q[:,2]))(c.reshape(-1,3)),3);c=c[ok];uv=None if uv is None else uv[ok];w,cc,*sh=onto(V,F,P,W,np.ones((len(V),4)) if C is None else C,*S,way=normals(P,c.reshape(-1,3)) if S.any() else None)
+        Nn=normals(P,c.reshape(-1,3));top=np.argsort(-w,1)[:,:4];ww=np.take_along_axis(w,top,1);ww/=ww.sum(1,keepdims=True);q=np.round(ww*255);q[:,0]+=255-q.sum(1);top[q==0]=0
         key=np.column_stack([c]+([np.round(uv*4096)] if uv is not None else []));_,a,I=np.unique(key,axis=0,return_index=True,return_inverse=True);I=I.reshape(-1);v=c[a];at={'POSITION':g.add(P[v],minmax=True,target=34962),'NORMAL':g.add(Nn[v],target=34962),'JOINTS_0':g.add(top[v],'u1',target=34962),'WEIGHTS_0':g.add(q[v],'u1',norm=True,target=34962)}
-        if uv is not None:at['TEXCOORD_0']=g.add(np.column_stack([uv[a][:,0],1-uv[a][:,1]]),target=34962)
+        if uv is not None:at['TEXCOORD_0']=g.add(np.column_stack([uv[a][:,0],1-uv[a][:,1]])*tiling(mat),target=34962)
+        if C is not None:at['COLOR_0']=g.add(np.clip(cc[v],0,1),target=34962)
         e={'attributes':at,'indices':g.index(I),'material':len(doc['materials'])}
         if S.any():e['targets']=[{'POSITION':g.add(x[v],minmax=True,target=34962)} for x in sh]
         b=next((n for n in mat.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),None) if mat and mat.node_tree else None;clear=bool(b and (b.inputs['Alpha'].links or b.inputs['Alpha'].default_value<.99));col=image(tex(mat,'Base Color'),clear);pb={'roughnessFactor':float(b.inputs['Roughness'].default_value) if b else .7,'metallicFactor':0.}
-        if col:pb['baseColorTexture']=col
-        elif b:pb['baseColorFactor']=[float(x) for x in b.inputs['Base Color'].default_value]
+        if col:
+            pb['baseColorTexture']=col
+            if tint(mat):pb['baseColorFactor']=tint(mat)
+        elif b:pb['baseColorFactor']=tint(mat) or [float(x) for x in b.inputs['Base Color'].default_value]
         mm={'name':mat.name if mat else name,'pbrMetallicRoughness':pb};nm=image(tex(mat,'Normal'),False)
         if nm:mm['normalTexture']=nm
-        if clear:mm.update(alphaMode='MASK',alphaCutoff=.35,doubleSided=True)
+        if clear and L and not hair:mm.update(alphaMode='BLEND',doubleSided=True)
+        elif clear:mm.update(alphaMode='MASK',alphaCutoff=CUT,doubleSided=True)
         doc['materials'].append(mm);doc['meshes'].append({'name':name,'primitives':[e],**({'extras':{'targetNames':[n for n,_ in SHAPES]}} if S.any() else {})});rows.append((name,mm['name'],len(F),len(I)//3,len(v)))
     nodes,skin=glb.skin(g,B,par,T);k=len(nodes);nodes+=[{'name':m['name'],'mesh':i,'skin':0} for i,m in enumerate(doc['meshes'])]
     for x in ('images','textures'):
         if not doc[x]:doc.pop(x)
-    g.write(dst,{**doc,'nodes':nodes,'skins':[skin],'scenes':[{'nodes':[skin['skeleton']]+list(range(k,len(nodes)))}],'scene':0})
+    c=notice(src);c={'asset':{'version':'2.0','generator':'Big Bight src/figure.py','copyright':c}} if c else {}
+    g.write(dst,{**doc,**c,'nodes':nodes,'skins':[skin],'scenes':[{'nodes':[skin['skeleton']]+list(range(k,len(nodes)))}],'scene':0})
     for r in rows:print('%-26s %-26s %7d > %6d triangles, %6d points'%r)
     print('sized by %.3f, %d > %d triangles, %.0f KB'%(s,sum(r[2] for r in rows),sum(r[3] for r in rows),os.path.getsize(dst)/1024));return A,T
 def look(f,png):
