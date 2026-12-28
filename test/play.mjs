@@ -886,7 +886,7 @@ const QUICK = {
   num: () => { MG.hp = 0; }, net: () => { MG.left = 0; miniEnd(); }, pool: () => { MG.T = MG.t + .1; }, squid: () => { MG.T = MG.t + .1; }, scoop: () => { MG.T = MG.t + .1; },
   run: () => PLAY.run.done.call(PLAY.run, MG.fin = MG.fin || {got: 0}),
 };
-const games = ['wheel', ...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna', 'dive', 'shop'];
+const games = ['wheel', ...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna', 'dive', 'boatdive', 'shop'];
 if (games.some(want)) {
   await open({gfx: 2, lang: 'zh'}); await ready();
   const parts = () => ev(() => [...$('miniv').querySelectorAll('[id]')].filter(e => !e.closest('#mres') && (!e.closest('[hidden]') || e.closest('[hidden]') === $('miniv'))).map(e => e.id)), clean = await parts();
@@ -979,7 +979,7 @@ if (games.some(want)) {
     await ev(() => $('dvgo').click()); await until(() => open === 'dives', 'the page of dives'); check(await ev(() => document.querySelector('[data-dive=night]').disabled && !document.querySelector('[data-dive=kelp]').disabled), 'lobster by daylight, or no kelp dive'); await tap('[data-dive=kelp]'); await until(() => MG.on && MG.k === 'dive' && !$('ldv') && !!DV.bt, 'the dive from the boat', 90000);
     await ev(() => { MG.wait = 0; DV.dive = 1; }); await sleep(400); await ev(() => { MG.t += 45; }); await sleep(600);
     await ev(() => { DV.bag.push({k: 'calico', w: 3.1, l: 17, s: 0}, {k: 'sheephead', w: 6, l: 20, s: 0}, {k: 'calico', w: .7, l: 9, s: 1}); window.__cash = S.cash; }); await sleep(500); await ev(() => { DV.p.set(1, -.3, -2); dvUp(); }); await until(() => G.on && !MG.on && !DV.bt, 'being back aboard');
-    const r = await ev(() => ({log: S.trip.log.map(f => f.k + f.kept), h: S.hour, out: G.out, st: G.st, cash: S.cash - __cash, pay: S.trip.log.every(f => f.cash > 0), left: !!DVS.s, view: !$('fishv').hidden && $('miniv').hidden}));
+    const r = await ev(() => ({log: S.trip.log.map(f => f.k + f.kept), h: S.hour, out: G.out, st: G.st, cash: S.cash < __cash ? DBT.last.pay : 0 /* a cooler with $25 may drift by meanwhile */, pay: S.trip.log.every(f => f.cash > 0), left: !!DVS.s, view: !$('fishv').hidden && $('miniv').hidden}));
     check(r.log.join() === 'calico1,sheephead1' && r.pay && r.cash === -50, 'the fish are not in the box, or the short one cost nothing: ' + JSON.stringify(r)); check(r.out - r0.out > .5 && Math.abs(r.h - r0.h - (r.out - r0.out)) < .05, 'the clock of the trip did not run on: ' + JSON.stringify([r0, r])); check(r.st === r0.st && !r.left && r.view, 'not back at the same rail: ' + JSON.stringify(r)); await drawn('the boat after a dive');
     check(await ev(() => { S.trip.nd = 1; const a = !!dvWhy('kelp'); S.trip.nd = 0; const p = G.P, w = dvWhy('kelp'); G.P = placeAt('castaic', 0); const b = dvFrom() === null; G.P = p; return a && !w && b; }), 'diving after joint pain, or in a lake');
     // a friend on the same boat
@@ -988,7 +988,7 @@ if (games.some(want)) {
       pal.presence = {...pal.presence, md: 7, n: 9, dv: [0, 20, -30, -70, 157, 0, 0, 5]}; hear(); await w(900); o.down = dvDown().map(d => d.n + d.k).join(); o.flag = DBT.fl.size; o.yacht = ynAll().length; o.word = cmDoes(pal); o.busy = hmPal(pal) === 2 && hmPals().length === 1; o.feed = $('feed').textContent;
       const i = G.P.sp.i; goSpot(i ? 0 : 1); o.ask = !!$('pytalk') && !G.moving; $('pytalk')?.querySelectorAll('button')[1].click(); await w(200); o.stay = G.P.sp.i === i && !G.moving;
       await dvGo('kelp'); for (let t = 0; t < 300 && !(MG.on && MG.k === 'dive' && !$('ldv')); t++) await w(200); MG.wait = 0; DV.p.set(1.5, -2.5, -3); for (let t = 0; t < 60 && !DBT.m.get('zz')?.g; t++) await w(200); await w(600); o.fig = !!DBT.m.get('zz')?.g?.userData.r; o.told = mine.md === 7 && Array.isArray(mine.dv) && mine.dv.length === 8 && mine.tr?.p === 'catalina' && mine.bt === 'abcde'; o.bt = M.bt;
-      PLAY.dive.quit(); for (let t = 0; t < 60 && !G.on; t++) await w(200); await w(500); o.back = G.on && !MG.on && M.bt === 'abcde' && !(mine.dv); pal.presence = {...pal.presence, md: 0, dv: null}; hear(); await w(500); o.up = dvDown().length + DBT.fl.size; leaveBoat(); [M.room, M.on, M.bt, M.j] = keep; return o; });
+      PLAY.dive.quit(); for (let t = 0; t < 60 && !G.on; t++) await w(200); await w(500); o.back = G.on && !MG.on && M.bt === 'abcde' && !(mine.dv); pal.presence = {...pal.presence, md: 0, dv: null}; hear(); for (let t = 0; t < 60 && dvDown().length + DBT.fl.size; t++) await w(200); /* the flag goes with a drawn picture, and GitHub draws about one a second */ o.up = dvDown().length + DBT.fl.size; leaveBoat(); [M.room, M.on, M.bt, M.j] = keep; return o; });
     check(f.none === 0 && f.down === 'Rickkelp' && f.flag === 1 && f.yacht === 0 && f.busy && /Kelp|海藻/.test(f.word), 'a friend who dives is not told: ' + JSON.stringify(f)); check(f.ask && f.stay, 'the captain may drive off over a diver: ' + JSON.stringify(f)); check(f.fig && f.told && f.bt === 'abcde', 'two divers do not see each other: ' + JSON.stringify(f)); check(f.back && f.up === 0, 'the boat you share is lost after a dive: ' + JSON.stringify(f));
     await ev(() => goHome()); await sleep(600);
   });
@@ -1478,6 +1478,7 @@ if (want('coats')) {
 }
 
 const bad = results.filter(r => r[1]);
+for (const k of only) if (!results.some(r => r[0] === k)) { results.push([k, 'no part of this name was played']); bad.push(results.at(-1)); console.log(`FAIL ${k}  no part of this name was played`); }
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${eng === 'webkit' ? 'Safari’s engine' : 'Chrome'}\n\n| Part | Result |\n|---|---|\n${results.map(r => `| ${r[0]} | ${r[1] ? '❌ ' + r[1].replace(/\|/g, '/') : '✅'} |`).join('\n')}\n`);
 console.log(bad.length ? `${bad.length} of ${results.length} failed` : `all ${results.length} passed`);
 await browser.close(); process.exit(bad.length ? 1 : 0);
