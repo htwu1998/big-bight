@@ -30,7 +30,7 @@ function tuWords(k){const K=KEYS.on,h=tuHelp(tuSk(k)),sp=K?tr(' or hold Space','
  sink:[G.free&&!G.bot?tr('Your bait is sinking','饵正在往下沉'):tr('Now wait for a bite','等鱼来咬'),h>1?tr('Nothing to press. Watch the rod tip','什么都不用按，看着竿尖'):''],
  wait:[tr('Something is there. Not yet!','有鱼来了，先别动！'),h>1?tr('It taps first. Wait until the rod bends right down','它会先轻轻碰几下，等竿子整个弯下去'):tr('Wait for the bend','等竿子弯下去')],
  hook:[tr('Now! Set the hook','就是现在，扬竿！'),h>1?K?tr('Tap the orange button or Space','点橙色按钮，或按空格'):tr('Tap the orange button','点一下橙色按钮'):''],
- reel:[G.F?.spent?tr('It gave up. Hold Reel to bring it in','它没力气了，按住“收线”拉上来'):tr('Hold Reel to bring it in','按住“收线”，把它拉过来'),h>1?tr('The ring around the button shows how tired it is','按钮外圈越满，鱼越累'):''],
+ reel:[G.F?.spent?tr('It gave up. Hold Reel to bring it in','它没力气了，按住“收线”拉上来'):tr('Hold Reel to bring it in','按住“收线”，把它拉过来'),h>1&&shw('sfe')?tr('The ring around the button shows how tired it is','按钮外圈越满，鱼越累'):''],
  ease:[G.F?.mood==='jump'?tr('It jumps! Let go','它跳了，松手！'):tr('It runs! Let go','它在冲，松手！'),h>1?tr('Give it line now, wind again when it stops','让它拉线出去，停下来再收'):''],
  hang:[tr('It circles away. Let go and wait','它在绕圈往外游，松手等一等'),h>1?tr('Wind when it swings back to you','等它转回来再收'):''],
  look:[tr('Look around','看看四周'),K?tr('Drag the view. Each side is different water','拖动画面，每个方向的水都不一样'):tr('Slide a finger over the view. Each side is different water','手指在画面上滑动，每个方向的水都不一样')],

@@ -2,9 +2,10 @@
 // lv = [0 at the rail, 1 on the dock, 2 walking about the boat; x, y, z, heading, hands]. gx = [gesture, when]. tx = {t, n}: what you said and when. ps, fh, gp: the photo together (86c)
 const LV={g:null,x:null,hold:0,at:0,seen:new Map(),bub:new Map(),log:[],msg:''};
 const WDK={on:0},GP={on:0,call:null,ps:null,fh:null};   // the dock where you wait (86b), the photo (86c)
+// 17 the gaff (99z6), 16 a gun (90)
 // hands: 4 a drink, 5 a selfie, 6 the glasses, 7 the hose, 8 a fish, 9 the net, 10 dancing, 11 a rod on the dock, 13 sitting
 // 14 lying down, 12 holding on (88), 15 at the rod holder (88h)
-const lvAct=()=>RH.an?15:LAN.on?9:G.mode==='card'&&G.catch?8:FRE.on?CB.sit?CB.sit.u.k==='bed'?14:13:bwAct()||(FRE.dr?4:FRE.self?5:FRE.glass?6:DKW.on?7:LV.hold):0;
+const lvAct=()=>RH.an?15:LAN.on&&!LAN.hp?9:G.mode==='card'&&G.catch?8:FRE.on?CB.sit?CB.sit.u.k==='bed'?14:13:bwAct()||(FRE.dr?4:FRE.self?5:FRE.glass?6:DKW.on?7:LV.hold):0;
 const lvR=v=>Math.round(v*20)/20;
 function lvPos(){if(WDK.on)return[1,lvR(WDK.x),0,lvR(WDK.z),lvR(nrm(WDK.h)),WDK.act||0];if(!M.bt||!G.on||PY.on)return null;const a=lvAct();if(FRE.on&&CB.sit){const [x,z,ry,h]=CB.sit.u.s,y=(CB.on?CBR[CB.k].d:ALU[G.boat].d);return a===14?[2,lvR(x),lvR(y+h+.10),lvR(CB.on?Math.min(z+1.66,CBR[CB.k].z1-.18):z+1.66),lvR(Math.PI),a]:[2,lvR(x),lvR(y+h-.51),lvR(z),lvR(nrm(-ry)),a]}return FRE.on?[2,lvR(FRE.x),lvR(FRE.y),lvR(FRE.z),lvR(nrm(FRE.yaw)),a]:a?[0,0,0,0,0,a]:null}
 const lvHost=()=>!!M.bt&&!G.on&&!PY.on;
@@ -51,10 +52,11 @@ function lvProp(k){const g=LVP[k]||(LVP[k]=(g=>{const p=(q,c,x=0,y=0,z=0,o)=>{q.
   else if(k===6)for(const s of [1,-1]){p(cy(.026,.032,.13).rotateX(Math.PI/2),'#1b2126',s*.034,0,-.03);p(cy(.021,.021,.03).rotateX(Math.PI/2),'#2c353b',s*.034,0,.05)}
   else if(k===7){p(cy(.016,.024,.16).rotateX(Math.PI/2),'#e0702a',0,0,-.06);p(cy(.013,.013,.5).rotateX(1.1),'#2f7f5a',0,-.12,.22);p(cy(.10,.006,1.7,10).rotateX(Math.PI/2+.16),'#e6f6ff',0,-.14,-.98,{transparent:true,opacity:.34,depthWrite:false})}
   else if(k===9){p(cy(.014,.014,1.7).rotateX(Math.PI/2),'#cfd6d9',0,0,-.55,{metalness:.7});p(new THREE.TorusGeometry(.25,.012,8,28).rotateX(Math.PI/2),'#dfe5e7',0,0,-1.65,{metalness:.7});p(new THREE.SphereGeometry(.245,16,7,0,6.29,Math.PI/2,Math.PI/2).scale(1,1.2,1),'#cfe3e3',0,0,-1.65,{transparent:true,opacity:.42,side:THREE.DoubleSide,wireframe:true})}
+  else if(k===17){p(cy(.014,.014,1.7).rotateX(Math.PI/2),'#f2efe4',0,0,-.55);p(new THREE.TorusGeometry(.055,.006,8,16,3.6).rotateY(Math.PI/2).rotateX(-1.2),'#e4eaed',0,.05,-1.42,{metalness:.9,roughness:.2})}
   else if(k===11){p(cy(.0035,.012,2.1,8).translate(0,.78,0),'#20485c');p(cy(.017,.018,.34,12),'#2a2d2f',0,-.02,0);p(cy(.034,.034,.05,18).rotateZ(Math.PI/2),'#c8a450',0,.08,.045,{metalness:.8})}
   return g})(new THREE.Group()));return g.clone()}
 function lvHold(m,k,f){const key=k+(f?f.k+f.w:'');if(m.pk!==key){m.pr?.removeFromParent();m.pr=null;m.pk=key;const h=m.g.userData.rig.root.parent;if(k===8&&f){const c=swimClone(f.k);c.userData.own.uAm.value=.02;c.visible=true;c.traverse(o=>{o.userData={...o.userData,keep:1}});c.scale.setScalar(inches(f.k,f.w)*.0254/(h.scale.x||1));m.pr=c;h.add(c)}else if(LVK.has(k)){m.pr=lvProp(k);h.add(m.pr)}}return m.pr}
-const LVK=new Set([4,5,6,7,9,11]);
+const LVK=new Set([4,5,6,7,9,11,17]);
 // ── how somebody looks from outside ── m = {g, t:{h}, v, act}. The legs come from walking or sitting, the arms from what they are doing
 // from one thing to the next without a jump: the pose it had melts into the new one
 function lvPose(m,dt,a=0,f=null){const r=m.g.userData.rig;if(!r)return;const h=m.g.rotation.y,tn=dt?Math.abs(nrm(h-(m.lh??h)))/dt:0;m.lh=h;m.tn=lerp(m.tn||0,Math.min(tn,3),1-Math.exp(-dt*9));r.sd??=1+Math.random()*17;r.eye=m.eye||null;r.eyg=m.g;const v=m.v||0,go=Math.max(v,m.tn>.45?.30+.12*m.tn:0),K=(go>.12?'w':'i')+(m.gx?'g'+m.gx.k:'a'+a);
@@ -76,7 +78,7 @@ function lvPose0(m,dt,a,f,idle){const g=m.g,r=g.userData.rig;if(!r)return;if(a==
  else if(a===6){for(const s of 'LR'){const k=s==='L'?-1:1;A(s,V3(k*.095,1.545,-.17),V3(k,-.75,-.1),V3(-k*.25,.55,-1),V3(-k,0,.2),.75,.4)}if(P){P.position.set(0,1.625,-.19);P.rotation.set(0,0,0)}}
  else if(a===7){A('R',V3(.20,1.12,-.40),V3(.8,-.6,.4),V3(-.1,-.15,-1),V3(-1,0,0),.95,.6);A('L',V3(.02,1.02,-.30),V3(-.8,-.6,.3),V3(.6,-.1,-1),V3(.2,1,0),.9,.5);if(P){at('R',-.02,.01,-.09);P.rotation.set(-.10+.06*Math.sin(T*2),.22*Math.sin(T*1.3),0)}}
  else if(a===8&&P){const D=P.userData,L=P.scale.x,h=(ART[f.k]?.h||.4)*L,w=clamp(L*.24,.055,.3),y=1.06,z=-.38-Math.min(.1,h*.12);for(const s of 'LR'){const k=s==='L'?-1:1;A(s,V3(k*w,y-.012,z+.085),V3(k*.8,-.75,.55),V3(-k*.12,.02,-1),V3(0,1,.05),[.22,.25,.28,.3],.12)}P.position.set((D.len/2-(D.bill?D.bill*1.2:0))*L,y+h*.42+.03,z);P.rotation.set(0,0,0)}
- else if(a===9){A('R',V3(.22,1.27,-.10),V3(.9,-.3,.6),V3(-.1,-.3,-1),V3(-1,.1,0),1.05,.7);A('L',V3(.10,1.19,-.44),V3(-.8,-.7,.2),V3(.7,-.2,-1),V3(.3,-1,0),1.05,.7);if(P){P.position.set(.13,1.20,-.36);P.rotation.set(-.34+.05*Math.sin(T*3),.05,0)}}
+ else if(a===9||a===17){A('R',V3(.22,1.27,-.10),V3(.9,-.3,.6),V3(-.1,-.3,-1),V3(-1,.1,0),1.05,.7);A('L',V3(.10,1.19,-.44),V3(-.8,-.7,.2),V3(.7,-.2,-1),V3(.3,-1,0),1.05,.7);if(P){P.position.set(.13,1.20,-.36);P.rotation.set(-.34+.05*Math.sin(T*3),.05,0)}}
  else if(a===11){A('R',V3(.10,1.04,-.24),V3(.8,-.6,.5),V3(-.3,.1,-1),V3(-1,0,0),1.05,.7);A('L',V3(-.04,1.12,-.40),V3(-.8,-.7,.2),V3(.7,.1,-1),V3(.3,-1,0),1.0,.7);if(P){P.position.set(.03,1.10,-.33);P.rotation.set(-1.02+.03*Math.sin(T*1.6),0,0)}}
  else return;r.done()}
 // ── friends on the boat you share ──
