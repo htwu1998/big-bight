@@ -28,7 +28,8 @@ function fightStep(f,hold,dt,drag){const q=f.q;f.t+=dt;f.mt-=dt;const was=f.mood
  if(pm>.2&&slip<=0)v-=pm*3.2;else if(pm<-.2&&hold&&slip<=0)v*=1+Math.min(.5,-pm*.28);f.v=v;if(m!=='jump'||v>0){const o=Math.max(1,Math.hypot(f.h,f.d));if(v<0){const u=Math.min(1,-v*dt/o);f.h*=1-u;f.d*=1-u*(f.d<8?.5:1)}else{const dn=m==='dig'?.95:f.style==='bull'?.55:m==='run'?(f.d<25?.12:.3):.3;f.d=Math.min(f.D-.5,f.d+v*dt*dn);f.h+=v*dt*Math.sqrt(1-dn*dn)}}
  if(m==='tired'||(m==='steady'&&f.st<.5))f.d=Math.max(1,f.d-dt*(1+f.st));f.out=Math.hypot(f.h,f.d);
  if(go&&was!==m)f.av=rnd(-.34,.34)*(f.w>10?1.4:1);f.av*=1-dt*.7;f.az+=f.av*dt*(go?1:.35);
- if(!hold&&!go&&slip<=0&&!f.spent)f.slack+=dt*(m==='dig'||m==='heavy'?0:m==='charge'?.6:.3)*(f.grip||1)*(q.easy||1);else f.slack=Math.max(0,f.slack-dt*1.7);
+ // f.armOut: arms that are done (88j) still hold the rod up, so a rest you are forced to take does not lose the fish
+ if(!hold&&!go&&slip<=0&&!f.spent&&!f.armOut)f.slack+=dt*(m==='dig'||m==='heavy'?0:m==='charge'?.6:.3)*(f.grip||1)*(q.easy||1);else f.slack=Math.max(0,f.slack-dt*1.7);
  if(m==='dig'&&f.rocks>.05)f.snag=Math.max(0,f.snag+dt*.6*f.rocks*(1-.45*Math.abs(ln))*(slip>0?.42+1.15*Math.sqrt(slip):hold?-.25:.8));else f.snag=Math.max(0,f.snag-dt*.5);
  f.twist=clamp((f.twist||0)+(hold&&go&&slip>0?dt*TWIST*clamp((f.P-7)/13,0,1)*(q.easy||1):-dt*EASE),0,1);
  if(m==='jump')f.toss=Math.max(0,f.toss+dt*(hold?(.98+.35*(1-q.give))*(f.grip||1)*(q.easy||1):-.4));else f.toss=Math.max(0,f.toss-dt*.7);
