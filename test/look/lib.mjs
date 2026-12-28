@@ -13,12 +13,12 @@ const TYPES = {html: 'text/html', js: 'text/javascript', json: 'application/json
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const size = s => s.split('x').map(Number);
 
-// a page with the game on its map, tips and sound off, money in the bank. o: {w,h,dpr,lang,gfx,save,dice: the same dice every time}
+// a page with the game on its map, tips and sound off, money in the bank. o: {w,h,dpr,lang,gfx,save,dice: the same dice every time, gpu: the machine's own graphics chip}
 export async function game(o = {}) {
   const {chromium} = createRequire(process.env.PW || import.meta.url)('playwright');
   const srv = http.createServer((q, r) => { const f = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html'; fs.readFile(path.join(DIR, f), (e, d) => { r.writeHead(e ? 404 : 200, {'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream'}); r.end(e ? '' : d); }); }).listen(0, '127.0.0.1');
   srv.unref(); await new Promise(r => srv.once('listening', r));
-  const b = await chromium.launch({executablePath: process.env.CHROME || undefined, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
+  const b = await chromium.launch({executablePath: process.env.CHROME || undefined, args: o.gpu ? ['--no-sandbox', '--ignore-gpu-blocklist', '--enable-gpu'] : ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
   const c = await b.newContext({viewport: {width: o.w || 844, height: o.h || 390}, deviceScaleFactor: o.dpr || 1, hasTouch: true}), p = await c.newPage(), css = process.env.FONTS ? fs.readFileSync(process.env.FONTS, 'utf8') : '';
   p.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 300), (e.stack || '').split('\n')[1]?.slice(0, 160)));
   await p.route(/fonts\.g|googletagmanager/, r => css && /fonts\.googleapis/.test(r.request().url()) ? r.fulfill({contentType: 'text/css', body: css}) : r.abort());

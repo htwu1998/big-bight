@@ -3,7 +3,7 @@ const DP={k:'',n:0};
 const bandOf=(k,D=G.D)=>{if(isBottom(k))return[D*.9,D];const z=SP[k].zone,B=Math.min(G.P.ft,SP[k].xd),lo=z[0]*B,hi=Math.max(lo+12,z[1]*B);return[Math.max(0,Math.min(lo,D-10)),Math.min(D,hi)]};
 const dpU=(d,D=G.D)=>Math.pow(clamp(d/D,0,1),.7);
 const listed=()=>{const n=SKN.see(skl('sense')),a=G.here.slice(0,n),t=G.here.find(p=>p.k===S.tgt);if(t&&!a.includes(t))a[a.length-1]=t;return a};
-const nmz=k=>SP[k].alt&&LANG!=='zh'&&SP[k].alt.length<SP[k].n.length?SP[k].alt:SP[k].n.replace(/^(California|Pacific|Common|Shortfin|Barred|Black|Lahontan|Ocean) (.)/,(m,a,b)=>b.toUpperCase());
+const nmz=k=>SP[k].alt&&LANG!=='zh'&&SP[k].alt.length<SP[k].n.length-4?SP[k].alt:SP[k].n.replace(/^(California|Pacific|Common|Shortfin|Barred|Black|Lahontan|Ocean) (.)/,(m,a,b)=>b.toUpperCase());
 // how lively each kind is at this hour, in the words of the trip plan, and the kinds the ruler has no room or no feel for: a fish that is missing is told, not just gone
 const actLv=v=>v>4.5?3:v>1.6?2:1,actW=n=>['',tr('slow right now','现在口少'),tr('fair right now','现在一般'),tr('biting well right now','现在口好')][n],actB=n=>`<i class="av" data-n="${n}" aria-hidden="true"><s></s><s></s><s></s></i>`;
 function restTxt(L,m,tight){if(HL()>1||!G.P)return[];const on=new Set(L.map(p=>p.k)),here=G.here.filter(p=>!on.has(p.k)).map(p=>p.k),off=Object.keys(fishOf(G.P)).filter(k=>!on.has(k)&&!here.includes(k)),w=a=>a.slice(0,m).map(nmz).join(tr(', ','、'))+(a.length>m?tr(` and ${a.length-m} more`,`等 ${a.length} 种`):'');return[here.length?tr(`Also here: ${w(here)}`,`还有：${w(here)}`):'',off.length?tight&&off.length>1?tr(`Quiet right now: ${off.length} kinds`,`现在没口：${off.length} 种`):tr(`Quiet right now: ${w(off)}`,`现在没口：${w(off)}`):''].filter(Boolean)}

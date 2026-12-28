@@ -87,3 +87,4 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 5. A bug gets a check in `test/play.mjs` that fails on the build before the fix (`DIR=/old/build`)
 
 Every push to any branch runs all of it in Chrome's and Safari's engine under Actions.
+- Rays of the renderer (`Raycaster`) against a whole boat cost about 5 ms each on the cloud machine. Never one per picture: make a map once (see `gullMap` in 99b-gulls) and ask that.
