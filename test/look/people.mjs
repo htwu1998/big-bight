@@ -11,7 +11,7 @@ await p.evaluate(async ([close, w, h]) => {
 for (const q of who.split(',')) for (const o of poses.split(',')) for (const [i, t] of times.split(',').entries()) {
   const u = await p.evaluate(async ([q, o, t, i, yaw, close, dir]) => {
     const f = q[0] === 'f', B = {thin: 1, big: 2, huge: 3}, b = Math.max(0, ...Object.entries(B).map(([n, v]) => q.includes(n) ? Math.min(v, BLD[f ? 'f' : 'm'].length - 1) : 0));
-    if (i === 0) { window.__g?.removeFromParent(); const l = lookOf({...S.look, face: +(q.match(/\d+/)?.[0] ?? (f ? 9 : 0)), build: b}), g = window.__g = o === 'an' ? angler(1, l) : human(l, {hold: 'hold', wave: 'wave'}[o] || (o === 'rod' ? 'rod' : 'stand'), {}); window.__s.add(g); await new Promise(r => setTimeout(r, 1500)); }
+    if (i === 0) { window.__g?.removeFromParent(); const l = lookOf({...S.look, face: +(q.match(/\d+/)?.[0] ?? (f ? 9 : 0)), build: b, ...(+close ? {eyes: 1, hat: 4, beard: 0} : {})}), g = window.__g = o === 'an' ? angler(1, l) : human(l, {hold: 'hold', wave: 'wave'}[o] || (o === 'rod' ? 'rod' : 'stand'), {}); window.__s.add(g); await new Promise(r => setTimeout(r, 1500)); }
     const g = window.__g, r = g.userData.rig, v = +t; r.sd = 2; U.uT.value = v; r.free = o === 'mg' ? 0 : 1;
     if (o === 'an') { const u = g.userData; if (!u.an) { anOn(g, 3); u.do = {st: 'sink'}; } u.do.st = v > 6 ? 'fight' : 'sink'; u.do.w = 20; for (let j = 0; j < 40; j++) anNext(u, u.an, u.do), anPose(g, .03); }
     else if (o === 'stroll') { const c = {g, t: 0, wp: bodyStroll, wk: {n: 0, v: 0, w: 0, a: 0, f: null, sw: null, last: 'R', to: [0, -8], end: 0}}; g.position.set(0, 0, 0); g.rotation.y = 0; for (let j = 0; j < v * 40; j++) { c.t += .025; gdWalk(c, .025); } g.position.z = 0; }
