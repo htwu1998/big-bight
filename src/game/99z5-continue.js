@@ -6,7 +6,7 @@ function ctKeep(o=ctNow()){if(!o||!played())return;const a=S.at;if(a&&a.k===o.k&
 // where the button leads: the ice melts, a trip can be gone from the game, and somebody who never fished starts at sea
 function ctTo(){if(!played())return'sea';if(S.planned)return'sea';const k=S.at?.k||'map';if(k==='sea'||k==='map')return k;if(k==='ice')return icOpen()?k:'map';return MINI[k]?k:'map'}
 const ctFee=k=>S.at?.in&&(k==='partyyacht'||k==='star')?0:{partyyacht:PYFEE,star:MSFEE,...WSP.fee}[k]||0;
-{const l=lastTrip;lastTrip=()=>{if(ctTo()==='map')return;l()};
+{const l=lastTrip;lastTrip=()=>{const k=ctTo();if(k!=='sea'&&k!=='map')return;l()};
  const t=titleUi;titleUi=()=>{t();if(!TT.on)return;CTU.up=1;if(!played())return;const k=ctTo();if(k==='sea')return;const f=ctFee(k);$('tgt').textContent=tr('Continue','继续');$('tgs').textContent=k==='map'?tr('Map, ','地图，')+PLACES[S.place].n:(k==='ice'?PLACES.tahoeice.n:tr(...MINI[k].n))+(f?tr(', ','，')+money(f):'')};
  // a button of the other trips ends at the start screen: that one is over
  const mo=miniOut;miniOut=(...a)=>{const k=MG.on&&MG.k,r=mo(...a);if(k&&TT.on&&played()&&!CTU.skip[k]){S.at={k,in:0};save();titleUi()}return r};

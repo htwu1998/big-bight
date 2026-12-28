@@ -1,5 +1,5 @@
 // ───────── Your strength, where you can see it ───────── the heart at the top fills and empties, the fight has a bar of its own, and arms that are done make the edges close in. Friends see each other's
-{const f=$('fgt'),b=el('div');b.id='stb';b.innerHTML=`${hic('heart')}<i><u></u></i><b></b>`;f.append(b);const v=el('div');v.id='stv';v.setAttribute('aria-hidden','true');$('fishv').prepend(v);
+{const f=$('fgt'),b=el('div');b.id='stb';b.innerHTML=`${hic('heart')}<small data-zh="体力">Strength</small><i><u></u></i><b></b>`;f.append(b);const v=el('div');v.id='stv';v.setAttribute('aria-hidden','true');$('fishv').prepend(v);
  // every place that shows it is painted here, from one rounded number and at the same moment: the heart in the top strip and the bar of the fight
  stPaint=again=>{if(!G.on||!S.trip)return;const n=Math.round(stEn()),t=stWord(),k=t+LANG;if(!again&&STP.k===k)return;STP.k=k;const lo=n<35||stSleepy(),mid=n<60&&n>=35,h=$('wx').querySelector('.c-heart');if(h){h.classList.add('hp');h.style.setProperty('--hp',n+'%');h.classList.toggle('mid',mid);h.classList.toggle('lo',lo);h.querySelector('b').textContent=n;h.querySelector('.sro').textContent=t}b.className=n<35?'lo':mid?'mid':'';b.querySelector('u').style.width=n+'%';b.lastChild.textContent=n;b.setAttribute('aria-label',t)};
  const c0=chips;chips=()=>{c0();stPaint(1)};
