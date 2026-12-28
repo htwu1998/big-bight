@@ -18,16 +18,19 @@ One line for everything in the game that was not made for it from scratch. "Made
 | Pictures of the nine women on the pier and the yachts | Made with AI for this game | Rick, with his Claude | `people/pic2/` | | December 2026 |
 | Yacht music | Made for this game, synthesized in the browser | | `src/game/79r-lounge.js` | | December 2026 |
 | Disco songs and the skipper's stereo | Made for this game, synthesized in the browser | | `src/game/84e-disco.js` | | December 2026 |
-| Songs on the skipper's stereo | “Summer is here!!” (夏はsummer!!) | Keyta | https://opentracks.com/en/bgm/detail/4599 | OpenTracks Audio Source Usage License, https://opentracks.com/en/help/articles/license/ | December 2026 |
+| Songs on the boat radio | “Summer is here!!” (夏はsummer!!) | Keyta | https://opentracks.com/en/bgm/detail/4599 | OpenTracks Audio Source Usage License, https://opentracks.com/en/help/articles/license/ | December 2026 |
 | | “Cassette Tape Dream” | Sharou | https://opentracks.com/en/bgm/detail/13963 | same | December 2026 |
 | | “New Departure” | FLASH☆BEAT | https://opentracks.com/en/bgm/detail/6843 | same | December 2026 |
 | | “South Wind” | FLASH☆BEAT | https://opentracks.com/en/bgm/detail/9297 | same | December 2026 |
 | Songs for the photo, for the page after the trip and for the night | Made with AI (MiniMax) for this game | Rick | `voice/radio/b1.bin`, `voice/radio/b2.bin` | | December 2026 |
+| Adverts on the boat radio | “Turn it up” (radio broadcast vocal ad) | vishiv | Pixabay 460347, `voice/radio/a1.bin` | Pixabay Content License, https://pixabay.com/service/license-summary/ | December 2026 |
+| | “Male vocals, cinematic” (radio broadcast ad) | vishiv | Pixabay 465115, `voice/radio/a2.bin` | Pixabay Content License | December 2026 |
+| K-pop channel of the boat radio | “Neon Tide”, “Sugar Reel”, “Midnight Ferry” | written for this game | `src/kpop.js`, `voice/radio/k1.bin` to `k3.bin` | | December 2026 |
 | Sound effects | Made for this game, synthesized in the browser | | `src/game/51-sound.js` | | December 2026 |
 
 ## The songs
 
-The four songs on the skipper's stereo are free music from OpenTracks (formerly DOVA-SYNDROME), used as background music. Their licence does not allow handing the songs on as sound files, so they are not in this repository as such: `src/radio.py` shortens them, makes them one channel and packs them into `voice/radio/`, where only the game reads them. Please do not unpack them. To use the songs yourself, get them from OpenTracks.
+The four songs on the boat radio are free music from OpenTracks (formerly DOVA-SYNDROME), used as background music. Their licence does not allow handing the songs on as sound files, so they are not in this repository as such: `src/radio.py` shortens them, makes them one channel and packs them into `voice/radio/`, where only the game reads them. Please do not unpack them. To use the songs yourself, get them from OpenTracks.
 
 ## Facts
 

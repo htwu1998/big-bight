@@ -306,10 +306,10 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'depths', 
     const bad = await ev(async () => {
       window.requestAnimationFrame = () => 0; const o = [], real = R3.render; R3.render = () => {}; if (!PPL.ok || !POV.ok) return ['the people never came']; enter('catalina'); await Promise.all(HULLS.map(k => new Promise(r => hullLoad(k, r)))); const big = Object.keys(SP).find(k => SP[k].protect && SP[k].rec > 200), seen = new Set();
       const all = [['calico', 4], ['yellowtail', 24], ['swordfish', 190], [big, 160]]; for (const [k] of all) fish3d(k); await new Promise(r => setTimeout(r, 2500));
-      const run = (b, i, f, w) => { stand(i); G.F = null; G.fm = null; G.L.h = 2; G.L.d = 0; G.catch = {sp: f, w, lt: 12, t: 60}; G.mode = 'land'; G.land = 0; G.az = G.yaw = G.yawT = 0; const way = landWay(G.catch); seen.add(way); if (!lsStart()) return o.push(`${b} ${f}: no ${way}`); const T = liftT(); let e = 0, g = 0, n = 0;
-        while (G.land < T && LAN.on) { G.t += 1 / 30; U.uT.value = G.t; G.land += 1 / 30; draw3(1 / 30); n++; if (LAN.err) e = Math.max(e, ...LAN.err); g = Math.max(g, LAN.gap || 0); const p = LAN.fm?.position; if (p && !(Math.abs(p.x + p.y + p.z) < 60)) { o.push(`${b} ${f}: the fish is nowhere`); break; } }
-        if (n < 60) o.push(`${b} ${f}: over after ${n} frames`); if (!(e < .07)) o.push(`${b} ${way}: a hand is ${(e * 100).toFixed(0)} cm off the pole`); if (!(g < .12)) o.push(`${b} ${way}: the fish is ${(g * 100).toFixed(0)} cm away from the ${way}`); lsOff(); G.mode = 'idle'; G.catch = null; (window.__st = window.__st || []).push([b, way, +e.toFixed(3), +g.toFixed(3), n].join(' ')); };
-      for (const [n, b] of [...HULLS, 'party'].entries()) { G.boat = b; buildBoat(b); buildCrew(); BOATS[b].st.length; const L = b === 'skiff' || b === 'party' ? all : [all[n % 2], all[2 + n % 2]]; for (const [f, w] of L) run(b, n % BOATS[b].st.length, f, w); }
+      const run = (b, i, f, w) => { stand(i); G.F = null; G.fm = null; G.L.h = 2; G.L.d = 0; G.catch = {sp: f, w, lt: 12, t: 60}; G.mode = 'land'; G.land = 0; G.az = G.yaw = G.yawT = 0; const way = landWay(G.catch); seen.add(way); if (!lsStart()) return o.push(`${b} ${f}: no ${way}`); const T = liftT(); let e = 0, g = 0, n = 0, lo = 9;
+        while (G.land < T && LAN.on) { G.t += 1 / 30; U.uT.value = G.t; G.land += 1 / 30; draw3(1 / 30); n++; if (LAN.err) e = Math.max(e, ...LAN.err); g = Math.max(g, LAN.gap || 0); if (way === 'net' && G.land > T - .35 && LAN.on) { const q = LAN.tool.userData.bag.geometry.attributes.position; for (let i = 0; i < q.count; i++) lo = Math.min(lo, q.getY(i) - LAN.tp); } const p = LAN.fm?.position; if (p && !(Math.abs(p.x + p.y + p.z) < 60)) { o.push(`${b} ${f}: the fish is nowhere`); break; } }
+        if (lo < 0) o.push(`${b}: the net hangs ${(-lo * 100).toFixed(0)} cm into the rail`); if (n < 60) o.push(`${b} ${f}: over after ${n} frames`); if (!(e < .07)) o.push(`${b} ${way}: a hand is ${(e * 100).toFixed(0)} cm off the pole`); if (!(g < .12)) o.push(`${b} ${way}: the fish is ${(g * 100).toFixed(0)} cm away from the ${way}`); lsOff(); G.mode = 'idle'; G.catch = null; (window.__st = window.__st || []).push([b, way, +e.toFixed(3), +g.toFixed(3), n].join(' ')); };
+      for (const [n, b] of [...HULLS, 'party'].entries()) { G.boat = b; buildBoat(b); buildCrew(); if (RDK[b] && DRR.p.length !== RDK[b].at.length) o.push(`${b}: ${DRR.p.length} of ${RDK[b].at.length} radios`); BOATS[b].st.length; const L = b === 'skiff' || b === 'party' ? all : [all[n % 2], all[2 + n % 2]]; for (const [f, w] of L) run(b, n % BOATS[b].st.length, f, w); }
       for (const w of ['net', 'gaff', 'tie', 'side']) if (!seen.has(w)) o.push('never tried: ' + w); R3.render = real; G.boat = 'skiff'; buildBoat('skiff'); stand(0); return o;
     });
     check(!bad.length, bad.slice(0, 5).join(', '));
@@ -821,7 +821,7 @@ if (['depart', 'pier', 'olympic'].some(want)) {
   });
 }
 
-// the guard and guns, the songs on the dance floor, the run to another spot, the skipper's stereo, and the water sports off Santa Monica
+// the guard and guns, the songs on the dance floor, the run to another spot, the boat radio, the gulls, and the water sports off Santa Monica
 if (['sound', 'afoot', 'gate', 'move', 'wake', 'drift'].some(want)) {
   await open({place: 'catalina', cash: 5000, hour: 14}); await ready();
   await part('sound', async () => {
@@ -894,16 +894,23 @@ if (['sound', 'afoot', 'gate', 'move', 'wake', 'drift'].some(want)) {
     await until(() => !G.moving && !MVR.on, 'to arrive', 30000); check(await ev(a => G.P.sp.i !== a && !document.body.classList.contains('film') && landG.position.lengthSq() < 1e-6 && U.uOff.value.lengthSq() < 1e-9 && rodG.visible, from), 'the boat did not arrive properly');
     // skipping takes you there at once
     if (film) { await ev(() => goSpot((G.P.sp.i + 1) % SPOTS[G.P.id].length)); await sleep(300); await ev(() => $('fskip').click()); check(await ev(a => !G.moving && !MVR.on && G.P.sp.i === (a + 2) % SPOTS[G.P.id].length, from), 'skip did not end the run'); }
-    // the skipper's stereo comes on by itself and goes off again
-    await ev(() => { snd.on(); RDO.next = RDO.t + .2; }); await until(() => RDO.on === 1 || !S.snd || snd.ctx?.state !== 'running', 'the stereo', 30000);
-    if (await ev(() => RDO.on === 1)) { // a song from the packed files, or one of the game's own when those cannot be had
-      await until(() => !!RDO.src || !!DSC.rk || !RDO.on, 'the song to load', 30000); check(await ev(() => (RDO.src ? RDO.src.buffer.duration > 60 && RDO.src.buffer.numberOfChannels === 1 && !DSC.rk : !!LGE.dest && !!DSC.rk) && /stereo|song|音响/.test($('feed').textContent)), 'the stereo plays through the wrong speaker');
-      await ev(() => { RDO.end = RDO.t; }); await until(() => !RDO.on && !RDO.src && !LGE.on && !LGE.dest, 'the stereo to go quiet', 30000); }
+    // the boat radio comes on by itself. A shuffled order without repeats, two channels that keep to their own songs, the next one, off and on
+    await ev(() => { delete S.rdo; delete S.rch; RDO.bad = 0; snd.on(); RDO.next = RDO.t + .2; }); await until(() => RDO.on === 1 || !S.snd || snd.ctx?.state !== 'running', 'the radio', 30000);
+    if (await ev(() => RDO.on === 1)) {
+      const whole = () => until(() => !!RDO.src || !!DSC.rk, 'the radio to load', 30000);
+      await whole(); check(await ev(() => (RDO.src ? RDO.src.buffer.duration > 15 && !DSC.rk : !!LGE.dest && !!DSC.rk) && !!drNear()), 'the radio plays through the wrong speaker');
+      check(await ev(() => { const o = {}; for (const c of [0, 1]) { S.rch = c; RDO.bag = []; RDO.ad = 0; const own = RDS.map((q, i) => i).filter(i => !RDS[i].ad && (RDS[i].ch || 0) === c), L = Array.from({length: Math.ceil(own.length * 1.5)}, rdPick), songs = L.filter(i => !RDS[i].ad).slice(0, own.length); if (new Set(songs).size !== own.length || songs.some(i => !own.includes(i))) return false; if (!L.some(i => RDS[i].ad)) return false; } RDO.bag = []; RDO.ad = 0; delete S.rch; return true; }), 'the radio repeats itself or mixes its channels');
+      const a = await ev(() => { rdTune(); return [rdCh(), RDS[RDO.now[1]].ch, RDO.now[3], RDO.on]; }); check(a.join() === '1,1,1,1', `the other channel does not come on (${a})`); await whole();
+      const b = await ev(() => { const n = RDO.now[0]; rdNext(); return [RDO.now[0] - n, RDS[RDO.now[1]].ch, RDO.on]; }); check(b.join() === '1,1,1', `the next song (${b})`);
+      check(await ev(() => { rdPower(); const off = !RDO.on && !RDO.src && S.rdo === 0 && !rdOk(); rdPower(); return off && RDO.on === 1; }), 'the radio cannot be switched off and on');
+      await ev(() => { if (rdCh()) rdTune(); }); await whole(); await ev(() => { RDO.end = RDO.t; }); await until(() => !RDO.on && !RDO.src && !LGE.on && !LGE.dest, 'the radio to go quiet', 30000); }
+    // a gull on the boat goes up when the rod comes near it and when you cast, and stays when the rod is far; its head keeps to its neck whichever way it looks
+    { const g = await ev(() => { const F = GUL.F.sea; if (!F || !GUR.t) return 'none'; const raf = window.requestAnimationFrame, pr = F.perch, m = G.mode, was = F.wait, b = F.L[0], q = b.userData.s, T = GUR.t.clone(), A = rodG.getWorldPosition(V3()), o = [], v = F.L.map(g => g.visible), ok = F.ok, nr = F.near; F.ok = () => true; F.near = () => []; F.wait = 999; G.mode = 'idle'; gullRod(); const at = p => { F.perch = () => [p]; Object.assign(q, {k: 'sit', t: 2, S: 99, pc: 0}); for (let i = 0; i < 5; i++) gullFly(F, .03); return q.k; }; const mid = A.clone().lerp(T, .7); mid.y -= .3; o.push(at(mid)); const far = T.clone().add(T.clone().sub(A).setY(0).normalize().multiplyScalar(1.6)); far.y -= .6; o.push(at(far)); G.mode = 'fly'; gullFly(F, .03); o.push(q.k); let d = 0; for (const h of [-2.3, -1.25, 0, 1.25, 2.3]) { gullPose(b, {s: 0, leg: 1, rx: .24, hy: h}); d = Math.max(d, Math.hypot(b.userData.hd.position.x, b.userData.hd.position.z + .152)); } b.userData.hd.geometry.computeBoundingBox(); const B = b.userData.hd.geometry.boundingBox; o.push(d < .012 && B.max.z > .035 ? 'neck' : 'loose'); F.ok = ok; F.near = nr; F.perch = pr; F.wait = was; G.mode = m; q.k = 'out'; return o.join(); }); check(g === 'out,sit,out,neck', `the gulls: ${g}`); }
     // the songs of our own (86p): the night one after dark, another on the page after the trip
-    if (await ev(() => S.snd && snd.ctx?.state === 'running')) { const keep = await ev(() => { const k = [S.hour, RDO.next]; RDO.next = RDO.t + 9999; S.hour = 23; relight(1); return k; });
+    if (await ev(() => S.snd && snd.ctx?.state === 'running')) { const keep = await ev(() => { const k = [S.hour, RDO.next]; S.rdo = 0; S.hour = 23; relight(1); return k; });
       await until(() => BGS.q === 'night' && !!BGS.s, 'the song of the night', 30000); const a = await ev(() => [BGS.s.buffer.duration, BGS.s.buffer.numberOfChannels]); check(a[0] > 120 && a[1] === 2, `the night song is not whole (${a})`);
       await ev(() => { window.TRR = TR.r; TR.r = {log: [], net: 0, out: 1}; open = 'review'; }); await until(() => BGS.q === 'trip' && !!BGS.s, 'the song of the trip page', 30000); check(await ev(() => !TTU.on), 'the title tune plays over the song');
-      await ev(k => { open = null; TR.r = window.TRR; S.sng = 0; S.hour = k[0]; RDO.next = k[1]; relight(1); }, keep); await until(() => !BGS.q && !BGS.s, 'the songs to stop', 30000); await ev(() => { delete S.sng; }); }
+      await ev(k => { open = null; TR.r = window.TRR; S.sng = 0; S.hour = k[0]; delete S.rdo; RDO.next = k[1] + 60; relight(1); }, keep); await until(() => !BGS.q && !BGS.s, 'the songs to stop', 30000); await ev(() => { delete S.sng; }); }
   });
   await part('drift', async () => {
     // a boat you run yourself is carried off the spot by wind and tide (86k-drift): the world slides, the anchor holds her, and you can motor back
