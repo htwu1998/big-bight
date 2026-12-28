@@ -25,6 +25,7 @@ One line for everything in the game that was not made for it from scratch. "Made
 | Songs for the photo, for the page after the trip and for the night | Made with AI (MiniMax) for this game | Rick | `voice/radio/b1.bin`, `voice/radio/b2.bin` | | December 2026 |
 | Adverts on the boat radio | “Turn it up” (radio broadcast vocal ad) | vishiv | Pixabay 460347, `voice/radio/a1.bin` | Pixabay Content License, https://pixabay.com/service/license-summary/ | December 2026 |
 | | “Male vocals, cinematic” (radio broadcast ad) | vishiv | Pixabay 465115, `voice/radio/a2.bin` | Pixabay Content License | December 2026 |
+| | Station calls and adverts, English and Chinese | written for this game, voice made with AI (MiniMax) by Rick | `voice/radio/a3.bin` to `a25.bin` | | December 2026 |
 | K-pop channel of the boat radio | “Neon Tide”, “Sugar Reel”, “Midnight Ferry” | written for this game | `src/kpop.js`, `voice/radio/k1.bin` to `k3.bin` | | December 2026 |
 | Sound effects | Made for this game, synthesized in the browser | | `src/game/51-sound.js` | | December 2026 |
 
