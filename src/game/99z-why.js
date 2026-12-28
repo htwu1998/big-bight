@@ -25,9 +25,8 @@ function sxAll(){for(const e of document.querySelectorAll(SXQ)){if(!e._sx){e._sx
  const sl=setLang;setLang=l=>{const r=sl(l);go();return r};
  // cash changes without the page being drawn again (a sale on another screen, a save coming in)
  const ch=chrome;chrome=(...a)=>{const r=ch(...a);go();return r}}
-// on a sideways phone the lines under the depth ruler would push the button "All N kinds" onto the arrow; that page says the same and more
 document.head.append(Object.assign(document.createElement('style'),{textContent:`button>.why{display:block;font:600 13px/1.15 Barlow,"PingFang SC",sans-serif;color:#5a3f63;margin-top:3px;white-space:normal;text-transform:none;letter-spacing:0}.row button>.why{white-space:nowrap}.row .go:disabled:has(>.why){padding-inline:10px}#nav #sail>.why,#amc button>.why,#amk button>.why,#miniv button>.why,#shopv button>.why{color:inherit}li button>.why{flex:none;margin:0 0 0 8px;color:inherit}#pbody .go:disabled{padding-block:7px}
 .sx{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--sl,0px),#000 calc(100% - var(--sr2,0px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--sl,0px),#000 calc(100% - var(--sr2,0px)),transparent 100%)}
 .ptip{position:relative;background:#33184f;color:#fff1dc;border-radius:14px;padding:12px 14px;margin:0 0 14px}#pbody .ptip h2{font:700 22px/1.1 var(--cond),"PingFang SC",sans-serif;margin:0 0 5px;color:#ffd9b0}.ptip p{margin:5px 0;font-size:15.5px;line-height:1.35}.ptip .go{margin-top:6px;min-height:44px}#pbody .ptip .cmp{color:var(--ink);margin:8px 0}
-#may:not(.min){z-index:4}.low #may:not(.min){background:rgba(32,14,52,.95)}.low #dep{padding-bottom:5px}.low #dep .dpq{display:none}
+#may:not(.min){z-index:4}.low #may:not(.min){background:rgba(32,14,52,.95)}.low #dep{padding-bottom:5px}.low #dep .dpq{margin-top:3px}
 .hks .seg{margin-top:7px}.hks .seg button:disabled{opacity:1;color:#7b6680}.hks .seg small{font-weight:600;color:inherit}#lbs small,#outf small,#dval small{font:600 13px/1 Barlow,"PingFang SC",sans-serif;opacity:.9}`}));
