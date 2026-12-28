@@ -96,6 +96,10 @@ function github() {
     const c = changed(base), P = choose(c); L = P.map(e => e[0]); server = +c.some(q => q.file.startsWith('server/'));
     const t = `Compared with ${base.slice(0, 7)}: ${c.length} files.\n\n${P.length ? '| Part | Why |\n|---|---|\n' + P.map(e => `| ${e[0]} | ${e[1].replace(/\|/g, '/')} |`).join('\n') : 'Nothing that has to be played.'}\n`; console.log(t); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, t);
   }
+  // never played on GitHub, by the owner's word (Dec 28): the slot machines. The casino part is played by hand, not in the pipelines; the rules for the machines still run in the node checks
+  const OUT = ['casino'];
+  const cut = L.filter(k => OUT.includes(k)); L = L.filter(k => !OUT.includes(k));
+  if (cut.length) console.log('Not played on GitHub: ' + cut.join(', '));
   // one job for each engine; everything at once is cut into three, which run side by side
   const n = L.length > 12 ? 3 : L.length ? 1 : 0, J = []; for (const [engine, name] of [['chromium', 'Chrome'], ['webkit', 'Safari\u2019s engine']]) for (let i = 0; i < n; i++) J.push({engine, name: name + (n > 1 ? `, ${i + 1} of ${n}` : ''), run: L.filter((_, j) => j * n / L.length >= i && j * n / L.length < i + 1).join(' ')});
   fs.appendFileSync(process.env.GITHUB_OUTPUT, `jobs=${JSON.stringify(J)}\nserver=${server}\n`);
