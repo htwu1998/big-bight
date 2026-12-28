@@ -135,7 +135,7 @@ if (want('tutor')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'friends', 'dress', 'trip', 'reel', 'fade', 'strike', 'losses', 'gauges', 'practice', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'help', 'words', 'light', 'tidy', 'ready'].some(want)) {
+if (['title', 'friends', 'dress', 'trip', 'reel', 'fade', 'oops', 'strike', 'losses', 'gauges', 'practice', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'help', 'words', 'light', 'tidy', 'ready'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
@@ -255,6 +255,17 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'fade', 'strike', 'losses', 'g
         await until(() => G.mode === 'card', at + 'the catch card', 60000); await ev(() => { settle(0); step = () => {}; ui(); }); await until(() => !document.body.dataset.phase, 'the whole screen', 30000); }
     } finally { await ev(s => { step = window.__st; G.F = null; G.free = false; if (G.mode !== 'card' && G.mode !== 'land') G.mode = 'idle'; if (s[0] === undefined || s[0] === null) delete S.hudctx; else S.hudctx = s[0]; ui(); }, s0); await page.setViewportSize({width: W, height: H}); }
     check(!bad.length, bad.join('; '));
+  });
+  // what goes wrong is written down on the device, once each, and can be read and copied (Dec 28). The errors here are made up, so the page itself stays clean
+  await part('oops', async () => {
+    await open({}); await ready(); await ev(() => { OOPL = []; oopKeep(); }); await fishing(); await sleep(600);
+    const r = await ev(() => { const o = [], err = (m, stack) => dispatchEvent(new ErrorEvent('error', {message: m, error: Object.assign(new Error(m), {stack})}));
+      for (let i = 0; i < 80; i++) err('F is null', `Error: F is null\n    at stepFight (${location.href}#boat-abc23:12:34)\n    at loop (${location.href}#boat-abc23:56:7)`); err('ResizeObserver loop completed'); dispatchEvent(new PromiseRejectionEvent('unhandledrejection', {promise: Promise.resolve(), reason: new TypeError('no such file')})); dispatchEvent(new PromiseRejectionEvent('unhandledrejection', {promise: Promise.resolve(), reason: Object.assign(new Error('play'), {name: 'NotAllowedError'})}));
+      const a = OOPL.find(e => e.m === 'F is null'); if (OOPL.length !== 2) o.push('notes: ' + OOPL.map(e => e.m)); if (a?.n !== 80) o.push('counted ' + a?.n); if (!/fishing.*skiff|fishing/.test(a?.w)) o.push('where: ' + a?.w); if (!/stepFight page:12:34 < loop page:56:7/.test(a?.s)) o.push('line: ' + a?.s); if (/abc23|127\.0/.test(oopText())) o.push('an address or a boat code is in it'); panel('speed'); return o; });
+    check(!r.length, r.join('; ')); await until(() => $('oopc') && /F is null/.test($('pbody').textContent) && /80/.test($('pbody').textContent), 'the notes on the speed page'); check(await ev(() => /F is null/.test(spText()) && !/F is null/.test(JSON.stringify(S))), 'not in the copied numbers, or in the saved game');
+    // leaving is no crash, being cut off is one: after it the mark is still there
+    await ev(() => closePanel(1)); await sleep(5200); await page.reload({waitUntil: 'domcontentloaded'}); await ready(); check(await ev(() => OOPL.length === 2), 'the notes are lost, or a reload counts as a crash: ' + await ev(() => OOPL.map(e => e.m + ' ' + e.w).join())); await ev(() => { const cut = () => localStorage.setItem(OOPA, JSON.stringify([Date.now(), 'fishing, fight', sessionStorage.getItem(OOPA)])); addEventListener('pagehide', cut); document.addEventListener('visibilitychange', cut); }); await page.reload({waitUntil: 'domcontentloaded'}); await ready();
+    check(await ev(() => OOPL[0].m === 'closed suddenly' && OOPL[0].w === 'fishing, fight'), 'a sudden end is not noted'); await ev(() => { panel('speed'); $('oopx').click(); }); check(await ev(() => !OOPL.length && !$('oopc') && localStorage.getItem(OOPK) === '[]'), 'the notes do not clear'); await ev(() => closePanel(1));
   });
   // the button says "Set it": every tap hooks, none of them winds line, and Space and Enter do the same
   await part('strike', async () => {
