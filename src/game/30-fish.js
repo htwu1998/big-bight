@@ -17,24 +17,30 @@ bill:[[.1,.44,.84,1.06,.94,.66,.3,.12],[.1,.46,.84,1,.94,.62,.28,.12]],
 wahoo:[[.10,.36,.70,.96,1,.80,.36,.12],[.14,.42,.74,.97,1,.80,.34,.12]],
 trig:[[.10,.42,.88,1.08,1.04,.74,.34,.24],[.12,.44,.90,1.05,1.02,.72,.34,.24]],
 shark:[[.06,.4,.78,1.02,1,.62,.3,.18],[.05,.32,.66,.92,.9,.58,.28,.18]]};
+// ───────── One skeleton per species ───────── an sk block in ART gives a species its own back line (top),
+// belly line (bot), width profile (wid: half width at each FX station, as a share of the local half depth),
+// cross-section exponent (sec), head length share (head) and peduncle depth share (ped, = (top[6]+bot[6])*h/2).
+// Species without sk resolve to their family FORM and the family width, exactly as before.
+// Every body builder and skin painter reads the body through this one resolver, so they cannot drift apart.
+function profileOf(A){const S=A.sk,F=FORM[A.f];if(!S)return{top:F[0],bot:F[1],wid:null,wm:0,sec:A.shark?1:.86,head:.22,ped:(F[0][6]+F[1][6])*A.h/2};let wm=0;for(let i=0;i<8;i++)if(S.wid[i]>wm)wm=S.wid[i];return{top:S.top,bot:S.bot,wid:S.wid,wm,sec:S.sec,head:S.head,ped:S.ped}}
 // h = body depth / length. c = [back, side, belly]. fc = fin colour. d/a = dorsal / anal fins [kind,start,end,height].
 const ART={
 calico:{f:'bass',h:.29,c:['#4d5a2c','#8d8a4a','#e6dcae'],fc:'#7c7a3a',d:[['spin',.27,.5,.1],['soft',.5,.73,.11]],a:[['soft',.6,.73,.08]],t:'trunc',p:['checks','#ece2b4']},
 sandbass:{f:'bass',h:.28,c:['#5b5f5a','#99988a','#efe9d4'],fc:'#8b8a72',d:[['spin',.27,.48,.13],['soft',.5,.73,.1]],a:[['soft',.6,.73,.08]],t:'trunc',p:['bars',7,'#4f5247',.35]},
 sheephead:{f:'sheep',h:.33,c:['#d0483c','#e2604e','#ef8a72'],fc:'#33272e',d:[['long',.25,.78,.08]],a:[['soft',.55,.76,.07]],t:'trunc',p:['sheep']},
-yellowtail:{f:'tuna',h:.235,c:['#2b5f73','#a9c0bd','#f4f1df'],fc:'#e8b92e',d:[['spin',.3,.4,.04],['falc',.43,.76,.09]],a:[['falc',.56,.76,.07]],t:'fork',p:['line','#e8b92e',.0,.055]},
+yellowtail:{f:'tuna',h:.235,c:['#2b5f73','#a9c0bd','#f4f1df'],fc:'#e8b92e',d:[['spin',.3,.4,.04],['falc',.43,.76,.09]],a:[['falc',.56,.76,.07]],t:'fork',p:['line','#e8b92e',.0,.055],sk:{top:[.06,.42,.85,1.02,1,.70,.30,.13],bot:[.06,.44,.86,1.02,1,.70,.29,.13],wid:[.20,.38,.45,.46,.44,.36,.20,.10],sec:.8,head:.22,ped:.069}},
 wsb:{f:'croak',h:.225,c:['#5d7387','#b4c1c8','#f4f3ea'],fc:'#8d99a0',d:[['spin',.29,.45,.09],['soft',.47,.75,.06]],a:[['soft',.62,.71,.06]],t:'trunc',p:['bars',6,'#5c6b78',.16]},
 barracuda:{f:'cigar',h:.125,c:['#46606b','#b8c6c6','#f5f3e6'],fc:'#d6b64b',d:[['spin',.38,.45,.05],['soft',.63,.71,.05]],a:[['soft',.64,.72,.05]],t:'fork',p:['line','#5f7a80',.05,.012],jaw:1},
-bonito:{f:'tuna',h:.225,c:['#24506e','#a3bccb','#f1f1ec'],fc:'#5c7480',d:[['spin',.27,.48,.08],['falc',.52,.6,.07]],a:[['falc',.58,.66,.06]],t:'lunate',p:['slants',6,'#1c3f5a'],fl:'#7f95a0',pec:.7},
-bluefin:{f:'tuna',h:.29,c:['#12304f','#6d90a8','#eef1f0'],fc:'#33506a',d:[['spin',.27,.45,.08],['falc',.5,.57,.1]],a:[['falc',.57,.64,.09]],t:'lunate',p:['sheen','#d9e6ea'],fl:'#e8bd34',pec:.55},
-yellowfin:{f:'tuna',h:.25,c:['#1d3f63','#9fb9c2','#f4f2e4'],fc:'#eebc2b',d:[['spin',.27,.43,.08],['falc',.47,.54,.24]],a:[['falc',.55,.62,.24]],t:'lunate',p:['line','#edc24a',-.02,.05],fl:'#f2c935',pec:.85},
+bonito:{f:'tuna',h:.225,c:['#24506e','#a3bccb','#f1f1ec'],fc:'#5c7480',d:[['spin',.27,.48,.08],['falc',.52,.6,.07]],a:[['falc',.58,.66,.06]],t:'lunate',p:['slants',6,'#1c3f5a'],fl:'#7f95a0',pec:.7,sk:{top:[.05,.40,.82,1,1,.66,.24,.09],bot:[.05,.42,.84,1.02,1,.63,.22,.09],wid:[.24,.50,.58,.60,.58,.46,.27,.13],sec:.9,head:.23,ped:.052}},
+bluefin:{f:'tuna',h:.29,c:['#12304f','#6d90a8','#eef1f0'],fc:'#33506a',d:[['spin',.27,.45,.08],['falc',.5,.57,.1]],a:[['falc',.57,.64,.09]],t:'lunate',p:['sheen','#d9e6ea'],fl:'#e8bd34',pec:.55,sk:{top:[.06,.50,.95,1.05,1,.60,.19,.07],bot:[.06,.52,.98,1.07,1,.57,.18,.07],wid:[.30,.62,.78,.82,.80,.62,.34,.16],sec:1,head:.26,ped:.054}},
+yellowfin:{f:'tuna',h:.25,c:['#1d3f63','#9fb9c2','#f4f2e4'],fc:'#eebc2b',d:[['spin',.27,.43,.08],['falc',.47,.54,.24]],a:[['falc',.55,.62,.24]],t:'lunate',p:['line','#edc24a',-.02,.05],fl:'#f2c935',pec:.85,sk:{top:[.05,.42,.85,1.02,1,.60,.19,.06],bot:[.05,.44,.88,1.03,1,.56,.17,.06],wid:[.26,.55,.66,.68,.66,.50,.28,.13],sec:.95,head:.25,ped:.045}},
 dorado:{f:'dorado',h:.25,c:['#1c8f7d','#b9cc3e','#f5dd4c'],fc:'#2a7fa6',d:[['long',.1,.8,.12]],a:[['long',.48,.8,.05]],t:'deep',p:['dots','#1a6f96',46]},
-wahoo:{f:'wahoo',h:.155,c:['#123f66','#6fa3bd','#e9f1f0'],fc:'#2a4a62',d:[['wspin',.25,.60,.055],['falc',.64,.70,.045]],a:[['falc',.66,.72,.045]],t:'lunate',p:['bars',21,'#0c3a80',.85,.013],fl:'#3a5a70',jaw:1},
-skipjack:{f:'tuna',h:.262,c:['#1b2c4e','#8a9db2','#eef0ee'],fc:'#4a5a70',d:[['spin',.27,.45,.085],['falc',.52,.58,.06]],a:[['falc',.59,.65,.055]],t:'lunate',p:['belly',5,'#26324c'],fl:'#5a6a80',pec:.6},
-bluemarlin:{f:'bill',h:.20,c:['#0f2c5c','#4f7fae','#e9eef0'],fc:'#1c3a72',d:[['sail',.2,.62,.125],['soft',.74,.79,.03]],a:[['falc',.58,.66,.09]],t:'lunate',p:['bars',15,'#9fd0ee',.42,.012],bill:.25},
+wahoo:{f:'wahoo',h:.155,c:['#123f66','#6fa3bd','#e9f1f0'],fc:'#2a4a62',d:[['wspin',.25,.60,.055],['falc',.64,.70,.045]],a:[['falc',.66,.72,.045]],t:'lunate',p:['bars',21,'#0c3a80',.85,.013],fl:'#3a5a70',jaw:1,sk:{top:[.06,.36,.72,.98,1,.78,.34,.11],bot:[.07,.40,.76,1,1,.78,.33,.11],wid:[.22,.46,.54,.56,.55,.46,.25,.11],sec:.9,head:.26,ped:.052}},
+skipjack:{f:'tuna',h:.262,c:['#1b2c4e','#8a9db2','#eef0ee'],fc:'#4a5a70',d:[['spin',.27,.45,.085],['falc',.52,.58,.06]],a:[['falc',.59,.65,.055]],t:'lunate',p:['belly',5,'#26324c'],fl:'#5a6a80',pec:.6,sk:{top:[.05,.44,.88,1.03,1,.62,.21,.08],bot:[.06,.55,1,1.08,1.02,.60,.20,.08],wid:[.28,.58,.64,.65,.63,.50,.30,.15],sec:.92,head:.24,ped:.054}},
+bluemarlin:{f:'bill',h:.20,c:['#0f2c5c','#4f7fae','#e9eef0'],fc:'#1c3a72',d:[['sail',.2,.62,.125],['soft',.74,.79,.03]],a:[['falc',.58,.66,.09]],t:'lunate',p:['bars',15,'#9fd0ee',.42,.012],bill:.25,sk:{top:[.07,.48,.92,1.04,1,.64,.26,.10],bot:[.06,.46,.88,1.02,1,.60,.24,.10],wid:[.26,.55,.62,.63,.60,.46,.26,.12],sec:.95,head:.24,ped:.050}},
 trigger:{f:'trig',h:.50,c:['#5a5d58','#858474','#a59f8c'],fc:'#5e6058',d:[['spin',.30,.42,.11],['soft',.56,.76,.13]],a:[['soft',.58,.76,.12]],t:'dent',p:['mottle','#474a48','#9fb0b4'],eye:'#6d8aa0'},
-marlin:{f:'bill',h:.17,c:['#173a68','#6f9dbd','#eef2f0'],fc:'#24497c',d:[['sail',.2,.62,.17],['soft',.74,.79,.03]],a:[['falc',.58,.66,.08]],t:'lunate',p:['bars',12,'#a9d4ea',.75],bill:.24},
-swordfish:{f:'bill',h:.19,c:['#3b3444','#8d8088','#d9cfca'],fc:'#3f3747',d:[['falc',.18,.28,.2]],a:[['falc',.62,.68,.07]],t:'lunate',p:['sheen','#b8aaae'],bill:.33,bigeye:1},
+marlin:{f:'bill',h:.17,c:['#173a68','#6f9dbd','#eef2f0'],fc:'#24497c',d:[['sail',.2,.62,.17],['soft',.74,.79,.03]],a:[['falc',.58,.66,.08]],t:'lunate',p:['bars',12,'#a9d4ea',.75],bill:.24,sk:{top:[.06,.44,.86,1.02,1,.64,.26,.10],bot:[.06,.44,.84,1,.98,.60,.24,.10],wid:[.22,.48,.55,.56,.53,.42,.24,.11],sec:.92,head:.23,ped:.043}},
+swordfish:{f:'bill',h:.19,c:['#3b3444','#8d8088','#d9cfca'],fc:'#3f3747',d:[['falc',.18,.28,.2]],a:[['falc',.62,.68,.07]],t:'lunate',p:['sheen','#b8aaae'],bill:.33,bigeye:1,sk:{top:[.07,.46,.88,1,1.02,.68,.30,.13],bot:[.07,.48,.90,1.02,1.02,.66,.29,.13],wid:[.28,.56,.62,.63,.62,.50,.30,.15],sec:.9,head:.25,ped:.056}},
 mako:{f:'shark',h:.2,c:['#2b4f80','#7ea4c2','#f3f4f0'],fc:'#33598a',d:[['falc',.38,.5,.12],['falc',.74,.77,.02]],a:[['falc',.75,.78,.02]],t:'mako',shark:1},
 thresher:{f:'shark',h:.21,c:['#4c4a5e','#8b8ca0','#eeedea'],fc:'#53516a',d:[['falc',.4,.52,.1]],a:[],t:'thresher',shark:1},
 leopard:{f:'shark',h:.15,c:['#8b8672','#b7b19a','#f1ecdb'],fc:'#948e78',d:[['falc',.36,.47,.08],['falc',.6,.69,.06]],a:[['falc',.66,.72,.03]],t:'shark',shark:1,p:['saddles','#3f3a30']},
@@ -68,7 +74,7 @@ cowcod:{f:'rock',h:.35,c:['#cf4a2a','#ef8452','#f9cfae'],fc:'#d9562f',d:[['spin'
 sablefish:{f:'cigar',h:.19,c:['#1d2326','#465052','#a6afad'],fc:'#2c3436',d:[['spin',.29,.44,.07],['soft',.6,.73,.07]],a:[['soft',.6,.73,.06]],t:'fork',p:['pale','#6d797a']},
 opah:{f:'pan',h:.64,c:['#36557f','#8aa0b8','#e58870'],fc:'#d4311f',d:[['falc',.3,.44,.17],['soft',.46,.78,.05]],a:[['soft',.5,.78,.05]],t:'fork',p:['dots','#f2f1ea',70],eye:'#e8b92e'},
 garibaldi:{f:'pan',h:.48,c:['#f05a12','#ff7a1c','#ff9b3d'],fc:'#ff6a14',d:[['long',.26,.76,.11]],a:[['soft',.55,.74,.11]],t:'dent'},
-sardineF:{f:'tuna',h:.19,c:['#2d5a78','#c9d8dc','#f6f6f0'],fc:'#8fa6b0',d:[['soft',.42,.52,.07]],a:[],t:'fork',p:['dots','#1d3c52',6]}
+sardineF:{f:'tuna',h:.19,c:['#2d5a78','#c9d8dc','#f6f6f0'],fc:'#8fa6b0',d:[['soft',.42,.52,.07]],a:[],t:'fork',p:['dots','#1d3c52',6],sk:{top:[.06,.40,.80,.98,1,.72,.34,.16],bot:[.08,.48,.88,1.02,1,.72,.32,.15],wid:[.18,.32,.36,.37,.36,.28,.16,.08],sec:.78,head:.21,ped:.063}}
 };
 function spline(c,p){for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],d=p[i+1],e=p[i+2]||d;c.bezierCurveTo(b[0]+(d[0]-a[0])/6,b[1]+(d[1]-a[1])/6,d[0]-(e[0]-b[0])/6,d[1]-(e[1]-b[1])/6,d[0],d[1])}}
 const hAt=(arr,x)=>{for(let i=1;i<8;i++)if(x<=FX[i]){const t=(x-FX[i-1])/(FX[i]-FX[i-1]);return lerp(arr[i-1],arr[i],t)}return arr[7]};
@@ -95,7 +101,7 @@ function drawPattern(c,A,H,R){const P=A.p||[];const dot=(x,y,r,col)=>{c.fillStyl
 // Draws species k, L units long, centred on 0,0 and facing right.
 function drawFish(c,k,L,part){
  if(k==='halibut')return drawHalibut(c,L);if(k==='batray')return drawRay(c,L);
- const A=ART[k],F=FORM[A.f],H=A.h/2,R=seeded(strSeed(k));
+ const A=ART[k],P=profileOf(A),F=[P.top,P.bot],H=A.h/2,R=seeded(strSeed(k));
  c.save();c.scale(L,L);c.translate(.5,0);c.lineJoin='round';c.lineCap='round';
  const bl=A.bill||0,s=1/(1+bl);c.scale(s,s);c.translate(-bl,0);           // leave room for a bill
  const T=FX.map((x,i)=>[-x,-F[0][i]*H]),B=FX.map((x,i)=>[-x,F[1][i]*H]);
