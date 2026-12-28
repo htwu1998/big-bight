@@ -90,13 +90,19 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 
 1. `sh src/build.sh`. Once on a new machine also `sh test/look/setup.sh`, and `. test/out/env` in every shell
 2. `node --test test/*.test.mjs` (rules, names, a minute)
-3. `node test/play.mjs chromium <parts>`: plays the built game with touch. The top of the file says what it needs. The list of parts is in `.github/workflows/checks.yml`
+3. `node test/play.mjs chromium $(node test/pick.mjs)`: plays the built game with touch, **only the parts your change can touch** (`--why` tells the reason, six at most). When it prints nothing there is nothing to play. The top of `test/play.mjs` says what it needs
 4. Look at it: `test/look/` has tools that film a landing, take every photo, record the way from the dock to fishing and find buttons that lie on each other. See [test/look/README.md](test/look/README.md)
 5. A bug gets a check in `test/play.mjs` that fails on the build before the fix (`DIR=/old/build`)
 
-Every push to any branch runs all of it in Chrome's and Safari's engine under Actions.
+**Check what you changed, nothing else** (Rick, Dec 28: checks of everything used up the credit). `test/pick.mjs` looks up in `test/covers.json` which parts run the functions you changed. A push plays those in Chrome's and Safari's engine, held against the last green version before it; a commit that has passed on its branch plays nothing again on main. Do not play all the parts, here or on GitHub, unless Rick or Nick asks for it (`gh workflow run checks.yml --ref <branch> -f parts=all`). One run is enough: do not wait for GitHub to say the same thing again, and do not repair a part your change did not pick; write it down in PLAN.md. A new part, or files moved about: play the new parts with `COVER=folder`, then `node test/pick.mjs --table folder` adds them.
 - Rays of the renderer (`Raycaster`) against a whole boat cost about 5 ms each on the cloud machine. Never one per picture: make a map once (see `gullMap` in 99b-gulls) and ask that.
 - three.js throws when a ray without a camera meets a sprite (a floating name), and the landing scene shoots such rays at the whole boat: a friend beside you broke your landing. `THREE.Sprite.prototype.raycast` does nothing now (73-boats). A check with friends aboard has to send real names over real people, not only numbers.
 - Marks on hot spots are saved as numbers (`S.hsp`, and in the save code). Never change how `hsList` (99x3) rolls its places, the order of `HSK`, or the shore shapes it asks (`landOf`): every mark a player has would then point at something else. New kinds go at the end, and only for new spots.
 - **Hand over a function by name later, not the function itself** (Dec 28): `NET.hear=hear` kept the version of that moment, and everything later files wrapped around `hear` never ran on the real server, while the checks, which call `hear()`, were green. Write `()=>hear()`. And try friends mode with two real games now and then: `test/look/signal.mjs`
 - **Safari drops a click when the thing that was pressed is gone by the time the finger lifts** (Dec 28, 100% in WebKit, never in Chrome). `ui()` writes the labels of the fishing buttons anew at any moment, so what lies on a button must not take the press itself: `pointer-events:none` on it (81j-hud does it for `#hud`, `#ftop`, `.zb`). Or leave the content alone when it has not changed.
+
+## Where dolphins are, the flybridge, spray on the glass (Dec 28)
+
+- `PODS` and `podAt()` in `54b-events.js` say how likely dolphins are at a place and a spot; the event, the pod passing by and the film on the way out all use it. None in a cove, in the kelp, at a pier or on a lake
+- A fishing place with `up` (26b-fleet style entry pushed in `88-boatwalk.js`) is on the flybridge: reached by the ladder only, never with a fish on; `up` is also how many meters of deck a short cast has to clear
+- `czSea()` in `99z7-cosy.js` turns wind and swell into waves on the glass; every pane that uses `czGlass` shows them. A set to look at (`RDS1`) stands on each big boat; the radio buttons come only near it and facing it

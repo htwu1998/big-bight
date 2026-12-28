@@ -2,6 +2,7 @@
 //   sh src/build.sh && node test/play.mjs            Chrome's engine
 //   node test/play.mjs webkit                        Safari's engine
 //   node test/play.mjs chromium traps num            only some parts
+//   node test/play.mjs chromium $(node test/pick.mjs)  only the parts your change can touch: what everybody runs
 // Needs once: npm i --no-save playwright && npx playwright install --with-deps chromium webkit
 // DIR=folder tests another build. CHROME=path uses an installed Chrome. Pictures of failures land in test/out.
 import http from 'node:http';
@@ -43,11 +44,22 @@ const TRAIL = [];   // what was waited for last, so a wait that fails says where
 async function until(f, what, ms = 60000, a) {
   await page.waitForFunction(f, a, {timeout: ms, polling: 100}).catch(async () => { const p = await limit(page.evaluate(() => [FEWT.drew, FEWT.left, document.hidden ? 'hidden' : 'shown']), what, 60).catch(() => ['no answer']); if (hung) throw new Error(`the page hangs while waiting: ${what}` + trail()); throw new Error('gave up waiting: ' + what + ` [${p[0]} pictures, ${p[1]} left out, ${p[2]}]` + trail()); }); TRAIL.push(what); if (TRAIL.length > 6) TRAIL.shift();
 }
+// COVER=folder writes down which functions of which source file each part ran; test/pick.mjs makes the table from it (Chrome only)
+const COVER = process.env.COVER, OWN = new Map();
+async function covered(name) {
+  const {result} = await cdp.send('Profiler.takePreciseCoverage'), o = {};
+  for (const s of result) {
+    if (!OWN.has(s.scriptId)) OWN.set(s.scriptId, await cdp.send('Debugger.getScriptSource', {scriptId: s.scriptId}).then(r => r.scriptSource, () => '')); // empty: from before the page was loaded again
+    const t = OWN.get(s.scriptId); for (const f of s.functions) { const [{startOffset: a, endOffset: b, count}] = f.ranges; if (!count || !f.functionName) continue; (o[f.functionName] ??= []).push(t.slice(a, Math.min(b, a + 90)).split('\n')[0]); }
+  }
+  fs.mkdirSync(COVER, {recursive: true}); fs.writeFileSync(path.join(COVER, name + '.json'), JSON.stringify(o));
+}
 async function part(name, f) {
   if (!want(name)) return;
   const t = Date.now(); errors = []; missing.length = 0; let bad = '';
   try { await f(); check(!errors.length, 'errors on the page: ' + errors.slice(0, 3).join(' / ')); check(!missing.length, 'files not found: ' + missing.slice(0, 5).join(', ')); }
   catch (e) { bad = String(e.message).split('\n')[0].slice(0, process.env.ALL ? 4000 : 400); if (errors.length && !bad.startsWith('errors on')) bad += ' | errors on the page: ' + errors.slice(0, 3).join(' / ').slice(0, 500); fs.mkdirSync(OUT, {recursive: true}); if (!hung) await page.screenshot({path: path.join(OUT, `${eng}-${name}.png`), timeout: 60000}).catch(() => {}); }
+  if (COVER && cdp && !hung) await covered(name).catch(e => console.log('no record of ' + name + ': ' + e.message));
   results.push([name, bad]); console.log(`${bad ? 'FAIL' : 'ok  '} ${name} ${Math.round((Date.now() - t) / 1000)}s${bad ? '  ' + bad : ''}`);
   if (hung) await again();
 }
@@ -106,6 +118,7 @@ async function open(save) {
   // there is no boat server in this test (server/ has its own), and Safari reports the refused call as an error
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && !/Failed to load resource|ERR_|fonts\.|127\.0\.0\.1:8787/.test(m.text()) && errors.push(m.text().slice(0, 300)));
   await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); cdp = eng === 'chromium' ? await c.newCDPSession(page) : null;
+  if (COVER && cdp) { OWN.clear(); await cdp.send('Debugger.enable'); await cdp.send('Profiler.enable'); await cdp.send('Profiler.startPreciseCoverage', {callCount: only.length !== 1, detailed: false}); }
   await page.addInitScript(s => { try { if (!localStorage.getItem('big-bight-save')) localStorage.setItem('big-bight-save', s); } catch {} }, JSON.stringify({v: 1, /* has seen what is new */ nw: 1e6, film: 0, cash: 3000, pts: 2500, place: 'catalina', hour: 10, month: 8, /* set today, so the game does not turn it back to today's date */ dday: new Date().toLocaleDateString('en-CA', {timeZone: 'America/Los_Angeles'}), sky: 'clear', snd: 1, casts: 40, tips: {off: 1}, ...save}));
   await page.addInitScript(FEW, {slow: +process.env.SLOW || 0, all: !!process.env.EVERY});
   await page.goto(`http://127.0.0.1:${srv.address().port}/`, {timeout: 120000});
@@ -146,7 +159,7 @@ if (want('tutor')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'friends', 'dress', 'trip', 'reel', 'fade', 'oops', 'strike', 'losses', 'gauges', 'practice', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'chores', 'help', 'words', 'light', 'tidy', 'ready'].some(want)) {
+if (['title', 'sealife', 'friends', 'dress', 'trip', 'reel', 'fade', 'oops', 'strike', 'losses', 'gauges', 'practice', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'chores', 'help', 'words', 'light', 'tidy', 'ready'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
@@ -961,7 +974,7 @@ const QUICK = {
   num: () => { MG.hp = 0; }, net: () => { MG.left = 0; miniEnd(); }, pool: () => { MG.T = MG.t + .1; }, squid: () => { MG.T = MG.t + .1; }, scoop: () => { MG.T = MG.t + .1; },
   run: () => PLAY.run.done.call(PLAY.run, MG.fin = MG.fin || {got: 0}),
 };
-const games = ['wheel', ...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna', 'dive', 'boatdive', 'shop'];
+const games = ['wheel', ...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna', 'dive', 'boatdive', 'shop', 'backpack'];
 if (games.some(want)) {
   await open({gfx: 2, lang: 'zh'}); await ready();
   const parts = () => ev(() => [...$('miniv').querySelectorAll('[id]')].filter(e => !e.closest('#mres') && (!e.closest('[hidden]') || e.closest('[hidden]') === $('miniv'))).map(e => e.id)), clean = await parts();
@@ -1116,6 +1129,12 @@ if (games.some(want)) {
     check(await ev(a => { const e = S.pk.it.find(q => q[0] === a.k); return e[1] === a.cell[0] && e[2] === a.cell[1] && S.pk.m === 1 && !document.querySelector('.fly'); }, at), 'the thing did not land where it was dropped');
     const r = await ev(() => { const own = () => JSON.stringify(pkKinds().map(k => [k, pkTot(k)]).sort()); S.pk.it = S.pk.it.filter(e => e[0] !== 'sonar' && e[0] !== 'b_red'); const a = own(), o = {on: G.on, trip: S.trip}; closePanel(1); G.boat = 'skiff'; G.w0 = {...wxFor(S.place), rk: .5}; tripStart(0); o.boat = pkWhere(); o.guns = gunsOwn().length === (S.own.guns || []).length; o.hold = [fbBox().w, fbBox().h, fbFits('bluefin', 250)]; S.trip.log = []; S.trip.out = 0; closeTrip(); G.boat = 'kayak'; tripStart(0); o.home = S.hm?.b_red?.[0]; o.sonar = snTier(); o.fits = [fbFits('calico', 3), fbFits('bluefin', 250)]; const b = own() !== a; S.trip = {...S.trip, log: [], out: 0}; closeTrip(); return {...o, less: b, same: own() === a, left: !!S.hm}; });
     check(r.boat === 'boat' && r.guns && r.hold[0] === 6 && r.hold[1] === 6 && r.hold[2], 'your own boat has no locker and hold: ' + JSON.stringify(r)); check(r.home > 0 && r.sonar === 0 && r.less && r.same && !r.left, 'what stayed home did not come back: ' + JSON.stringify(r)); check(r.fits[0] && !r.fits[1], 'the small fish box holds the wrong fish');
+    // a gun lies in the slot as long as it is, strips and worms get used up like other bait, and a thing on the boat goes into the bag with one tap (Rick, Dec 28)
+    { const r = await ev(async () => { const w = n => new Promise(r => setTimeout(r, n)), keep = JSON.stringify([S.own.guns || null, S.gun || null, S.pk, S.fl || null, S.trip || null, S.bait || null, S.tk, S.lure, S.tie || null, S.place]), o = {}; S.trip = null; S.place = 'catalina'; S.fl = {own: ['skiff'], use: 'skiff'}; S.own.guns = ['pst', 'dbl']; S.tk = {b_anch: [40, 0]}; S.pk = null; const pg = async (g, k) => { S.gun = g; panel('pack'); PKU.pg = k; packPanel($('pbody')); await w(300); return document.querySelector('.bkg u').getBoundingClientRect().width / document.querySelector('.bkg').getBoundingClientRect().width; };
+        o.pst = await pg('pst', 'bag'); o.dbl = await pg('dbl', 'bag'); pkS().it = []; await pg('dbl', 'boat'); PKU.sel = 'b_anch'; PKU.i = pkP().it.findIndex(e => e[0] === 'b_anch'); packPanel($('pbody')); [...document.querySelectorAll('.bkn button')].find(e => /backpack|背包/.test(e.textContent)).click(); const inB = pkS().it.some(e => e[0] === 'b_anch'), onB = pkS().bt.it.some(e => e[0] === 'b_anch'); o.moved = inB && !onB; closePanel(1);
+        const b0 = G.boat; G.boat = 'skiff'; S.trip = {id: 'catalina', boat: 'skiff', log: [], tank: 0}; S.bait = {sardine: 0, squid: 0}; S.tk = {}; o.box = stock('b_strip'); useUp('b_strip'); o.used = stock('b_strip'); useUp('b_strip', 99); o.none = stock('b_strip'); G.on = true; G.boat = 'party'; o.party = BOATS.party?.crew ? stock('b_strip') === Infinity : true; G.on = false; G.boat = b0;
+        const k = JSON.parse(keep); S.own.guns = k[0] || undefined; S.gun = k[1] || undefined; S.pk = k[2]; S.fl = k[3] || undefined; S.trip = k[4]; S.bait = k[5] || undefined; S.tk = k[6]; S.lure = k[7]; S.tie = k[8] || {}; S.place = k[9]; PKW = ''; return o; });
+      check(r.pst < .6 && r.dbl > .95, 'a pistol lies as long as a shotgun: ' + JSON.stringify(r)); check(r.moved, 'a thing on the boat does not go into the backpack: ' + JSON.stringify(r)); check(r.box === 60 && r.used === 59 && r.none === 0 && r.party, 'the strips do not get used up: ' + JSON.stringify(r)); }
     // rods aboard (81k5-rodrack): a boat carries a rod for each holder, the rest lie in the locker five cells long, and what stayed at home can not be used at sea
     // friends aboard: what they carry takes rows of the hold from the bottom, as far as your own things leave them free, and the hold folds to the rows in use
     { const r = await ev(() => { const keep = [JSON.stringify(S.pk), S.place, S.fl && JSON.stringify(S.fl), PKW]; S.place = 'catalina'; S.fl = {own: [], use: 'skiff'}; PKW = 'boat'; pkS().bt = {it: []}; const H = LKH[lkHull()], a = pkB().h; PKU.gs = [{n: 'Ann', c: 25}, {n: 'Bo', c: 8}]; const b = pkB().h, t = lkTaken(); pkS().bt.it = [['ice', 0, H - 2, 0]]; const c = pkB().h; PKU.gs = null; const d = pkB().h; S.pk = JSON.parse(keep[0]); S.place = keep[1]; S.fl = keep[2] ? JSON.parse(keep[2]) : undefined; PKW = keep[3]; return [a === H, b === H - 4, t === 33, c >= H - 2 + 1 && c <= H, d === H, typeof pkCarry() === 'number']; }); check(r.every(Boolean), `the hold does not make room for what friends bring: ${r}`); }
@@ -1296,7 +1315,7 @@ if (['depart', 'pier', 'olympic', 'casino'].some(want)) {
 }
 
 // the guard and guns, the songs on the dance floor, the run to another spot, the boat radio, the gulls, and the water sports off Santa Monica
-if (['sound', 'afoot', 'gate', 'move', 'wake', 'drift'].some(want)) {
+if (['sound', 'afoot', 'gate', 'move', 'wake', 'drift', 'upstairs'].some(want)) {
   await open({place: 'catalina', cash: 5000, hour: 14}); await ready();
   await part('sound', async () => {
     // four volumes in the settings: each moves its own way to the speakers, the sea can go to nothing, and it is kept
@@ -1406,6 +1425,25 @@ if (['sound', 'afoot', 'gate', 'move', 'wake', 'drift'].some(want)) {
       await until(() => BGS.q === 'night' && !!BGS.s, 'the song of the night', 30000); const a = await ev(() => [BGS.s.buffer.duration, BGS.s.buffer.numberOfChannels]); check(a[0] > 120 && a[1] === 2, `the night song is not whole (${a})`);
       await ev(() => { window.TRR = TR.r; TR.r = {log: [], net: 0, out: 1}; open = 'review'; }); await until(() => BGS.q === 'trip' && !!BGS.s, 'the song of the trip page', 30000); check(await ev(() => !TTU.on), 'the title tune plays over the song');
       await ev(k => { open = null; TR.r = window.TRR; S.sng = 0; S.hour = k[0]; delete S.rdo; RDO.next = k[1] + 60; relight(1); }, keep); await until(() => !BGS.q && !BGS.s, 'the songs to stop', 30000); await ev(() => { delete S.sng; }); }
+  });
+  // the flybridge of your own yacht: up the ladder, a rod in your hand up there, the line past the stern, no climbing with a fish on, and down again
+  await part('upstairs', async () => {
+    await open({}); await ready(); await ev(() => { S.month = 6; S.hour = 12; S.place = 'catalina'; openFish(0); }); await until(() => G.on && G.mode === 'idle', 'the boat', 30000);
+    const r = await ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), o = [], st = BOATS.yacht.st, u = st.findIndex(s => s.up), y = () => +(G.eye - 1.72 - BOATS.yacht.deck).toFixed(1), going = async () => { let hi = -9, lo = 9; for (let i = 0; i < 400 && G.walk; i++) { hi = Math.max(hi, y()); lo = Math.min(lo, y()); await w(30); } return [lo, hi]; };
+      G.boat = 'yacht'; buildBoat('yacht'); stand(3); G.mode = 'idle'; G.pause = false; await w(300);
+      walkTo(u); await going(); if (G.st !== u || y() < 2.4) o.push('you do not get up: ' + [G.st, y()]);
+      freOn(); await w(200); if (!bwUp()) o.push('without the rod you are not upstairs'); freOff(); await going(); if (G.st !== u || y() < 2.4) o.push('the rod in hand puts you back down: ' + [G.st, y()]);
+      G.L = {h: 9, d: 0, still: 0}; const p = seaAt(9, 0); if (p.z < 7) o.push('a short cast lands in the cockpit: ' + p.z.toFixed(1)); if (rhSpots()[u]) o.push('a rod holder in the air');
+      { G.F = {h: 40, az: 0}; G.mode = 'fight'; walkTo(0); if (G.walk) o.push('down the ladder with a fish on'); G.st = 1; if (freeSt(u) === u) o.push('up the ladder with a fish on'); G.st = u; G.walk = null; G.F = null; G.mode = 'idle'; }
+      walkTo(3); if (G.walk.path.length !== 1) o.push('down by way of ' + G.walk.path); await going(); if (G.st !== 3 || Math.abs(y()) > .3) o.push('you do not get down: ' + [G.st, y()]); stand(6); walkTo(0); if (G.walk.path.includes(u)) o.push('to the bow by way of the flybridge'); await going();
+      // a radio you can see and reach on every boat, its buttons only when you look at it
+      for (const b of Object.keys(RDS1)) { if (FRE.on) freOff(1); G.boat = b; buildBoat(b); stand(1); G.mode = 'idle'; await w(120); freOn(); const p = DRR.r; if (!p) { o.push(b + ': no radio'); continue; } let q = null; for (let d = .5; d < 1.4 && !q; d += .1) for (const s of [0, .3, -.3, .6, -.6]) { const f = freFloor(p.x + s, p.z + d, BOATS[b].deck); if (f !== null) { q = [p.x + s, p.z + d, f]; break; } } if (!q) { o.push(b + ': nobody can stand by the radio'); continue; } const yaw = Math.atan2(p.x - q[0], q[1] - p.z), has = async a => { Object.assign(FRE, {x: q[0], z: q[1], y: q[2], yaw: a}); await w(160); return [...$('bwb')?.children || []].some(e => /radio/i.test(e.textContent)); }; if (S.snd && !await has(yaw)) o.push(b + ': no buttons at the radio'); if (await has(yaw + Math.PI)) o.push(b + ': buttons with your back to the radio'); }
+      // the sea strikes the glass in a gale and leaves it alone on a fair day
+      { const k = {...G.w0}; G.boat = 'yacht'; buildBoat('yacht'); Object.assign(G.w0, {wind: 5, swell: 2}); wxNow(); if (czSea() > 0) o.push('spray on the glass on a fair day'); Object.assign(G.w0, {wind: 32, swell: 8}); wxNow(); if (czSea() < .5) o.push('a gale throws no water'); CZ.wt = 0; const n = CZ.wi; for (let i = 0; i < 60 && CZ.wi === n; i++) await w(50); if (CZ.wi === n || !CZW.value.some(v => v.y > 0 && v.x < 5)) o.push('no wave strikes the glass'); Object.assign(G.w0, k); wxNow(); }
+      // dolphins: not on a lake, at a pier, in a cove or in the kelp
+      for (const id in SPOTS) SPOTS[id].forEach((s, i) => { const v = podAt(placeAt(id, i)); if (v && (!PLACES[id].sea || PLACES[id].shore || s.kind === 'cove' || s.ft < 115)) o.push('dolphins at ' + id + ' ' + s.k); }); if (!(podAt(placeAt('santacruz', 5)) > podAt(placeAt('sanmiguel', 0)))) o.push('dolphins are the same everywhere'); freOff(1);
+      return o; });
+    check(!r.length, r.join('; '));
   });
   await part('drift', async () => {
     // a boat you run yourself is carried off the spot by wind and tide (86k-drift): the world slides, the anchor holds her, and you can motor back
