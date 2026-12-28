@@ -1,7 +1,7 @@
 // ───────── A watch on the fishing screen ───────── the trip's own time on a dive watch at the top. Its orange ring is what is left of the trip. Tap it for the big dial: sunrise, sunset, when they bite, and the time where you really are
 const WT={on:0};
 // one face for both sizes. h = hour of the day in the game, f = how much of the trip is left (null = no end), big = the full dial
-function wtFace(c,h,f,big){const d=Math.min(devicePixelRatio||1,3),w=c.clientWidth||48;if(c.width!==Math.round(w*d)){c.width=c.height=Math.round(w*d)}const x=c.getContext('2d'),T=Math.PI*2,R=50,dark=U.uNight.value>.5,lume=dark?'#8dffcf':'#f6fbf6';x.setTransform(c.width/100,0,0,c.width/100,0,0);x.clearRect(0,0,100,100);x.lineCap='round';
+function wtFace(c,h,f,big){h=Math.floor(h*6+1e-9)/6;const d=Math.min(devicePixelRatio||1,3),w=c.clientWidth||48;if(c.width!==Math.round(w*d)){c.width=c.height=Math.round(w*d)}const x=c.getContext('2d'),T=Math.PI*2,R=50,dark=U.uNight.value>.5,lume=dark?'#8dffcf':'#f6fbf6';x.setTransform(c.width/100,0,0,c.width/100,0,0);x.clearRect(0,0,100,100);x.lineCap='round';
  const ring=(r,s,W=1)=>{x.beginPath();x.arc(50,50,r,0,T);x.lineWidth=W;x.strokeStyle=s;x.stroke()},disk=(r,s)=>{x.beginPath();x.arc(50,50,r,0,T);x.fillStyle=s;x.fill()};
  // steel case, turning bezel
  let g=x.createLinearGradient(15,5,85,95);g.addColorStop(0,'#f4f8f9');g.addColorStop(.35,'#8f9ea6');g.addColorStop(.6,'#dfe7ea');g.addColorStop(1,'#6b7a83');disk(49.5,g);disk(46.5,'#0c1c28');
