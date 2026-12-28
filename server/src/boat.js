@@ -12,7 +12,7 @@ import { pals } from './pals.js';
 export { Pals } from './pals.js';
 
 const CODE = /^[a-hj-km-np-z2-9]{5}$/;                        // no i, l, o, 0 or 1: they are easy to misread
-const AWAY = 5e3, HAND = 9e4, GONE = 6e5, QUIET = 5e4;        // shown as away, captain passed on, seat given up, no sign of life
+const AWAY = 5e3, HAND = 9e4, GONE = 6e5, QUIET = 35e3;        // shown as away, captain passed on, seat given up, no sign of life
 const SEATS = 15, BIG = 2500, FAST = 25;                      // most seats, longest message, messages a second
 // why a boat closes a line. The game turns these into words
 const NOBOAT = 4404, TAKEN = 4409, FULL = 4429, ELSEWHERE = 4410, RUDE = 4400;
@@ -93,7 +93,7 @@ export class Boat extends DurableObject {
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     // waking up again: people on the line carry their own notes, people who dropped off are in storage
     for (const [, p] of ctx.storage.kv.list({ prefix: 'off:' })) this.crew.set(p.id, { ...p, ws: null });
-    for (const ws of ctx.getWebSockets()) { const p = ws.deserializeAttachment(); if (p?.id) this.crew.set(p.id, { ...p, ws, seen: Date.now(), room: FAST }); }
+    for (const ws of ctx.getWebSockets()) { const p = ws.deserializeAttachment(); if (p?.id) /* not 'just seen': the boat naps after ten quiet seconds, and with every waking a lost phone looked fresh again */ this.crew.set(p.id, { ...p, ws, seen: p.seen || Date.now(), room: FAST }); }
   }
 
   // ── coming aboard ──
@@ -137,9 +137,9 @@ export class Boat extends DurableObject {
     // the captain switched to a bigger or smaller boat before leaving
     if ('max' in d && p.host) { const max = Math.max(2, Math.min(SEATS, +d.max || 4)); for (const x of this.crew.values()) { x.max = max; this.keep(x); } }
     const o = clean(d, p.code), left = p.s.bt; if (p.open) { delete o.nm; delete o.tx; delete o.pc; } if ((o.tr || o.cr || o.gp) && this.captain() !== p) { delete o.tr; delete o.cr; delete o.gp; }   // only the captain moves the boat and calls everybody together for a photo
+    if (now - this.swept > 15e3) this.tidy();   // before anything else: a heartbeat (hb) says nothing, and is only there so that quiet lines are noticed
     if (!Object.keys(o).length) return;
     Object.assign(p.s, o); this.note(p); this.tell(p.id, o); if (!left && o.bt) this.port();
-    if (now - this.swept > 15e3) this.tidy();
   }
   webSocketClose(ws, code) { const p = this.who(ws); if (p) this.lost(p); try { ws.close(code >= 1000 && code < 5000 && ![1004, 1005, 1006, 1015].includes(code) ? code : 1000); } catch { } }
   webSocketError(ws) { const p = this.who(ws); if (p) this.lost(p); }
@@ -156,7 +156,7 @@ export class Boat extends DurableObject {
   port() { const L = [...this.crew.values()], p = L[0] || this.was; if (!p?.open) return; this.was = p; this.ctx.waitUntil(this.env.HARBOR.getByName(p.open).note(p.code, L.length, p.max, L.some(x => x.s.bt)).catch(() => { })); }
   view(p) { return { ...p.s, ...(p.open ? { hn: p.hn } : {}), j: p.j, aw: p.off && Date.now() - p.off >= AWAY ? 1 : 0 }; }
   keep(p) { if (p.ws) this.note(p); else this.ctx.storage.kv.put('off:' + p.id, { id: p.id, key: p.key, code: p.code, max: p.max, host: p.host, open: p.open, hn: p.hn, j: p.j, s: p.s, off: p.off, late: p.late }); }
-  note(p) { p.ws?.serializeAttachment({ id: p.id, key: p.key, code: p.code, max: p.max, host: p.host, open: p.open, hn: p.hn, j: p.j, s: p.s, off: p.off, late: p.late }); }
+  note(p) { p.ws?.serializeAttachment({ seen: p.seen, id: p.id, key: p.key, code: p.code, max: p.max, host: p.host, open: p.open, hn: p.hn, j: p.j, s: p.s, off: p.off, late: p.late }); }
   // dropped off the line, or put the phone away. The seat waits a while
   lost(p, still) {
     if (!still) p.ws = null;

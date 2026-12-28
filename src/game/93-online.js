@@ -38,7 +38,7 @@ function olPaint(){if($('frw')&&open==='friends')olRows($('frw'));const s=$('ols
 // a small sheet over whatever you are doing, for the casino and the deck
 function olSheet(){const o=$('ols');if(o){o.remove();return}const w=el('div');w.id='ols';const b=el('div','olb'),x=el('button','go alt',tr('Close','关闭'));for(const n of ['pointerdown','wheel','touchstart','keydown'])w.addEventListener(n,e=>e.stopPropagation());w.onclick=e=>{e.stopPropagation();if(e.target===w)w.remove()};const c=el('div','olc2');x.onclick=()=>{snd.click();w.remove()};c.append(b,x);w.append(c);document.body.append(w);olPaint();olBeat(1)}
 {const a=lvAll;lvAll=()=>({...a(),pc:olPriv()&&netOk()?myCode():null});
- const h0=hear;hear=ch=>{h0(ch);olMeet();if(OL.then&&olPriv()&&NET.up&&!G.on){const f=olList().find(x=>x.c===OL.then);OL.then='';if(f&&Date.now()-OL.thenT<6e5)olCall(f)}};if(NET.hear)NET.hear=hear;
+ const h0=hear;hear=ch=>{h0(ch);olMeet();if(OL.then&&olPriv()&&NET.up&&!G.on){const f=olList().find(x=>x.c===OL.then);OL.then='';if(f&&Date.now()-OL.thenT<6e5)olCall(f)}};if(NET.hear)NET.hear=()=>hear()/* not hear itself: what later files add to it was never called on the real server, so nobody rode along with a captain at the wheel (found with two games, Dec 28) */;
  frRows=()=>olPaint();
  const f0=friendsPage;friendsPage=B=>{f0(B);const e=$('frw');if(e)olRows(e)};
  const p0=panel;panel=(k,f='')=>{p0(k,f);if(k==='friends')olBeat(1)};

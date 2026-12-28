@@ -10,28 +10,28 @@ const myBoatKey=()=>{if(!S.bk||S.bk.length<16){S.bk=newCode()+newCode()+newCode(
 const inviteUrl=()=>(LIVE&&/github\.io$/.test(location.hostname)?NEW_HOME+'/':location.href.split(/[?#]/)[0])+'#boat-'+NET.code;
 // the same shape the Claude version hands out, so the rest of the game cannot tell them apart
 const netRoom={peers:()=>NET.list,presence(o){NET.me=o;if(o.bt){const first=!NET.board;NET.board=1;netSend();if(first)netNews()}else if(NET.board)netQuit();return Promise.resolve()}};
-function netNews(){NET.list=[...NET.crew].map(([id,p])=>({peer:'p'+id,by:null,kind:'viewer',sameTab:id===NET.id,presence:id===NET.id&&NET.me.bt===NET.code?{...NET.me,j:p.j,aw:0}:p}));NET.hear?.();
+function netNews(){NET.list=[...NET.crew].map(([id,p])=>({peer:'p'+id,by:null,kind:'viewer',sameTab:id===NET.id,presence:id===NET.id&&NET.me.bt===NET.code?{...NET.me,j:p.j,aw:0}:/* without a line of your own the others are the ones you can not reach: what they did last does not go on for minutes */NET.dark&&id!==NET.id?{...p,aw:1}:p}));NET.hear?.();
  if(NET.want){const b=boatsOut().find(x=>x.bt===NET.want);if(b){NET.want='';netSay('');joinBoat(b.bt);if(!M.bt&&!LTS.jn)netQuit()}else if(NET.up)netSay(tr('Found the boat. You hop on as soon as the captain casts off.','找到船了，船长一出发你就上船。'))}
  inviteChip()}
 // only what changed goes out, and nothing about how you stand while there is nobody to see it
 const STAND=['y','a','r','md'];
 function netSend(){const o=NET.me;if(!NET.up||o.bt!==NET.code)return;const alone=NET.list.every(p=>p.sameTab||p.presence.aw),d={};let n=0;for(const k in o){if(k==='j'||alone&&STAND.includes(k))continue;const s=JSON.stringify(o[k]);if(NET.sent[k]!==s){NET.sent[k]=s;d[k]=o[k];n++}}if(n)netPut(d)}
 const netPut=d=>{try{NET.ws?.readyState===1&&NET.ws.send(JSON.stringify(d))}catch{}};
-function netOpen(code,host,max=4){netDrop();Object.assign(NET,{code,host,max,crew:new Map(),list:[],board:0,n:0,since:0,want:host?'':code});netDial()}
+function netOpen(code,host,max=4){netDrop();Object.assign(NET,{code,host,max,crew:new Map(),list:[],board:0,n:0,since:0,dark:0,want:host?'':code});netDial()}
 function netDrop(){clearTimeout(NET.tm);const w=NET.ws;NET.ws=null;NET.up=0;NET.sent={};if(w){w.onclose=w.onmessage=null;try{w.close(1000)}catch{}}}
 function netQuit(){netPut({bye:1});netDrop();Object.assign(NET,{code:'',board:0,want:'',crew:new Map(),list:[]});NET.hear?.();inviteChip()}
 function netDial(){clearTimeout(NET.tm);if(!NET.code)return;const old=NET.ws;NET.ws=null;if(old){old.onclose=old.onmessage=null;try{old.close()}catch{}}
  let w;try{w=new WebSocket(`${NET.at}/boat/${NET.code}?key=${NET.host&&NET.code===S.bc?myBoatKey():netKey()}&make=${NET.host}&max=${NET.max}${NET.open?'&open='+NET.open:''}`)}catch{return netLost()}
  NET.ws=w;w.onclose=()=>{if(NET.ws===w){NET.ws=null;netLost()}};setTimeout(()=>{if(NET.ws===w&&w.readyState===0)w.close()},9000);
  w.onmessage=e=>{NET.heard=Date.now();if(e.data==='pong')return;let d;try{d=JSON.parse(e.data)}catch{return}if(d.no)return netNo(d.no);
-  if(d.hi){const again=NET.since&&NET.board;Object.assign(NET,{up:1,id:d.hi,n:0,since:0,sent:{},crew:new Map(Object.entries(d.crew||{}).map(([i,p])=>[+i,p]))});if(NET.host&&d.max!==NET.max)netPut({max:NET.max});if(again)feed(tr('Back in touch with your boat','已重新连上你的船'));netNews();netSend();return}
+  if(d.hi){const again=NET.since&&NET.board;Object.assign(NET,{up:1,id:d.hi,n:0,since:0,dark:0,sent:{},crew:new Map(Object.entries(d.crew||{}).map(([i,p])=>[+i,p]))});if(NET.host&&d.max!==NET.max)netPut({max:NET.max});if(again)feed(tr('Back in touch with your boat','已重新连上你的船'));netNews();netSend();return}
   if(d.u)for(const i in d.u)NET.crew.set(+i,{...NET.crew.get(+i),...d.u[i]});if(d.x)NET.crew.delete(d.x);netNews();netSend()}}
-function netLost(){const now=Date.now();NET.up=0;NET.sent={};NET.since||=now;NET.n++;
+function netLost(){const now=Date.now();NET.up=0;NET.sent={};NET.lost=now;if(!NET.since){NET.since=now;setTimeout(()=>{if(NET.since===now&&!NET.up&&NET.board&&!NET.dark){NET.dark=1;netNews()}},5000)}NET.n++;
  if(!NET.board&&!NET.host&&NET.n>3){netQuit();return netSay(tr('Can’t reach the boat right now. Check your signal and try again. You can still fish solo.','暂时连不上船。检查一下网络再试，也可以先自己钓。'),1)}
  if(NET.board&&NET.n===3)feed(tr('Lost touch with your boat. Trying again…','和船失去联系，正在重连…'));
  if(now-NET.since>18e4&&!document.hidden){say(G.on?tr('No signal to your friends. You are fishing solo now.','连不上朋友了，现在是你自己在钓。'):tr('No signal to the boat server. Pick “Friends can join” again when you have one.','连不上服务器。有信号后再选一次“朋友可以加入”。'),1);leaveBoat();netQuit();if(open==='trip')renderPanel();return}
  NET.tm=setTimeout(netDial,Math.min(15e3,400*2**Math.min(6,NET.n-1)));inviteChip()}
-function netNo(n){const was=NET.board;if(opNext(n))return;if(n===4409&&NET.host&&!was){M.bt=newCode();netOpen(M.bt,1,NET.max);return inviteChip()}
+function netNo(n){const was=NET.board;if(opNext(n))return;/* while the signal comes and goes, a call of ours from before can arrive after the newer one and take the seat from it. That is still us: call once more instead of leaving the boat */if(n===4410&&was&&NET.lost&&Date.now()-NET.lost<9e4){NET.lost=0;netDrop();NET.tm=setTimeout(netDial,1200);return}if(n===4409&&NET.host&&!was){M.bt=newCode();netOpen(M.bt,1,NET.max);return inviteChip()}
  // your phone slept at the dock and the seat ran out: take the same code again
  if(n===4404&&NET.host&&!was&&M.bt)return netOpen(M.bt,1,NET.max);
  const t=n===4429?tr('That boat is full.','那条船满员了。'):n===4410?tr('You opened this boat somewhere else.','你在别处打开了这条船。'):n===4404?was?tr('That boat already went home. You are fishing solo now.','那条船已经回港了，现在是你自己在钓。'):tr('No boat with that code. Check it with your friend. A boat goes home when everyone leaves.','没有找到这个船号。跟朋友核对一下，大家都下船后船就回港了。'):tr('The boat server hung up. Try again in a moment.','服务器断开了，稍后再试。');
@@ -64,5 +64,8 @@ function netPanel(){const w=el('div'),L=el('div','rows'),i=el('input');w.append(
 // someone tapped an invite
 function fromInvite(){const c=codeIn(location.hash);history.replaceState(null,'',location.pathname+location.search);if(!netOk()||!codeOk(c))return;if(G.on)return say(tr('Head in first, then open the invite again.','先回港，再打开邀请。'));NET.link=c;NET.msg='';panel('friends')}
 function netWatch(){addEventListener('hashchange',()=>/^#boat-/.test(location.hash)&&fromInvite());
- setInterval(()=>{if(!NET.up)return;if(Date.now()-NET.heard>45e3)return NET.ws?.close();try{NET.ws.send('ping')}catch{}},2e4);
+ // a phone that loses its signal is told nothing: the line only goes quiet. Twenty-five seconds without an answer and we hang up ourselves, because a close on a dead line can take minutes to be reported
+ const cut=()=>{const w=NET.ws;NET.ws=null;if(w){w.onclose=w.onmessage=null;try{w.close()}catch{}}netLost()};let beat=0;
+ setInterval(()=>{if(!NET.up)return;if(Date.now()-NET.heard>25e3)return cut();try{NET.ws.send('ping')}catch{}/* the boat server counts who has gone quiet when somebody says something: two people sitting still would never notice */if(++beat%2&&!document.hidden&&NET.list.length>1)netPut({hb:1})},1e4);
+ addEventListener('offline',()=>{if(NET.up)cut()});addEventListener('online',()=>{if(NET.code&&!NET.up){NET.n=0;netDial()}});
  document.addEventListener('visibilitychange',()=>{if(!NET.code)return;if(document.hidden)return netPut({zz:1});NET.since=0;NET.n=0;if(NET.ws?.readyState===1){NET.heard=Date.now();netPut({zz:0});try{NET.ws.send('ping')}catch{}setTimeout(()=>{if(NET.up&&Date.now()-NET.heard>3500){const w=NET.ws;NET.ws=null;w.onclose=w.onmessage=null;try{w.close()}catch{}NET.up=0;netDial()}},4000)}else netDial()})}
