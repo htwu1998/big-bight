@@ -12,5 +12,6 @@ Once on a new machine: `sh test/look/setup.sh`, then `. test/out/env` in every s
 | `screens.mjs` | the buttons on phones, in both languages, and which lie on each other | `node test/look/screens.mjs d skiff 844x390,390x844` |
 | `same.mjs` | whether the lighter copies change the picture | `node test/look/same.mjs e party:catalina:10` |
 | `heavy.mjs` | the heaviest shapes, for the picture and for the shadows | `node test/look/heavy.mjs party` |
+| `yard.mjs` | makes the pictures of the nine boats for "My boat" again, after a change to a hull | `node test/look/yard.mjs` |
 
 `lib.mjs` opens the game (`game`), goes aboard (`aboard`) and stops the clock (`still`), for a tool of your own. Without a graphics chip a picture takes a second or more, so take few and look at them properly.
