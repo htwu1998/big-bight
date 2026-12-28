@@ -48,6 +48,8 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 - No island is picked when the chart opens. Depths and money are whole numbers on screen
 - Every text and every voice in both languages, with separate settings for each
 - The gun button shows only while a seal or sea lion is near
+- Something new to play is told on the start screen: add it to `NEWS` in `99z6-news.js` with its picture (`pov/news/`) in the same release. Never a note for a repair, and it never opens by itself without one
+- Continue goes where you were, not always out to sea (`S.at`, `99z5-continue`)
 - What the game says about the real world is checked, not remembered: positions, state records, seasons and protection are in `test/data.test.mjs`, with the source
 - Loading belongs at the start: better a longer wait behind the film's last picture than a stutter in the middle of a trip
 - Speed is never bought with something you can see. Cut what cannot be seen, and prove it with `test/look/same.mjs`
@@ -88,3 +90,4 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 
 Every push to any branch runs all of it in Chrome's and Safari's engine under Actions.
 - Rays of the renderer (`Raycaster`) against a whole boat cost about 5 ms each on the cloud machine. Never one per picture: make a map once (see `gullMap` in 99b-gulls) and ask that.
+- three.js throws when a ray without a camera meets a sprite (a floating name), and the landing scene shoots such rays at the whole boat: a friend beside you broke your landing. `THREE.Sprite.prototype.raycast` does nothing now (73-boats). A check with friends aboard has to send real names over real people, not only numbers.
