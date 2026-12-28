@@ -10,7 +10,7 @@ const fpKey=F=>F.spent?'tired':F.wind2&&F.mood==='run'&&F.sw&&!F.w2x?'wind2':FPN
 {const p=el('p');p.id='fph';p.innerHTML='<em></em><span><small></small><i><u></u></i><b></b></span>';$('fgt').prepend(p);const E=p.querySelector('em'),T=p.querySelector('small'),U_=p.querySelector('u'),B=p.querySelector('b');let k0='',n0=-1,l0='';
  const g0=gauge;gauge=()=>{g0();const F=G.F;if(!F||!showBar())return;if(F.wind2&&F.mood!=='run')F.w2x=1;const k=fpKey(F),w=/^(run|jump|heavy|wind2)$/.test(k)?'no':k==='tired'?'go':'ok';if(k!==k0||l0!==LANG){k0=k;l0=LANG;E.textContent=tr(...FPN[k]);p.className=w;T.textContent=tr('Tired','疲劳')}const n=Math.round(clamp(1-(F.spent?0:F.st),0,1)*100);if(n!==n0){n0=n;U_.style.width=n+'%';B.textContent=n+'%'}}}
 // ── bowing the rod ── letting go of the reel was always the answer to a jump. Now the button says so, and pressing it is a bow: the tip goes down to the fish and the line hangs loose, whatever you did before
-const bowOn=()=>G.mode==='fight'&&!!G.jump&&!!G.F&&!G.F.over&&!G.latch;
+const bowOn=()=>G.mode==='fight'&&!!G.jump&&!!G.F&&!G.F.over&&!G.latch&&!RLK;/* with the reel locked the press belongs to the lever */
 {let dn=0;const p0=press;press=()=>{if(!(G.on&&!G.pause&&bowOn()&&!G.hold))return p0();snd.wake();dn=1;if(G.jump.bw)return;G.jump.bw=1;G.lean=G.leanT=0;snd.creak?.(.18);buzz(18);ui()};
  const r0=release;release=()=>{dn=0;r0()};
  const s0=stepFight;stepFight=dt=>{const j=G.jump,F=G.F;s0(dt);if(!j||G.jump||G.F!==F||!F||F.over)return;if(j.bw){F.st=Math.max(.16,F.st-.04);F.toss=Math.max(0,F.toss-.15)}/* the finger that bowed is still down: now it winds */if(dn&&!G.hold)p0();ui()};
