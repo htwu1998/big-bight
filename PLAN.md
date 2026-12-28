@@ -61,6 +61,7 @@ Also from the same pictures, as ideas, not planned: the fish held in both hands 
 4. The cloud session puts finished work on the Claude test copy and, once its checks are green, on `main`, which is the public game. It waits only when Nick says to hold.
 5. A branch is ready when its automatic checks are green. By hand: `sh src/build.sh`, then `node --test test/*.test.mjs` for the fight rules and `node test/play.mjs` for the whole game. The top of `test/play.mjs` says what it needs.
 6. If you need a change in a file the other session owns, add it under "Requests" below instead of editing the file.
+7. A release that brings something new to **play** gets a note on the start screen: one more entry on top of `NEWS` in `src/game/99z6-news.js`, with a picture for each thing in `pov/news/` (640 x 360 webp, taken in the game). Repairs and better looks get none. The page opens by itself once for every new entry and never otherwise (Rick, Dec 27)
 
 ## Who owns which files
 
@@ -397,7 +398,7 @@ Write them as: what is needed, in which file, and why.
   - Strength is written in one go everywhere (`stPaint`, 88i)
   - News at the rail (14): `feed(text, class, ok)`: six seconds that you could see it, and gone at once when `ok()` is no longer true. The wind's sign says which way it is going (`windWay`)
   - A button that is off says why (15, `99z-why`): the price is read from the button, other reasons are in `whyOff` or on the button as `b._why`. Rows that run on sideways fade at the edge (16): add a new one to `SXQ`
-  - Screen language and voices are two settings (17, `vKeep`). Continue is the last trip you were on (18, `S.last`, `lastTrip`)
+  - Screen language and voices are two settings (17, `vKeep`). Continue is the last trip you were on (18, `S.last`, `lastTrip`). Since Dec 27 it goes where you were (Rick; `99z5-continue`, `S.at`): the map after a trip, a ship or the ice when you were there, the last trip only when the page was closed at sea. A ship whose fare you paid is free to go back to
   - Names under the fish of the map card, and the depth ruler says which kinds are quiet (19, `restTxt`, `actLv`)
   - The rig page changes hooks, the gear store sells rods and reels, a page's first lesson lies at its top and blocks nothing (22, `pageTip`)
 - [x] Dec 27. Playtest item 25. A face is drawn once its pictures are here (`meWait` in 77-photo): six of the nine to pick from were black heads, because a face nobody had worn yet was drawn before its skin had arrived. Until then a plain shape stands in, or the last picture of the same face (`MEW.k`). A picture of a person that gets lost on the way is asked for again (`pTex`). On the skiff's start screen you stand on a casting platform (`79b2-bowstand`), so both boots show over the gunwale. Check: `faces`
