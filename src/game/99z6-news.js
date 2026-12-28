@@ -1,6 +1,9 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none
 const NEWS=[
+ {n:7,d:'2026-12-28',L:[
+  ['dive',['Four dives, alone or with friends','四种潜水，一个人或和朋友'],['The Dive button on your boat, or More trips. From First mate on','船上的“下水”按钮，或“更多玩法”。升到大副开放']],
+  ['spear',['Spearguns, tips, suits and fins','鱼枪、枪头、潜水服和脚蹼'],['Tackle shop, under Diving','渔具店的“潜水”']]]},
  {n:6,d:'2026-12-28',L:[
   ['wall',['Hang your own pictures','挂自己的照片'],['Underwater lounge, the Avalon','阿瓦隆号水下观景厅']]]},
  {n:5,d:'2026-12-28',L:[
