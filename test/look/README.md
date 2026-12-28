@@ -8,6 +8,7 @@ Once on a new machine: `sh test/look/setup.sh`, then `. test/out/env` in every s
 |---|---|---|
 | `landing.mjs` | net or gaff, frame by frame, and how far fish and tool are apart | `node test/look/landing.mjs a party yellowtail:18,calico:3` |
 | `photo.mjs` | the card after the catch and the photos, any boat, any fish | `node test/look/photo.mjs b skiff,yacht bluefin:160` |
+| `people.mjs` | how people stand and move, by themselves | `node test/look/people.mjs a m,f rod,an,walk .6 0,.2,.4` |
 | `board.mjs` | everything on the screen from "Cast off" to fishing | `node test/look/board.mjs c sport 1` |
 | `screens.mjs` | the buttons on phones, in both languages, and which lie on each other | `node test/look/screens.mjs d skiff 844x390,390x844` |
 | `same.mjs` | whether the lighter copies change the picture | `node test/look/same.mjs e party:catalina:10` |

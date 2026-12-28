@@ -8,7 +8,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), src 
 assert.ok(from > 0 && to > from, 'binGet is not where it was in 72b-pov');
 const fetch = async f => ({ok: true, json: async () => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')), arrayBuffer: async () => { const b = fs.readFileSync(path.join(root, f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }});
 const code = src.slice(from, to) + ';return binGet', get = (packed, said) => new Function('fetch', 'DecompressionStream', 'console', code)(fetch, packed ? DecompressionStream : undefined, {info: (...a) => said.push(a)});
-const files = [...fs.readdirSync(root + '/pov').filter(f => f.endsWith('.json')).map(f => 'pov/' + f), 'people/people.json'];
+const files = [...fs.readdirSync(root + '/pov').filter(f => f.endsWith('.json')).map(f => 'pov/' + f), 'people/people.json', 'people/moves.json'];
 for (const f of files) test(f + ' and its .pk hold the same', async () => {
   const said = [], [d, b] = await get(1, said)(f), [e, c] = await get(0, said)(f); assert.deepEqual(said, [], 'the .pk could not be read'); delete d.bin; delete e.bin;
   assert.deepEqual(d, e, 'run python3 src/pack3d.py ' + f); assert.ok(Buffer.from(b).equals(Buffer.from(c)), 'run python3 src/pack3d.py ' + f);

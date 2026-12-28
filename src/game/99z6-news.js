@@ -1,6 +1,9 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none
 const NEWS=[
+ {n:5,d:'2026-12-28',L:[
+  ['storm',['A storm outside, a lamp inside','外面暴雨，里面点灯'],['Any boat with a cabin','有船舱的船']],
+  ['remote',['Six channels and a remote','电视六个台，拿遥控器换'],['The yacht, below','游艇船舱']]]},
  {n:4,d:'2026-12-27',L:[
   ['ice',['Ice fishing','冰钓'],['Lake Tahoe, December to February','太浩湖，十二月到二月']],
   ['coat',['Winter coats','冬装店'],['Tackle shop','渔具店']],

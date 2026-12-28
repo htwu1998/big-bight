@@ -1,4 +1,5 @@
 Bodies, faces and clothing: Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox), re-cut and re-dyed.
+How people stand, walk and run (moves.json): animations of the same library, turned onto our bones.
 Hats, shades, buff, boots, bibs, prints and pliers were made for Big Bight.
 
 MIT License

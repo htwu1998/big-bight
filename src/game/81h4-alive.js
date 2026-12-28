@@ -26,7 +26,7 @@ function aBody(r,t,L,o={}){const s=r.sd||0,w=aV(t,s+3,o.T||7,1.25,i=>(aH(s,i+31)
 const ACH=[.10,-.03,-.105,.05,.25,0,.25,1,.9,-.6,-.35],aElbow=(r,m)=>{const e=r.p[r.i((m<0?'L':'R')+' Forearm')];return e?[clamp(e.x,-.30,.30),clamp(e.y,1.02,1.34),clamp(e.z,-.34,-.04)]:[m*.2,1.2,-.16]};
 const aChin=(r,k)=>{const i=r.i('Head'),q=V3(k*.018,-.040,-.095).applyQuaternion(r.w[i]).add(r.p[i]);return[q.x+k*.020,q.y-.108,q.z-.004]};
 // what the hands can do. Every entry gives, for the side k, the wrist, the way the elbow goes, the fingers' way, the palm's way, the curl and the thumb. m is the hand that leads
-const aRest=(r,k,x,t,s)=>[[x*.8+k*(.258+r.wd),.90+.012*k,-.035+.018*aN(t*.9,s+k)],[k*.7,-.1,1],[-k*.06,-1,-.24],[-k,-.05,-.25],[.32,.42,.50,.58],.28];
+const aRest=(r,k,x,t,s)=>r.mv?mvRest(r,k):[[x*.8+k*(.258+r.wd),.90+.012*k,-.035+.018*aN(t*.9,s+k)],[k*.7,-.1,1],[-k*.06,-1,-.24],[-k,-.05,-.25],[.32,.42,.50,.58],.28];
 const AHS={
  rest:aRest,
  hip:(r,k,x,t,s,m)=>k===m?[[x+k*.232,.985,-.02],[k,-.1,.55],[-k*.5,-.5,-.5],[k*.4,-.2,1],[.5,.55,.6,.65],.25]:aRest(r,k,x,t,s),
@@ -42,7 +42,7 @@ function aArms(r,f){for(const s of 'LR'){const k=s==='L'?-1:1,[p,o,d,n,c,th]=f(k
 // one thing after the other out of a list; the hands take a small arc between two of them, and the second hand comes a moment later
 function aSeq(r,t,T,D,H,f){const s=r.sd||0,g=i=>{const n=H.length;let a=Math.floor(aH(s,i+60)*n);if(a===Math.floor(aH(s,i+59)*n))a=(a+1)%n;return H[a]},m=i=>aH(s,i+77)<.5?-1:1;aArms(r,k=>{const [i,u]=aK(t-(k>0?.10:0),s+5,T,D),A=f(g(i-1),k,m(i-1)),B=f(g(i),k,m(i)),R=aMix(A,B,u,k);if(u>0&&u<1){R[0]=[...R[0]];R[0][2]-=.035*Math.sin(Math.PI*u)}return R})}
 const aHands=r=>{if(r.cw)cwOver(r);else r.done()};
-function aStand(r,t=0,N){const s=r.sd||0,L=aLook(r,t,-.03,.75),B=aBody(r,t,L,{lean:.01,step:.012,ft:1});aSeq(r,t,8.5,1.1,N||['rest','hip','clasp','rest','talk','chin','hip'],(n,k,m)=>AHS[n](r,k,B.hx,t,s,m));aHands(r)}
+function aStand(r,t=0,N){const s=r.sd||0,L=aLook(r,t,-.03,.75),B=mvStance(r,{lean:.01,tw:L.y*.30,hy:L.y*.85,hd:L.p,head:1},t,'stand')?{hx:r.hip.x}:aBody(r,t,L,{lean:.01,step:.012,ft:1});aSeq(r,t,8.5,1.1,N||['rest','hip','clasp','rest','talk','chin','hip'],(n,k,m)=>AHS[n](r,k,B.hx,t,s,m));aHands(r)}
 // behind a table. While there is work in the hands the body keeps out of it
 const ADL={
  edge:(k,x,t,s,m,h)=>[[x*.5+k*.235,1.03+h,-.335],[k*.9,-.6,.45],[-k*.22,-.14,-1],[-k*.1,-1,-.12],[.28,.32,.36,.4],.25],
