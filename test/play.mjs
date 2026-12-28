@@ -135,7 +135,7 @@ if (want('tutor')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'gauges', 'practice', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'help', 'words', 'light', 'tidy', 'ready'].some(want)) {
+if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'gauges', 'practice', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'chores', 'help', 'words', 'light', 'tidy', 'ready'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
@@ -503,6 +503,33 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'gauges', 
     check(!bad.length, bad.length + ': ' + bad.slice(0, 5).join(', '));
   });
   // what a fight shows, who puts the fish on ice, and a friend with the net or the gaff (Nick, Dec 28)
+  // chores and buttons (Nick, Dec 28): alone or with a deckhand the deck cleans itself and there is no hose, with friends and no deckhand it is there. Friends lies under More while you are alone
+  await part('chores', async () => {
+    const bad = await ev(async () => {
+      window.requestAnimationFrame = () => 0; const o = [], real = R3.render; R3.render = () => {}; await Promise.all(HULLS.map(k => new Promise(r => hullLoad(k, r)))); const S0 = JSON.stringify(S), ok = (v, t) => v || o.push(t), drones = S.own.drones;
+      const pn = performance.now.bind(performance); let T = pn(); performance.now = () => T; const go = n => { for (let i = 0; i < n; i++) { T += 33; while (CO.now) coachOut(1); step(.033); if (i % 10 === 0) draw3(.033); } }, see = id => { const e = $(id); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; };
+      const sam = () => { Object.assign(M, {on: true, room: netRoom, bt: 'abcde', j: 5}); Object.assign(NET, {code: 'abcde', board: 1, id: 1}); NET.crew.set(9, {bt: 'abcde', nm: 'Sam', j: 9, st: 1, y: 0, md: 0, a: 0, r: 30, lk: LK.map(() => 0)}); netNews(); if (G.on) ui(); }, alone = () => { NET.crew.delete(9); netNews(); M.bt = null; if (G.on) ui(); };
+      const sail = b => { if (G.on) openMapNow(); S.fl = {...S.fl, own: HULLS.slice(), use: b === 'party' ? 'skiff' : b}; S.boat = b === 'party' ? 'party' : 'skiff'; S.place = 'catalina'; S.trip = null; openFish(); G.pause = false; G.lock = 0; go(4); cmIcon(); };
+      const keep = (k, w) => { G.catch = {sp: k, w, lt: 1, t: 60}; G.mode = 'card'; showCatch(G.catch); settle(1); G.mode = 'idle'; }, hose = () => { freOn(); const r = !!$('fr-w'); freOff(1); return r; }, drone = () => { freOn(); const r = !!$('fr-u'); freOff(1); return r; };
+      try {
+        titleOut(1); S.own.drones = []; S.trips = 3;
+        for (const b of ['skiff', 'yacht', 'party']) { alone(); S.dms = {[b]: {b: [[.3, 1.5, .2, 5, 1]], n: 1, d: ['bucket'], k: 0}}; sail(b); ok(!dkwT().b.length && !dkwT().d.length, `alone on the ${b} the last trip's blood is still there`); ok(!hose(), `alone on the ${b} there is a hose`); ok(!drone(), 'a drone button without a drone');
+          const xp = S.pts; dkwMap(); keep('calico', 5); keep('yellowtail', 24); ok(DKW.artOn, `a fish leaves no mark on the ${b}`); ok(!DKW.pr.some(q => q.s !== 'up'), `alone on the ${b} the gear falls over`); const x1 = S.pts; go(330); ok(!DKW.artOn && !dkwT().b.length, `alone on the ${b} the deck stays dirty`); ok(S.pts === x1, 'XP for a deck that cleaned itself'); ok(see('hmo') && !see('cmi'), `alone on the ${b} Friends is not under More`); lowMenu(1); ok($('hmm').querySelector('[data-for=cmi]'), 'Friends is missing under More'); $('hmm').querySelector('[data-for=cmi]')?.click(); ok($('cmp'), 'Friends under More opens nothing'); $('cmp')?.remove(); wtShow(1); ok(see('wtgo') === (b !== 'party'), `waiting an hour on the ${b} is ` + see('wtgo')); wtShow(0); }
+        S.own.drones = [DRKS[0]]; ok(drone(), 'no button for the drone you own'); S.own.drones = [];
+        // a friend: chores on the skiff, none on the yacht with her deckhand
+        for (const b of ['skiff', 'yacht']) { alone(); sail(b); sam(); go(4); ok(hose() === (b === 'skiff'), `with a friend on the ${b} the hose is ` + hose()); ok(see('cmi'), 'with a friend aboard Friends is not in the top row'); }
+        alone(); sail('skiff'); sam(); go(4); setHint('sdk', 0); dkwMap(); keep('calico', 5); keep('yellowtail', 24); go(330); ok(DKW.artOn, 'with a friend the deck cleans itself'); ok(document.body.classList.contains('shb'), 'the challenge is offered on a shared boat');
+        // you have the hose in your hands and they go home: a moment later it is gone, and the deck comes clean
+        freOn(); dkwHose(1); ok(DKW.on, 'the hose does not come out'); alone(); go(90); ok(DKW.on, 'a friend who drops out for a moment takes the hose along'); go(150); ok(!DKW.on && !$('fr-w'), 'alone again, and still the hose'); go(330); ok(!DKW.artOn && !DKW.pr.some(q => q.s === 'down'), 'after they left the deck stays dirty'); freOff(1);
+        // somebody else's boat: the clock is theirs
+        sail('skiff'); sam(); NET.crew.get(9).j = 1; netNews(); ui(); go(2); wtShow(1); ok(isCap() || !see('wtgo'), 'a guest can wait an hour'); ok(!isCap(), 'the check made no guest'); wtShow(0);
+        // challenge and practice cast on a shared boat, from the start screen
+        ok(getComputedStyle(document.body).display && (() => { const d = document.createElement('div'); d.innerHTML = '<div class="row"><button data-mini="practice"></button></div>'; document.body.append(d); const r = getComputedStyle(d.firstChild).display === 'none'; d.remove(); return r; })(), 'practice cast is offered on a shared boat');
+      } catch (e) { o.push(e.stack.split('\n').slice(0, 3).join(' ')); }
+      alone(); if (G.on) openMapNow(); performance.now = pn; R3.render = real; S = JSON.parse(S0); if (typeof chrPut === 'function') chrPut(); return o;
+    });
+    check(!bad.length, bad.length + ': ' + bad.slice(0, 6).join(', '));
+  });
   await part('help', async () => {
     const bad = await ev(async () => {
       window.requestAnimationFrame = () => 0; const o = [], real = R3.render; R3.render = () => {}; await Promise.all(HULLS.map(k => new Promise(r => hullLoad(k, r)))); const S0 = JSON.stringify(S), ok = (v, t) => v || o.push(t);
