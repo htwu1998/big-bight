@@ -51,7 +51,7 @@ jobs:
           - part: fishing
             run: license tutor title dress trip friends reel strike losses gauges depths boats landing people mates photo box words tidy ready light faces own night spots captains maps
           - part: quick games
-            run: economy practice num net pool squid scoop run backpack depart pier olympic bar pal
+            run: economy unlock practice num net pool squid scoop run backpack depart pier olympic bar pal
           - part: long games
             run: lobster traps jetski tuna dive shop sound afoot gate move wake drift ice icegear icecrew coats
     steps:

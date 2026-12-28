@@ -517,6 +517,33 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'gauges', 
   });
 }
 
+// ───────── what opens later: old players keep everything, new ones earn it, and the fishing clock counts only fishing ─────────
+if (want('unlock')) {
+  await open({}); await ready();
+  await part('unlock', async () => {
+    const bad = await ev(async () => {
+      const o = [], raf = window.requestAnimationFrame, S0 = JSON.stringify(S), on = ULK.on; window.requestAnimationFrame = () => 0; S.snd = 0;
+      const code = s => readCode(saveCode(s));
+      try {
+        // the save this page opened with has fish money and no mark: it is from before
+        if (S.all !== 1) o.push('a save from before is not marked'); ULK.on = 0; S.all = 0; S.pts = 0; S.fs = 0; for (const k in ULK.k) if (!ulkOpen(k)) o.push(k + ' is locked while the switch is off');
+        ULK.on = 1; for (const k in ULK.k) if (ulkOpen(k) || !ulkOpen(k, 1) || !(ulkLeft(k)[0] + ulkLeft(k)[1] > 0)) o.push(k + ' is open for a beginner, or closed to a guest');
+        for (const k in ULK.k) { const q = ULK.k[k]; S.pts = q.xp || 0; S.fs = (q.min || 0) * 60; if (!ulkOpen(k)) o.push(k + ' does not open when it is earned'); S.pts--; S.fs--; if (ulkOpen(k)) o.push(k + ' opens too early'); }
+        // save codes carry both, and one made before this counts as an old player
+        S.pts = 50; S.fs = 777.4; S.all = 0; let r = code(S); if (r?.all !== 0 || r?.fs !== 777) o.push(`a new player's code brings ${r?.all}, ${r?.fs}`); S.all = 1; if (code(S)?.all !== 1) o.push('an old player\'s code loses the mark');
+        const old = {...S}; delete old.all; delete old.fs; if (code(old)?.all !== 1 || ulkOld(old) !== 1) o.push('a save without a mark is not an old one'); if (ulkOld(fresh()) !== 0) o.push('a new game counts as an old one');
+        // starting over keeps it, and a beginner who starts over stays a beginner
+        for (const a of [1, 0]) { S.all = a; S.pts = 900; swapSave({...fresh()}); if (S.all !== a) o.push(`starting over turns ${a} into ${S.all}`); }
+        // the clock: only with a line on its way or in the water
+        if (TT.on) titleOut(1); Object.assign(S, {place: 'clearlake', boat: 'skiff', hour: 8}); openFish(); while (CO.now) coachOut(1); TU.on = 0; G.pause = false; S.fs = 0; G.mode = 'idle'; for (let i = 0; i < 40; i++) step(.05); if (S.fs) o.push('standing around counts as fishing'); G.mode = 'sink'; G.pause = true; step(.05); if (S.fs) o.push('a pause counts as fishing'); G.pause = false;
+        G.mode = 'wind'; G.hold = true; G.pow = .9; G.wt = 1; release(); for (let i = 0; i < 60; i++) { G.bite = null; step(.05); G.pause = false; } if (!(S.fs > 2 && S.fs < 3.1)) o.push(`three seconds of fishing count as ${S.fs}`);
+      } finally { ULK.on = on; S.trip = null; openMapNow(); S = JSON.parse(S0); window.requestAnimationFrame = raf; }
+      return o;
+    });
+    check(!bad.length, bad.length + ': ' + bad.slice(0, 5).join(', '));
+  });
+}
+
 // ───────── what a trip costs, your strength, the wind and the points (Nick's playtest, Dec 27) ─────────
 if (want('economy')) {
   await open({}); await ready();
