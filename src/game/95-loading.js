@@ -43,7 +43,7 @@ const LTT=[
  ['pr','You can fish from the pier, too. No boat needed.','栈桥上也能直接钓鱼，不用船。'],
  ['bt','Put the rod away and the whole boat is yours: walk about, climb the ladder, open the fridge.','放下鱼竿就能在船上到处走，爬梯子上二楼，或者开冰箱。'],
  ['bt','Set the rod in a holder at the rail and stretch your legs. Run back when it bends.','鱼竿可以插在船边的架子上，竿子一弯就跑回来。'],
- ['bt','Hose the deck after a good day. Blood you leave is still there next trip.','钓完用水管冲一冲甲板，不冲的话，血迹下次还在。'],
+ ['bt','With friends aboard and no deckhand, you wash the deck together. Alone it cleans itself.','和朋友出海又没有水手时，大家一起冲甲板。一个人出海，甲板会自己变干净。'],
  ['set','Fish strength, your own strength and the two-speed lever can each be switched off.','鱼的力气、你的体力、两速拨杆，都可以单独关掉。'],
  ['bt','Name your boat in “My boats”, with a banner and lettering of your own.','“我的船”里可以给船起名字，还能换字体、加横幅。'],
  ['bt','Fly a drone from any boat and take pictures from the air.','在自己的船上可以放无人机，从天上拍照。'],
