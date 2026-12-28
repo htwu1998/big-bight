@@ -203,6 +203,16 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'gauges', 
   const fishing = () => ev(() => { if (TT.on) titleOut(1); if (open) closePanel(1); openFish(); });
   const sinking = () => ev(() => { G.lock = 0; G.walk = null; G.bite = null; G.F = null; G.mode = 'sink'; G.hold = G.latch = false; G.D = 120; G.L = {h: 30, d: 60, still: 0}; G.E = rigEnd(); G.free = false; G.quiet = -99; ui(); });
   const mid = q => ev(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q);
+  // whales and dolphins: real recordings, each at its moment, from where the animal is, and a sound even when the file does not come
+  await part('sealife', async () => {
+    await fishing(); await ev(() => { S.snd = 1; snd.on(); slLoad(); }); await until(() => Object.keys(SLF.b).length === 11, 'the recordings of whales and dolphins', 30000);
+    const r = await ev(() => { const o = {n: [], hiss: 0, slap: 0, far: []}, was = [slPlay, snd.hiss, snd.breach], T = S.trip, evs = T.evs; let now = performance.now(); const clock = performance.now; performance.now = () => now; snd.hiss = () => { o.hiss++; }; snd.breach = () => { o.slap++; };
+      slPlay = (n, v, d, p) => { o.n.push(n.replace(/\d/, '')); if (!SLF.b[n]) o.n.push('missing ' + n); if (!(d >= 0 && d < 200) || !(Math.abs(p) <= 1)) o.far.push([n, d, p]); return !o.off; };
+      const see = (k, s) => { T.evs = [{k, on: 1, a: .5, r: .3, q: .5, t: 0, t1: 99, hr: 10}]; G.evT = 0; EVG.on = 0; o.n = []; o.hiss = o.slap = 0; for (let t = 0; t < s; t += 1 / 30) { now += 1000 / 30; G.t += 1 / 30; evDraw(1 / 30); } const c = {hiss: o.hiss, slap: o.slap}; for (const n of o.n) c[n] = (c[n] || 0) + 1; return c; };
+      const w = see('whale', 60), d = see('dolphin', 40); o.off = 1; const q = see('whale', 24); performance.now = clock; [slPlay, snd.hiss, snd.breach] = was; T.evs = evs; evHide(); return {w, d, q, far: o.far}; });
+    check(r.w.blow >= 5 && r.w.blow < 20 && r.w.slap >= 1 && r.w.song >= 1 && !r.w.hiss, 'the whale: ' + JSON.stringify(r.w)); check(r.d.puff >= 8 && r.d.puff < 90 && r.d.whis >= 2 && r.d.whis < 7, 'the dolphins: ' + JSON.stringify(r.d));
+    check(r.q.hiss >= 2, 'without the recordings the whale is silent'); check(!r.far.length, 'heard from a wrong place: ' + JSON.stringify(r.far[0]));
+  });
   await part('reel', async () => {
     await fishing(); await sleep(900);
     // the words inside the button are redrawn on every press, so press right on them

@@ -28,6 +28,9 @@ One line for everything in the game that was not made for it from scratch. "Made
 | | Station calls and adverts, English and Chinese | written for this game, voice made with AI (MiniMax) by Rick | `voice/radio/a3.bin` to `a25.bin` | | December 2026 |
 | K-pop channel of the boat radio | “Neon Tide”, “Sugar Reel”, “Midnight Ferry” | written for this game | `src/kpop.js`, `voice/radio/k1.bin` to `k3.bin` | | December 2026 |
 | Sound effects | Made for this game, synthesized in the browser | | `src/game/51-sound.js` | | December 2026 |
+| Whales breathing, `voice/sea.json` (`blow1` to `blow3`) | “20080809.watching.whale.watchers.01.wav”, cut and cleaned of background noise | dobroide | https://freesound.org/s/59197/ | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | December 2026 |
+| Dolphins breathing, `voice/sea.json` (`puff1` to `puff3`) | “Atlantic Spotted Dolphins off the coast of La Gomera, Canary Islands”, cut and cleaned | geraldfiebig | https://freesound.org/s/385796/ | CC0 1.0 | December 2026 |
+| Dolphin whistles and humpback calls, `voice/sea.json` (`whis1` to `whis3`, `song1`, `song2`) | SanctSound sound clips CI01, CI02 (Channel Islands), cut and cleaned. NOAA Office of National Marine Sanctuaries and U.S. Navy, 2021, SanctSound Raw Passive Acoustic Data | NOAA and U.S. Navy | https://doi.org/10.25921/saca-sp25 | U.S. government data | December 2026 |
 
 ## The songs
 

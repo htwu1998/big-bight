@@ -49,7 +49,7 @@ jobs:
           - engine: webkit
             name: Safari's engine
           - part: fishing
-            run: license tutor title dress trip friends reel strike losses gauges depths boats landing people mates photo box words tidy ready light faces own night spots captains maps
+            run: license tutor title dress trip friends sealife reel strike losses gauges depths boats landing people mates photo box words tidy ready light faces own night spots captains maps
           - part: quick games
             run: economy practice num net pool squid scoop run backpack depart pier olympic bar pal
           - part: long games
