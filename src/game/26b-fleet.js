@@ -29,4 +29,4 @@ const coolCap=(k=G?.on&&own(G.boat)?G.boat:myHull())=>k==='skiff'?COOL[boatSet(k
 const softOf=(k,b=boatSet(k))=>FLEET[k].soft*(b.gyro?.68:1);
 const wearOfBoat=(k=myHull())=>k==='kayak'?0:k==='skiff'?S.wear||0:S.bts?.[k]?.wear||0,setWear=(k,v)=>{if(k==='skiff')S.wear=v;else S.bts={...S.bts,[k]:{...S.bts?.[k],wear:v}}};
 // models for the bigger boats load the first time one is needed
-const FLOAD={};function hullLoad(k,then){if(k==='skiff'||POV.d[k])return then?.();(FLOAD[k]||(FLOAD[k]=packGet(`pov/${k}.json`).then(d=>{POV.d[k]=d}).catch(e=>{delete FLOAD[k];console.warn('boat did not load',e);throw e}))).then(()=>then?.(),()=>{/* a bad signal must not leave you standing on the wrong boat: ask again */if(then)setTimeout(()=>{if(W3.bk===k)hullLoad(k,then)},4000)})}
+const FLOAD={};function hullLoad(k,then,see){if(k==='skiff'||POV.d[k])return then?.();(FLOAD[k]||(FLOAD[k]=packGet(`pov/${k}.json`).then(d=>{POV.d[k]=d}).catch(e=>{delete FLOAD[k];console.warn('boat did not load',e);throw e}))).then(()=>then?.(),()=>{/* a bad signal must not leave you standing on the wrong boat: ask again */if(then)setTimeout(()=>{if(W3.bk===k||see?.())hullLoad(k,then,see)},4000)})}

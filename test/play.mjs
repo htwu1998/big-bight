@@ -522,6 +522,42 @@ if (want('economy')) {
   });
 }
 
+// what you pick, buy or own is what you see: baits, spoons and hooks each with a picture of their own, boat cards never empty, and your own boat under you
+if (want('own')) {
+  await open({cash: 90000}); await ready();
+  await part('own', async () => {
+    // ten baits, four hooks, two spoons in two colours: no two pictures the same. A small picture of each, compared point by point
+    const same = await ev(async () => {
+      await lureGet(); const G = ['b_sard b_anch b_mack b_strip b_squid b_worm b_red b_cut b_drop b_sword', 'hook.j.1 hook.circle.1 hook.live.1 hook.treble.1', 'spoon_flutter.1.ch spoon_flutter.1.gd spoon_flutter.1.pk spoon_caster.1.ch spoon_caster.1.gd'].map(l => l.split(' ')), o = [];
+      const px = id => { const c = document.createElement('canvas'), g = c.getContext('2d', {willReadFrequently: true}); c.width = 48; c.height = 32; g.fillStyle = '#f6d9c8'; g.fillRect(0, 0, 48, 32); const k = document.createElement('canvas'); itemShot({isConnected: true, clientWidth: 120, clientHeight: 80, set width(v) { k.width = v; }, set height(v) { k.height = v; }, getContext: q => k.getContext(q)}, id, .86); g.drawImage(k, 0, 0, 48, 32); return g.getImageData(0, 0, 48, 32).data; };
+      for (const L of G) { const P = L.map(px); for (let a = 0; a < L.length; a++) for (let b = 0; b < a; b++) { let n = 0; for (let i = 0; i < P[a].length; i += 4) if (Math.abs(P[a][i] - P[b][i]) + Math.abs(P[a][i + 1] - P[b][i + 1]) + Math.abs(P[a][i + 2] - P[b][i + 2]) > 36) n++; if (n < 40) o.push(`${L[b]} and ${L[a]} (${n})`); } } return o; });
+    check(!same.length, 'the same picture for two things: ' + same.join(', '));
+    // the big hulls come slowly here: their cards still show the right boat from the start
+    await page.route(/pov\/(hull_|)(cabin|longhaul|express|yacht)[^/]*\.(pk|json|jpg)/, async r => { await sleep(11000); r.continue().catch(() => {}); }); await ev(() => { titleOut(1); panel('boat'); }); await sleep(3500);
+    const cards = () => ev(() => [...document.querySelectorAll('canvas')].filter(c => c.width === 264 && c.isConnected).map(c => { const d = c.getContext('2d').getImageData(0, 0, 264, 132).data; let n = 0; const s = new Set(); for (let i = 0; i < d.length; i += 44) { if (d[i + 3] > 200) n++; s.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4)); } return [n / (d.length / 44), s.size]; }));
+    const c = await cards(); check(c.length >= 9 && c.every(q => q[0] > .8 && q[1] > 12), 'an empty boat card: ' + JSON.stringify(c)); await page.unroute(/pov\/(hull_|)(cabin|longhaul|express|yacht)[^/]*\.(pk|json|jpg)/); await ev(() => closePanel(1));
+    // the boat in use is the boat in the scene, and a bigger engine is a different one to look at
+    for (const k of await ev(() => HULLS.filter(k => k !== 'kayak'))) {
+      const r = await ev(async k => { S.fl = {own: HULLS.slice(), use: k}; for (let i = 0; i < 200 && !(k === 'skiff' ? POV.d.boat : POV.d[k]); i++) { if (i % 20 === 0) hullLoad(k); await new Promise(r => setTimeout(r, 200)); } const look = e => { putBoat(k, {...boatSet(k), eng: e}); buildBoat(myHull()); const s = []; boatG.traverse(o => { if (o.isMesh) s.push(o.geometry.uuid); }); return s; }, a = look(0), b = look(1); putBoat(k, {...boatSet(k), eng: 0}); return [W3.bk, a.length, b.some(q => !a.includes(q)), FLEET[k].eng || BKIT.eng]; }, k);
+      check(r[0] === k && r[1] > 5, `you own the ${k} but the scene has the ${r[0]}`); check(r[2] || ['express', 'yacht'].includes(k), `a second engine on the ${k} cannot be seen`);
+    }
+    await ev(() => { S.fl = {own: HULLS.slice(), use: 'cabin'}; tunaIn(); }); await until(() => TC.on && MG.on && W3.bk, 'the tuna chase'); check(await ev(() => W3.bk === 'cabin' && TC.k === 'cabin'), 'the tuna chase is in another boat than yours'); await ev(() => tunaEnd());
+  });
+}
+
+// what lives around the boat comes and goes, and a torch that is off gives no light
+if (want('night')) {
+  await open({}); await ready();
+  await part('night', async () => {
+    await ev(() => { S.hour = 10; S.trip = null; titleOut(1); openFish(); }); await until(() => G.on && !document.querySelector('#rdv,#ldv') && GUL.F.sea, 'the boat and its gulls', 60000); await ev(async () => { for (let i = 0; i < 400 && (GUL.pk?.n || 0) < 70; i++) { gullSeek(.1); if (i % 20 === 0) await new Promise(r => setTimeout(r, 30)); } });
+    const g = await ev(() => { const F = GUL.F.sea, o = U.uDay.value, r = (d, n) => { let a = 0; U.uDay.value = d; for (let i = 0; i < n * 10; i++) { gullFly(F, .1); if (F.L.some(g => g.userData.s.k === 'sit')) a++; } return a / n / 10; }, day = r(1, 2400); r(.1, 40); const still = F.L.filter(g => g.userData.s.k !== 'fly').length; U.uDay.value = o; return [day, still]; });
+    check(g[0] < .45, `a gull stands on the boat ${Math.round(g[0] * 100)}% of the day`); check(!g[1], 'a gull sleeps on the bow all night');
+    // night: the water around you with the torch on and off
+    const l = await ev(async () => { S.hour = 23; G.lit = null; const w = async v => { S.tor = v; for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 150)); if (v ? TOR.i > .5 : TOR.i < .02) break; } await new Promise(r => setTimeout(r, 400)); return [TOR.i, U.uFlI.value]; }; for (let i = 0; i < 60 && !torNight(); i++) await new Promise(r => setTimeout(r, 200)); const on = await w(1), off = await w(0); S.tor = 1; return [torNight(), on, off]; });
+    check(l[0], 'it never got dark'); check(l[1][1] > .1, 'the torch gives no light: ' + l); check(l[2][1] < .02, 'the torch is off and the water is still lit: ' + l);
+  });
+}
+
 // ───────── the party boat: a captain with a plan, and spots that differ ─────────
 if (want('captains') || want('spots')) {
   await open({boat: 'party', len: 1, rides: 2, place: 'clemente', cash: 5000, spot: {clemente: 2}}); await ready();
