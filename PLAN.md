@@ -400,3 +400,4 @@ Write them as: what is needed, in which file, and why.
 - [x] Dec 27. The ice is a strip inside Tahoe's card (`#icw`), no sign of its own on the chart.
 - [x] Dec 27. A fish under a metre could come down on a seat or the covering board (one in twenty): only the planks now, checked with forty in `box`.
 - [x] Dec 27. On the ice the row of buttons keeps its buttons when it changes: made anew under a finger, a tap was lost on a slow phone (GitHub's `icegear`).
+- [x] Dec 27. The winding hand holds the knob from the outside: held straight ahead the palm was 12 to 27 mm inside the side plate of every reel. `HDW` in 72b-pov: how far the wrist turns out and how much longer the knob is, per reel. Checked in `reel`.
