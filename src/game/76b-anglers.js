@@ -93,9 +93,9 @@ function anGrip(r,s,g,p,o={}){const S=r.p[r.i(s+' UpperArm')],k=s==='L'?-1:1,d=g
 function anHand(u,A,r,s,kind,U){const k=s==='L'?-1:1,t=A.ph,K=U.K,at=(v,w=0)=>_anh0.copy(U.b).addScaledVector(U.u,v/K).addScaledVector(U.n,w/K).clone(),yw=v=>v.applyAxisAngle(UP,A.p.yw),pa=U.a;
  switch(kind){
  // the palm under the rod, fingers round it. A rod that stands up is held like a pole
- case'under':{/* as far up the grip as the arm goes */const S=r.p[r.i('L UpperArm')];let ls=A.p.ls;while(ls>.11&&at(ls).distanceTo(S)>.585)ls-=.02;const g=at(ls),st=smooth3(.95,1.32,Math.abs(pa)),d=yw(V3(1,.05,-.32)).addScaledVector(U.u,.12).normalize(),n=yw(V3(.10,Math.cos(pa),Math.sin(pa))),w=g.clone().addScaledVector(d,-.088).addScaledVector(n,-.034),a=[[w.x,w.y,w.z],[-.75,-.8,.45],[d.x,d.y,d.z],[n.x,n.y,n.z],[1.0,1.1,1.15,1.2],.95];return st>0?aMix(a,anGrip(r,s,g,U.u),st,k):a}
+ case'under':{/* as far up the grip as the arm goes */const S=r.p[r.i('L UpperArm')];let ls=A.p.ls;while(ls>.11&&at(ls).distanceTo(S)>r.al)ls-=.02;const g=at(ls),st=smooth3(.95,1.32,Math.abs(pa)),d=yw(V3(1,.05,-.32)).addScaledVector(U.u,.12).normalize(),n=yw(V3(.10,Math.cos(pa),Math.sin(pa))),w=g.clone().addScaledVector(d,-.088).addScaledVector(n,-.034),a=[[w.x,w.y,w.z],r.mv?[-.5,-1,.2]:[-.75,-.8,.45],[d.x,d.y,d.z],[n.x,n.y,n.z],[1.0,1.1,1.15,1.2],.95];return st>0?aMix(a,anGrip(r,s,g,U.u),st,k):a}
  // the fingers go round with the handle
- case'knob':{const g=at(.09,.052).add(yw(V3(.078/K,0,0))).addScaledVector(U.u,.062/K*Math.cos(A.cr)).addScaledVector(U.n,.062/K*Math.sin(A.cr)),w=g.add(yw(V3(.018,.004,.080)));const d=yw(V3(-.35,-.15,-1)),n=yw(V3(-1,-.15,.3));return[[w.x,w.y,w.z],[.75,-.8,.45],[d.x,d.y,d.z],[n.x,n.y,n.z],[.9,1,1.05,1.1],.65]}
+ case'knob':{const g=at(.09,.052).add(yw(V3(.078/K,0,0))).addScaledVector(U.u,.062/K*Math.cos(A.cr)).addScaledVector(U.n,.062/K*Math.sin(A.cr)),w=g.add(yw(V3(.018,.004,.080)));const d=yw(V3(-.35,-.15,-1)),n=yw(V3(-1,-.15,.3));return[[w.x,w.y,w.z],r.mv?[.48,-1,.32]:[.75,-.8,.45],[d.x,d.y,d.z],[n.x,n.y,n.z],[.9,1,1.05,1.1],.65]}
  case'thumb':{const g=at(.045,.055),d=U.u.clone().addScaledVector(U.n,-.35).normalize(),n=U.n.clone().multiplyScalar(-1).addScaledVector(U.u,-.35).normalize(),w=g.addScaledVector(d,-.062).addScaledVector(n,-.040);return[[w.x,w.y,w.z],[k*.85,-.75,.35],[d.x,d.y,d.z],[n.x,n.y,n.z],[.75,.95,1.05,1.1],.45]}
  case'reel':return anGrip(r,s,at(.02),U.u,{pole:[k*.9,-.35,.25]});
  case'butt':return anGrip(r,s,at(-.21),U.u,{pole:[k*.9,-.7,.1]});
@@ -134,7 +134,7 @@ function anPose(g,dt){const u=g.userData,A=u.an,r=u.rig,b=g.children[0],K=b.scal
  b.position.set(p.px,0,p.pz);b.rotation.y=p.ry;
  // the head follows its own mind, and what is worth seeing
  r.eye=A.eye||null;r.eyg=g;const lk=/bait|sack|hold|bring|drop|up|turns|lead|gun/.test(A.act)?0:/pump|run|set|wind|cast/.test(A.act)?.25:1,q=lk?aLook(r,A.ph+A.s,p.hd,.5):null,hy=q?lerp(p.hy,q.y+p.hy*.5,lk):p.hy,hd=q?lerp(p.hd,q.p,lk):p.hd;
- stance(r,{lean:p.le,hx:p.hx,hz:p.hz,dip:p.dp,py:p.hx*1.1,pr:p.hx*1.5,sw:p.sw,tw:p.tw+hy*.12,sh:p.sh+.012*Math.sin(A.ph*1.5+A.s),br:.012*Math.sin(A.ph*1.5+A.s),hy:hy*.85,hd,step:0,wide:p.w,bk:1});
+ const sq={lean:p.le,hx:p.hx,hz:p.hz,dip:p.dp,py:p.hx*1.1,pr:p.hx*1.5,sw:p.sw,tw:p.tw+hy*.12,sh:p.sh+.012*Math.sin(A.ph*1.5+A.s),br:.012*Math.sin(A.ph*1.5+A.s),hy:hy*.85,hd,step:0,wide:p.w,bk:1};mvStance(r,{...sq,br:0,legs:0,head:.8},A.ph)||stance(r,sq);
  const X=g.position.x+p.px*c+p.pz*s,Z=g.position.z-p.px*s+p.pz*c,H=g.rotation.y+p.ry;feetStep(A.F,r,X,Z,H,K,D,{w:p.w,fw:p.fw,thr:A.act==='set'||A.act==='cast'?.05:.075,T:.42,fast:Math.hypot(A.gx-X||0,A.gz-Z||0)>.02});A.gx=X;A.gz=Z;feetPut(A.F,r,X,Z,H,K);
  // the butt sits on the waist and moves with it; nothing of the rod goes through the body, and it clears the rail
  const U=anSeat(u,A,r,K);anRod(u,A,K);

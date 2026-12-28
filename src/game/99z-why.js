@@ -4,7 +4,7 @@ const WHC=t=>{const L=[...t.matchAll(/\$([\d,]+(?:\.\d+)?)(k)?/g)],m=L[L.length-
 const whyNeed=c=>c>S.cash?tr(`Need ${money(c-S.cash)} more`,`还差 ${money(c-S.cash)}`):'';
 function whyOff(b){const d=b.dataset;if(b._why)return typeof b._why==='function'?b._why():b._why;
  if(d.by&&BLIM[d.by]){if(atSea())return tr('Not sold at sea','海上买不到');if(baitLeft(d.by)<+d.n)return baitLeft(d.by)?tr(`Room for ${baitLeft(d.by)} more`,`还能带 ${baitLeft(d.by)}`):tr(`Full, ${BLIM[d.by]} a trip`,`带满了，最多 ${BLIM[d.by]}`)}
- if(S.trip&&(d.bx||/^rods:/.test(d.buy||'')))return tr('Only at the dock','回码头才能买');
+ if(S.trip&&(d.bx||d.dvb||/^rods:/.test(d.buy||'')))return tr('Only at the dock','回码头才能买');
  if(d.bo==='svc'&&wearOfBoat(BSH.k)<8)return tr('Not due yet','还不用保养');
  if(d.rq!==undefined){const c=S.trip?.cap,L=tripLeft();return !c?'':c.ask?tr('One request a trip','每趟只能提一次'):CP.mv||c.mvd?tr('Already moving','船正要走'):L!==null&&L<1.1?tr('Too late in the trip','时间不够了'):''}
  if(d.spot!==undefined&&!isCap())return tr('The captain picks','由船长决定');

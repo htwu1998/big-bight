@@ -210,3 +210,10 @@ test('friends: anybody can ask with a code, it waits for the other, and only a y
   assert.equal((await pal({ ...A, fr: [b], ask: c }))[0], 400, 'whoever asks has them on the own list'); assert.equal((await pal({ ...A, key: k('z'), fr: [b], ask: b }))[0], 403);
   for (let i = 0; i < 19; i++) { const x = codeOf(); await pal({ ...A, fr: [x], ask: x }); } const x = codeOf(); assert.equal((await pal({ ...A, fr: [x], ask: x }))[1].asked, -1, 'enough for a day');
 });
+
+test('a diver from the boat is seen by the others, and nothing else gets through with it', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c); a.say({ bt: c, nm: 'Nick', st: 0, tr: TRIP }); b.say({ bt: c, nm: 'Rick', st: 1, md: 7, dv: [2, 15, -148, -30, 157, -20, 1, 6] });
+  await until(() => a.crew[b.id]?.dv); assert.deepEqual(a.crew[b.id].dv, [2, 15, -148, -30, 157, -20, 1, 6]);
+  b.say({ dv: [1, 2, 3, 4, 5, 6, 7, 8, 9] }); await until(() => a.crew[b.id]?.dv === null); assert.equal(a.crew[b.id].dv, null);
+  b.say({ dv: null, md: 0 }); await until(() => a.crew[b.id]?.md === 0); assert.equal(a.crew[b.id].dv, null); a.ws.close(); b.ws.close();
+});

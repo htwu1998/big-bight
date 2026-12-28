@@ -69,6 +69,8 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 - **One word for two things.** `G.F` (the fight), `G.bite` and `S.trip` are shared by many files. Before you put a new field on one of them, search for its name: tired arms once used the field that says the fish has given up
 - **A test page without a graphics chip draws one picture a second.** Someone who plays there looks, thinks and presses five seconds late. Check what the game did (`hookLog()`) before you change the rules for everybody
 - **Merges.** Two sides adding files to the one line in `src/make.sh` is the usual conflict. `node src/join.mjs` joins them
+- **People moved like dolls** as long as every pose was written with sines. The Rocketbox library has 417 animations for the very bones we use (MIT); `75s-moves.js` plays seventeen. Put a hand to work after `mvStance`, never before it. How far a figure's arm goes is `r.al`: a fixed .52 or .58 in a pose is wrong since the arms were shortened.
+- A dive from the boat (`DV.bt`, 99x2) is still that trip: `S.trip` stays, `G.on` is off. Whatever ends the dive goes through `DV.bt.end()`, which waits for the picture being drawn: taking the scene away in the middle of one stopped the game. md 7 used to mean "on the yacht": now it is the yacht only without `dv`.
 
 ## Tools for 3D, and what we do not use
 
