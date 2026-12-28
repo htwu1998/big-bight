@@ -44,10 +44,11 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 
 - The "+$1,000 head start" button is meant to be repeatable, for everybody
 - Shops, boats and brands that look like something real: our own names and signs only. Real brands appear only as "similar real gear"
-- Any tap while the button says "Set it" hooks the fish, and a tap never winds line. A finger still down from winding must not break the line on the first run
+- Any tap while the button says "Set it" hooks the fish, and a tap never winds line. So does a click without a finger, and Space or Enter wherever the focus is. The button's name does not change between the bite and its end. A finger still down from winding must not break the line on the first run
 - No island is picked when the chart opens. Depths and money are whole numbers on screen
 - Every text and every voice in both languages, with separate settings for each
 - The gun button shows only while a seal or sea lion is near
+- What the game says about the real world is checked, not remembered: positions, state records, seasons and protection are in `test/data.test.mjs`, with the source
 - Loading belongs at the start: better a longer wait behind the film's last picture than a stutter in the middle of a trip
 - Speed is never bought with something you can see. Cut what cannot be seen, and prove it with `test/look/same.mjs`
 - The sideways phone keeps one row at the top; what does not fit goes into the list behind the three dots
@@ -59,8 +60,12 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 - **Works on one boat.** Anything that stands, lies or leans on a boat has to be tried at every place of every hull, the party boat and the kayak (`HULLS`, `BOATS[k].st`)
 - **The first picture.** Building a shader or fetching a file at the first bite is a visible stop. Prepare it in `99y-ready`
 - **Triangles without a surface.** Cone tips and sphere poles have them, with a normal of zero. Leave them out before simplifying or merging, or neighbours turn black
+- **Two clocks.** The hour of the day and the time out were added up in a dozen places and drifted apart. Time moves through `clkAdd` only. A button that can be off needs a reason: `test/play.mjs words` fails without one
+- **A timer before the page is complete.** The game is many scripts, and on a slow phone a `setInterval` in an early one fires before a later one exists. Ask `typeof X==='undefined'` first
 - **Slow machines are not the game.** Without a graphics chip a picture takes seconds: the quality watch then turns shadows off, and waits run out. Tools and tests hold it off (`QL.hold`)
 - **Safari.** Holding a button can select text; long presses and two fingers need pointer events on the button itself; sounds start only after a tap; memory is tighter than on a computer
+- **One word for two things.** `G.F` (the fight), `G.bite` and `S.trip` are shared by many files. Before you put a new field on one of them, search for its name: tired arms once used the field that says the fish has given up
+- **A test page without a graphics chip draws one picture a second.** Someone who plays there looks, thinks and presses five seconds late. Check what the game did (`hookLog()`) before you change the rules for everybody
 - **Merges.** Two sides adding files to the one line in `src/make.sh` is the usual conflict. `node src/join.mjs` joins them
 
 ## Tools for 3D, and what we do not use
