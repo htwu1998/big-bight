@@ -143,8 +143,9 @@ function anPose(g,dt){const u=g.userData,A=u.an,r=u.rig,b=g.children[0],K=b.scal
  u.kit.userData.h.rotation.x=A.cr;if(u.face)u.face.userData.f=/pump|run|set/.test(A.act)?[0,0,.10+.25*A.big,.9]:/hold|bring/.test(A.act)&&A.inn>.5?[.8,0,.1,.3]:null;
  anLine(g,u,A,K,D);u.pull=p.pl;u.pitch=p.aa}
 // ── the line, and what hangs on it ──
-const _aE=V3(),_aW=V3();
-function anSea(g,az,r,D){const h=g.rotation.y,E=_aE;if(g.parent!==boatG)return E.set(Math.sin(az)*r,D,-Math.cos(az)*r);let x,z;for(let i=0;i<30;i++,r+=.2){const a=az-h;x=g.position.x+Math.sin(a)*r;z=g.position.z-Math.cos(a)*r;if(!inHull(x,z,.32))break}
+const _aE=V3(),_aW=V3(),_anTip=V3();
+// tip: the line runs straight from it to the water, and all of that has to be outside the boat, not only where it goes in: a fish that ran aft drew it across the corner of the stern
+function anSea(g,az,r,D,tip){const h=g.rotation.y,E=_aE;if(g.parent!==boatG)return E.set(Math.sin(az)*r,D,-Math.cos(az)*r);let x,z;const T=tip&&_anTip.copy(tip).applyAxisAngle(UP,h).add(g.position),cut=()=>{if(T)for(const t of [.62,.74,.86])if(inHull(lerp(T.x,x,t),lerp(T.z,z,t),.02))return true;return false};for(let i=0;i<40;i++,r+=.2){const a=az-h;x=g.position.x+Math.sin(a)*r;z=g.position.z-Math.cos(a)*r;if(!inHull(x,z,.32)&&!cut())break}
  boatG.localToWorld(_aW.set(x,0,z));_aW.y=waveAt(_aW.x,_aW.z,G.t);boatG.worldToLocal(_aW);return E.copy(_aW).sub(g.position).applyAxisAngle(UP,-h)}
 function anLine(g,u,A,K,dt){const l=u.ln.geometry.attributes.position,D=-g.position.y+.02,tip=u.tip;l.setXYZ(0,tip.x,tip.y,tip.z);A.r=lerp(A.r,Math.max(.4,A.out),1-Math.exp(-dt*(A.act==='cast'?14:5)));const az=u.az*(A.act==='run'||A.act==='pump'?0:1)+(A.p.yw+A.p.ry)*1.2,wet=!/ready|hold|sack|bait|wind|gun/.test(A.act)&&!(A.act==='cast'&&A.t<.16),hand=()=>{const i=u.rig.i('L Hand');return _anh3.copy(u.rig.p[i]).multiplyScalar(K).applyAxisAngle(UP,A.p.ry).add(_anh2.set(A.p.px,0,A.p.pz))};
  if(A.act==='bring'||A.fish){const lift=A.lift||0,inn=A.inn||0,x=Math.sin(az)*1.1,z=-Math.cos(az)*1.1-tip.z*0;if(A.act==='bring'&&!A.fish&&A.t>.35)anFish(g,u,A,K);const f=A.fish;
@@ -155,7 +156,7 @@ function anLine(g,u,A,K,dt){const l=u.ln.geometry.attributes.position,D=-g.posit
      _anh1.set(-N.sx*.8,lerp(.25,1,hang),-N.sz*.8-lerp(.9,0,hang)).normalize();_anh2.set(0,0,-1).applyAxisAngle(UP,.9+A.p.ry);fishTurn(f.quaternion,_anh1,_anh2);const o=N.own,fl=N.fl=(N.fl||0)*Math.exp(-dt*1.6)+(Math.random()<dt*(A.act==='bring'?2.2:.55)?1:0);o.uPh.value+=dt*18;o.uAm.value=.02+.06*Math.min(1,fl);o.uBd.value=Math.sin(A.ph*21)*.75*Math.min(1,fl);f.position.copy(fishAt(_anh2,len,0,0,o.uBd.value).applyQuaternion(f.quaternion)).negate().add(top)}
    if(A.fish)l.setXYZ(1,top.x,top.y,top.z);else l.setXYZ(1,tip.x,tip.y-.4,tip.z)}else l.setXYZ(1,top.x,top.y,top.z)}
  else if(A.act==='bait'){const h=A.pin;l.setXYZ(1,h[0]*K,h[1]*K,h[2]*K)}
- else if(wet){const E=anSea(g,az,A.r,D),D0=E.y,y=A.act==='cast'?lerp(tip.y,D0,clamp((A.t-.16)/.75,0,1)**2)+Math.sin(Math.PI*clamp((A.t-.16)/.75,0,1))*1.4:D0;l.setXYZ(1,E.x,y,E.z)}
+ else if(wet){const E=anSea(g,az,A.r,D,tip),D0=E.y,y=A.act==='cast'?lerp(tip.y,D0,clamp((A.t-.16)/.75,0,1)**2)+Math.sin(Math.PI*clamp((A.t-.16)/.75,0,1))*1.4:D0;l.setXYZ(1,E.x,y,E.z)}
  else l.setXYZ(1,tip.x,tip.y-.5,tip.z+.02*Math.sin(A.ph*2));l.needsUpdate=true}
 function anFish(g,u,A,K){if(!A.k||!PPL.ok)return;try{const f=swimClone(A.k),len=inches(A.k,A.w)*.0254;f.scale.setScalar(len);f.traverse(o=>{o.userData={...o.userData,keep:1};if(o.isMesh)o.castShadow=true});f.visible=true;g.add(f);A.fish=f;const m=g.parent;if(m){_anh0.set(Math.sin(u.az)*1.1,0,-1.4).applyAxisAngle(UP,g.rotation.y).add(g.position);_anh0.y=0;m.localToWorld(_anh0);if(_anh0.distanceTo(cam.position)<16)splashAt(_anh0,12,.6)}}catch(e){A.k=null}}
 function anFishOff(A){const f=A.fish;if(!f)return;A.fish=null;f.removeFromParent();f.traverse(o=>{if(o.isMesh)o.material?.dispose?.()})}

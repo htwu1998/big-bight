@@ -44,10 +44,11 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 
 - The "+$1,000 head start" button is meant to be repeatable, for everybody
 - Shops, boats and brands that look like something real: our own names and signs only. Real brands appear only as "similar real gear"
-- Any tap while the button says "Set it" hooks the fish, and a tap never winds line. A finger still down from winding must not break the line on the first run
+- Any tap while the button says "Set it" hooks the fish, and a tap never winds line. So does a click without a finger, and Space or Enter wherever the focus is. The button's name does not change between the bite and its end. A finger still down from winding must not break the line on the first run
 - No island is picked when the chart opens. Depths and money are whole numbers on screen
 - Every text and every voice in both languages, with separate settings for each
 - The gun button shows only while a seal or sea lion is near
+- What the game says about the real world is checked, not remembered: positions, state records, seasons and protection are in `test/data.test.mjs`, with the source
 - Loading belongs at the start: better a longer wait behind the film's last picture than a stutter in the middle of a trip
 - Speed is never bought with something you can see. Cut what cannot be seen, and prove it with `test/look/same.mjs`
 - The sideways phone keeps one row at the top; what does not fit goes into the list behind the three dots
@@ -59,9 +60,23 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 - **Works on one boat.** Anything that stands, lies or leans on a boat has to be tried at every place of every hull, the party boat and the kayak (`HULLS`, `BOATS[k].st`)
 - **The first picture.** Building a shader or fetching a file at the first bite is a visible stop. Prepare it in `99y-ready`
 - **Triangles without a surface.** Cone tips and sphere poles have them, with a normal of zero. Leave them out before simplifying or merging, or neighbours turn black
+- **Two clocks.** The hour of the day and the time out were added up in a dozen places and drifted apart. Time moves through `clkAdd` only. A button that can be off needs a reason: `test/play.mjs words` fails without one
+- **A timer before the page is complete.** The game is many scripts, and on a slow phone a `setInterval` in an early one fires before a later one exists. Ask `typeof X==='undefined'` first
 - **Slow machines are not the game.** Without a graphics chip a picture takes seconds: the quality watch then turns shadows off, and waits run out. Tools and tests hold it off (`QL.hold`)
 - **Safari.** Holding a button can select text; long presses and two fingers need pointer events on the button itself; sounds start only after a tap; memory is tighter than on a computer
+- **One word for two things.** `G.F` (the fight), `G.bite` and `S.trip` are shared by many files. Before you put a new field on one of them, search for its name: tired arms once used the field that says the fish has given up
+- **A test page without a graphics chip draws one picture a second.** Someone who plays there looks, thinks and presses five seconds late. Check what the game did (`hookLog()`) before you change the rules for everybody
 - **Merges.** Two sides adding files to the one line in `src/make.sh` is the usual conflict. `node src/join.mjs` joins them
+
+## Tools for 3D, and what we do not use
+
+Nick, Dec 27, sent a list of twenty open source projects for making games. All were held against what the game has. In use:
+
+- **Blender** for the models in `pov/` (boats, hands, reels, rods, lures, lobster). `src/blend.py` takes a file out into Blender, one object for each part, and back in; parts nobody touched keep their exact bytes, new ones get their shade baked. The top of the file has the commands. It runs without a window (`pip install bpy`). Parts named `group@piece_material` in a boat file are drawn by themselves, with the paint of that name in `boatMats`. On a Mac with Blender open, `mcp-for-blender` (GPL, a tool only, nothing of it goes into the game) lets Claude work in the same `.blend`
+- **Playwright**: `test/play.mjs` and `test/look/`. New: `versus.mjs` tells whether two builds draw the same picture
+- **three.js stays r159.** r160 draws the same; r188 runs the game too, but sea and metal change colour (a quarter of all points off by more than 24, against 0.2 in a hundred of noise), and it has nothing the game needs. An upgrade means tuning the light anew, on its own branch, with `versus.mjs`
+
+Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy and the Unity and Godot bridges mean another engine, that is, the game written anew. Rapier: a fight, a swell and a fish on deck follow rules of our own that are tested; a physics engine of four megabytes would replace none of them. postprocessing (needs three r168) and three.quarks (needs r182): the glow, the finish and the spray are there already (`75c-glow`, `79l-film`). Tone.js: all sound is made with the browser's own (`51-sound`). Hunyuan3D-2: its licence forbids showing what it makes in the European Union, the United Kingdom and South Korea, and the game is open to the whole world, so nothing made with it goes in. UniRig: people and hands have their skeletons
 
 ## Checking a change
 
@@ -72,3 +87,4 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 5. A bug gets a check in `test/play.mjs` that fails on the build before the fix (`DIR=/old/build`)
 
 Every push to any branch runs all of it in Chrome's and Safari's engine under Actions.
+- Rays of the renderer (`Raycaster`) against a whole boat cost about 5 ms each on the cloud machine. Never one per picture: make a map once (see `gullMap` in 99b-gulls) and ask that.
