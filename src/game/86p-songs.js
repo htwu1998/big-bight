@@ -2,7 +2,7 @@
 // one at a time: q = which one plays, s its source, g its loudness, t when it may start (again)
 const BGS={q:'',s:null,g:null,id:0,t:0,b:{},bad:{},N:{photo:{f:'b1',v:.62,gap:1.5,in:.5},trip:{f:'b2',v:.55,gap:1.5,in:.8},night:{f:'b2',v:.30,gap:100,in:3}}};
 const bgPhoto=()=>typeof GP!=='undefined'&&!!GP.on,bgTrip=()=>open==='review'&&!!TR.r;
-const bgNight=()=>G.on&&!TT.on&&S.sng!==0&&U.uNight.value>.55&&!G.moving&&!RIDE.on&&!PY.on&&!MG.on&&!MVR.on&&!LGE.on&&!RDO.on&&G.mode!=='card';
+const bgNight=()=>G.on&&!TT.on&&S.sng!==0&&U.uNight.value>.55&&!G.moving&&!RIDE.on&&!PY.on&&!MG.on&&!MVR.on&&!LGE.on&&!RDO.on&&!rdOk()&&G.mode!=='card';
 const bgWant=()=>!S.snd||document.hidden?'':bgPhoto()?'photo':bgTrip()?'trip':bgNight()?'night':'';
 // a phone keeps half as many samples: a song laid out in memory is large, so it is let go when it is over
 async function bgGet(k){const r=await fetch(`voice/radio/${BGS.N[k].f}.bin`);if(!r.ok)throw r.status;const a=await r.arrayBuffer();if(a.byteLength<999||String.fromCharCode(...new Uint8Array(a,0,4))!=='BBR1')throw 'pack';const u=new Uint8Array(a.slice(4));for(let i=0;i<u.length;i++)u[i]^=(i*73+(i>>8)*151+91)&255;
