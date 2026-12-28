@@ -135,7 +135,7 @@ if (want('tutor')) {
 }
 
 // ───────── a normal trip, on the settings everybody starts with ─────────
-if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'gauges', 'practice', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'words', 'light', 'tidy', 'ready'].some(want)) {
+if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'gauges', 'practice', 'depths', 'boats', 'landing', 'people', 'mates', 'photo', 'box', 'help', 'words', 'light', 'tidy', 'ready'].some(want)) {
   await open({});
   if (!want('title')) await ready();
   await part('title', async () => { await ready(); titlePic = null; await drawn('title');
@@ -484,7 +484,9 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'gauges', 
       window.requestAnimationFrame = () => 0; const o = [], real = R3.render; R3.render = () => {}; await Promise.all(HULLS.map(k => new Promise(r => hullLoad(k, r)))); const F = [['calico', 5], ['yellowtail', 28], ['bluefin', 160], ['swordfish', 220]], S0 = JSON.stringify(S); for (const [k] of F) fish3d(k); await new Promise(r => setTimeout(r, 1500));
       const pn = performance.now.bind(performance); let T = pn(); performance.now = () => T; const step = n => { for (let i = 0; i < n; i++) { T += 33; G.t += .033; U.uT.value = G.t; draw3(.033); } }, land = (k, w) => { G.catch = {sp: k, w, lt: 1, t: 60}; G.mode = 'card'; showCatch(G.catch); const kept = !$('keep').hidden; settle(kept ? 1 : 0); G.mode = 'idle'; return kept; };
       try {
-        S.fl = {...S.fl, own: ['yacht'], use: 'yacht'}; S.boat = 'skiff'; S.place = 'catalina'; titleOut(1); openFish(); G.pause = false; step(3);
+        S.fl = {...S.fl, own: ['yacht'], use: 'yacht'}; S.boat = 'skiff'; S.place = 'catalina'; titleOut(1); openFish(); G.pause = false;
+        // fish lie on the deck only with a friend aboard and no deckhand (Nick, Dec 28), and the yacht is the widest deck to try that on
+        BOATS.yacht.mate = 0; Object.assign(M, {on: true, room: netRoom, bt: 'abcde', j: 5}); Object.assign(NET, {code: 'abcde', board: 1, id: 1}); NET.crew.set(9, {bt: 'abcde', nm: 'Sam', j: 9, st: 5, md: 0, lk: LK.map(() => 0)}); netNews(); step(3); if (!dfOn()) o.push('with a friend and no deckhand the fish do not lie on the deck');
         // forty small ones: all of them on the planks, none on a seat or the covering board
         { let up = 0; for (let i = 0; i < 40; i++) { const [k, w] = F[i % 2]; if (!land(k, w)) continue; step(1); const f = S.trip.log.at(-1); if (f?.dk && !dfFlr(f.dk[0], f.dk[1])) up++; S.trip.log = []; step(1); } if (up) o.push(up + ' of 40 fish lie on a seat or a covering board'); }
         for (const [k, w] of F) { stage({sp: k, w}, 0, 844, 390).back(); if (!land(k, w)) { o.push(k + ' could not be kept on the yacht'); continue; } step(60); const q = (DF.L || []).find(q => q.k === k), h = q && DF.m.get(q.key); if (!h) { o.push(k + ' is not on the deck'); continue; } scene.updateMatrixWorld(true); const c = rig.worldToLocal(h.m.localToWorld(V3(.0, 0, 0))), d = Math.hypot(c.x - q.x, c.z - q.z); if (d > h.L * .75 + .3 || Math.abs(c.y - BOATS.yacht.deck) > .6) o.push(`${k} lies ${d.toFixed(1)} m from where it should`); if (h.L > 1.35 && dfBad(q.x, q.z, q.a, h.L * .9) > 3) o.push(k + ' lies through the boat'); }
@@ -493,12 +495,44 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'gauges', 
         // from every place at the rail and to either side the big ones find room, whatever the dice say
         { let n = 0, m = 0; const g = [G.cx, G.cz]; for (let i = 0; i < BOATS.yacht.st.length; i++) { stand(i); for (const sd of [1, -1]) for (const [k, w] of [['bluefin', 160], ['swordfish', 220], ['swordfish', 400]]) for (let j = 0; j < 3; j++) { const l = dfLen(k, w), q = dfRoom([1.5 * sd, G.cz], l, []); if (!q) continue; n++; if (dfBad(q[0], q[1], q[2], l) > 0 || !dfFlr(q[0], q[1])) m++; } } if (n < 100 || m) o.push(`${m} of ${n} big fish lie through the boat, on the gear or up on the seats`); stand(0); }
         // dragged to the box and into the ice
-        freOn(); const q = DF.L.find(q => q.k === 'bluefin'); if (q && DF.bx && !DF.bx.no) { dfTake(q); step(20); const h = DF.m.get(q.key); if (!h?.g.rotation.z) o.push('the tuna is not dragged by its tail'); FRE.x = DF.bx.x; FRE.z = DF.bx.z + .8; step(5); const n = S.trip.log.filter(f => f.dk).length; dfStow(); step(70); if (DF.sink?.length) o.push('the tuna never gets into the ice'); if (S.trip.log.filter(f => f.dk).length !== n - 1) o.push('the tuna is still on the deck'); if (DF.c) dfDown(); } freOff(1); openMapNow();
+        freOn(); const q = DF.L.find(q => q.k === 'bluefin'); if (q && DF.bx && !DF.bx.no) { dfTake(q); step(20); const h = DF.m.get(q.key); if (!h?.g.rotation.z) o.push('the tuna is not dragged by its tail'); FRE.x = DF.bx.x; FRE.z = DF.bx.z + .8; step(5); const n = S.trip.log.filter(f => f.dk).length; dfStow(); step(70); if (DF.sink?.length) o.push('the tuna never gets into the ice'); if (S.trip.log.filter(f => f.dk).length !== n - 1) o.push('the tuna is still on the deck'); if (DF.c) dfDown(); } freOff(1); M.bt = null; NET.crew.delete(9); BOATS.yacht.mate = 1; openMapNow();
         // a party boat takes what is too big for your own box
         S.boat = 'party'; S.trip = null; openFish(); G.pause = false; step(3); const t = land('bluefin', 200), f = S.trip?.log.at(-1); if (!t || !f?.kept) o.push('a big tuna has to go back on the party boat'); else if (!f.hd && !fbFits('calico', 3)) o.push('the tuna fills your box'); openMapNow();
-      } catch (e) { o.push(e.message.slice(0, 200)); } finally { performance.now = pn; R3.render = real; } Object.assign(S, JSON.parse(S0)); S.trip = null; return o;
+      } catch (e) { o.push(e.message.slice(0, 200)); } finally { M.bt = null; NET.crew.delete(9); BOATS.yacht.mate = 1; performance.now = pn; R3.render = real; } Object.assign(S, JSON.parse(S0)); S.trip = null; return o;
     });
     check(!bad.length, bad.length + ': ' + bad.slice(0, 5).join(', '));
+  });
+  // what a fight shows, who puts the fish on ice, and a friend with the net or the gaff (Nick, Dec 28)
+  await part('help', async () => {
+    const bad = await ev(async () => {
+      window.requestAnimationFrame = () => 0; const o = [], real = R3.render; R3.render = () => {}; await Promise.all(HULLS.map(k => new Promise(r => hullLoad(k, r)))); const S0 = JSON.stringify(S), ok = (v, t) => v || o.push(t);
+      const pn = performance.now.bind(performance); let T = pn(); performance.now = () => T; const go = (n, d = 1) => { for (let i = 0; i < n; i++) { T += 33; while (CO.now) coachOut(1); step(.033); if (d) draw3(.033); } };
+      const LOOK = LK.map(() => 0), sam = q => { Object.assign(M, {on: true, room: netRoom, bt: 'abcde', j: 5}); Object.assign(NET, {code: 'abcde', board: 1, id: 1}); NET.crew.set(9, {bt: 'abcde', nm: 'Sam', j: 9, st: 1, y: 0, md: 0, a: 0, r: 30, lk: LOOK, ...(NET.crew.get(9) || {}), ...q}); netNews(); }, alone = () => { NET.crew.delete(9); netNews(); M.bt = null; };
+      const sail = b => { if (G.on) openMapNow(); S.fl = {...S.fl, own: HULLS.slice(), use: b === 'party' ? 'skiff' : b}; S.boat = b === 'party' ? 'party' : 'skiff'; S.place = 'catalina'; S.trip = null; openFish(); G.pause = false; G.lock = 0; go(3); };
+      const fight = (k, w, out) => { G.mode = 'sink'; G.D = 60; G.L = {h: 30, d: 20, still: 0}; G.E = rigEnd(); G.az = 0; G.bite = {k, w, st: 'take', t: .3, win: 2, T: 1}; hook(); hold(out); }, hold = out => Object.assign(G.F, {out, h: out * .8, d: 4, st: .3, v: 0, mood: 'steady', mt: 9, slack: 0, snap: 0}), card = () => { for (let i = 0; i < 400 && G.mode === 'land'; i++) go(1, i % 8 === 0); };
+      const keep = (k, w) => { G.catch = {sp: k, w, lt: 1, t: 60}; G.mode = 'card'; showCatch(G.catch); settle(1); G.mode = 'idle'; return S.trip.log.at(-1); };
+      try {
+        for (const k of ['sfe', 'sst', 'sgr', 'sdk', 'snh']) delete S[k]; titleOut(1);
+        for (const b of ['skiff', 'yacht']) { sail(b); ok(!keep('calico', 5)?.dk, `alone on the ${b} the fish waits on the deck`); }
+        // a friend, no deckhand: by hand. The setting off, or the friend gone home: by itself
+        sail('skiff'); sam({}); ok(keep('calico', 5)?.dk, 'with a friend on the skiff nobody has to carry the fish'); setHint('sdk', 0); ok(!keep('calico', 4)?.dk, 'with the setting off the fish still waits on the deck'); setHint('sdk', 1); ok(keep('calico', 3)?.dk, 'the setting does not come back on'); alone(); go(260); ok(!S.trip.log.some(f => f.dk), 'the friend went home and the fish stay on the deck');
+        // the switches: gone means gone, and the reel is never stuck
+        fight('yellowtail', 20, 50); go(2); const seen = q => { const e = document.querySelector(q); return !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0; };
+        S.rp = 0; RLK = 1; setHint('sgr', 0); go(2); ok(!RLK, 'the lever is hidden and the reel stays locked'); for (const [m, t] of [['steady', 1], ['run', G.q.drag], ['charge', .5], ['dig', G.q.drag]]) { G.F.mood = m; G.F.ten = t; go(1, 0); ok(rspd() === 1 || rspd() === 2, `no gear while the fish is at ${m}`); hold(50); } setHint('sgr', 1); go(1);
+        setHint('sfe', 0); setHint('sst', 0); go(2); ok(document.body.classList.contains('nofe') && document.body.classList.contains('nost'), 'a gauge that is off is still there'); setHint('sfe', 1); setHint('sst', 1); go(2); ok(!/no(fe|st)/.test(document.body.className), 'a gauge does not come back'); G.F = null; G.mode = 'idle';
+        // somebody beside you with their name overhead: the landing still finds the rail
+        for (const b of ['skiff', 'party']) { sail(b); for (let i = 0; i < Math.min(8, BOATS[b].st.length); i++) { stand(i); G.yaw = G.yawT; sam({st: (i + 1) % BOATS[b].st.length, nw: null, nh: null}); go(2); fight('calico', 5, 20); go(1); try { landFish(); go(2); ok(LAN.on, `no landing at place ${i} of the ${b}`); } catch (e) { o.push(`landing at place ${i} of the ${b} beside a friend: ${e.message}`); } lsOff(); G.catch = null; G.F = null; G.mode = 'idle'; } alone(); }
+        // Sam helps me: the net, then the gaff
+        for (const [b, k, w, tag] of [['skiff', 'calico', 5, 'Netted by Sam'], ['party', 'yellowtail', 25, 'Gaffed by Sam']]) { sail(b); sam({st: 1, nh: null}); fight(k, w, 40); go(3, 0); const q = NHLP.nw; if (!q) { o.push('nobody is asked to help with the ' + k); continue; } sam({nh: [1, q[0], 2]}); go(2, 0); ok(G.mode === 'fight', 'a fish 40 feet out is already in the net'); hold(20); sam({nh: [1, q[0], 2]}); go(2, 0); ok(G.mode === 'land' && LAN.hp?.nm === 'Sam', `Sam strikes and the ${k} is not landed`); go(4); card(); ok(!$('tags').hidden && $('tags').textContent.includes(tag), 'the card does not say who helped'); settle(1); go(2, 0); ok(!NHLP.nw && !LAN.hp, 'the help never ends'); alone(); }
+        // with the switch off nobody is asked, and never for a fish that has to go back
+        sail('skiff'); sam({}); setHint('snh', 0); fight('calico', 5, 40); go(3, 0); ok(!NHLP.nw, 'the switch is off and friends are still asked'); setHint('snh', 1); go(3, 0); ok(NHLP.nw, 'the switch is on again and nobody is asked'); G.F = null; G.mode = 'idle'; go(2, 0);
+        // I help Sam, from every boat: there, strike, the fish on the pole, and the rod back in hand
+        for (const b of ['skiff', 'yacht', 'party']) { sail(b); sam({st: 0, md: 3, nw: [7, dfK().indexOf('yellowtail'), 250, 1, 0], nh: null}); go(2, 0); const w = nhWant(); if (!w) { o.push('no way to help on the ' + b); continue; } nhGo(w); go(150, 0); const q = NHLP.me; if (!q || q.L.length) { o.push('never gets to Sam on the ' + b); continue; } ok(NHLP.out?.[2] === 1, 'Sam is not told that the gaff is ready'); sam({nw: [7, dfK().indexOf('yellowtail'), 250, 2, 1]}); go(2, 0); nhStrike(); ok(NHLP.out?.[2] === 2, 'Sam is not told of the strike'); sam({nw: [7, dfK().indexOf('yellowtail'), 250, 3, 1]}); go(30); ok(NHLP.an && NHLP.f, 'no fish on the pole on the ' + b); go(100); ok(!NHLP.me && !FRE.on && G.mode === 'idle', 'the rod does not come back on the ' + b); alone(); }
+        // the fish is lost on the way: the pole goes down
+        sail('skiff'); sam({st: 0, md: 3, nw: [8, 0, 50, 1, 0]}); nhGo(nhWant()); go(20, 0); sam({nw: null}); go(3, 0); ok(!NHLP.me, 'the fish is gone and the pole stays'); alone(); openMapNow();
+      } catch (e) { o.push(e.message.slice(0, 200) + (e.stack || '').split('\n')[1]); } finally { NET.crew.delete(9); M.bt = null; performance.now = pn; R3.render = real; } Object.assign(S, JSON.parse(S0)); S.trip = null; return o;
+    });
+    check(!bad.length, bad.length + ': ' + bad.slice(0, 14).join(', '));
   });
   // friends aboard, at every place of every boat: feet on the deck, rod and line over the water, eyes where they look
   await part('mates', async () => {

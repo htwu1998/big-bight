@@ -1,6 +1,7 @@
 // ───────── Landing a fish ───────── the view goes up over the rail and looks down: color deep in the blue, circles, the gaff, and over the side
 // everything here lives in the rail's own frame: x along the rail, y up from the waterline, r out over the water (r = -z). r = 0 is the outer edge of the gunwale
-const LAN={on:0};
+// LAN.hp = the friend who does the netting: {id, nm, look} (99z6)
+const LAN={on:0,hp:null};
 // where a fish can come over the side: x, z, heading, height of the rail, and how far in you stand
 for(const k in BOATS)BOATS[k].back=.30;// how far you step back with a full net
 BOATS.skiff.land=[[1.36,.30,90,1.02,.52],[-1.36,.30,-90,1.02,.52]];
@@ -44,7 +45,7 @@ function landWay(c){const D=fish3d(c.sp).userData,len=inches(c.sp,c.w)*.0254,spa
 function landSpot(){const L=BOATS[G.boat].land;if(!L)return null;const a=G.hdg+G.az;let b=null,m=1e9;for(const q of L){const v=Math.abs(nrm(q[2]*Math.PI/180-a))*2.2+Math.hypot(q[0]-G.cx,q[1]-G.cz)*.35;if(v<m){m=v;b=q}}return b}
 const _l0=V3(),_l1=V3(),_l2=V3(),_l3=V3(),_lm=new THREE.Matrix4(),_lq=new THREE.Quaternion(),_lq2=new THREE.Quaternion();
 // get the people ready while the fish is still coming up, so the cut is smooth
-function lsCast(){const crew=hasMate(G.boat),key=crew+JSON.stringify(S.look)+PPL.ok;if(LAN.cast===key)return;for(const g of [LAN.gf,LAN.an])if(g)freeP(g);const mk=(look,pose)=>person(look,pose);LAN.cast=key;const gg=LAN.gf=new THREE.Group(),b=LAN.gb=mk(crew?DH.look():S.look,'stand');gg.add(b);shady(gg);LAN.an=angler(1,S.look,7);if(crew)anOn(LAN.an,7);shady(LAN.an);if(!crew)LAN.an.children[0].visible=false;LAN.an.userData.ln.visible=false;LAN.crew=crew}
+function lsCast(){const hp=LAN.hp,crew=hasMate(G.boat)||!!hp,key=crew+JSON.stringify([S.look,hp?.look])+PPL.ok;if(LAN.cast===key)return;for(const g of [LAN.gf,LAN.an])if(g)freeP(g);const mk=(look,pose)=>person(look,pose);LAN.cast=key;const gg=LAN.gf=new THREE.Group(),b=LAN.gb=mk(hp?hp.look:crew?DH.look():S.look,'stand');gg.add(b);shady(gg);LAN.an=angler(1,S.look,7);if(crew)anOn(LAN.an,7);shady(LAN.an);if(!crew)LAN.an.children[0].visible=false;LAN.an.userData.ln.visible=false;LAN.crew=crew}
 const ez=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},seg3=(t,a,b)=>ez((t-a)/(b-a));
 // a smooth way through keys of [time 0..1, x, y, z]
 function keyPath(K,u,o){let i=1;while(i<K.length-1&&u>K[i][0])i++;const a=K[i-1],b=K[i],p=K[i-2]||a,n=K[i+1]||b,h=b[0]-a[0],t=clamp((u-a[0])/h,0,1),t2=t*t,t3=t2*t,f=j=>{const m0=i>1?(b[j]-p[j])/(b[0]-p[0])*h:0,m1=i<K.length-1?(n[j]-a[j])/(n[0]-a[0])*h:0;return(2*t3-3*t2+1)*a[j]+(t3-2*t2+t)*m0+(-2*t3+3*t2)*b[j]+(t3-t2)*m1};return o.set(f(1),f(2),f(3))}
