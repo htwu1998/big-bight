@@ -15,6 +15,7 @@ Once on a new machine: `sh test/look/setup.sh`, then `. test/out/env` in every s
 | `versus.mjs` | whether two builds draw the same picture, with the clock and the dice held still | `node test/look/versus.mjs f /tmp/old skiff:catalina:10` |
 | `heavy.mjs` | the heaviest shapes, for the picture and for the shadows | `node test/look/heavy.mjs party` |
 | `speed.mjs` | how long a picture takes, scene by scene, on a computer with a real graphics chip | `node test/look/speed.mjs 844x390 3` |
+| `start.mjs` | how long until you can play, and what stops the picture after boarding, on a computer with a real graphics chip | `node test/look/start.mjs board yacht` |
 | `yard.mjs` | makes the pictures of the nine boats for "My boat" again, after a change to a hull | `node test/look/yard.mjs` |
 
 `lib.mjs` opens the game (`game`), goes aboard (`aboard`) and stops the clock (`still`), for a tool of your own. Without a graphics chip a picture takes a second or more, so take few and look at them properly.
