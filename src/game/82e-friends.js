@@ -44,7 +44,7 @@ function friendsPage(B){frS=frSig();const y=B.scrollTop,w=el('div','frp'),A=el('
  w.append(A);if(C.firstChild)w.append(C);else w.classList.add('solo');B.replaceChildren(w);B.scrollTop=y}
 // something changed on the boat while the page is open. Never while you are typing
 function frPaint(now){if(open!=='friends')return;codeRow();if(!now&&/^(nick|bcode)$/.test(document.activeElement?.id||''))return;if(now||frSig()!==frS)friendsPage($('pbody'))}
-{const h=hear;hear=ch=>{h(ch);if(M.bt)frC='';frPaint()};if(NET.hear)NET.hear=hear;
+{const h=hear;hear=ch=>{h(ch);if(M.bt)frC='';frPaint()};if(NET.hear)NET.hear=()=>hear();
  const n0=netSay;netSay=(t,b)=>{n0(t,b);const e=$('nst');if(e)e.classList.toggle('bad',!!b&&!!t);if(open==='friends'&&!/^(nick|bcode)$/.test(document.activeElement?.id||''))frPaint()};
  const p0=panel;panel=(k,f='')=>{if(k==='friends'){goOnline();setTimeout(()=>open==='friends'&&frLook(1),0);const c=NET.link;if(c&&!NET.want&&!M.bt)setTimeout(()=>open==='friends'&&document.activeElement?.id!=='nick'&&$('pbody').querySelector('.fr2 .go')?.focus({preventScroll:true}),60)}p0(k,f);if(k==='friends')$('ptitle').textContent=tr('Fish with friends','和朋友一起钓')};
  const r0=renderPanel;renderPanel=()=>{if(open==='friends')return friendsPage($('pbody'));r0();if(open==='trip')planUi($('pbody'))};

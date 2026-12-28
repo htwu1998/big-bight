@@ -112,6 +112,11 @@ test('the captain puts the phone away to send the code, and a friend can still b
   assert.equal(b.crew[a.id].aw, 0); assert.ok(b.crew[a.id].j < b.crew[b.id].j, 'still captain'); a2.say({ bye: 1 }); b.say({ bye: 1 });
 });
 // a busy machine can take a while to hang up
+// a phone without signal says nothing and closes nothing. Two people who sit still would never have been told: the boat naps, and with every waking everybody looked fresh
+test('a line that goes quiet is noticed, also on a quiet boat', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c); a.say({ bt: c, nm: 'Ann' }); b.say({ bt: c, nm: 'Bo' }); const beat = setInterval(() => { b.say('ping'); b.say({ hb: 1 }); }, 12e3);
+  try { for (let i = 0; i < 120 && !b.crew[a.id]?.aw; i++) await wait(500); assert.equal(b.crew[a.id].aw, 1, 'nobody was told'); assert.ok(!b.crew[b.id].aw); a.say({ st: 1 }); await wait(500); assert.equal(b.crew[a.id].aw, 0, 'back again'); } finally { clearInterval(beat); } a.say({ bye: 1 }); b.say({ bye: 1 });
+});
 const shut = async p => { for (let i = 0; i < 100 && !p.closed; i++) await wait(50); };
 test('junk, floods and strangers are turned away', async () => {
   const c = codeOf(); assert.equal((await sail(c, { make: 1, origin: 'https://elsewhere.example' })).closed, 403);
