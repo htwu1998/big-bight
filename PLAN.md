@@ -399,3 +399,4 @@ Write them as: what is needed, in which file, and why.
 - [x] Dec 27. A lever on the big button (99z3-lever, Rick's idea): a fan with three places, locked, slow, fast, the same at sea and on the ice; tap or slide, R on a keyboard. It replaces the 1, 2, 3 buttons and the speed number. Locked: no line in or out, a run ends on the knot; slow: more power, arms last longer; fast: more line, arms tire. Letting line out, a cast and the next fish open the lock. Old saves: 1 and 2 become slow, 3 fast.
 - [x] Dec 27. The ice is a strip inside Tahoe's card (`#icw`), no sign of its own on the chart.
 - [x] Dec 27. A fish under a metre could come down on a seat or the covering board (one in twenty): only the planks now, checked with forty in `box`.
+- [x] Dec 27. On the ice the row of buttons keeps its buttons when it changes: made anew under a finger, a tap was lost on a slow phone (GitHub's `icegear`).
