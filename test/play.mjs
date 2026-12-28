@@ -95,7 +95,7 @@ async function open(save) {
   // there is no boat server in this test (server/ has its own), and Safari reports the refused call as an error
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && !/Failed to load resource|ERR_|fonts\.|127\.0\.0\.1:8787/.test(m.text()) && errors.push(m.text().slice(0, 300)));
   await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); cdp = eng === 'chromium' ? await c.newCDPSession(page) : null;
-  await page.addInitScript(s => { try { if (!localStorage.getItem('big-bight-save')) localStorage.setItem('big-bight-save', s); } catch {} }, JSON.stringify({v: 1, film: 0, cash: 3000, pts: 2500, place: 'catalina', hour: 10, month: 8, /* set today, so the game does not turn it back to today's date */ dday: new Date().toLocaleDateString('en-CA', {timeZone: 'America/Los_Angeles'}), sky: 'clear', snd: 1, casts: 40, tips: {off: 1}, ...save}));
+  await page.addInitScript(s => { try { if (!localStorage.getItem('big-bight-save')) localStorage.setItem('big-bight-save', s); } catch {} }, JSON.stringify({v: 1, /* has seen what is new */ nw: 1e6, film: 0, cash: 3000, pts: 2500, place: 'catalina', hour: 10, month: 8, /* set today, so the game does not turn it back to today's date */ dday: new Date().toLocaleDateString('en-CA', {timeZone: 'America/Los_Angeles'}), sky: 'clear', snd: 1, casts: 40, tips: {off: 1}, ...save}));
   await page.addInitScript(FEW, {slow: +process.env.SLOW || 0, all: !!process.env.EVERY});
   await page.goto(`http://127.0.0.1:${srv.address().port}/`, {timeout: 120000});
 }
