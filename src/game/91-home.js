@@ -2,10 +2,10 @@
 // hm = [1 finishing, 2 on the way, which time]: the captain says it, the others follow
 Object.assign(HM,{ph:0,t:0,n:0,q:0,dk:0,seen:0,ask:0,lt:0});
 {const a=lvAll;lvAll=()=>({...a(),hm:HM.ph&&isCap()&&M.bt?[HM.ph,HM.n]:null})}
-const hmPals=()=>M.bt?aboard().filter(p=>!p.sameTab&&!pz(p).aw&&!(pz(p).hn>=0)&&pz(p).md!==7):[];
+const hmPals=()=>M.bt?aboard().filter(p=>!p.sameTab&&!pz(p).aw&&!(pz(p).hn>=0)&&(pz(p).md!==7||!!pz(p).dv/* in the water, 99x2 */)):[];
 // 2 = a fish is on, 1 = a line is in the water, 0 = done
 const hmMe=()=>G.mode==='fight'||G.mode==='land'||G.mode==='card'||G.F||G.catch||RH.r?.s8?2:G.mode!=='idle'||RH.r||RH.an?1:0;
-const hmPal=p=>{const q=pz(p),m=num(q.md,0,9)|0,h=Array.isArray(q.rh)?q.rh:null;return m===3||m===4||m===5||h&&+h[1]?2:m===1||m===2||h?1:0};
+const hmPal=p=>{const q=pz(p),m=num(q.md,0,9)|0,h=Array.isArray(q.rh)?q.rh:null;return q.dv||m===3||m===4||m===5||h&&+h[1]?2:m===1||m===2||h?1:0};
 const hmDeck=()=>dfOn()?dfAll().length:0;
 function hmCall(){if(HM.ph||M.bt&&!isCap())return;HM.ph=1;HM.t=HM.q=G.t;HM.n=Date.now()%1e9;TR.warn=3;pub();if(BOATS[G.boat].crew)vx('end1');say(BOATS[G.boat].crew?tr('Lines up! That is the trip.','收竿！今天就到这里。'):hmPals().length?tr('Time to head in. Everybody finishes what they have on.','该返航了，等大家把手上的钓完。'):tr('Time to head in.','该返航了。'));hmUi()}
 // the way in that you ask for yourself. With friends on their fish it waits for them
