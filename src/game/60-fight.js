@@ -20,7 +20,7 @@ function fightStep(f,hold,dt,drag){const q=f.q;f.t+=dt;f.mt-=dt;const was=f.mood
  const F=f.F=f.P*k*(.38+.62*f.st)*Math.min(1,.4+f.t*.5)*(1+.0004*f.w),lift=hold?Math.min(q.lift*.5,drag*.8,f.P*.9+1.5):0;
  // the drag slips once the pull passes its setting; cranking against a running fish adds load
  let T=Math.min(F+lift,drag);if(hold&&go)T*=1.75;if(hold&&m==='heavy')T*=1.35;if(was!==m&&(go||m==='dig'))f.jolt=(1.12-q.give*.5)*(hold?1:.55)*Math.min(1,F/drag);f.jolt=Math.max(0,(f.jolt||0)-dt*4);T*=1+f.jolt*.95;T*=1+.018*(f.sea||0)*(1.2-q.give)*Math.sin(f.t*2.1);
- f.ten+=(T-f.ten)*(1-Math.exp(-dt*(9-4*q.give)));const load=f.ten/q.B;f.peak=Math.max(f.peak,load);if(load>.86)f.snap+=dt*(.7+(load-.86)*7)*(f.t<4?.4:1);/* right after the hookup there is time to see it and let go */else f.snap=Math.max(0,f.snap-dt*.7);
+ f.ten+=(T-f.ten)*(1-Math.exp(-dt*(9-4*q.give)));const load=f.ten/q.B;f.peak=Math.max(f.peak,load);if(load>.86)f.snap+=dt*(.7+(load-.86)*7)*(f.t<4?.4:1)*(f.nu||1);/* right after the hookup there is time to see it and let go */else f.snap=Math.max(0,f.snap-dt*.7);
  // rod work with the free hand: lean against the run to turn it, lift to gain, then wind as you lower
  const ln=f.lean||0,pm=f.pump||0,against=go&&Math.abs(f.av)>.03?-ln*Math.sign(f.av):Math.abs(ln)*.5;f.av+=ln*dt*.55;if(pm>.2)f.ten*=1+Math.min(.22,pm*.10);const slip=Math.max(0,F-drag)/f.P,ws=.62+.05*Math.sqrt(q.ips);
  // feet per second of line: out is +, in is -
@@ -28,13 +28,14 @@ function fightStep(f,hold,dt,drag){const q=f.q;f.t+=dt;f.mt-=dt;const was=f.mood
  if(pm>.2&&slip<=0)v-=pm*3.2;else if(pm<-.2&&hold&&slip<=0)v*=1+Math.min(.5,-pm*.28);f.v=v;if(m!=='jump'||v>0){const o=Math.max(1,Math.hypot(f.h,f.d));if(v<0){const u=Math.min(1,-v*dt/o);f.h*=1-u;f.d*=1-u*(f.d<8?.5:1)}else{const dn=m==='dig'?.95:f.style==='bull'?.55:m==='run'?(f.d<25?.12:.3):.3;f.d=Math.min(f.D-.5,f.d+v*dt*dn);f.h+=v*dt*Math.sqrt(1-dn*dn)}}
  if(m==='tired'||(m==='steady'&&f.st<.5))f.d=Math.max(1,f.d-dt*(1+f.st));f.out=Math.hypot(f.h,f.d);
  if(go&&was!==m)f.av=rnd(-.34,.34)*(f.w>10?1.4:1);f.av*=1-dt*.7;f.az+=f.av*dt*(go?1:.35);
- if(!hold&&!go&&slip<=0&&!f.spent)f.slack+=dt*(m==='dig'||m==='heavy'?0:m==='charge'?.6:.3)*(f.grip||1)*(q.easy||1);else f.slack=Math.max(0,f.slack-dt*1.7);
+ // f.armOut: arms that are done (88j) still hold the rod up, so a rest you are forced to take does not lose the fish
+ if(!hold&&!go&&slip<=0&&!f.spent&&!f.armOut)f.slack+=dt*(m==='dig'||m==='heavy'?0:m==='charge'?.6:.3)*(f.grip||1)*(q.easy||1);else f.slack=Math.max(0,f.slack-dt*1.7);
  if(m==='dig'&&f.rocks>.05)f.snag=Math.max(0,f.snag+dt*.6*f.rocks*(1-.45*Math.abs(ln))*(slip>0?.42+1.15*Math.sqrt(slip):hold?-.25:.8));else f.snag=Math.max(0,f.snag-dt*.5);
  f.twist=clamp((f.twist||0)+(hold&&go&&slip>0?dt*TWIST*clamp((f.P-7)/13,0,1)*(q.easy||1):-dt*EASE),0,1);
  if(m==='jump')f.toss=Math.max(0,f.toss+dt*(hold?(.98+.35*(1-q.give))*(f.grip||1)*(q.easy||1):-.4));else f.toss=Math.max(0,f.toss-dt*.7);
  const work=clamp(f.ten/(f.P*.5),0,1.5);f.st=Math.max(0,f.st-dt/f.T*(.3+1.15*work)*(v>0?1.15:1)*(1+clamp(against,-.3,1)*.38+Math.max(0,pm)*.12));
  if(f.out<18&&f.st>.36&&f.P>drag*.7&&!go&&m!=='dig'){f.mood='run';f.mt=rnd(1.2,2);f.boat=1}
  if(f.snap>=1||f.twist>=1)f.over='snap';else if(f.out>q.cap)f.over='spool';else if(f.slack>=1)f.over='slack';else if(f.snag>=1)f.over='snag';else if(f.toss>=1)f.over='toss';else if((f.chafe||0)>=1)f.over='chafe';else if(f.out<(q.gaff||9)&&(f.st<.36||f.P<drag*.8)&&m!=='jump')f.over='land';return f}
-const CUES={run:['Running! Let it take line',0],jump:['Jumping! Bow the rod',0],dig:['Diving! Keep the pressure on',1],shake:['Head shakes. Keep it steady',1],tired:['It’s tired. Bring it in',1],steady:['Reel',1],charge:['Coming at you! Reel fast',1],heavy:['Circling away. Hang on',2],light:['Swinging in. Wind now!',1]};
+const CUES={run:['Running! Let it take line',0],jump:['Jumping! Let go of Reel',0],dig:['Diving! Keep the pressure on',1],shake:['Head shakes. Keep it steady',1],tired:['It’s tired. Bring it in',1],steady:['Resting. Reel in',1],charge:['Coming at you! Reel fast',1],heavy:['Circling away. Hang on',2],light:['Swinging in. Wind now!',1]};
 const LOST={chafe:'It went around the boat and sawed you off on the hull. Walk with your fish.',snap:'Snap! Too much load on that knot. Back the drag off, or stop reeling when it runs.',slack:'You gave it slack and it shook the hook.',snag:'It got into the rocks and cut you off. More drag when it dives.',toss:'It jumped and threw the hook. Let go when it jumps.',spool:'It took every yard on the reel. Bigger spool or more drag next time.'};
 for(const k in CUES)reg(CUES[k],0,ZH.cu[k]);for(const k in LOST)reg(LOST,k,ZH.lo[k]);

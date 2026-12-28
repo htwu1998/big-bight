@@ -1,32 +1,41 @@
 // ───────── Tackle you can hold: models, sizes, colors, hooks, sinkers and line setups ─────────
 // three new kinds of lure join the older ones
-Object.assign(LURES,{plastic:{n:'Swimbait on a lead head',sea:1,cost:0,fs:9,cast:1,d:'Slow and steady near structure. Calicos, sand bass and halibut.'},popper:{n:'Topwater popper',sea:1,cost:0,fs:.5,cast:1.15,top:1,d:'Splash it across the surface when fish are boiling.'},crank:{n:'Crankbait',cost:0,fs:3.4,cast:1.05,d:'Cast and wind. It wobbles down on its own and digs along rock.'}});
+Object.assign(LURES,{plastic:{n:'Swimbait on a lead head',sea:1,cost:0,cast:1,d:'Slow and steady near structure. Calicos, sand bass and halibut.'},popper:{n:'Topwater popper',sea:1,cost:0,cast:1.15,top:1,d:'Splash it across the surface when fish are boiling.'},crank:{n:'Crankbait',cost:0,cast:1.05,d:'Cast and wind. It wobbles down on its own and digs along rock.'}});
 for(const [k,z,d] of [['plastic','铅头软饵','在结构旁慢慢匀速收。海带鲈、沙鲈、比目鱼都吃。'],['popper','水面波爬','鱼群在水面翻花时，把它一下一下拖出水花。'],['crank','小胖子','抛出去收线就行，自己摇着往下潜，沿着石头走。']]){reg(LURES[k],'n',z);reg(LURES[k],'d',d)}
 for(const [k,o] of Object.entries({calico:{plastic:1,popper:.45},sandbass:{plastic:.95},halibut:{plastic:.9},lingcod:{plastic:.7},yellowtail:{popper:.75,plastic:.3},bluefin:{popper:.6},yellowfin:{popper:.8},dorado:{popper:.85,plastic:.4},bonito:{plastic:.5,popper:.5},barracuda:{plastic:.45},wsb:{plastic:.45},leopard:{plastic:.1},vermilion:{plastic:.3},copper:{plastic:.3},bocaccio:{plastic:.4},cabezon:{plastic:.3},sculpin:{plastic:.35},whitefish:{plastic:.2},largemouth:{crank:.85},smallmouth:{crank:.95},striper:{crank:.8},rainbow:{crank:.45},brown:{crank:.6},crappie:{crank:.2},sacperch:{crank:.3},cutthroat:{crank:.4}}))Object.assign(SP[k].like,o);
 // colour: name, chinese, back, side, belly, pattern, when it shines
 const LCOL={bw:['Blue and white','蓝白','#1b5fb4','#f4f6f6','#f4f6f6','split','sun'],mw:['Mint and white','薄荷白','#46b894','#f4f6f6','#f4f6f6','split','clear'],se:['Scrambled egg','炒蛋黄','#efbd16','#f3e6b0','#f6efe0','blot','stain'],ch:['Chrome','镀铬','#aebcc6','#e6ecef','#f2f5f6','chrome','sun'],sd:['Sardine','沙丁鱼','#24506c','#aebfca','#eef2f2','dots','clear'],dr:['Dorado','鬼头刀','#1f8f4f','#e6c826','#2a78c0','specks','stain'],pk:['Pink','粉红','#ea5f94','#f8bcd0','#fbe3ea','plain','deep'],gl:['Zebra glow','斑马夜光','#e6f3d4','#e6f3d4','#f2f8e6','zebra','deep'],gd:['Gold and red','金红','#b8271f','#d9a52e','#e7c66a','split','low'],bp:['Black and purple','黑紫','#15131a','#4a2a72','#2a1a40','plain','low'],tr:['Rainbow trout','虹鳟','#55653f','#c7b9a0','#eee6d8','trout','clear'],bb:['Baby bass','小鲈鱼','#4a6331','#c2c98f','#f0ead2','bass','clear'],ft:['Fire tiger','火老虎','#3f9a3a','#ece32a','#f07a2a','tiger','stain'],sh:['Shad','银鲱','#5e7080','#dbe2e6','#f5f5f0','dots','sun'],cw:['Crawfish','小龙虾','#4b2c1a','#a2532a','#e08a3a','tiger','stain'],na:['Natural','天然','#2d4a5c','#b9c8cf','#eef1f0','dots','clear']};
 const CWHEN={sun:['Best in bright sun','大晴天最好'],clear:['Best in clear, calm water','清澈平静的水最好'],stain:['Best in gray weather or cloudy water','阴天或浑水最好'],deep:['Best deep or at night','深水或夜里最好'],low:['Best at dawn, dusk and night','清晨、傍晚和夜里最好']};
-// model: family, name, chinese, sizes [label, scale, fish it suits in lb, fall ft/s, cast, price], colours, real gear like it
+// ── how fast things sink ── one rule for everything in the game, in feet a second near the surface: the weight sets the pace, the shape says how much of it is left.
+// Shape 1 is a sinker with a bait and a hook trailing behind it; 0 floats. No rate is typed in anywhere: a lure has its weight in ounces and its shape, and the store, the rig and the water read what comes out
+const sinkV=(oz,k=1)=>k?Math.round(k*(2.1+5.1*Math.sqrt(oz))*10)/10:.5;
+// a long drop is sped up on purpose, so nobody stares at a line running out for minutes: from 130 feet down it runs at up to 2.8 times the rate on braid, 2.35 on other line
+const fallAt=(fs,d,line=RIG().line)=>fs*(1+Math.min(1.5,d/130)*(line==='braid'?1.2:.9));
+// the way it goes down, in words, so two lures of one weight and two rates make sense
+const SINKW={s:['straight down','直着往下'],d:['steadily','稳稳往下'],f:['fluttering','飘着往下'],g:['gliding','滑着往下']};
+// model: family, name, chinese, sizes [label, scale, fish it suits in lb, ounces, cast, price], shape for the sink rate and the word for it, colours, real gear like it. Lures sold by length weigh about what the real ones do
 const GV={
-iron_light:{f:'iron',n:'Light surface iron',z:'轻型水面铁板',s:[['3 oz',.84,8,5,1.16,13],['4¼ oz',1,16,6,1.2,15]],c:'bw mw se ch sd dr',l:'Tady 45 Light, JRI'},
-iron_slim:{f:'iron',n:'Slim surface iron',z:'细长水面铁板',s:[['4½ oz',1,20,7.5,1.27,15]],c:'bw mw se ch sd',l:'Salas 7X Light'},
-iron_yoyo:{f:'iron',n:'Yo-yo iron',z:'沉底铁板',s:[['5½ oz',.92,16,20,1.25,14],['8 oz',1.05,26,26,1.3,17]],c:'bw se sd gd pk',l:'Salas 6X, Tady 4/0'},
-jig_knife:{f:'jig',n:'Knife jig',z:'刀形铁板',s:[['130 g',.82,18,22,1.15,17],['200 g',1,55,28,1.2,21],['300 g',1.16,110,36,1.2,27]],c:'sd pk gl gd bp',l:'Daiwa SK, Nomad Streaker'},
-jig_flat:{f:'jig',n:'Flat-side flutter jig',z:'扁身飘落铁板',s:[['120 g',.84,16,14,1.05,19],['200 g',1,50,18,1.1,24],['300 g',1.15,100,23,1.1,29]],c:'sd pk gl ch bw',l:'Shimano Butterfly Flat-Fall'},
-jig_slow:{f:'jig',n:'Slow-pitch jig',z:'慢摇铁板',s:[['80 g',.82,5,12,1,15],['150 g',1,12,17,1.05,18]],c:'gl pk gd sd',l:'Slow-pitch jigs from Shimano and Daiwa'},
-popper_cup:{f:'popper',n:'Cupped popper',z:'杯口波爬',s:[['4¾ in',1,18,.5,1.1,22],['7 in',1.4,70,.5,1.2,34]],c:'sd bw pk dr bp',l:'Halco Roosta, Yo-Zuri Bull Pop'},
-popper_pencil:{f:'popper',n:'Pencil stickbait',z:'铅笔',s:[['6 in',1,25,1.2,1.25,28]],c:'sd bw ch na',l:'Shimano Colt Sniper, Yo-Zuri Hydro Pencil'},
-plastic_head:{f:'plastic',n:'Paddle-tail swimbait',z:'T 尾软饵',s:[['¾ oz',.86,2.6,8,.95,5],['1½ oz',1.1,7,12,1.05,6]],c:'sd bp pk ft na',l:'Big Hammer, MC Swimbaits'},
-plastic_curly:{f:'plastic',n:'Curly-tail grub',z:'卷尾蛆',s:[['½ oz',1,2,6.5,.9,4]],c:'pk ft bp gl cw',l:'Kalin Lunker Grub, Berkley'},
-flyer_rubber:{f:'flyer',n:'Rubber flyer',z:'仿真飞鱼',s:[['9 in',.8,60,1.4,.5,28],['12 in',1,120,1.6,.5,36]],c:'na pk bw',l:'Yummee Flyer, California Flyer'},
-spoon_flutter:{f:'spoon',n:'Flutter spoon',z:'飘落勺形饵',s:[['¾ oz',.8,3,6,1,6],['1½ oz',1.15,8,9,1.1,9]],c:'ch gd sh pk ft',l:'Ben Parker, Nichols'},
-spoon_caster:{f:'spoon',n:'Casting spoon',z:'抛投勺形饵',s:[['¼ oz',.7,1.6,5,1.05,5],['¾ oz',1.05,4,9.5,1.2,7]],c:'ch gd bw ft pk',l:'Kastmaster, Krocodile'},
-swim_trout:{f:'swim',n:'Trout swimbait',z:'鳟鱼泳饵',s:[['8 in',1,9,4.6,.95,32],['10 in',1.25,14,5.4,.9,42]],c:'tr sh bb',l:'Huddleston Deluxe'},
-swim_glide:{f:'swim',n:'Jointed glide bait',z:'多节滑行饵',s:[['7 in',1,8,3.6,1,38]],c:'tr sh bb bw',l:'River2Sea S-Waver, Deps'},
-swim_paddle:{f:'swim',n:'Soft swimbait',z:'软泳饵',s:[['4 in',.8,3,4,.95,5],['5 in',1,5,4.8,1,6]],c:'sh bb ft bp',l:'Keitech, Strike King'},
-crank_square:{f:'crank',n:'Square-bill crank',z:'方舌小胖子',s:[['2½ in',1,3,2.4,1,8]],c:'cw ft sh bb ch',l:'Strike King KVD, Lucky Craft'},
-crank_deep:{f:'crank',n:'Deep crank',z:'深潜小胖子',s:[['3 in',1,5,5.4,1.05,9]],c:'cw sh ft bw tr',l:'Rapala DT, Norman DD22'}};
-for(const k in GV){const g=GV[k];g.k=k;g.c=g.c.split(' ');reg(g,'n',g.z)}
+iron_light:{f:'iron',n:'Light surface iron',z:'轻型水面铁板',s:[['3 oz',.84,8,3,1.16,13],['4¼ oz',1,16,4.25,1.2,15]],k:[.47,'g'],c:'bw mw se ch sd dr',l:'Tady 45 Light, JRI'},
+iron_slim:{f:'iron',n:'Slim surface iron',z:'细长水面铁板',s:[['4½ oz',1,20,4.5,1.27,15]],k:[.58,'g'],c:'bw mw se ch sd',l:'Salas 7X Light'},
+iron_yoyo:{f:'iron',n:'Yo-yo iron',z:'沉底铁板',s:[['5½ oz',.92,16,5.5,1.25,14],['8 oz',1.05,26,8,1.3,17]],k:[1.5,'s'],c:'bw se sd gd pk',l:'Salas 6X, Tady 4/0'},
+jig_knife:{f:'jig',n:'Knife jig',z:'刀形铁板',s:[['130 g',.82,18,4.59,1.15,17],['200 g',1,55,7.05,1.2,21],['300 g',1.16,110,10.58,1.2,27]],k:[1.7,'s'],c:'sd pk gl gd bp',l:'Daiwa SK, Nomad Streaker'},
+jig_flat:{f:'jig',n:'Flat-side flutter jig',z:'扁身飘落铁板',s:[['120 g',.84,16,4.23,1.05,19],['200 g',1,50,7.05,1.1,24],['300 g',1.15,100,10.58,1.1,29]],k:[1.08,'f'],c:'sd pk gl ch bw',l:'Shimano Butterfly Flat-Fall'},
+jig_slow:{f:'jig',n:'Slow-pitch jig',z:'慢摇铁板',s:[['80 g',.82,5,2.82,1,15],['150 g',1,12,5.29,1.05,18]],k:[1.13,'d'],c:'gl pk gd sd',l:'Slow-pitch jigs from Shimano and Daiwa'},
+popper_cup:{f:'popper',n:'Cupped popper',z:'杯口波爬',s:[['4¾ in',1,18,1.5,1.1,22],['7 in',1.4,70,4,1.2,34]],k:[0,'g'],c:'sd bw pk dr bp',l:'Halco Roosta, Yo-Zuri Bull Pop'},
+popper_pencil:{f:'popper',n:'Pencil stickbait',z:'铅笔',s:[['6 in',1,25,2,1.25,28]],k:[.13,'g'],c:'sd bw ch na',l:'Shimano Colt Sniper, Yo-Zuri Hydro Pencil'},
+plastic_head:{f:'plastic',n:'Paddle-tail swimbait',z:'T 尾软饵',s:[['¾ oz',.86,2.6,.75,.95,5],['1½ oz',1.1,7,1.5,1.05,6]],k:[.95,'d'],c:'sd bp pk ft na',l:'Big Hammer, MC Swimbaits'},
+plastic_curly:{f:'plastic',n:'Curly-tail grub',z:'卷尾蛆',s:[['½ oz',1,2,.5,.9,4]],k:[.95,'d'],c:'pk ft bp gl cw',l:'Kalin Lunker Grub, Berkley'},
+flyer_rubber:{f:'flyer',n:'Rubber flyer',z:'仿真飞鱼',s:[['9 in',.8,60,3,.5,28],['12 in',1,120,5,.5,36]],k:[.118,'g'],c:'na pk bw',l:'Yummee Flyer, California Flyer'},
+spoon_flutter:{f:'spoon',n:'Flutter spoon',z:'飘落勺形饵',s:[['¾ oz',.8,3,.75,1,6],['1½ oz',1.15,8,1.5,1.1,9]],k:[.82,'f'],c:'ch gd sh pk ft',l:'Ben Parker, Nichols'},
+spoon_caster:{f:'spoon',n:'Casting spoon',z:'抛投勺形饵',s:[['¼ oz',.7,1.6,.25,1.05,5],['¾ oz',1.05,4,.75,1.2,7]],k:[.92,'d'],c:'ch gd bw ft pk',l:'Kastmaster, Krocodile'},
+swim_trout:{f:'swim',n:'Trout swimbait',z:'鳟鱼泳饵',s:[['8 in',1,9,4,.95,32],['10 in',1.25,14,7,.9,42]],k:[.37,'g'],c:'tr sh bb',l:'Huddleston Deluxe'},
+swim_glide:{f:'swim',n:'Jointed glide bait',z:'多节滑行饵',s:[['7 in',1,8,2.5,1,38]],k:[.35,'g'],c:'tr sh bb bw',l:'River2Sea S-Waver, Deps'},
+swim_paddle:{f:'swim',n:'Soft swimbait',z:'软泳饵',s:[['4 in',.8,3,.5,.95,5],['5 in',1,5,.75,1,6]],k:[.72,'d'],c:'sh bb ft bp',l:'Keitech, Strike King'},
+crank_square:{f:'crank',n:'Square-bill crank',z:'方舌小胖子',s:[['2½ in',1,3,.5,1,8]],k:[.42,'g'],c:'cw ft sh bb ch',l:'Strike King KVD, Lucky Craft'},
+crank_deep:{f:'crank',n:'Deep crank',z:'深潜小胖子',s:[['3 in',1,5,.75,1.05,9]],k:[.83,'d'],c:'cw sh ft bw tr',l:'Rapala DT, Norman DD22'}};
+for(const k in GV){const g=GV[k],[q,w]=g.k;g.k=k;g.sk=q;g.sw=SINKW[w];for(const s of g.s){s[6]=s[3];s[3]=sinkV(s[3],q)}g.c=g.c.split(' ');reg(g,'n',g.z)}
+// from here on s[3] of a size is feet a second and s[6] its ounces
+const DROPK={drop:.92,sword:.84};
 // natural baits: family, name, chinese, fish it suits, pack size, price (0 = always there)
 const NB={b_sard:['sardine','Live sardine','活沙丁鱼',12,0,0,'A scoop of 30 comes with every ocean trip. Party boats keep their own tank.','每趟出海都带一勺，30 条。包船上有自己的饵箱。'],b_anch:['sardine','Live anchovy','活鳀鱼',3,40,8,'Small and soft. More bites, smaller fish.','又小又软，口多，但鱼小一点。'],b_mack:['sardine','Live mackerel','活鲭鱼',45,6,18,'Big bait for big yellowtail, seabass and tuna.','大饵钓大鱼：大黄尾鰤、白海鲈、金枪鱼。'],b_strip:['squid','Squid strip','鱿鱼条',5,0,0,'Frozen box in the galley. Never runs out.','船上的冷冻鱿鱼，用不完。'],b_squid:['squid','Live squid','活鱿鱼',22,12,12,'What white seabass come for. You can also catch your own.','白海鲈就是冲着它来的，也可以自己去抓。'],b_worm:['worm','Nightcrawler','蚯蚓',4,0,0,'A tub in the truck. Never runs out.','车上一整盒，用不完。'],b_red:['worm','Red worms','红虫',.9,30,4,'Small bites for panfish and trout.','小口的，钓小鱼和鳟鱼。'],b_cut:['cut','Cut mackerel','鲭鱼块',10,12,6,'Stinks. Catfish and stripers love it.','很臭，鲶鱼和条纹鲈最爱。'],b_drop:['drop','Deep-drop rig','深海钓组',4,1,14,'Five pounds of lead, a light and squid strips.','五磅铅、一盏小灯，加上鱿鱼条。'],b_sword:['sword','Swordfish rig','剑鱼钓组',190,1,45,'A whole squid sewn to one big hook, with a strobe.','整只鱿鱼缝在大钩上，配闪灯。']};
 const HOOKS={j:{n:'J hook',z:'J 形钩',d:'You swing to set it. The all-rounder.',dz:'需要扬竿刺鱼，什么都能用。'},circle:{n:'Circle hook',z:'圆形钩',d:'Slides to the corner of the mouth. Far fewer fish shake off, but there is less time to react.',dz:'会滑到嘴角，很少脱钩，但反应时间短一点。'},live:{n:'Live-bait hook',z:'活饵钩',d:'Short and light, so the bait swims longer. More bites.',dz:'短而轻，饵游得更久，口更多。'},treble:{n:'Treble hook',z:'三本钩',d:'Three points for soft baits. Grabs well, snags well too.',dz:'三个钩尖，适合软饵，容易中鱼也容易挂底。'}},HSZ=[['Small','小号',5],['Medium','中号',20],['Large','大号',90]];
@@ -51,7 +60,7 @@ const hookStock=(t,s)=>t==='j'&&s===1?Infinity:tk()['hook.'+t+'.'+s]?.[0]||0;
 const sinkStock=o=>BOATS[G.boat]?.crew&&G.on?Infinity:tk()['sink.'+o]?.[0]||0;
 // everything the water needs to know about the end of the line
 function rigEnd(){const id=tied(),f=gFam(id),L=LURES[f],v=gv(id),lake=rigKey()==='lake';if(v){const s=v.s;return{id,f,v,art:1,fs:s[3],cast:s[4],ideal:s[2],col:LCOL[v.c],snag:({popper:0,flyer:0,crank:.6,swim:.5,iron:.45,plastic:.8,spoon:.6,jig:.9})[f]??.5,hk:null,bob:0,top:f==='popper'}}
- if(L.deep)return{id,f,fs:L.fs,cast:L.cast,ideal:NB[id][3],snag:1.1,hk:null,oz:80};const su=suOf(f)||['slide',1];let [t,o]=su;if(t!=='fly'&&t!=='bob'&&!(sinkStock(o)>0))t='fly';if(!SETS[t][lake?'lake':'sea'])t='fly';let [h,z]=hookOf();if(!(hookStock(h,z)>0)){h='j';z=1}const w=t==='fly'||t==='bob'?0:o,fs=t==='bob'?1.4:2.1+5.1*Math.sqrt(w);return{id,f,su:t,oz:w,fs,cast:clamp(.62+.13*Math.sqrt(w)*(lake?2.6:1),.6,1.05),ideal:NB[id][3],snag:SETS[t].snag*(1+w*.03),hk:[h,z],bob:t==='bob',nat:1}}
+ if(L.deep)return{id,f,fs:sinkV(80,DROPK[f]),cast:L.cast,ideal:NB[id][3],snag:1.1,hk:null,oz:80};const su=suOf(f)||['slide',1];let [t,o]=su;if(t!=='fly'&&t!=='bob'&&!(sinkStock(o)>0))t='fly';if(!SETS[t][lake?'lake':'sea'])t='fly';let [h,z]=hookOf();if(!(hookStock(h,z)>0)){h='j';z=1}const w=t==='fly'||t==='bob'?0:o,fs=t==='bob'?1.4:sinkV(w);return{id,f,su:t,oz:w,fs,cast:clamp(.62+.13*Math.sqrt(w)*(lake?2.6:1),.6,1.05),ideal:NB[id][3],snag:SETS[t].snag*(1+w*.03),hk:[h,z],bob:t==='bob',nat:1}}
 // colour and light: +20% when they agree, −12% when they fight
 function colorFit(c,d){const h=S.hour,w=G.w,night=h>19.6||h<5.4,low=h<7.6||h>17.4||w.cover>.85,stain=w.fog>.2||w.rain>.2||G.P.id==='clearlake'||w.wind>16,a={sun:!low&&w.cover<.55,clear:!stain&&!night,stain:stain||w.cover>.7,deep:night||d>130,low:low||night}[c[6]];return a?1.2:(c[6]==='sun'&&night)||(c[6]==='low'&&!low)||(c[6]==='deep'&&d<40&&!night)?.88:1}
 const sizeFit=(typ,ideal)=>{const r=Math.log(typ/ideal);return clamp(1.12-Math.max(0,Math.abs(r)-.5)*.34,.35,1.12)};
