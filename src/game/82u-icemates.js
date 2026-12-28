@@ -1,7 +1,7 @@
 // ───────── Friends on the ice ───────── the same boat code as everywhere (91a: where = 6). You see them walk, bend over the drill, sit and jig, fight, hold up what they caught, pull in a flag line. Holes, flags and the seats in the tent are everybody's, one person to a seat (Rick, Dec 27)
 // cs = [6, x + 200, z + 300, heading, act, a number for it, how often the jig was lifted]. act: 0 on foot, 1 drilling (how far, in hundredths), 2 sitting, 3 with the line down, 4 a fish on (how hard it pulls), 5 showing the fish, 6 on their knees at a flag
 // ih = holes I drilled [x ×20, z ×20 …], ik = my flag lines [x ×20, z ×20, 1 up, which fish + 1, weight ×10, number …], iq = my fish in the snow [which, weight ×10, x ×50, z ×50, heading ×100 …], ig = I took a line of yours in [whose, number, when]
-const icWear=()=>wnWear(S.look),icmN=()=>csnMates().filter(p=>num(pz(p).cs[0],0,9)===6);
+const icWear=()=>wcWear(),icmN=()=>csnMates().filter(p=>num(pz(p).cs[0],0,9)===6);
 const icUsed=h=>{if(!h||!IC.mt)return null;for(const w of IC.mt.values())if(w.act>=2&&Math.hypot(w.tx-h.x,w.tz-h.z)<1.02&&(!h.tent||Math.hypot(w.tx-h.sx,w.tz-h.sz)<.5))return w;return null};
 const icTell=()=>{if(M.bt&&IC.on)setTimeout(()=>{M.last='';pub()},0)};
 function icClaim(t){IC.cl=[+String(t.by).slice(1)||0,t.rid,Date.now()];icTell()}
@@ -27,7 +27,7 @@ function icmPose(w,dt){const g=w.g,r=g.userData.rig,T=U.uT.value+w.ph0,a=w.act,A
 const igFree=g=>g.traverse(o=>{if(o.isMesh&&!o.geometry.userData?.keep){o.geometry.dispose();for(const m of [].concat(o.material))if(!m.userData.keep)m.dispose()}});
 function icmGone(id,w){w.pr2?.removeFromParent();w.g?.removeFromParent();if(w.g)freeP(w.g);if(w.dh){const i=IC.H.indexOf(w.dh);if(i>=0)IC.H.splice(i,1)}for(const t of IC.tp.filter(t=>t.by===id))if(IC.sit?.tip!==t)ilOff(t);IC.mt.delete(id);LV.bub.get(id)?.s?.removeFromParent();LV.bub.delete(id);icStools();icSay(tr(`${w.nm} went home`,`${w.nm} 回家了`),3)}
 function icmTick(dt){if(IC.shw>0)IC.shw-=dt;const seen=new Set();let st=0;for(const p of icmN()){const id=p.peer,q=pz(p),c=q.cs;seen.add(id);let w=IC.mt.get(id);if(!w){w={id,t:{k:0,h:0},v:0,fresh:1,lk:'',nm:nameOf(p),ph0:Math.random()*9,act:0,n:0,col:FCOL[IC.mt.size%FCOL.length]};IC.mt.set(id,w);icSay(tr(`${w.nm} is here`,`${w.nm} 来了`),3);snd.tone(660,.10,'triangle',.08,880)}w.q=q;w.nm=nameOf(p);
-  const lk=JSON.stringify(q.lk);if(PPL.ok&&(!w.g||w.lk!==lk)){w.pr2?.removeFromParent();w.pr2=null;w.pk2='';if(w.g){w.g.removeFromParent();freeP(w.g)}w.lk=lk;w.g=person(wnWear(q.lk),'stand',{small:1});IBY.g.add(w.g);w.lab=null;w.tag='';w.pk='';w.pr=null;w.fresh=1}
+  const lk=JSON.stringify(q.lk);if(PPL.ok&&(!w.g||w.lk!==lk)){w.pr2?.removeFromParent();w.pr2=null;w.pk2='';if(w.g){w.g.removeFromParent();freeP(w.g)}w.lk=lk;w.g=person(lookOf(q.lk),'stand',{small:1});IBY.g.add(w.g);w.lab=null;w.tag='';w.pk='';w.pr=null;w.fresh=1}
   w.tx=clamp(num(c[1],-60,999)-200,-140,140);w.tz=clamp(num(c[2],-60,999)-300,-170,190);w.th=num(c[3],-7,7);const a=num(c[4],0,6)|0;if(a!==w.act){w.act=a;w.at=0;st=1}w.at=(w.at||0)+dt;w.n=num(c[5],0,100);w.j=num(c[6],0,999);w.x=w.g?w.g.position.x:w.tx;w.z=w.g?w.g.position.z:w.tz;
   const F=q.ct&&typeof q.ct==='object'?q.ct:null;if(F&&SP[F.k]){w.fish={k:F.k,w:num(F.w,.1,60)};if(w.cn!==undefined&&F.n!==w.cn)icSay(tr(`${w.nm}: ${SP[F.k].n}, ${lbs(w.fish.w)}`,`${w.nm}：${SP[F.k].n}，${lbs(w.fish.w)}`),4);w.cn=F.n}else w.cn??=0;
   // the hole they are drilling grows as they drill it
