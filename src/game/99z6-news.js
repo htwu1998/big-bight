@@ -3,7 +3,7 @@
 const NEWS=[
  {n:5,d:'2026-12-28',L:[
   ['storm',['A storm outside, a lamp inside','外面暴雨，里面点灯'],['Any boat with a cabin','有船舱的船']],
-  ['remote',['Six channels and a remote','电视六个台，拿遥控器换'],['The yacht, below','游艇船舱']]]},
+  ['remote',['Seven channels and a remote','电视七个台，拿遥控器换'],['The yacht, below','游艇船舱']]]},
  {n:4,d:'2026-12-27',L:[
   ['ice',['Ice fishing','冰钓'],['Lake Tahoe, December to February','太浩湖，十二月到二月']],
   ['coat',['Winter coats','冬装店'],['Tackle shop','渔具店']],
