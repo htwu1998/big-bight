@@ -259,6 +259,8 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'fade', 'oops', 'strike', 'los
         if (!bad.length) { await tap('#lf'); check(await ev(() => G.free === true), at + 'Drop does not let line out'); await tap('#lf'); check(await ev(() => !G.free), at + 'Stop does not stop it'); }
         await ev(() => { G.F = newFight('calico', 3, rigStats(), 50, 30, 180, .2); G.F.st = .1; G.F.spent = 1; G.lion = null; G.mode = 'fight'; ui(); }); await rest('fight'); bad.push(...await look(at + 'a tired fish', ['lf', 'act', 'dm', 'dp'], ['lf', 'act', 'dm', 'dp']));
         await ev(() => { G.F.spent = 0; ui(); }); await sleep(700); check(await ev(() => getComputedStyle($('lf')).visibility === 'hidden'), at + 'Skip reeling stays for a fish that still fights');
+        // the label of a button can be written anew while it is pressed: Safari then dropped the click
+        await ev(() => { window.__rl = 0; $('lf').addEventListener('click', e => { window.__rl++; e.stopImmediatePropagation(); }, {capture: true, once: true}); G.F.spent = 1; ui(); }); await sleep(700); { const p = await ev(() => { const r = $('lf').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await down(...p); await ev(() => ui()); await up(); await sleep(200); check(await ev(() => window.__rl === 1), at + 'Skip reeling does nothing when its label changes under the finger'); }
         // a real landing: Skip reeling brings the fish to the boat, and the big button skips that too
         await ev(() => { G.F.spent = 1; G.F.d = 3; step = window.__st; ui(); }); await until(() => document.body.dataset.phase === 'fight', 'the fight again', 30000); await sleep(700); if (bad.length) await ev(() => skipReel()); else await tap('#lf');
         await until(() => G.mode === 'land' && LAN.on, at + 'Skip reeling to bring the fish in', 40000); await rest('land'); if (await ev(() => G.mode === 'land' && !!LAN.on)) bad.push(...await look(at + 'landing', ['act'])); else bad.push(at + 'the landing was over before anyone could look');
@@ -1100,7 +1102,7 @@ if (games.some(want)) {
     await ev(() => goHome()); await sleep(600);
     // the skipper of a party boat looks round once if you ask him
     await ev(() => { closePanel(1); S.boat = 'party'; S.trip = null; openFish(); }); await until(() => G.on && G.boat === 'party' && !!S.trip?.cap && !$('ldv') && !$('rdv'), 'the party boat', 90000); await sleep(1500);
-    const k = await ev(() => { G.mode = 'idle'; const r = Math.random; Math.random = () => .001; try { capAsk('look', 0); } finally { Math.random = r; } return S.trip.cap.ask; }); await until(() => !G.moving && !MVR.on && !!hsHere(), 'the skipper to find something', 40000); await sleep(1800); check(k === 'y' && await ev(() => drfBite() >= 1.15 && hsHas(hsHere())), 'the skipper found nothing');
+    const k = await ev(() => { G.mode = 'idle'; const r = Math.random; Math.random = () => .001; try { capAsk('look', 0); } finally { Math.random = r; } return S.trip.cap.ask; }); await until(() => !G.moving && !MVR.on && !!hsHere(), 'the skipper to find something', 40000); /* he marks it a second and a half after he sets off, on a busy computer later */ await until(() => !!hsHere() && hsHas(hsHere()), 'the skipper to mark what he found', 20000); check(k === 'y' && await ev(() => drfBite() >= 1.15 && hsHas(hsHere())), 'the skipper found nothing');
     await ev(() => { goHome(); S.boat = 'skiff'; }); await sleep(600);
   });
   // the starter kit, a thing dragged to another cell, what stays home, and the way back
