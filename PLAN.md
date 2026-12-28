@@ -419,7 +419,7 @@ Write them as: what is needed, in which file, and why.
   - Kit (34): what you own already comes off its price (`kitC`). The +$1,000 head start is untouched, as decided
   - Events (35): `evDoes` says in words what an event does, worked out from its own numbers, and `evLog()` lists the trip's events with hour, effect and fish landed in it. A tap on the event sign opens the list, the dock shows it too. Point 51 of stream 06 can build on `evLog()`
 - [x] Dec 27. Data and words (playtest stream 05, items 36 to 42; Nick):
-  - The mark of every lake and island stands on the real place at any zoom, only the name moves (`85c-pins.js`, `pinsPlace`; `e.dot` is where a mark is). The same in every style of the map, so the tuned offsets `PINS` no longer matter
+  - The mark of every lake and island stands on the real place at any zoom and in every style of the map, only the name moves (`85c-pins.js`, `pinsPlace`; `e.dot` is where a mark is). The tuned offsets `PINS` no longer matter. On phones the view keeps every mark clear of the buttons and the card (`goalView` there). A new kind of pin that is not in `PLACES` keeps its own place and the names go round it
   - `kindsAt(id)` in `26-spots` is the one list of what lives at a place: card, trip page and logbook read it. Giant sea bass and cowcod are in it, marked protected (`protTxt`), and can not be the goal of a trip
   - Records are pounds + ounces/16 in `20-data` and are shown to the ounce with `lbs(w, 1)`. Five fish have none on the state's list (`nr`)
   - Sink rates come from one rule: `sinkV(ounces, shape)` in `33-gear`. A size in `GV` holds ounces, `k` holds shape and word. Never type in a rate. `fallAt` is the speed-up on long drops, on purpose, and the store says so
