@@ -283,7 +283,7 @@ if (['title', 'friends', 'dress', 'trip', 'reel', 'strike', 'losses', 'gauges', 
   });
   // what you read while fishing: the ring says how far, the chip says what the fish does, a press on a jump bows the rod, the retrieves have names and a lesson, every fish at the spot has a line and a reason
   await part('gauges', async () => {
-    await fishing(); await sleep(900);
+    await open({}); await ready(); /* earlier parts leave their rig in your hands */ await fishing(); await sleep(900);
     const bad = await ev(() => { window.requestAnimationFrame = () => 0; const o = [], go = (n, d = .05) => { for (let i = 0; i < n; i++) step(d); }, keep = [S.rp, S.rs, S.rt, JSON.stringify(S.tips)]; Object.assign(G, {pause: false, moving: false, lock: 0, mode: 'idle', F: null, bite: null, L: null, hold: false, E: rigEnd(), q: rigStats()});
       press(); go(4); while (G.pow < .88) go(1, .02); crgDraw(); if ($('crg').hidden) o.push('no ring while casting'); const x = crgFt(), t = +$('crg').querySelector('b').textContent; if (Math.abs(t - x) > 1) o.push(`the ring says ${t}, the cast is ${x}`); release(); if (Math.abs(G.L.h - x) > .5) o.push(`the ring said ${x}, the line went ${G.L.h}`); crgDraw(); if (!$('crg').hidden) o.push('the ring stays after the cast');
       Object.assign(G, {mode: 'sink', free: false, quiet: -99, L: {h: 120, d: 20, still: 0}}); G.bite = {k: 'yellowtail', w: 22, st: 'take', t: 1, win: 9, next: 99, T: 1}; hook(); if (!G.F) return [...o, 'no fight']; const F = G.F; G.hold = false; F.mt = 9; F.mood = 'run'; gauge(); if (!/Run/.test($('fph').textContent)) o.push('a run is called ' + $('fph').textContent);
