@@ -66,7 +66,12 @@ function gullSea(dt){dt=Math.min(dt,.05);let F=GUL.F.sea;const L=W3.gulls;if(!L)
 {const p0=gunPop;gunPop=(...a)=>{p0(...a);const n=G.on?gullScare(GUL.F.sea):0;if(n)say(tr('The shot sent the gulls off the boat','枪声把船上的海鸥惊飞了'))};const w0=gunWant;gunWant=()=>w0()||!!GUL.F.sea?.L.some(g=>g.visible&&g.userData.s.k==='sit')}
 // they live as long as the fishing picture moves them: a scene that takes the boat somewhere else (the ride to the Avalon, a film, the dock) must not leave them standing in the air (Rick, Dec 27)
 const gullHide=()=>{for(const g of GUL.F.sea?.L||[])g.visible=false};
-if(typeof scene!=='undefined'){const p0=scene.onBeforeRender;scene.onBeforeRender=function(...a){if(GUL.F.sea&&performance.now()-(GUL.at||0)>300)gullHide();return p0?.apply(this,a)}}
+// the sea lions likewise: only the fishing picture moves them, and in the ride out, on a jet ski, in the water and aboard the Avalon they stood in the sea like posts (Rick, Dec 27)
+const seaBeasts=()=>[...[...GUN.lv.values()].map(L=>L.g),...GUN.fl.map(f=>f.g),...[...M.mates.values()].map(m=>m.lg),...(MG.on&&MG.li?[]:[W3.lion])].filter(Boolean),beastHide=()=>{for(const g of seaBeasts())g.visible=false};
+{const g0=gunWorld;gunWorld=dt=>{for(const f of GUN.fl)if(f.g)f.g.visible=true;g0(dt);GUL.lt=performance.now()}}
+// and the birds of the title, the harbor and the ride out: one that has not moved for a while is put away until somebody moves it again
+function harborRest(t){for(const g of W3.gulls||[]){const u=g.userData,p=g.position,k=p.x+p.y*7+p.z*13;if(k!==u.hk){u.hk=k;u.ht=t;if(u.hz){u.hz=0;g.visible=true}}else if(g.visible&&t-u.ht>300){u.hz=1;g.visible=false}}}
+if(typeof scene!=='undefined'){const p0=scene.onBeforeRender;scene.onBeforeRender=function(...a){const t=performance.now();if(GUL.F.sea&&t-(GUL.at||0)>300)gullHide();if(t-(GUL.lt||0)>300)beastHide();harborRest(t);return p0?.apply(this,a)}}
 // ── over the two ships ── their roofs are known
 {const P=PLAY.partyyacht,st=P.start,tk=P.tick;
  P.start=function(){st.call(this);const V=[[-1.5,10.76,-5.6],[1.4,10.76,-3.2],[.2,10.76,1.6],[-1.3,10.76,2.6],[2.6,10.02,-14],[-3.9,3.62,-20.2],[3.0,3.62,-21.6],[0,8.12,-9.1]].map(p=>V3(...p));gullFree(GUL.F.py);const near=()=>PY.ws?[V3(YWK.x,YWK.y+1.4,YWK.z)]:[],ok=()=>PY.on&&!JS.on&&U.uDay.value>.2&&!(PY.ws&&YWK.y<2.2&&YWK.z<17);GUL.F.py=gullFlock({par:PY.g,n:6,C:V3(0,9,4),r:17,h:7,max:3,v:.8,ok,near,perch:()=>GUL.F.py?.pv||[]});GUL.F.py.pv=null;GUL.F.py.V=V};
