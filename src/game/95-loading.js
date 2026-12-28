@@ -83,7 +83,7 @@ async function ldRun(go,k,h){if(LTS.on)return go();LTS.on=1;const w=el('div');w.
  if(RDY.p&&G.on)await Promise.race([RDY.p,new Promise(r=>setTimeout(r,12000))]);const t1=performance.now();
  for(let i=0,ok=0;i<40&&ok<4&&performance.now()-t1<4000;i++){const t=performance.now();await fr();ok=performance.now()-t<70?ok+1:0}w.classList.add('b');const left=1500-(performance.now()-T);if(left>0)await new Promise(r=>setTimeout(r,left));LTS.on=0;w.classList.add('off');setTimeout(()=>w.remove(),320)}
 const LTK={pier:'pr',star:'ol',partyyacht:'av',dive:'go',wake:'pr',sail:'pr',yak:'pr',jet:'pr',surf:'pr'};
-{const m0=miniIn;miniIn=k=>{if(LTS.on||!R3||!LTK[k]||k==='partyyacht'||k==='star')return m0(k);void ldRun(()=>m0(k),LTK[k],tr(...MINI[k].n))};
+{const m0=miniIn;miniIn=k=>{if(LTS.on||!R3||!LTK[k]||k==='dive'&&DV.go!==2/* only the page with the four dives, 82n2 */||k==='partyyacht'||k==='star')return m0(k);void ldRun(()=>m0(k),LTK[k],tr(...MINI[k].n))};
  // the boat over to the Olympic: only once nothing is left to ask
  const s0=msGo;msGo=gk=>{if(LTS.on||!R3||!(S.trip?.ms||S.cash>=MSFEE)||gk!==1&&gchGun()&&(MG.on||G.on)||typeof lzOk==='function'&&!lzOk('star'))return s0(gk);void ldRun(()=>s0(gk),'ol',tr(...MINI.star.n))};
  // out to a friend's boat, and out without the film
