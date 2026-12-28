@@ -443,3 +443,4 @@ Write them as: what is needed, in which file, and why.
 - [x] Dec 27. The ice is a strip inside Tahoe's card (`#icw`), no sign of its own on the chart.
 - [x] Dec 27. A fish under a metre could come down on a seat or the covering board (one in twenty): only the planks now, checked with forty in `box`.
 - [x] Dec 27. On the ice the row of buttons keeps its buttons when it changes: made anew under a finger, a tap was lost on a slow phone (GitHub's `icegear`).
+- [x] Dec 28. Three shapes made anew in Blender (`src/blend.py`, `pov/lures`): the flutter spoon is a long thin hollow leaf, the casting spoon a thick bar with a ridge from corner to corner (both were one shape stretched two ways), and the live bait hook has a short shank and a beak (it was the J hook again). The bait hangs with its nose on the bend of whichever hook and size it is (`endMesh` in 79h-store). `test/look/speed.mjs` measures the time of a picture on a real graphics chip.
