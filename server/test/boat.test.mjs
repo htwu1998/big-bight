@@ -274,3 +274,10 @@ test('how somebody did up their hotel room reaches the others, and only four sma
   b.say({ rm: [1, 2, 3, 4, 5] }); await until(() => a.crew[b.id]?.rm === null);
   for (const x of [a, b]) x.say({ bye: 1 });
 });
+
+test('the snow car with its slide and four snowmobiles reach the others, and a fifth does not', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), vc = [1798529104000, 172, 2030, 62, 80, 0, 3, 1, 1, -35], one = [0, 1798529104000, -334, 593, 85, 195, 100, 59], sm = [0, 1, 2, 3].flatMap(i => [i, ...one.slice(1)]);
+  a.say({ bt: c, nm: 'Nick', st: 0, tr: TRIP }); b.say({ bt: c, nm: 'Rick', st: 1, cs: [6, 206, 401, 0, 11, 8, 0], vc, sm }); await until(() => a.crew[b.id]?.sm); assert.deepEqual(a.crew[b.id].sm, sm); assert.deepEqual(a.crew[b.id].vc, vc); assert.deepEqual(a.crew[b.id].cs, [6, 206, 401, 0, 11, 8, 0]);
+  b.say({ sm: [...sm, ...one] }); await until(() => a.crew[b.id]?.sm === null);
+  for (const x of [a, b]) x.say({ bye: 1 });
+});

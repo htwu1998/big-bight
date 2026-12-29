@@ -1,6 +1,9 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:25,d:'2026-12-29',L:[
+  ['snowmobile',['Snowmobiles','雪地摩托'],['Four stand in a row at the camp on both frozen lakes. One for each of you, and a friend can sit behind.','两个冰湖的营地边停着一排四辆。每人一辆，后座还能带一个朋友。']],
+  ['icebasket',['Your gear in tow','装备全在拖篮里'],['Backpack, fish box, stool, rods and drill ride in a basket behind you, on foot, by car or by snowmobile.','背包、鱼箱、折叠凳、鱼竿、钻机都放在身后的篮子里，走路、开车、骑雪地摩托都拖着。']]]},
  {n:24,d:'2026-12-29',L:[
   ['icedrift',['Switch off the ESP and drift','关掉 ESP，冰上漂移'],['A button in the snow car, for whoever drives. Turn in, keep the gas on, and the tail comes round.','雪地车里开车的人能按。打方向、不松油门，车尾就甩出去。']],
   ['iceseats',['Swap seats on the way','车上随时换座位'],['Tap the seat button in the snow car and pick a free seat. Stop first if you are the one driving.','在雪地车里点座位按钮，挑个空位就坐过去。开车的人要先停下来。']]]},
