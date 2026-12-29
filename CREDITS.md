@@ -23,6 +23,7 @@ One line for everything in the game that was not made for it from scratch. "Made
 | | “New Departure” | FLASH☆BEAT | https://opentracks.com/en/bgm/detail/6843 | same | December 2026 |
 | | “South Wind” | FLASH☆BEAT | https://opentracks.com/en/bgm/detail/9297 | same | December 2026 |
 | Songs for the photo, for the page after the trip and for the night | Made with AI (MiniMax) for this game | Rick | `voice/radio/b1.bin`, `voice/radio/b2.bin` | | December 2026 |
+| More songs on the boat radio | “Golden Hour Home Radio”, “Neon Pulse” | supplied by Rick for this game | `voice/radio/b4.bin`, `voice/radio/b5.bin`, packed by `src/songs.py` | | December 2026 |
 | Adverts on the boat radio | “Turn it up” (radio broadcast vocal ad) | vishiv | Pixabay 460347, `voice/radio/a1.bin` | Pixabay Content License, https://pixabay.com/service/license-summary/ | December 2026 |
 | | “Male vocals, cinematic” (radio broadcast ad) | vishiv | Pixabay 465115, `voice/radio/a2.bin` | Pixabay Content License | December 2026 |
 | | Station calls and adverts, English and Chinese | written for this game, voice made with AI (MiniMax) by Rick | `voice/radio/a3.bin` to `a25.bin` | | December 2026 |
