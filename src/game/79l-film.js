@@ -178,5 +178,5 @@ function filmTick(dt,force){const F=RIDE;if(!F.on)return;F.acc+=dt;if(!force&&F.
  W3.gulls.forEach((g,i)=>{const w=g.userData;g.visible=U.uDay.value>.12&&(in_||n==='meter'||n==='hrun')&&F.w0.rain<.6;if(!g.visible)return;const a=t*w.s*1.5+w.p;g.position.set(Math.sin(a)*w.r*.45,w.h*.7+3+Math.sin(a*2.3),n==='meter'?-14-Math.cos(a)*w.r*.5:6-Math.cos(a)*w.r*.4);g.rotation.set(0,-a-Math.PI/2,-.35);gullSail(g,t,11)});
  if(F.me)bodyHelm(F.me.userData.rig,Math.sin(t*.8)*.12,0,HELM[F.bk][3]);if(F.an)poseMate(F.an,d,t);for(const c of W3.crew||[])poseMate(c.g,d,t);if(W3.scan)W3.scan.rotation.y=t*2.6;if(W3.buoy&&landG.visible)W3.buoy.position.y=waveAt(W3.buoy.userData.x,W3.buoy.userData.z+landG.position.z,t)-.12;
  snd.engine(F.v,F.bk==='party'||F.bk==='yacht'||F.bk==='express',1);if(in_&&Math.random()<d*.5)snd.gulls(.8);if(n==='marina'&&Math.random()<d*2.2)snd.halyard();
- if(F.say&&s>F.say.at){const L=F.say.L;F.say=null;filmSay(L)}if(n==='meter')meterDraw();filmCam(F.cam,t);sunAt(0,1.2,n==='marina'?-4:0);paint(F.cam);
+ if(F.say&&s>F.say.at){const L=F.say.L;F.say=null;filmSay(L)}if(n==='meter')meterDraw();filmCam(F.cam,t);F.dp?.sun?sunAt(...F.dp.sun):sunAt(0,1.2,n==='marina'?-4:0);paint(F.cam);
  if(s>F.T-.32&&!F.bye){F.bye=1;$('fade').className='out'}if(s>=F.T){F.bye=0;if(F.i+1<F.pl.L.length)filmShot(F.i+1);else filmOut()}}

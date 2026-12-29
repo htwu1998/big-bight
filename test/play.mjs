@@ -1223,7 +1223,11 @@ if (['depart', 'pier', 'olympic', 'casino'].some(want)) {
   await part('depart', async () => {
     // your own boat at the dock, a scoop of sardines on the way out, and then the ride. The picture is slow here, so only the taps are real time
     await ev(() => { titleOut(1); S.place = 'catalina'; S.boat = 'skiff'; S.bait = {sardine: 0, squid: 0}; RIDE.seen = {catalina: 1}; rideOut(); }); await until(() => RIDE.on && RIDE.n === 'dock' && !!$('depgo'), 'the boat at the dock'); await drawn('at the dock');
-    await tap('#depfast'); check(await ev(() => RIDE.dp.sp > 1.9), 'the loaders do not speed up'); await tap('#depgo'); await until(() => RIDE.n === 'bait' && RIDE.dp?.up, 'the bait barge', 120000); await drawn('at the bait barge');
+    check(await ev(() => RIDE.dp.ph === 1 && RIDE.dp.cap.g.position.z > 40), 'the captain is not at the truck'); await tap('#depfast'); check(await ev(() => RIDE.dp.sp > 1.9), 'the loaders do not speed up');
+    // from the truck to the dock, everything aboard, and then he comes off the boat and asks. Run ahead, the picture is slow here
+    const seen = await ev(() => { const D = RIDE.dp, L = []; for (let i = 0; i < 4000 && !D.ask; i++) { D.idle = 0; depTick(.05); const k = D.ph + (D.W?.[0]?.k === 'over' ? 'o' : ''); if (L[L.length - 1] !== k) L.push(k); } const p = D.cap.g.position; return [L.join(' '), D.n === D.N, p.x > D.o.x0 && p.x < D.o.x0 + D.o.W && Math.abs(p.y - .605) < .05]; });
+    check(seen[0].startsWith('1 2 0 3 3o') && seen[1] && seen[2], 'the way from the truck to the boat and back on the dock: ' + JSON.stringify(seen)); await drawn('the captain asks'); await tap('#depa0'); check(await ev(() => !$('depa0') && !!LV.bub.get('lpcap') && !!$('depgo')), 'the captain does not answer');
+    await tap('#depgo'); await until(() => RIDE.n === 'bait' && RIDE.dp?.up, 'the bait barge', 120000); await drawn('at the bait barge');
     const c = await money(); await tap('#dockp .go.alt'); check(await ev(c => S.bait.sardine === 30 && S.cash === c - 8, c), 'a scoop of sardines was not sold'); await tap('#depgo'); await until(() => RIDE.n !== 'bait' && !$('dockp'), 'the boat to leave the barge', 120000);
     await tap('#fskip'); await until(() => G.on && !RIDE.on && G.boat === 'skiff', 'the fishing to start'); await sleep(400);
     // skipping it all from the dock, and switching it off for good

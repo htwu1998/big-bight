@@ -479,3 +479,4 @@ Write them as: what is needed, in which file, and why.
 - [x] Dec 28. **Skip reeling, Drop and Stop answer every tap in Safari** (`81j-hud`): a tap was lost when the label was written anew under the finger. Checks: `fade` presses while the label changes, `wheel` waits for the skipper's mark, `gate` and `losses` wait longer on a busy computer.
 - [ ] Dec 28. Checks `dive` ("#mot is covered by photo") and `boatdive` ("a friend who dives is not told") fail on a Mac set to Chinese, on the version before this one too: `boatdive` probably reads English words only
 - [ ] Dec 28. Check `friends` fails on a Mac set to Chinese: it looks for “never use” in English after a wrong letter in a boat code. The hint itself is there in both languages
+- [ ] Dec 29 (Rick, for later). **Your own car.** The make you own decides how long the drive to the lakes takes (Big Bear, Tahoe, Caples). The makes are in `CVM` (`79l2-cars`), each can get a speed there
