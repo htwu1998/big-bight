@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none
 const NEWS=[
+ {n:11,d:'2026-12-28',L:[
+  ['loose',['Hold on to your coffee','抓稳你的咖啡'],['In a big sea the cups, fruit and bottles slide off the tables. Walk up and pick them up','浪大的时候，杯子、水果和酒瓶会滑下桌子。走近点“捡起来”']]]},
  {n:10,d:'2026-12-28',L:[
   ['helm',['Hands on the wheel','亲手掌舵'],['Put the rod down, then take the wheel. The small button changes the view','放下鱼竿，点“掌舵”。小按钮切换第一、第三人称']],
   ['scooter',['Underwater scooter','水下推进器'],['Tackle shop, under Diving. You dive from the tanks on the aft deck of a big boat','渔具店的“潜水”。大船后甲板的气瓶架旁边下水']]]},

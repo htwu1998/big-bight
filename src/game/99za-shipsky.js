@@ -2,9 +2,10 @@
 // SSKY.w = that weather, taken once as you come aboard: from your own trip, or what Catalina has today. w3, h = the roofs seen from above, so that it only rains where there is nothing overhead
 const SSKY={g:null,w:null,rt:null,h:null,b:null,at:0,n:0,s:0,rn:0},SSKN=[128,512];
 const shOn=()=>!!MG.on&&(MG.k==='partyyacht'||MG.k==='star');
-function shWx(){if(!shOn())return null;if(SSKY.g!==MG.g){SSKY.g=MG.g;const own_=MG.k==='star'?typeof MS!=='undefined'&&MS.h0!=null:PY.h0!=null;SSKY.w=own_&&G.w&&Number.isFinite(G.w.cover)?{...G.w}:{...wxFor('catalina')};SSKY.h=null;SSKY.n=0;SSKY.at=0}return SSKY.w}
-// o = the light as the scene had it. At anchor beside the island the sea is quieter than outside; k = how much of it reaches you, on the water more than on deck
-function shSky(h,o,k=0){const w=shWx();if(!w)return o;const wd=windNow(w,h);return{...o,rain:w.rain||0,cover:w.cover,fog:(w.fog||0)*clamp(1.25-(h-9)*.09,.35,1),wdir:(num(w.dir,-720,720,0)+180)*Math.PI/180-(MG.P?.dh||0),wind:k?clamp(wd*.7,3,13):clamp(wd*.5,1.5,8),swell:k?clamp(w.swell*.5,.8,2):clamp(w.swell*.06,.12,.35)}}
+function shWx(){if(!shOn())return null;if(SSKY.g!==MG.g){SSKY.g=MG.g;const own_=MG.k==='star'?typeof MS!=='undefined'&&MS.h0!=null:PY.h0!=null;/* a trip that waits while you look in from the map counts too, not only one you stepped over from */SSKY.w=(own_||S.trip&&PLACES[S.trip.id]?.sea)&&G.w&&Number.isFinite(G.w.cover)?{...G.w}:{...wxFor('catalina')};SSKY.h=null;SSKY.n=0;SSKY.at=0}return SSKY.w}
+// o = the light as the scene had it. At anchor beside the island a small sea lies down, but a big one comes round the point: grey rollers outside and a mirror here looked like two different days (Rick, Dec 28). k = on the water itself
+const shSea=(s,k)=>k?clamp(s*.5+Math.max(0,s-4)*.2,.8,3.2):clamp(s*.10+Math.max(0,s-2.5)*.75,.12,3.2);
+function shSky(h,o,k=0){const w=shWx();if(!w)return o;const wd=windNow(w,h);return{...o,rain:w.rain||0,cover:w.cover,fog:(w.fog||0)*clamp(1.25-(h-9)*.09,.35,1),wdir:(num(w.dir,-720,720,0)+180)*Math.PI/180-(MG.P?.dh||0),wind:k?clamp(wd*.7,3,16):clamp(wd*.5+Math.max(0,wd-12)*.4,1.5,17),swell:shSea(w.swell||0,k)}}
 // ── what is overhead ── the ship drawn once from straight above, each point as high as it is
 let shM=null,shSc=null,shC=null;
 const shShip=()=>MG.k==='star'?typeof MS!=='undefined'?MS.dk?.parent:null:PY.g;
