@@ -55,7 +55,7 @@ function lvProp(k){const g=LVP[k]||(LVP[k]=(g=>{const p=(q,c,x=0,y=0,z=0,o)=>{q.
   else if(k===17){p(cy(.014,.014,1.7).rotateX(Math.PI/2),'#f2efe4',0,0,-.55);p(new THREE.TorusGeometry(.055,.006,8,16,3.6).rotateY(Math.PI/2).rotateX(-1.2),'#e4eaed',0,.05,-1.42,{metalness:.9,roughness:.2})}
   else if(k===11){p(cy(.0035,.012,2.1,8).translate(0,.78,0),'#20485c');p(cy(.017,.018,.34,12),'#2a2d2f',0,-.02,0);p(cy(.034,.034,.05,18).rotateZ(Math.PI/2),'#c8a450',0,.08,.045,{metalness:.8})}
   return g})(new THREE.Group()));return g.clone()}
-function lvHold(m,k,f){const key=k+(f?f.k+f.w:'');if(m.pk!==key){m.pr?.removeFromParent();m.pr=null;m.pk=key;const h=m.g.userData.rig.root.parent;if(k===8&&f){const c=swimClone(f.k);c.userData.own.uAm.value=.02;c.visible=true;c.traverse(o=>{o.userData={...o.userData,keep:1}});c.scale.setScalar(inches(f.k,f.w)*.0254/(h.scale.x||1));m.pr=c;h.add(c)}else if(LVK.has(k)){m.pr=lvProp(k);h.add(m.pr)}}return m.pr}
+function lvHold(m,k,f){const key=k+(f?f.k+f.w+(f.cf||''):'');if(m.pk!==key){m.pr?.removeFromParent();m.pr=null;m.pk=key;const h=m.g.userData.rig.root.parent;if(k===8&&f){const c=swimClone(f.k);c.userData.own.uAm.value=.02;c.visible=true;c.traverse(o=>{o.userData={...o.userData,keep:1}});const L=inches(f.k,f.w)*.0254/(h.scale.x||1),gg=girth(f.k,f.w,f.cf);c.scale.set(L,L*gg,L*gg);m.pr=c;h.add(c)}else if(LVK.has(k)){m.pr=lvProp(k);h.add(m.pr)}}return m.pr}
 const LVK=new Set([4,5,6,7,9,11,17]);
 // ── how somebody looks from outside ── m = {g, t:{h}, v, act}. The legs come from walking or sitting, the arms from what they are doing
 // from one thing to the next without a jump: the pose it had melts into the new one

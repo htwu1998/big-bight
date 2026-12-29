@@ -45,7 +45,7 @@ test('two friends see each other, and the first is captain', async () => {
   b.say({ bye: 1 }); await wait(150); assert.equal(a.crew[b.id], undefined); a.say({ bye: 1 });
 });
 test('what friends do to each other arrives, and nonsense does not', async () => {
-  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), good = { hd: [-12, 3, 0, 2, 0], ld: [77, 1, 2], hm: [1, 5], ar: [2, 40], av: [2, 9], en: 61, rh: [3, 1, 40, 0, 1, 2], fd: [1, 2, 3], fx: [4, 5], fp: [6, 7], ca: [1, 2], pk: 14, hl: [1, 3], nw: [3, 4, 250, 2, 1], nh: [1, 3, 2], wp: 5, dr: [3, 7, 1766900000, 1], tv: [4, 1766900000123], li: [1, 275, 0], hn: 1766900000123, rd: [0, 4, 9] };
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), good = { hd: [-12, 3, 0, 2, 0], ld: [77, 1, 2], hm: [1, 5], ar: [2, 40], av: [2, 9], en: 61, rh: [3, 1, 40, 0, 1, 2], fd: [1, 2, 3], fx: [4, 5], fp: [6, 7], ca: [1, 2], pk: 14, hl: [1, 3], nw: [3, 4, 250, 2, 1], nh: [1, 3, 2], wp: 5, dr: [3, 7, 1766900000, 1], tv: [4, 1766900000123], li: [1, 275, 0], ho: 1766900000123, rd: [0, 4, 9] };
   a.say({ bt: c, nm: 'Nick', st: 0, tr: TRIP }); a.say(good); await until(() => b.crew[a.id]?.wp === 5); for (const k in good) assert.deepEqual(b.crew[a.id][k], good[k], k);
   await wait(300); a.say({ hd: 'x', ld: { a: 1 }, hm: [1, 2, 3, 4], av: [9e9, 'x'], en: 5000, ar: [2, 40, 5], pk: 9e9, hl: [1, 2, 3], nw: [1, 2, 3, 4, 5, 6], nh: ['x'], nm: 'Nicky' }); await until(() => b.crew[a.id].nm === 'Nicky'); const q = b.crew[a.id]; for (const k of ['hd', 'ld', 'hm', 'av', 'ar', 'nw', 'nh']) assert.ok(q[k] === undefined || q[k] === null || Array.isArray(q[k]) && q[k].length <= good[k].length && q[k].every(v => Number.isFinite(v)), k); assert.ok(!(q.en > 100)); assert.ok(!(q.pk > 200)); assert.ok(!q.hl || q.hl.length === 2);
   await wait(300); a.say({ hd: null, av: null, hm: null, nm: 'Nick' }); await until(() => b.crew[a.id].nm === 'Nick'); assert.ok(!b.crew[a.id].av); a.say({ bye: 1 }); b.say({ bye: 1 });
@@ -216,6 +216,28 @@ test('friends: anybody can ask with a code, it waits for the other, and only a y
   for (let i = 0; i < 19; i++) { const x = codeOf(); await pal({ ...A, fr: [x], ask: x }); } const x = codeOf(); assert.equal((await pal({ ...A, fr: [x], ask: x }))[1].asked, -1, 'enough for a day');
 });
 
+test('a catch carries how fat it is, pulled back to the game’s range, and a fish from an old game is unchanged', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c); a.say({ bt: c, nm: 'Nick', tr: TRIP });
+  a.say({ ct: { k: 'bluefin', w: 130, n: 1, cf: 1.05 }, bg: { k: 'bluefin', w: 130, cf: .95 }, fh: { k: 'yellowtail', w: 20, n: 1, cf: 3 } });
+  await until(() => b.crew[a.id]?.ct?.cf === 1.05); assert.equal(b.crew[a.id].bg.cf, .95); assert.equal(b.crew[a.id].fh.cf, 1.08, 'over the top is pulled back to 1.08');
+  a.say({ ct: { k: 'calico', w: 3, n: 2 }, bg: { k: 'calico', w: 3, cf: 'fat' } });
+  await until(() => b.crew[a.id]?.ct?.k === 'calico'); assert.equal(b.crew[a.id].ct.cf, undefined, 'a game that does not say sends nothing of it'); assert.equal(b.crew[a.id].bg.cf, undefined, 'nonsense is left out, not clamped into a fish');
+  a.say({ fd: [0, 1, 100, 0, 0, 0], fx: [1, 100], fc: [1050], xc: [920], ca: [1, 100, 1080] });
+  await until(() => b.crew[a.id]?.fc); assert.deepEqual(b.crew[a.id].fc, [1050], 'the deck fish carry theirs too'); assert.deepEqual(b.crew[a.id].xc, [920]); assert.deepEqual(b.crew[a.id].ca, [1, 100, 1080], 'and the one in the hands');
+  a.say({ cf: 1.07 }); await until(() => b.crew[a.id]?.cf === 1.07); a.say({ cf: 2 }); await until(() => b.crew[a.id]?.cf === 1.08);
+  for (const x of [a, b]) x.say({ bye: 1 });
+});
+test('only the captain takes somebody off the boat, they are told why, and that line stays off while the boat is out', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1 }); a.say({ bt: c, nm: 'Nick', tr: TRIP }); await wait(60);
+  const b = await sail(c); b.say({ bt: c, nm: 'Sam' }); await until(() => a.crew[b.id]);
+  b.say({ kick: a.id }); await wait(300); assert.ok(a.crew[b.id], 'a guest’s kick does nothing'); assert.equal(a.closed, 0); assert.equal(b.closed, 0);
+  a.say({ kick: 99 }); await wait(200); assert.ok(a.crew[b.id], 'a kick at nobody does nothing');
+  a.say({ kick: b.id }); await until(() => b.closed); assert.equal(b.closed, 4403, 'the line is told the captain took it off');
+  await until(() => !a.crew[b.id]); assert.equal((await sail(c, { key: b.key })).closed, 4403, 'the same line is not let back on');
+  const d = await sail(c); assert.equal(d.closed, 0, 'anybody else still can'); d.say({ bye: 1 });
+  a.say({ bye: 1 }); await wait(250);
+  const b2 = await sail(c, { make: 1, key: b.key }); assert.equal(b2.closed, 0, 'once the boat has gone home, the same line can open a fresh one'); b2.say({ bye: 1 });
+});
 test('a diver from the boat is seen by the others, and nothing else gets through with it', async () => {
   const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c); a.say({ bt: c, nm: 'Nick', st: 0, tr: TRIP }); b.say({ bt: c, nm: 'Rick', st: 1, md: 7, dv: [2, 15, -148, -30, 157, -20, 1, 6] });
   await until(() => a.crew[b.id]?.dv); assert.deepEqual(a.crew[b.id].dv, [2, 15, -148, -30, 157, -20, 1, 6]);

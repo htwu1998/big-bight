@@ -7,7 +7,7 @@ const gpCan=()=>!!R3&&PPL.ok&&!!M.bt&&G.on&&!PY.on&&!GP.on&&isCap()&&gpPals().le
 const gpBusy=()=>G.mode==='fight'||G.mode==='land'||G.mode==='card'||!!G.F||G.moving||!!G.walk;
 function gpCall(){if(!gpCan())return;if(gpBusy())return say(tr('Land this fish first.','先把这条鱼弄上来。'));if(open)closePanel(1);GP.call=[1,Date.now()];snd.tone(660,.12,'triangle',.1,880);if(!lvOpen())lvSay(tr('Everybody, photo!','来，大家合影！'));pub();gpIn()}
 // the best of what you caught on this trip, largest first. A fish that went back can still be in the picture
-function gpFish(){const L=(S.trip?.log||[]).map(f=>({k:f.k,w:+(+f.w).toFixed(2)}));if(M.bg&&!L.some(f=>f.k===M.bg.k&&Math.abs(f.w-M.bg.w)<.02))L.push({k:M.bg.k,w:M.bg.w});return L.filter(f=>catchOK({...f,n:1})).sort((a,b)=>b.w-a.w).slice(0,12)}
+function gpFish(){const L=(S.trip?.log||[]).map(f=>({k:f.k,w:+(+f.w).toFixed(2),cf:f.cf}));if(M.bg&&!L.some(f=>f.k===M.bg.k&&Math.abs(f.w-M.bg.w)<.02))L.push({k:M.bg.k,w:M.bg.w,cf:M.bg.cf});return L.filter(f=>catchOK({...f,n:1})).sort((a,b)=>b.w-a.w).slice(0,12)}
 const gpLen=f=>{const D=fish3d(f.k).userData,L=inches(f.k,f.w)*.0254;return[L,L*(D.ray?1:D.len),D]};
 const gpSpan=f=>f?gpLen(f)[1]:0;
 // ── into the row ──
@@ -33,7 +33,7 @@ function gpPose(m){const g=m.g,r=g.userData.rig,H=g.scale.x,[,,p0,tl,hi,sd,tn,mo
  else if(p===6){rest('L');gestHand(r,'R','wave',T)}
  else{const [L0,,D]=gpLen(f),L=L0/H,ln=D.len*L,h=(ART[f.k]?.h||.4)*L*(D.ray?.5:1),t=(p===2?86:p===3?0:tl)*Math.PI/180,n=V3(sd*Math.cos(t),Math.sin(t),0),up=V3(-sd*Math.sin(t),Math.cos(t),0),out=.23+Math.min(.16,L*.085)+m.q[8]*.05,c=p===3?V3(0,(HM.dk&&HM.bench?HM.bench:0)/H+h*.46/H,HM.dk&&HM.bench?-.66/H:-.62):p===2?V3(sd*(.30+Math.min(.1,h*.2)),1.36-ln*.46,-.34):V3(0,1.17+hi*.035-(p===1?.05:0),-out);
   if(p<2)c.y=Math.max(c.y,ln*.5*Math.sin(t)+.10);
-  if(m.fish){const o=(D.len/2-(D.bill?D.bill*1.2:0))*L;m.fish.position.copy(c).addScaledVector(n,o);m.fish.quaternion.setFromRotationMatrix(_ma.makeBasis(n,up,V3().crossVectors(n,up)));if(D.ray)m.fish.rotateX(sd*1.1);m.fish.scale.setScalar(L)}
+  if(m.fish){const o=(D.len/2-(D.bill?D.bill*1.2:0))*L;m.fish.position.copy(c).addScaledVector(n,o);m.fish.quaternion.setFromRotationMatrix(_ma.makeBasis(n,up,V3().crossVectors(n,up)));if(D.ray)m.fish.rotateX(sd*1.1);const gg=girth(f.k,f.w,f.cf);m.fish.scale.set(L,L*gg,L*gg)}
   const hd=sd>0?'R':'L',tail=sd>0?'L':'R';
   if(p===3){rest(tail);gestHand(r,hd,'up')}
   else if(p===2){const N=c.clone().addScaledVector(n,ln*.47);A(hd,V3(N.x,N.y+.02,N.z+.08),V3(sd*.8,-.8,.2),V3(-sd*.15,-.1,-1),V3(-sd*.5,-.6,0),[1.0,1.1,1.2,1.2],.8);gestHand(r,tail,'up')}

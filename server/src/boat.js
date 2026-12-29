@@ -15,7 +15,7 @@ const CODE = /^[a-hj-km-np-z2-9]{5}$/;                        // no i, l, o, 0 o
 const AWAY = 5e3, HAND = 9e4, GONE = 6e5, QUIET = 35e3;        // shown as away, captain passed on, seat given up, no sign of life
 const SEATS = 15, BIG = 2500, FAST = 25;                      // most seats, longest message, messages a second
 // why a boat closes a line. The game turns these into words
-const NOBOAT = 4404, TAKEN = 4409, FULL = 4429, ELSEWHERE = 4410, RUDE = 4400;
+const NOBOAT = 4404, TAKEN = 4409, FULL = 4429, ELSEWHERE = 4410, RUDE = 4400, KICKED = 4403;
 
 // say why, then close. The words arrive at once, while closing a line can take seconds
 const known = (from, req, env) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(from) || from === new URL(req.url).origin || (env.SITES || '').split(/\s+/).includes(from);
@@ -42,12 +42,16 @@ export default {
 // ── what a player may say. Anything else is dropped ──
 const fin = (v, a, b) => typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : null;
 const text = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff<>]/g, '').trim().slice(0, n) : null;
-const fish = v => v && typeof v === 'object' && /^[a-z0-9]{2,24}$/i.test(v.k) ? { k: v.k, w: fin(v.w, 0, 3000), n: fin(v.n, 0, 1e6) ?? 0 } : null;
+// a fish somebody caught: its kind, its weight, how many so far — and how fat this one is (cf, 0.92 to 1.08), when the game that caught it says so.
+// A game too old to know the word leaves it out, and the others simply show the fish as it usually comes
+const fish = v => { if (!v || typeof v !== 'object' || !/^[a-z0-9]{2,24}$/i.test(v.k)) return null; const cf = fin(v.cf, .92, 1.08), o = { k: v.k, w: fin(v.w, 0, 3000), n: fin(v.n, 0, 1e6) ?? 0 }; if (cf !== null) o.cf = cf; return o; };
 const list = (v, n, a, b) => Array.isArray(v) && v.length <= n ? v.map(x => fin(x, a, b) ?? 0) : null;
 const SAY = {
   v: v => fin(v, 0, 99), bt: (v, c) => v === c ? c : null, nm: v => text(v, 16), st: v => fin(v, 0, 40), md: v => fin(v, 0, 9),
   y: v => fin(v, -7, 7), a: v => fin(v, -7, 7), r: v => fin(v, 0, 3000), n: v => fin(v, 0, 1e6),
   ct: fish, bg: fish, sh: v => list(v, 2, 0, 9e15), lk: v => list(v, 24, -99, 999),
+  // how fat the fish I am fighting now is (for the friend with the net), and the same ×1000 for each of my fish on the deck (fc) and in the box (xc), in the order of fd and fx
+  cf: v => fin(v, .92, 1.08), fc: v => list(v, 16, 0, 2000), xc: v => list(v, 80, 0, 2000),
   cr: v => list(v, 50, -1, 9e15), rq: v => list(v, 3, -1, 9e15),   // a party boat captain's route, and a guest asking for something
   // where you are when you are not at the rail, and what your hands are doing: [0 aboard, 1 on the dock, 2 walking about the boat; x, y, z, heading, what you do]
   lv: v => list(v, 6, -999, 999), gx: v => list(v, 2, 0, 9e15),                                   // gx: a wave, a cheer: [which, when]
@@ -55,8 +59,8 @@ const SAY = {
   rh: v => list(v, 6, -99, 9999),                                                                 // your rod in a holder at the rail: [place, fish on, line out, side, rod, reel]
   en: v => fin(v, 0, 100),                                                                        // how much strength is left
   // fish on the deck and the box everybody shares: fd = [number, kind, weight ×10, 2 in my hands, x ×20, z ×20] for each of mine still on the planks, fx = [kind, weight ×10] for each in the box,
-  // fp = what I do with somebody else's: [whose, number, 1 carrying 2 in the box 3 put down, x ×20, z ×20], ca = what I carry, wp = how often I hosed the deck clean
-  fd: v => list(v, 96, -9999, 99999), fx: v => list(v, 160, -1, 99999), fp: v => list(v, 30, -9999, 99999), ca: v => list(v, 2, -1, 99999), wp: v => fin(v, 0, 1e6),
+  // fp = what I do with somebody else's: [whose, number, 1 carrying 2 in the box 3 put down, x ×20, z ×20], ca = what I carry: [kind, weight ×10, how fat it is ×1000], wp = how often I hosed the deck clean
+  fd: v => list(v, 96, -9999, 99999), fx: v => list(v, 160, -1, 99999), fp: v => list(v, 30, -9999, 99999), ca: v => list(v, 3, -1, 99999), wp: v => fin(v, 0, 1e6),
   // helping each other with the net: nw = my fish is close [which fight, kind, weight ×10, 1 coming up 2 in reach 3 landed, who helps], nh = I have the net for somebody [whose, which fight, 1 ready 2 now]
   nw: v => list(v, 5, -1, 99999), nh: v => list(v, 3, 0, 99999),
   // hd = [look up or down ×100, 1 torch + 2 water running + 4 reloading, who the gun points at, who gets wet, whose eyes the torch is in], ld = the ride out on the captain's phone: [which, shot, what turns up]
@@ -107,6 +111,7 @@ export class Boat extends DurableObject {
     const [mine, ws] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(ws);
     const no = why => { hangUp(ws, why); return new Response(null, { status: 101, webSocket: mine }); };
     if (key.length < 12) return no(RUDE);
+    if (this.ctx.storage.kv.get('kick:' + key)) return no(KICKED);   // the captain took this line off this boat: it does not come back while the boat is out. When the boat goes home the note goes with her (drop wipes the store)
     this.tidy(true);
     let p = [...this.crew.values()].find(x => x.key === key);
     if (p) {
@@ -139,10 +144,16 @@ export class Boat extends DurableObject {
     if (p.off) this.back(p);
     // the captain switched to a bigger or smaller boat before leaving
     if ('max' in d && p.host) { const max = Math.max(2, Math.min(SEATS, +d.max || 4)); for (const x of this.crew.values()) { x.max = max; this.keep(x); } }
+    // the captain takes somebody off the boat. Only the captain's own line can, and never the captain themselves.
+    // The one taken off is told why (KICKED), and neither their line's key nor — on a boat where codes are shared — their friend code boards this boat again while she is out
+    if ('kick' in d) { const t = [...this.crew.values()].find(x => x.id === +d.kick); if (t && t !== p && this.captain() === p) { this.ctx.storage.kv.put('kick:' + t.key, now); if (t.s.pc) this.ctx.storage.kv.put('kickc:' + t.s.pc, now); const ws = t.ws; this.drop(t); if (ws) hangUp(ws, KICKED); } }
     const o = clean(d, p.code), left = p.s.bt; if (p.open) { delete o.nm; delete o.tx; delete o.pc; } if ((o.tr || o.cr || o.gp) && this.captain() !== p) { delete o.tr; delete o.cr; delete o.gp; }   // only the captain moves the boat and calls everybody together for a photo
     if (now - this.swept > 15e3) this.tidy();   // before anything else: a heartbeat (hb) says nothing, and is only there so that quiet lines are noticed
     if (!Object.keys(o).length) return;
-    Object.assign(p.s, o); this.note(p); this.tell(p.id, o); if (!left && o.bt) this.port();
+    Object.assign(p.s, o);
+    // a new line under a friend code the captain already took off this boat: the key alone would not have told us, the code does
+    if (o.pc && this.ctx.storage.kv.get('kickc:' + o.pc)) { const ws = p.ws; this.drop(p); if (ws) hangUp(ws, KICKED); return; }
+    this.note(p); this.tell(p.id, o); if (!left && o.bt) this.port();
   }
   webSocketClose(ws, code) { const p = this.who(ws); if (p) this.lost(p); try { ws.close(code >= 1000 && code < 5000 && ![1004, 1005, 1006, 1015].includes(code) ? code : 1000); } catch { } }
   webSocketError(ws) { const p = this.who(ws); if (p) this.lost(p); }

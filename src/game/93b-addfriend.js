@@ -3,9 +3,9 @@
 Object.assign(OL,{asks:[],nay:[]});
 const olCodeIn=s=>String(s||'').toLowerCase().replace(/^.*#(friend|boat)-/s,'').replace(/[^a-hj-km-np-z2-9]/g,'').slice(0,5),olHome=()=>/github\.io$/.test(location.hostname)?NEW_HOME+'/':location.href.split(/[?#]/)[0],olUrl=()=>olHome()+'#friend-'+myCode();
 const olNay=()=>OL.nay.length?{nay:OL.nay.splice(0,40)}:{};
-const olKeep=f=>{S.pf=[f,...(S.pf||[]).filter(x=>x.c!==f.c)].slice(0,24);S.px=(S.px||[]).filter(x=>x!==f.c);S.pn=(S.pn||[]).filter(x=>x!==f.c);save();OL.t=OL.tf=0};
+const olKeep=f=>{S.pf=[f,...(S.pf||[]).filter(x=>x.c!==f.c)].slice(0,24);S.px=(S.px||[]).filter(x=>x!==f.c);S.pn=(S.pn||[]).filter(x=>x!==f.c);S.bl=(Array.isArray(S.bl)?S.bl:[]).filter(x=>x!==f.c);save();OL.t=OL.tf=0};
 // ── requests that came in ──
-function olAsks(L){if(!Array.isArray(L))return;const had=OL.asks.map(a=>a.c).join(),no=S.pn||[],mine=new Set((S.pf||[]).map(f=>f.c));OL.asks=L.filter(a=>codeOk(a?.c||'')&&!mine.has(a.c)&&(!no.includes(a.c)||(OL.nay.push(a.c),0)));if(OL.asks.map(a=>a.c).join()===had)return;olPaint();if(TT.on)titleUi();
+function olAsks(L){if(!Array.isArray(L))return;const had=OL.asks.map(a=>a.c).join(),no=[...(S.pn||[]),...(Array.isArray(S.bl)?S.bl:[])],mine=new Set((S.pf||[]).map(f=>f.c));OL.asks=L.filter(a=>codeOk(a?.c||'')&&!mine.has(a.c)&&(!no.includes(a.c)||(OL.nay.push(a.c),0)));if(OL.asks.map(a=>a.c).join()===had)return;olPaint();if(TT.on)titleUi();
  const a=OL.asks.find(x=>!OL.seen.has('ask'+x.c+x.at));if(!a)return;for(const x of OL.asks)OL.seen.add('ask'+x.c+x.at);if(open==='friends'||$('ols')||OL.box)return snd.tone(660,.12,'triangle',.14,880);olAskBox(a)}
 const olAskName=a=>tidy(a.nm)||tr('An angler','一位钓友');
 function olYes(a){OL.asks=OL.asks.filter(x=>x.c!==a.c);olKeep({c:a.c,n:tidy(a.nm)||tr('Angler','钓友'),lk:Array.isArray(a.lk)?a.lk.slice(0,24):undefined,t:Date.now(),l:1});say(tr(`${olAskName(a)} is now your friend`,`你和 ${olAskName(a)} 成为好友了`));olPaint();if(TT.on)titleUi();olBeat(1)}
