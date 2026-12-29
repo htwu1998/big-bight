@@ -146,3 +146,8 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 - `ybWay` is the way round the ship for the fish outside the lounge: always outside `x` 3.1, `z` 5 to 17, where the stairs are
 - `ho` is the horn, from the wheel, the flybridge and the Avalon's bridge
 - `wkFit` is slimmer (.10) on the Avalon's foredeck beside the wheelhouse
+
+## How often a phone draws (Dec 28)
+
+- `PACE` in `78-play.js`: a touch screen never gets more than 60 pictures a second. On the Olympic and the Avalon it gets 30 once your fingers have rested for 2.5 s (`paceRest`). `PACE.x` is taken off the time between pictures wherever the game judges how fast the phone is
+- The Olympic draws her shadows every third picture, like the Avalon, and on a phone she goes without the shading in the corners. On phones people get thinner from 2.8 m and 6.5 m (`FAR.d`)

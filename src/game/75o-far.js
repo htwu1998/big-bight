@@ -1,7 +1,7 @@
 // ───────── The anglers far away ───────── the game's own men and women (75-people) are light already: your own is the fine one, everybody else the plain one. From 5 m and from 12 m (as the eye sees it)
 // a figure is drawn thinner still: every part gets two shorter lists of triangles between the corners it has (75n-thin). They are worked out one part at a time when nothing else is going on,
 // the first time somebody wearing the part stands that far off; until then she is drawn whole. The picture women have their levels in their files (75l-layers) and are left alone here
-const FAR={L:[],Q:[],busy:0,rev:0,n:0,d:[5,12]},lodOf=g=>g?.userData.of||g;
+const FAR={L:[],Q:[],busy:0,rev:0,n:0,d:matchMedia('(pointer:coarse)').matches?[2.8,6.5]:[5,12]/* on a phone everybody is small in the picture, so she may be thinner sooner */},lodOf=g=>g?.userData.of||g;
 function farAsk(g){g.userData.far=null;FAR.Q.push(g);farRun()}
 function farRun(){if(FAR.busy||!FAR.Q.length)return;FAR.busy=1;const go=()=>{FAR.busy=0;const g=FAR.Q.shift();try{const X=g.index?.array,P=g.attributes.position?.array,n=X?X.length/3:0;g.userData.far=false;
    // a part of a few triangles stays as it is, and so does the fine figure's own cloth: that one is yours and near

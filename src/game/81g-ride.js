@@ -60,7 +60,7 @@ function yfOut(){const F=YF;if(!F.on)return;F.on=0;snd.engine(0,0,0);if(typeof v
  const px=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R3.setPixelRatio(Math.min(devicePixelRatio||1,w*h>700000?1.25:dprCap())*YQ.px);R3.setSize(w,h,false)};
  P.tick=function(dt){tk.call(this,dt);if(!PY.on)return;const m=R3.shadowMap;YQ.n++;m.autoUpdate=false;if(YQ.n%3===0||YQ.n<4||PY.gate)m.needsUpdate=true;
   if(YQ.n%12===0)for(const c of PY.cr)if(c.g?.visible){const near=Math.hypot(c.d[1]-YWK.x,c.d[3]-YWK.z)<6.5;if(c.shN===near)continue;c.shN=near;(c.shL??=(()=>{const L=[];c.g.traverse(o=>{if(o.isMesh&&o.castShadow)L.push(o)});return L})()).forEach(o=>o.castShadow=near)}};
- const mt=miniTick;miniTick=dt=>{mt(dt);if(!MG.on||MG.k!=='partyyacht'||!dt||YLD.on)return;const now=performance.now(),d=Math.min(.2,(now-YQ.l)/1000);YQ.l=now;if(d>.19||S.gfx){YQ.hold=1;return}if(YQ.hold>0){YQ.hold-=d;YQ.lag=.016;return}YQ.lag=lerp(YQ.lag,d,1-Math.exp(-d*1.4));
+ const mt=miniTick;miniTick=dt=>{mt(dt);if(!MG.on||MG.k!=='partyyacht'||!dt||YLD.on)return;const now=performance.now(),d=Math.min(.2,Math.max(0,(now-YQ.l)/1000-PACE.x));YQ.l=now;if(d>.19||S.gfx){YQ.hold=1;return}if(YQ.hold>0){YQ.hold-=d;YQ.lag=.016;return}YQ.lag=lerp(YQ.lag,d,1-Math.exp(-d*1.4));
   if(YQ.lag>.029&&YQ.px>.6){YQ.px=Math.max(.58,YQ.px*.86);YQ.hold=2;YQ.good=0;px()}else if(YQ.lag<.0185&&YQ.px<1){YQ.good+=d;if(YQ.good>25){YQ.px=Math.min(1,YQ.px*1.12);YQ.hold=2;YQ.good=0;px()}}else YQ.good=0};
  const ms=miniSize;miniSize=()=>{ms();if(MG.k==='partyyacht'&&YQ.px<1){px()}};
  const st=P.start;P.start=function(){YQ.n=0;YQ.hold=3;for(const c of PY.cr||[])c.shL=null;if(touch&&glowAuto())GLOW.noao=1;st.call(this)};
