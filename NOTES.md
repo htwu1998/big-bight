@@ -192,6 +192,7 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 
 ## Ice fishing on two lakes (Dec 29)
 - `IBS` in `82p-icebay` holds what differs between Emerald Bay (`tahoeice`, `cs[0]` 6) and Caples Lake (`caplesice`, 8). `ibSet(k)` before `miniIn('ice')`, `ibK()` for the one you are on, `S.icl` remembers it. The camp (red tent, big tent, grill, first holes) stands at the same place on both
+- The land of Caples Lake follows photos Rick sent of the real one: `CPR` holds its ridges (x, z, height, width of each crest), `CPG` the black crag, `cpL(x,z,o)` the height and what grows there (forest, rock, scrub), `CPB` the boulders, which `ibOk` keeps clear. A ring mesh goes on where the grid ends. `uCl` is its clear air (hard sun, blue shade), `uFc` the colour of the distance; both stay as they were on Emerald Bay
 - `99z2c-icehut`: the big tent and its pool. Six places in `IGP` with `pool:1`; nobody drills there. `99z2d-icegrill`: the grill, and `BTI`, the buttons that float on things out on the ice. A fish put on the grill gives its money back out of `S.ico`; left there when you go, it is paid as usual
 - `99z2e-icewild`: bear and wolves. When and from where follows from the boat code and the clock (`bsPlan`), so friends see the same animal; `bw` says who drove it off. It takes what lies open, never what is in a cooler or a tent. Nothing dies and there is no blood
 - The gun and the drone are the sea's, with the eye of the ice (`GUN.ice`, `DRN.at === 'ic'`). `icmMe()[4]` 8 is a gun, 9 the drone

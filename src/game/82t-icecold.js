@@ -8,7 +8,7 @@ const icWind=t=>clamp(.55+.33*Math.sin(t*.11)+.24*Math.sin(t*.043+2)+.10*Math.si
 const icBody=()=>TMP.b;
 // work costs strength, a rest in the tent gives it back once you are warm
 const icWorn=(work,F,hold)=>-(work?.16:0)-(F?(hold?1:.35)*(.05+.012*Math.min(25,F.F||0)):0),icRest=(inn,b)=>inn>.8&&b>-.2?.16:0;
-function icCold(dt){const t=IC.t;IC.wd=icWind(t);IC.su=icSun(t);IC.sf=clamp(ibK().sn*(.62+.30*Math.sin(t*.031+1)+.16*Math.sin(t*.083))-.35*IC.su,.04,1);const u=IBG.u;u.uSf.value=IC.sf;{const f=ibK().fog*(1+.55*IC.sf*(1-(IC.in||0)*.3));u.uFg.value=f*f;if(IBY.s)IBY.s.fog.density=f}u.uSu.value=IC.su;u.uWo.value+=dt*(1.2+5.5*IC.wd);u.uWd.value=IC.wd;const work=IC.mode==='drill'&&IC.dl.q.v>.3,F=IC.sit?.st==='fight'?IC.sit.F:null;stAdd((icWorn(work,F,IC.hold)*(stSleepy()?1.8:1)+(work||F?0:icRest(IC.in,icBody())))*dt);const b=stEn();
+function icCold(dt){const t=IC.t;IC.wd=icWind(t);IC.su=icSun(t);if(IBY.k==='caples')/* a blue day up there, with a cloud now and then */IC.su=Math.max(IC.su,.95-.75*ibS(.80,.97,Math.sin(t*.0163+1.1)));IC.sf=clamp(ibK().sn*(.62+.30*Math.sin(t*.031+1)+.16*Math.sin(t*.083))-.35*IC.su,.04,1);const u=IBG.u;u.uSf.value=IC.sf;{const f=ibK().fog*(1+.55*IC.sf*(1-(IC.in||0)*.3));u.uFg.value=f*f;if(IBY.s)IBY.s.fog.density=f}u.uSu.value=IC.su;u.uWo.value+=dt*(1.2+5.5*IC.wd);u.uWd.value=IC.wd;const work=IC.mode==='drill'&&IC.dl.q.v>.3,F=IC.sit?.st==='fight'?IC.sit.F:null;stAdd((icWorn(work,F,IC.hold)*(stSleepy()?1.8:1)+(work||F?0:icRest(IC.in,icBody())))*dt);const b=stEn();
  // chilled through, you shiver
  const c=clamp((-icBody()-.40)/.5,0,1)*(calmUI.matches?0:1);IC.shv=c?Math.sin(t*43)*.0016*c*Math.max(0,Math.sin(t*2.3)):0;icBreath(dt)}
 // your breath, a small cloud every few seconds, quicker when you work
