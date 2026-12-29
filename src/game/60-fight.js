@@ -3,7 +3,7 @@
 const MOOD={steady:.2,run:1,dig:.92,jump:.5,shake:.34,tired:.05,charge:.03,heavy:.5,light:.1};
 // how fast line comes back in each state: quick when it swims at you or gives up, slow while it digs or circles away
 const GAIN={steady:1,shake:.6,dig:.35,tired:1.9,charge:2.3,heavy:.25,light:1.9,run:.8,jump:.8};
-function newFight(k,w,q,h,d,D,rocks){const P=1.5*Math.pow(w,.74)*SP[k].ff,st=SP[k].style;return{k,w,P,q,h,d,D,rocks,st:1,ten:q.drag*.4,snap:0,slack:0,snag:0,toss:0,az:0,av:0,mood:st==='dig'?'dig':'run',mt:st==='dig'?1.7:1.6,style:st,T:(18+31*Math.log(1+w))*clamp(P/q.drag/3,1,2.2)*(q.tire||1),t:0,out:Math.hypot(h,d),peak:0,line:0,over:'',vmax:(st==='run'?20:st==='bull'?11:16)+Math.min(16,w*.05),big:1+Math.min(1.3,w/140),cyc:0,trophy:w>40||w>SP[k].rec*.4,circ:w>24||st==='bull'&&w>8}}
+function newFight(k,w,q,h,d,D,rocks){const P=1.5*Math.pow(w,.74)*SP[k].ff,st=SP[k].style;return{k,w,cf:rollCf(),P,q,h,d,D,rocks,st:1,ten:q.drag*.4,snap:0,slack:0,snag:0,toss:0,az:0,av:0,mood:st==='dig'?'dig':'run',mt:st==='dig'?1.7:1.6,style:st,T:(18+31*Math.log(1+w))*clamp(P/q.drag/3,1,2.2)*(q.tire||1),t:0,out:Math.hypot(h,d),peak:0,line:0,over:'',vmax:(st==='run'?20:st==='bull'?11:16)+Math.min(16,w*.05),big:1+Math.min(1.3,w/140),cyc:0,trophy:w>40||w>SP[k].rec*.4,circ:w>24||st==='bull'&&w>8}}
 function nextMood(f){let s=f.style;const e=f.st,q=Math.random(),m=f.mood;if(e<.1)return['tired',9];
  // big fish swing in circles: hang on while it goes away, wind when it swings back
  if(m==='heavy')return['light',rnd(1.5,2.2)];if(m==='light'&&f.cyc-->0)return['heavy',rnd(1.5,2.3)];

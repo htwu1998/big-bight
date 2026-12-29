@@ -38,8 +38,10 @@ largemouth:[60,82,[1,.3,.7],4,12],smallmouth:[56,74,[.4,.4,1],6,12.4],striper:[5
 const DEEP={calico:110,sandbass:130,sheephead:160,halibut:130,barracuda:70,bonito:110,opaleye:60,leopard:60,batray:80,cabezon:150,gsb:160,wsb:170,largemouth:45,smallmouth:60,striper:90,rainbow:80,brown:110,kokanee:130,cutthroat:90,sacperch:45,bluegill:28,crappie:45,channel:80,carp:40,bluecat:140,thresher:200,copper:420,vermilion:800,bocaccio:1000,lingcod:900,whitefish:400,sculpin:420,vermilion:800,greenspotted:700,chilipepper:900,cowcod:1000,blackgill:1800,sablefish:2400,swordfish:1700,opah:900,wahoo:160,skipjack:120,bluemarlin:220,trigger:110,sheephead:170};
 for(const k in MORE){const [a,b,z,md,c,min]=MORE[k];Object.assign(SP[k],{tmp:[a,b],zn:z,md,inch:c,min,xd:DEEP[k]||999})}
 const inches=(k,w)=>SP[k].inch*Math.cbrt(w);
-// a heavy fish is not just a longer fish: depth and width grow a little faster than length, against the species' typical weight. 1 at typ, ~+10% at 2.7x typ, ~+21% at 8x
-const girth=(k,w)=>clamp(Math.pow(clamp(w/(SP[k].typ||w),.12,10),.1),.88,1.22);
+// a heavy fish is not just a longer fish: depth and width grow a little faster than length, against the species' typical weight. 1 at typ, ~+10% at 2.7x typ, ~+21% at 8x. A catch's own condition (cf, below) multiplies this: it fattens or slims the depth and width, never the length
+const girth=(k,w,cf)=>clamp(Math.pow(clamp(w/(SP[k].typ||w),.12,10),.1),.88,1.22)*(cf||1);
+// one fish is not every fish: each hooked fish rolls its condition once, lean .92 to plump 1.08, and keeps it for life — the fight, the catch card, the photo, the deck and the log all read the same stored number, so they all show the same animal
+const rollCf=()=>+(.92+Math.random()*.16).toFixed(3);
 // [coldest month, warmest month] surface temperature in °F, plus how windy the place is, and when it is coldest (1.2 = early February). Clear Lake is shallow and follows the sun a month sooner: about 50 in December
 const CLIME={catalina:[58.8,70.3,8],clemente:[58.6,69.6,11],nicolas:[56.6,66,16],cortes:[58.2,68.4,13],sbi:[57.4,68.4,10],anacapa:[56.8,66.8,9],santacruz:[56.8,66,11],santarosa:[56.8,64.2,17],sanmiguel:[56,61.7,20],coronados:[59,70.9,8],castaic:[52,78,9],bigbear:[39,71,8],sanvicente:[55,80,6],crowley:[39,66,12],tahoe:[41.9,68,9],clearlake:[46,79,8,.3]};
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
