@@ -258,7 +258,7 @@ function mrTo2(){let i=0;const go=()=>{if(!MR.on)return;const p=csnMates().find(
 // 99zm-hotel
 // ───────── Living there ───────── walking, sitting down, eating, lying in bed, friends, and going out together
 // where your middle may be on each floor. They overlap, so there is no seam to get stuck on
-const MRA=[[[-26.7,26.7,38.95,45.7],[-.85,.85,31.6,39.4],[-17.3,17.3,31.7,33.5],...[-17,-10.2,-3.4,3.4,10.2,17].map(x=>[x-.30,x+.30,17.7,32]),[-1.45,1.45,45.4,46.7],[-19.4,19.4,46.4,59.65]],[[MRHX[0]+.35,MRHX[1]-.3,MRHZ[0]+.3,MRHZ[1]-.3]],[[-.30,4.95,46.6,55.65],[-1.3,0,50.62,51.78],[-5.0,-.98,46.6,55.65],[2.95,4.05,45.3,47],[.62,4.8,44.62,45.72]]];
+const MRA=[[[-26.7,26.7,38.95,45.7],[-1.18,1.18,MRD.PZ1-.4,39.4],[-17.6,17.6,MRD.PZ0+.28,MRD.PZ1-.28],...[-17,-10.2,-3.4,3.4,10.2,17].map(x=>[x-.44,x+.44,17.2,MRD.PZ0+.5]),[-1.45,1.45,45.4,46.7],[-19.4,19.4,46.4,59.65]],[[MRHX[0]+.35,MRHX[1]-.3,MRHZ[0]+.3,MRHZ[1]-.3]],[[-.30,4.95,46.6,55.65],[-1.3,0,50.62,51.78],[-5.0,-.98,46.6,55.65],[2.95,4.05,45.3,47],[.62,4.8,44.62,45.72]]];
 const MRr=.26,MRC=[[],[],[]];
 // furniture you walk around: [x0, x1, z0, z1]
 MRC[0]=[[8.0,13.2,56.0,58.2],[13.65,15.95,48.6,49.6],[13.65,15.95,52.2,53.2],[16.95,17.9,50.5,51.3],[14.1,15.3,50.3,51.5]];
@@ -304,7 +304,7 @@ function mrSpots(){const k=mrK(),L=[],p=(x,z,r,...b)=>L.push({x,z,r,b}),at=(...o
   p(.75,53.6,.95,[tr('Sit at the desk','坐到书桌前'),mrSit(.66,54.0,Math.PI/2,.50,{btn:mrPaint,pit:-.12})]);for(const [x,sx] of [[-3.78,-4.75],[-2.82,-1.85]])p(sx,54.2,.95,[tr('Lie down','躺下'),mrBed(x),{big:1}]);p(-3.7,48.2,.9,[tr('Sit by the window','坐到窗边'),mrSit(-4.30,47.50,-2.35+.0,.44,{yaw:-1.1+.0})]);p(3.0,44.9,1.0,[tr('Lean on the rail','靠着栏杆'),()=>mrLean(clamp(MR.x,2.0,4.3),44.72)()]);p(1.2,45.55,.62,[tr('Sit on the balcony','坐阳台上'),mrSit(.88,45.10,-1.25,.50,{yaw:-.35,pit:-.14})]);return L}
  p(2.2,59.4,1.5,[tr('Up to the rooms','上楼去房间'),mrLift,{big:1}]);at(2.2,60.6,1.2);p(10.6,55.7,1.7,[tr('Talk to the front desk','和前台聊聊'),mrDesk]);at(10.6,57.2,1.3);for(const x of [14.32,15.28])for(const [z,h] of [[49.18,Math.PI],[52.62,0]])p(x,z+(h?.85:-.85),.62,[tr('Sit down','坐下'),mrSit(x,z,h,.50)]);p(17.0,51.75,.6,[tr('Sit down','坐下'),mrSit(17.35,50.9,Math.PI/2,.50)]);
  {const [bx,bz]=MRD.bar,d=Math.hypot(MR.x-bx,MR.z-bz);if(d<5.6&&MR.z>46.3){let b=null,m=9;for(let i=0;i<MRB.n;i++){const [x,z]=mrStool(i),q=Math.hypot(MR.x-x,MR.z-z);if(q<m&&!mrTaken(i)){m=q;b=i}}if(b!=null&&m<1.6)L.push({x:MR.x,z:MR.z,r:1,o:[mrStool(b)[0],mrStool(b)[1],.95],b:[[tr('Sit down at the oyster bar','在生蚝吧坐下'),()=>mrBar(b),{big:1}]]})}}
- for(const b of MR.bt)p(b.x,31.75,1.35,[tr('Cast off','开船出海'),()=>mrSail(b.k),{big:1}]);
+ for(const b of MR.bt)p(b.x,MRD.PZ0+.8,1.7,[tr('Cast off','开船出海'),()=>mrSail(b.k),{big:1}]);
  if(MR.z>38.7&&MR.z<39.7&&Math.abs(MR.x)>1.7)L.push({x:MR.x,z:MR.z,r:.7,b:[[tr('Lean on the balustrade','靠着栏杆'),()=>mrLean(MR.x,38.98)()]]});return L}
 function mrNear(f){if(MR.act||MR.fd)return;let b=null,m=1e9;for(const s of mrSpots()){const d=Math.hypot(s.x-MR.x,s.z-MR.z)-s.r;if(d<0&&d<m){m=d;b=s}}const k=b?b.b.map(q=>q[0]).join('|')+(b.r<1?'':b.x|0):'';if(k===MR.near&&!f)return;MR.near=k;msBtns((b?.b||[]).map(q=>[q[0],()=>{snd.click();q[1]()},{...q[2],th:q[1].at||b.o||[b.x,b.z,1.1]}]))}
 // ── the desk: the color of your walls ──
