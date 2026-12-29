@@ -71,6 +71,8 @@ const SAY = {
   is: v => list(v, 24, -9999, 9e15),                                                              // fish I took off the ice that were somebody else's, six numbers each: [whose, kind, weight ×10, x ×50, z ×50, when]
   // io = my cooler on the ice [x ×20, z ×20, heading ×50, open, on the sled, which size], bq = my fish on the grill there, up to three times [place, kind + 1, weight ×10, one side ×50, the other ×50, which is down], bw = a bear or wolves I drove off [which visit, how many ms into it]
   io: v => list(v, 6, -9999, 9999), bq: v => list(v, 18, 0, 999), bw: v => list(v, 2, 0, 1e6),
+  // vc = the snow car, from whoever drove it last [when, x ×20, z ×20, heading ×100, speed ×10, steering ×100, tires 1 + paint ×2, how often the horn blew, my seat]
+  vc: v => list(v, 9, -9999, 9e15),
   bl: v => list(v, 2, 0, 1e9),                                                                    // the blinds of the Avalon's card room: [down, how often they were turned]
   hl: v => list(v, 4, 0, 1e9),                                                                    // the hatch on the foredeck: [open, how often it was turned], then the curtains of the cabin: [drawn + 2 * cloth, how often]
   // what everybody aboard hears and sees alike: dr = the radio [how many songs so far, which, since when in seconds, channel], tv = the television below [channel, when it was changed], li = the captain's ring of light [on, hue, white],

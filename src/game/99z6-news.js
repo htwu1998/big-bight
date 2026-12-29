@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:23,d:'2026-12-29',L:[
+  ['icecar',['Drive on the ice','在冰上开车'],['An off-road wagon stands at the camp on both frozen lakes. Tracks or snow tires, and three friends can ride along.','两个冰湖的营地边都停着一辆越野车。履带、雪胎随你换，还能带三个朋友。']]]},
  {n:22,d:'2026-12-29',L:[
   ['bigtent',['A big tent on the ice','冰上的大帐篷'],['One wide hole for six, with a warm stove. The blue tent on both frozen lakes.','一个大冰洞围坐六个人，旁边有暖炉。两个冰湖上的蓝色帐篷就是。']],
   ['icegrill',['Grill your catch','现钓现烤'],['The grill stands between the tents. Put a fish on, turn it once, eat it.','烤架在两顶帐篷中间。放上刚钓的鱼，翻一次面，趁热吃。']],
