@@ -38,7 +38,7 @@ export function choose(changes, T = JSON.parse(fs.readFileSync(TABLE, 'utf8')), 
   for (const c of changes) {
     const f = c.file;
     // what is built, written about or only looked at needs no playing. The server has its own checks
-    if (/^(index\.html|version\.json|files\.json|casino\/|server\/|\.claude\/|\.github\/|test\/look\/|test\/out\/|test\/covers\.json|test\/pick\.mjs|.*\.(md|test\.mjs|py)$)/.test(f)) continue;
+    if (/^(index\.html|version\.json|files\.json|casino\/|pov\/news\/|server\/|\.claude\/|\.github\/|test\/look\/|test\/out\/|test\/covers\.json|test\/pick\.mjs|.*\.(md|test\.mjs|py)$)/.test(f)) continue;
     if (f === 'test/play.mjs') { for (const n of c.lines) { const p = P.find(p => n >= p.a + 1 && n <= p.b + 1); if (p) add(p.k, 50, 'its check changed'); else core ||= 'test/play.mjs, the part all checks share'; } continue; }
     const m = /^src\/game\/(?:look\/)?([\w-]+)\.js$/.exec(f);
     if (!m) { if (/^(voice)\//.test(f)) add('sound', 5, f); else if (/^(people)\//.test(f)) add('people', 5, f); else if (/^fish\//.test(f)) add('sealife', 5, f); else core ||= f; continue; }

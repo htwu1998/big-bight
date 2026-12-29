@@ -27,7 +27,7 @@ function mrSuite(g){const Y=MRD.UY,H=MRD.UH,P=[],W=[],E=[],K=mrKit(P),V=mrKit(W)
  // casings round the openings
  const cas=(a,u0,u1,w,y0,y1,d=.05,t=.10)=>{const b=(l,h,u,y)=>a?K.bx(d,h,l,cr,w,y,u):K.bx(l,h,d,cr,u,y,w);b(u1-u0+2*t,t,(u0+u1)/2,y1+t/2);b(t,y1-y0,u0-t/2,(y0+y1)/2);b(t,y1-y0,u1+t/2,(y0+y1)/2);if(y0>Y+.1)b(u1-u0+2*t,.06,(u0+u1)/2,y0-.03)};cas(0,1.1,4.3,46.17,Y,Y+2.45,.34);cas(0,-4.6,-1.7,46.17,Y+.62,Y+2.5,.34);cas(0,2.9,3.9,55.95,Y,Y+2.15);cas(1,50.3,52.1,-.65,Y,Y+2.3,.17);
  // ceiling with a raised middle, carpet
- mrPlane(g,10.8,9.9,MR.mc=mrMat({color:'#efe7d8',map:mrTx(8,8,x=>{x.fillStyle='#fff';x.fillRect(0,0,8,8)})}),0,T,51.1,Math.PI/2);for(const [x,z,w,d] of [[2.35,51.1,4.6,7.4],[-3,51.1,3.4,7.4]])for(const [a,b,c,e] of [[0,-d/2,w,.09],[0,d/2,w,.09],[-w/2,0,.09,d],[w/2,0,.09,d]])K.bx(c,.05,e,cr,x+a,T-.025,z+b);
+ mrPlane(g,10.8,9.9,mrCeil(),0,T,51.1,Math.PI/2);for(const [x,z,w,d] of [[2.35,51.1,4.6,7.4],[-3,51.1,3.4,7.4]])for(const [a,b,c,e] of [[0,-d/2,w,.09],[0,d/2,w,.09],[-w/2,0,.09,d],[w/2,0,.09,d]])K.bx(c,.05,e,cr,x+a,T-.025,z+b);
  {const t=mrTx(512,512,(x,w)=>{x.fillStyle='#cfc4b2';x.fillRect(0,0,w,w);const R=seeded(3);for(let i=0;i<9000;i++){x.fillStyle=R()<.5?`rgba(255,250,238,${R()*.18})`:`rgba(110,92,70,${R()*.14})`;x.fillRect(R()*w,R()*w,1+R()*3,1+R()*3)}},6,6);mrPlane(g,10.7,9.9,mrMat({map:t,roughness:.96}),0,Y+.002,51.1,-Math.PI/2)}
  {const rug=(w,d,a,b,x,z,k)=>{const t=mrTx(512,512,(c,s)=>{c.fillStyle=a;c.fillRect(0,0,s,s);c.strokeStyle=b;c.lineWidth=9;c.strokeRect(24,24,s-48,s-48);c.lineWidth=3;c.strokeRect(44,44,s-88,s-88);for(let i=0;i<7;i++)for(let j=0;j<7;j++){const X=92+i*55,Y0=92+j*55;c.beginPath();for(let q=0;q<4;q++){const e=q*Math.PI/2;c.moveTo(X,Y0);c.quadraticCurveTo(X+Math.cos(e+.5)*26,Y0+Math.sin(e+.5)*26,X+Math.cos(e)*30,Y0+Math.sin(e)*30)}c.stroke()}});mrPlane(g,w,d,mrMat({map:t,roughness:.95}),x,Y+.012,z,-Math.PI/2);K.bx(w+.02,.010,d+.02,b,x,Y+.005,z)};rug(3.7,3.3,'#e6ddcb','#7f9db3',3.1,49.4);rug(3.2,2.5,'#e6ddcb','#b99b86',-3.25,52.9)}
  // ── the living room ── the sofa against the right wall
@@ -80,6 +80,8 @@ let mrCry=null;function mrChand(K,L,x,T,z,r,h){K.cy(.05,.07,.04,mrGold,x,T-.02,z
 // ── the hallway ── doors on both sides, the lift at the far end. Door 0 is at x 3.4 on the water side; whose door it is goes by the number the boat's server gave you
 const MRHX=[-21.4,23.2],MRHZ=[56.3,59.1],MRDX=[3.4,8.8,-2,14.2,-7.4,19.6,-12.8,-18.2];
 const mrDoor=o=>{const i=((o%16)+16)%16;return[MRDX[i>>1],i&1]};
+// the ceilings upstairs share one paint, whoever is built first
+function mrCeil(){return MR.mc??=mrMat({color:'#efe7d8',map:mrTx(8,8,x=>{x.fillStyle='#fff';x.fillRect(0,0,8,8)})})}
 function mrHall(g){const Y=MRD.UY,H=2.75,P=[],E=[],K=mrKit(P),L=mrKit(E),iv='#f3ecdc',cr='#fbf8ef',[A,B]=MRHX,[Z0,Z1]=MRHZ,T=Y+H,M=(A+B)/2,W=B-A;
  const ho=s=>MRDX.slice().sort((a,b)=>a-b).map(x=>[x-.5,x+.5,Y,Y+2.15]);
  for(const [z,n] of [[Z0,1],[Z1,-1]]){mrWall(K,0,A,B,z-n*.06,Y,T,.12,iv,ho());let u=A;for(const [p,q] of ho()){mrTrim(K,0,u,p-.1,z,Y,H,n,cr);u=q+.1}mrTrim(K,0,u,B,z,Y,H,n,cr);
@@ -89,7 +91,7 @@ function mrHall(g){const Y=MRD.UY,H=2.75,P=[],E=[],K=mrKit(P),L=mrKit(E),iv='#f3
  mrCrown(K,A,B,Z0,Z1,T,cr);
  // carpet with stripes, the coffers, a chandelier in every second one
  {const t=mrTx(512,512,(x,w)=>{const c=['#8ea1b3','#5f768c','#d8d4c8','#5f768c','#a9b7c3','#6f859a','#d8d4c8','#7f94a8'];let u=0;const R=seeded(12);for(let i=0;u<w;i++){const k=[44,20,8,30,52,18,8,36][i%8];x.fillStyle=c[i%8];x.fillRect(0,u,w,k);u+=k}for(let i=0;i<9000;i++){x.fillStyle=`rgba(${R()<.5?'255,255,255':'20,30,45'},${R()*.09})`;x.fillRect(R()*w,R()*w,3+R()*8,1)}},W/3,1);mrPlane(g,W,Z1-Z0,mrMat({map:t,roughness:.97}),M,Y+.002,(Z0+Z1)/2,-Math.PI/2)}
- mrPlane(g,W,Z1-Z0,MR.mc,M,T,(Z0+Z1)/2,Math.PI/2);for(let x=A;x<=B+.01;x+=2.23)K.bx(.24,.17,Z1-Z0,cr,x,T-.085,57.7);for(const z of [Z0+.5,Z1-.5])K.bx(W,.17,.18,cr,M,T-.085,z);
+ mrPlane(g,W,Z1-Z0,mrCeil(),M,T,(Z0+Z1)/2,Math.PI/2);for(let x=A;x<=B+.01;x+=2.23)K.bx(.24,.17,Z1-Z0,cr,x,T-.085,57.7);for(const z of [Z0+.5,Z1-.5])K.bx(W,.17,.18,cr,M,T-.085,z);
  for(const x of MRLP[1].map(q=>q[0]))mrChand(K,L,x,T-.02,57.7,.30,.30);
  // the doors: gilded number, a white frame, a bell
  MR.dn=[];for(let i=0;i<16;i++){const [x,s]=mrDoor(i),z=s?Z1:Z0,n=s?-1:1,D=K.at(at4(x,Y,z,0,s?Math.PI:0));D.bx(1.0,2.15,.06,'#e9e0cc',0,1.075,-.06);for(const y of [.58,1.52])for(const [a,b,c,d] of [[0,.36,.70,.03],[0,-.36,.70,.03],[-.35,0,.03,.74],[.35,0,.03,.74]])D.bx(c,d,.025,cr,a,y+b,-.025);for(const q of [-1,1])D.bx(.10,2.25,.06,cr,q*.55,1.125,.02);D.bx(1.36,.16,.09,cr,0,2.23,.03);D.bx(1.46,.05,.13,cr,0,2.33,.04);D.cy(.012,.012,.13,mrGold,.38,1.02,.03,8,0,Math.PI/2);D.cy(.028,.028,.02,mrGold,.42,1.02,-.02,16,Math.PI/2);D.bx(.05,.08,.02,mrGold,.72,1.15,.012);

@@ -974,7 +974,7 @@ const QUICK = {
   num: () => { MG.hp = 0; }, net: () => { MG.left = 0; miniEnd(); }, pool: () => { MG.T = MG.t + .1; }, squid: () => { MG.T = MG.t + .1; }, scoop: () => { MG.T = MG.t + .1; },
   run: () => PLAY.run.done.call(PLAY.run, MG.fin = MG.fin || {got: 0}),
 };
-const games = ['wheel', ...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna', 'dive', 'boatdive', 'shop', 'backpack'];
+const games = ['wheel', 'home', ...Object.keys(QUICK), 'lobster', 'traps', 'jetski', 'tuna', 'dive', 'boatdive', 'shop', 'backpack'];
 if (games.some(want)) {
   await open({gfx: 2, lang: 'zh'}); await ready();
   const parts = () => ev(() => [...$('miniv').querySelectorAll('[id]')].filter(e => !e.closest('#mres') && (!e.closest('[hidden]') || e.closest('[hidden]') === $('miniv'))).map(e => e.id)), clean = await parts();
