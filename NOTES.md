@@ -159,3 +159,23 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 - Every game walks its own waiter (`wvServe`). Somebody who was there before you came has their dishes on the table at once
 - The bill: the newest word counts (`WV.c[0]` goes up). `wvBillSee` moves the money, and only on the game of the person who pays. Leaving the table pays your own part
 - The kitchen door in the end wall swings; the free tables are laid by `wvLay`, the others by `wwBuild`
+
+## Your hotel room (Dec 29)
+
+- `99zo-suite.js`: `S.mrd` = [wallpaper, floor, curtains, sofa], the wall color stays `S.mrc`; friends get `S.mrd` as `rm`. The numbers are places in `MRDP`, `MRDF`, `MRDC`, `MRDS`: only add at the end
+- The wallpaper is drawn by the shader of the walls (`MR.wl`), above the panelling only
+- Changing clothes opens the ordinary panel `me` as a drawer beside the picture (`body.mrdr`, `PACE.side=1` keeps the room drawn). `mdMirror` draws the room once more, only while the wardrobe is in sight
+
+## The phone camera (Dec 29)
+
+- `99zv2-camera.js` (`PHC`). It borrows the camera of the place for the length of one picture (`phcLend`) and gives it back, so no place has to know about it. `phcOk` says where it can be used. On your own fishing boat the older lens stays (`freSelf`)
+
+## Buttons on the things (Dec 29)
+
+- `99zw-onthing.js` (`THG`). The rows of buttons (`#acb`, `#dnb`, `#jsb`, `#msb`, `#prwb`, on a boat `#cbb` and `#bwb`) still decide what can be done. Each button there gets a twin that floats on its object; the one in the row is hidden (`.onth`) while the twin is in sight and comes back when the object is out of the picture
+- A new action needs the place of its object: `[x, z, height above the floor]`. Aboard the Avalon by the spot's `k` in `THGA`, on the Olympic in `THGS`/`thgStar`, in the hotel `o` on the spot (or `at` on the function), on a boat `th` on the function in `BW.acts` or as the fourth entry in `cbBar`. Without it the button simply stays in its row
+- Buttons keep clear of what `thgKeep` lists. Rows for somebody seated (`.sit`, `MS.act`) are left alone
+
+## The yacht's aft wall (Dec 29)
+
+- `cdHole` takes the old hull's whole aft bulkhead away; what you see from outside is the wall and glass of `cbParts`, the same as from inside. A strip on top closes it to the roof
