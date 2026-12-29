@@ -1,7 +1,7 @@
 // ───────── One + on a small screen ───────── (Rick, Dec 29: "the buttons squeeze each other everywhere; when a small screen has many choices show a + and all of them only when it is opened")
-// A phone keeps one button on its thing, the first of what is within reach. From three on, the others go into the + that holds the icons. Aboard the big ships the + is the list of 87g-actfold
+// A phone, or a tablet with the browser's bars, keeps one button on its thing, the first of what is within reach. From three on, the others go into the + that holds the icons. Aboard the big ships the + is the list of 87g-actfold
 const PLU={k:'',keep:''};
-const pluSmall=()=>Math.min(innerWidth,innerHeight)<=520;
+const pluSmall=()=>Math.min(innerWidth,innerHeight)<=700;
 const pluRows=()=>['cbb','bwb'].flatMap(id=>{const r=$(id);return r&&!r.hidden?[...r.querySelectorAll('button')].filter(e=>!e.hidden):[]});
 function pluTick(){const B=$('frb');if(!B)return;const on=FRE.on&&G.on&&!FRE.self&&pluSmall(),L=on?pluRows():[],many=L.length>2,T=L.map(e=>e.textContent),i=many?Math.max(0,T.indexOf(PLU.keep)>=0&&L[T.indexOf(PLU.keep)].classList.contains('on')?T.indexOf(PLU.keep):L.findIndex(e=>e.classList.contains('on'))):-1;
  L.forEach((e,n)=>e.classList.toggle('inpl',many&&n!==i));PLU.keep=many?T[i]:'';$('frv').classList.toggle('plu',on);

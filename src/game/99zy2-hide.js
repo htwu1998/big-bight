@@ -1,0 +1,14 @@
+// ───────── Nothing but the picture ───────── (Rick, Dec 29: "let the three dots hide the UI") every button, sign and map goes; you still look around by dragging, and the stick still walks where it was, unseen. A tap brings all of it back, and so does whatever needs your hands: a bite, a page, the wheel
+const HID={on:0,p:null,sw:0};
+Object.assign(HIC,{hide:'<path d="M4 4l16 16"/><path d="M9.500 5.600A9.600 9.600 0 0112 5.300c5 0 8.300 4 9.500 6.700a13 13 0 01-2.900 3.900M6.300 7.500A13.500 13.500 0 002.500 12c1.200 2.700 4.500 6.700 9.500 6.700 1.500 0 2.900-.4 4.100-1"/><path d="M10 10.200a2.700 2.700 0 003.800 3.800"/>'});
+const hidWant=()=>G.on&&!open&&!HSD.on&&!HM.ph&&!PHC.on&&$('photo').hidden&&!/^(bite|fight)$/.test(document.body.dataset.phase||'')&&!/^(fight|land|card)$/.test(G.mode);
+function hidSet(on){on=on&&hidWant()?1:0;if(on===HID.on)return;HID.on=on;HID.p=null;document.body.classList.toggle('hui',!!on);let h=$('huh');h?.remove();if(!on)return;if(typeof fafOpen==='function'&&FAF.on)fafOpen(0,1);h=el('p','',tr('Tap the picture to get the buttons back','点一下画面，按钮就回来'));h.id='huh';h.setAttribute('role','status');$('fishv').append(h)}
+{const b=el('button','pill');b.id='huib';b.innerHTML=hic('hide');b.onclick=()=>{snd.click();hidSet(1)};$('set2').after(b);LOWL.push(['huib','Hide the buttons','隐藏界面']);
+ addEventListener('pointerdown',e=>{HID.p=HID.on?[e.clientX,e.clientY,performance.now(),e.pointerId]:null},true);
+ addEventListener('pointerup',e=>{const p=HID.p;if(!HID.on||!p||p[3]!==e.pointerId)return;HID.p=null;if(Math.hypot(e.clientX-p[0],e.clientY-p[1])<9&&performance.now()-p[2]<450){HID.sw=performance.now();setTimeout(()=>hidSet(0),0)}},true);
+ /* the tap that brings them back does nothing else */addEventListener('click',e=>{if(performance.now()-HID.sw<400&&e.isTrusted){HID.sw=0;e.preventDefault();e.stopImmediatePropagation()}},true);
+ addEventListener('keydown',e=>{if(HID.on&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();hidSet(0)}},true);
+ setInterval(()=>{if(HID.on&&!hidWant())hidSet(0)},150)}
+document.head.append(Object.assign(document.createElement('style'),{textContent:`#huib{display:none!important}
+body:has(#hmm:not([hidden])) #say,body.hui #say,body.hui #fishv>*:not(#cv):not(#stv):not(#frv):not(#huh),body.hui #fishv>*:not(#huh) *{visibility:hidden!important}body.hui #fishv>#frv>#frk{visibility:visible!important;opacity:0!important}
+#huh{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;margin:0;padding:10px 18px;border-radius:12px;background:rgba(32,14,52,.72);color:#fff;font:600 16px/1.2 Barlow,"PingFang SC","Noto Sans SC",sans-serif;white-space:nowrap;pointer-events:none;animation:huh 2.8s ease-in both}@keyframes huh{0%,75%{opacity:1}100%{opacity:0}}`}));

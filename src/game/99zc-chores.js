@@ -20,4 +20,4 @@ function chrStep(dt){const now=chrNow();if(now){CHR.nt=0;if(!CHR.on){CHR.on=1;if
 const chrWait=()=>isCap()&&!S.trip?.cap;
 function chrPut(){const c=document.body.classList,solo=G.on&&!IC.on&&!trMates();if(c.contains('solo')!==solo){c.toggle('solo',solo);if(!solo&&!LOW.on)lowMenu(0);if(solo)$('cmp')?.remove()}c.toggle('shb',!!M.bt);c.toggle('nowt',G.on&&!chrWait())}
 {const u0=ui;ui=(...a)=>{chrPut();return u0(...a)};const h0=hear;hear=ch=>{h0(ch);chrPut()};setInterval(()=>{if(!document.hidden)chrPut()},500);$('wtc').querySelector('.b .go').id='wtgo'}
-document.head.append(Object.assign(document.createElement('style'),{textContent:`.solo :is(#cmi,#fs2,#mute2),.nowt :is(#clock,#wtgo),.shb :is(#tday,#dcgo),.shb .row:has([data-mini=practice]){display:none!important}`}));
+document.head.append(Object.assign(document.createElement('style'),{textContent:`.solo #cmi,#ftop :is(#fs2,#mute2),.nowt :is(#clock,#wtgo),.shb :is(#tday,#dcgo),.shb .row:has([data-mini=practice]){display:none!important}`}));
