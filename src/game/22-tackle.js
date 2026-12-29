@@ -1,23 +1,40 @@
 // ───────── Tackle ─────────
-// ft = length, line = rated line range (lb), lift = pounds of pull the rod can put on a fish. look = how it is drawn.
+// ft = length, line = rated line range (lb), lift = pounds of pull the rod can put on a fish. look = how it is drawn. maker = the house maker key (names hint at the real makers; the stats and prices are the real products')
+// the game's makers: shrimpo, daiwah, pennant, abu, onpoint, avett, bigbear, calistar, searcher, dragonix, loomiz, union, maxxel, bannax
 const RODS={
-ul:{n:'7 ft light spinning rod',ft:7,line:[4,10],lift:6,cost:0,use:'spin',d:'Trout, kokanee and panfish. Bends if a crappie looks at it.',look:{blank:'#3a2f28',wrap:'#8c2f1c',seat:'#2a2c2e',cork:1,r:.0125}},
-mb:{n:'7 ft medium bass rod',ft:7,line:[10,25],lift:12,cost:90,d:'Bass, catfish, halibut and harbor work.',look:{blank:'#1d2326',wrap:'#2f6f8f',seat:'#3a4044',cork:1,r:.0135}},
-lb:{n:'8 ft live-bait rod',ft:8,line:[15,30],lift:20,cost:0,d:'The California boat rod. Soft tip for casting sardines.',look:{blank:'#20262a',wrap:'#c8761d',seat:'#30363a',r:.0145}},
-js:{n:'8 ft jig stick',ft:8,line:[30,60],lift:36,cost:320,d:'Throws surface iron a mile and turns big yellowtail.',look:{blank:'#4b3a1e',wrap:'#d2ae3a',seat:'#2b2f32',r:.0155}},
-rr:{n:'7 ft rail rod',ft:7,line:[50,100],lift:62,cost:900,d:'Lays on the rail and lifts bluefin.',look:{blank:'#15191c',wrap:'#7d8b93',seat:'#8d979c',r:.0165}},
-su:{n:'5½ ft stand-up rod',ft:5.8,line:[80,130],lift:110,cost:2200,d:'Short, brutal, roller tip. Marlin, swordfish, cow tuna.',look:{blank:'#12161a',wrap:'#c9a13a',seat:'#c9ced0',r:.0185}}};
-RODS.dd={n:'6 ft deep-drop rod',ft:6,line:[50,130],lift:80,cost:260,d:'Stiff butt, soft tip, made to sit on the rail with an electric reel.',look:{blank:'#1b2430',wrap:'#c4322b',seat:'#8d979c',r:.0175}};
-// type: spin, cast, star, lever, power (electric). drag = most drag it holds (lb). ips = inches of line per turn. K = spool size.
+ul:{maker:'loomiz',n:'G. Loomiz GLX 822S spinning rod',ft:7,line:[4,10],lift:6,cost:0,use:'spin',d:'Finesse spinning for trout, kokanee and panfish. Bends if a crappie looks at it.',look:{blank:'#3a2f28',wrap:'#8c2f1c',seat:'#2a2c2e',cork:1,r:.0125}},
+mb:{maker:'daiwah',n:'Daiwah Tatula 701MHFB bass rod',ft:7,line:[10,25],lift:12,cost:180,d:'Medium-heavy and crisp. Bass, catfish, halibut and harbor work.',look:{blank:'#1d2326',wrap:'#2f6f8f',seat:'#3a4044',cork:1,r:.0135}},
+lb:{maker:'dragonix',n:'Dragonix Abyss PSX-808 live-bait rod',ft:8,line:[15,40],lift:20,cost:0,d:'The California boat rod. Soft tip for casting sardines.',look:{blank:'#20262a',wrap:'#c8761d',seat:'#30363a',r:.0145}},
+js:{maker:'dragonix',n:'Dragonix Black Diamond 909XH-J jig stick',ft:9,line:[30,80],lift:40,cost:375,d:'Nine feet of surface-iron leverage. Throws iron a mile and turns big yellowtail.',look:{blank:'#4b3a1e',wrap:'#d2ae3a',seat:'#2b2f32',r:.0155}},
+rr:{maker:'calistar',n:'Calistar Grafighter GFGR-875XXH rail rod',ft:7.5,line:[50,130],lift:62,cost:660,d:'Lays on the rail and lifts bluefin.',look:{blank:'#15191c',wrap:'#7d8b93',seat:'#8d979c',r:.0165}},
+su:{maker:'shrimpo',n:'Shrimpo Tallus stand-up rod',ft:5.5,line:[80,130],lift:110,cost:520,d:'Short, brutal, curved butt. Marlin, swordfish, cow tuna.',look:{blank:'#12161a',wrap:'#c9a13a',seat:'#c9ced0',r:.0185}},
+lb2:{maker:'calistar',n:'Calistar Grafighter GFGR-700M live-bait rod',ft:7,line:[20,50],lift:32,cost:530,d:'The long-range live-bait standard. Pulls hard on tuna without pulling the hook.',look:{blank:'#191d20',wrap:'#c9a13a',seat:'#3a4044',r:.0155}},
+js2:{maker:'searcher',n:'Searcher Super Seeker SS 990-9 jig stick',ft:9,line:[20,40],lift:28,cost:632,d:'The lighter iron rod, cork tape and all. Calico and school yellowtail work.',look:{blank:'#23282c',wrap:'#8d979c',seat:'#2b2f32',r:.015}},
+rr2:{maker:'union',n:'Union Composite RCX70 Invictus rail rod',ft:7,line:[100,150],lift:100,cost:818,d:'The heaviest rail rod on the wall. Built in Huntington Beach for cow tuna.',look:{blank:'#101315',wrap:'#c4322b',seat:'#8d979c',r:.018}},
+xb:{maker:'shrimpo',n:'Shrimpo Expride B 72MH bass rod',ft:7.2,line:[10,20],lift:13,cost:330,d:'A crisp bass rod for jigs and worms. Too pretty for the party boat.',look:{blank:'#1e2b22',wrap:'#31517d',seat:'#2a2c2e',cork:1,r:.0135}},
+fx:{maker:'loomiz',n:'G. Loomiz NRX+ 822S DSR spinning rod',ft:6.8,line:[6,12],lift:7,cost:685,use:'spin',d:'A drop-shot scalpel. You feel a trout thinking about the bait.',look:{blank:'#14202e',wrap:'#31517d',seat:'#2a2c2e',cork:1,r:.012}}};
+RODS.dd={maker:'daiwah',n:'Daiwah Tanakom Dendoh deep-drop rod',ft:5.5,line:[60,150],lift:80,cost:270,d:'Stiff butt, soft tip and a long butt, made to sit on the rail with an electric reel.',look:{blank:'#1b2430',wrap:'#c4322b',seat:'#8d979c',r:.0175}};
+// type: spin, cast, star, lever, power (electric). drag = most drag it holds (lb). ips = inches of line per turn. K = spool size. Jigging reels ride as star or lever here — the difference is in the description, not the mechanics.
 const REELS={
-s3:{n:'3000 spinning reel',type:'spin',drag:14,ips:33,K:21,cost:0,d:'Light and easy. No backlashes.',look:{c:'#9aa3a8',t:'#c8892b',s:1}},
-bc:{n:'Low-profile baitcaster',type:'cast',drag:20,ips:28,K:15,cost:110,d:'Accurate casts, small spool. Made for bass.',look:{c:'#7c2320',t:'#bfc6c9',s:.86}},
-sd:{n:'Star-drag conventional',type:'star',drag:22,ips:36,K:81,cost:0,d:'The party-boat classic. Good for bait and bottom fishing.',look:{c:'#24292d',t:'#c3cacd',s:1.05}},
-s8:{n:'8000 saltwater spinner',type:'spin',drag:32,ips:42,K:62,cost:220,d:'Long casts and a fast retrieve for iron.',look:{c:'#d9dde0',t:'#c6a03c',s:1.45}},
-l1:{n:'Two-speed lever drag, 16',type:'lever',drag:45,ips:41,K:150,cost:650,d:'Smooth drag and 300 yards of 50 lb line. Tuna reel.',look:{c:'#d0a050',t:'#ece6d2',s:1.3}},
-l3:{n:'Two-speed lever drag, 30 wide',type:'lever',drag:80,ips:38,K:300,cost:1700,d:'Half a mile of line for fish that want half a mile.',look:{c:'#dba63c',t:'#f1ead2',s:1.7}}};
-REELS.e1={n:'Compact electric reel',type:'power',drag:33,ips:84,K:125,cost:480,d:'Battery on the deck, motor in the reel. Tap to run it, tap to stop. Opens the deep-drop spots.',look:{c:'#1f2a36',t:'#c4322b',s:1.35}};
-REELS.e2={n:'Big-water electric reel',type:'power',drag:55,ips:104,K:242,cost:1900,d:'Big motor and over 1,000 yards of 80 lb braid. For swordfish and opah in the dark.',look:{c:'#2b2f33',t:'#d9a13a',s:1.75}};
+s3:{maker:'daiwah',n:'Daiwah BG 3000',type:'spin',drag:14,ips:33,K:21,cost:0,d:'Light and easy. No backlashes.',look:{c:'#23272c',t:'#c8a24a',s:1}},
+bc:{maker:'abu',n:'Abu Garsia Ambassador C3 5500',type:'cast',drag:15,ips:26,K:26,cost:150,d:'The round reel that taught the coast to cast. Accurate, simple, honest.',look:{c:'#9fb2bd',t:'#31517d',s:1}},
+sd:{maker:'pennant',n:'Pennant Fathomm II 25NSD',type:'star',drag:30,ips:42,K:95,cost:0,d:'The party-boat classic. Good for bait and bottom fishing.',look:{c:'#1d2126',t:'#c9a13a',s:1.05}},
+s8:{maker:'shrimpo',n:'Shrimpo Saragosa SW 8000HG',type:'spin',drag:35,ips:42,K:62,cost:345,d:'Long casts and a fast retrieve for iron.',look:{c:'#26313d',t:'#cfd6da',s:1.45}},
+l1:{maker:'shrimpo',n:'Shrimpo Talika 16II',type:'lever',drag:44,ips:42,K:150,cost:670,d:'Smooth two-speed drag and 550 yards of 65 lb braid. The bluefin flyline reel.',look:{c:'#d0a050',t:'#ece6d2',s:1.3}},
+l3:{maker:'pennant',n:'Pennant International 80VISW',type:'lever',drag:80,ips:38,K:300,cost:1700,d:'Half a mile of line for fish that want half a mile.',look:{c:'#dba63c',t:'#f1ead2',s:1.7}},
+salt:{maker:'daiwah',n:'Daiwah Saltika 18000H',type:'spin',drag:66,ips:50,K:95,cost:1100,d:'The flagship spinner. Sixty-six pounds of drag for fish that jump and run.',look:{c:'#7e8fa3',t:'#274b73',s:1.8}},
+tranz:{maker:'shrimpo',n:'Shrimpo Tranz 400A',type:'cast',drag:22,ips:30,K:48,cost:370,d:'The calico swimbait reel. Big spool, strong drag, built for the kelp.',look:{c:'#22262b',t:'#8d979c',s:1.05}},
+conq:{maker:'shrimpo',n:'Shrimpo Kolkata Conquest 200A',type:'cast',drag:13,ips:22,K:22,cost:655,d:'A gold round jewel for bay bass. So smooth it ruins cheaper reels for you.',look:{c:'#c9a13a',t:'#ece6d2',s:.95}},
+tor:{maker:'shrimpo',n:'Shrimpo Toriam 20HGA',type:'star',drag:24,ips:46,K:120,cost:300,d:'Forty-six inches a crank and room for 700 yards of braid. The workhorse iron reel.',look:{c:'#aeb6bb',t:'#2b2f33',s:1.15}},
+tn:{maker:'shrimpo',n:'Shrimpo Trinidadd 16A',type:'star',drag:25,ips:46,K:100,cost:565,d:'The surface-iron flagship. Casts a jig like it means it.',look:{c:'#d0a050',t:'#f1ead2',s:1.1}},
+ocea:{maker:'shrimpo',n:'Shrimpo Ocea Jigger 1500HG',type:'star',drag:15,ips:39,K:45,cost:590,d:'A narrow jigging reel for slow-pitch work. Falls, flutters, gets bit on the drop.',look:{c:'#3c4652',t:'#7fa6c9',s:.95}},
+avet:{maker:'avett',n:'Avett HX 5/2',type:'lever',drag:28,ips:47,K:170,cost:430,d:'West Coast-machined two-speed. Yellowtail and school tuna, high gear or low.',look:{c:'#31517d',t:'#cfd6da',s:1.25}},
+maka:{maker:'bigbear',n:'Bigbear Makaira 16II SEa',type:'lever',drag:48,ips:39,K:190,cost:600,d:'Built from San Diego long-range feedback. The cow-tuna specialist.',look:{c:'#3a3f45',t:'#c9a13a',s:1.35}},
+intl:{maker:'pennant',n:'Pennant International 50VISW',type:'lever',drag:45,ips:36,K:320,cost:800,d:'The gold long-range benchmark. Boats were built around this reel.',look:{c:'#d9a13a',t:'#f5eeda',s:1.65}},
+maxel:{maker:'maxxel',n:'Maxxel Rage Pro 60H',type:'lever',drag:33,ips:42,K:70,cost:800,d:'A slow-pitch jigging lever drag with a deep, narrow spool. Deep water, light jigs, heavy fish.',look:{c:'#1d2126',t:'#c4322b',s:1.1}},
+tana:{maker:'daiwah',n:'Daiwah Tanakom 750',type:'power',drag:48,ips:92,K:180,cost:700,d:'The deep-drop standard. The motor does the winding from 700 feet.',look:{c:'#232a33',t:'#31517d',s:1.5}}};
+REELS.e1={maker:'bannax',n:'Bannax Kaigen 1000',type:'power',drag:33,ips:84,K:125,cost:650,d:'Battery on the deck, motor in the reel. Tap to run it, tap to stop. Opens the deep-drop spots.',look:{c:'#1f2a36',t:'#c4322b',s:1.35}};
+REELS.e2={maker:'daiwah',n:'Daiwah Seeborg 1200M',type:'power',drag:55,ips:104,K:242,cost:1800,d:'Big motor and over 1,000 yards of 80 lb braid. For swordfish and opah in the dark.',look:{c:'#2b2f33',t:'#d9a13a',s:1.75}};
 // dia = line thickness in mm at 10 lb. see = how easily fish see it. give = stretch. feel = how well you feel bites.
 const LINES={
 mono:{n:'Monofilament',dia:.30,see:.88,give:1,feel:.8,cost:0,col:'#cfe3da',d:'Stretches, so it forgives head shakes and jumps. Thicker, and dulls light bites.'},
