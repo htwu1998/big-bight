@@ -1,0 +1,3 @@
+// ───────── One language on the screen ───────── (Rick, Dec 28: Fish, Strength and Arms stood in English under Chinese) the language is set while the files are still being read (80-ui), so whatever a later file puts on the page with data-zh or data-zl kept its English until somebody switched. This is the last file: it goes over the page once more
+document.querySelectorAll('[data-zh]').forEach(e=>{e.dataset.en??=e.textContent;const t=tr(e.dataset.en,e.dataset.zh);if(e.textContent!==t)e.textContent=t});
+document.querySelectorAll('[data-zl]').forEach(e=>{e.dataset.el??=e.getAttribute('aria-label')||'';const t=tr(e.dataset.el,e.dataset.zl);if(t&&e.getAttribute('aria-label')!==t){e.setAttribute('aria-label',t);if(e.title)e.title=t}});

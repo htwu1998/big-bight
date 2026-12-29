@@ -11,7 +11,7 @@ const uq=(k,v,n=+v)=>UNI?k==='w'?uKg(n):k==='t'?String(Math.round((n-32)/1.8)):u
 const uv=(k,v,sep=' ',n=+v)=>uq(k,v,n)+sep+un(k);
 // a lure's size as it is printed on the box: '4¼ oz', '5 in', '120 g'
 const uSz=s=>UNI?s.replace(/^([\d.]*[¼½¾⅛]?) (oz|in|g)$/,(_,v,u)=>{const n=uP(v);return u==='g'?v+' '+un('o'):u==='oz'?(n*28.35>=100?Math.round(n*2.835)*10:Math.round(n*28.35))+' '+un('o'):uN(n*2.54)+' '+un('i')}):s;
-const uW0=()=>UNI?un('w'):'lb';
+const uW0=()=>un('w');
 // ── phrases ──
 const UDG={一:1,二:2,两:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10,a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,ten:10,fifteen:15,twenty:20,'a hundred':100,'half a':.5,半:.5,一百:100},UFR={'¼':.25,'½':.5,'¾':.75,'⅛':.125};
 const uP=s=>{const q=s.toLowerCase();if(UDG[q]!==undefined)return UDG[q];const f=UFR[s.slice(-1)];return f?(+s.slice(0,-1)||0)+f:+s.replace(/,/g,'')};
