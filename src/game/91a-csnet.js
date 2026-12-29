@@ -6,7 +6,7 @@
 // the hotel in Marina del Rey (99zi, and its own file 99zj): where = 7. cs = [7, x + 200, z + 200, heading, what you do, the colour of your room × 100 + which dish, the floor (0 the ground, 1 the hallway, 10 + whose room)]
 const MR={on:0,me:()=>null};
 const CN={go:null,own:0,g:null,m:null,n:0,busy:0},CNMAX=15;
-const csnIn=()=>MR.on?7:IC.on?6:typeof MS!=='undefined'&&MS.on?MS.ride?0:MS.lv?1:MS.ww?4:MS.br?5:2:PY.on&&(!PY.gate||AC.on)?3:0,csnMates=()=>M.bt?aboard().filter(p=>!p.sameTab&&Array.isArray(pz(p).cs)):[];
+const csnIn=()=>MR.on?7:IC.on?ibK().w:typeof MS!=='undefined'&&MS.on?MS.ride?0:MS.lv?1:MS.ww?4:MS.br?5:2:PY.on&&(!PY.gate||AC.on)?3:0,csnMates=()=>M.bt?aboard().filter(p=>!p.sameTab&&Array.isArray(pz(p).cs)):[];
 function csnRoom(){if(M.bt||NET.want||!netOk()||!M.on||G.on||CN.go)return;M.bt=myCode();M.j=Date.now();M.wasCap=true;M.ct=M.bg=M.sh=M.rq=null;M.n=0;netOpen(M.bt,1,CNMAX);CN.own=1}
 // the code friends reach you by, '' when you are not in a casino. Asking for it opens the room
 // a list of friends opens your room by itself as soon as you are aboard. While nobody has come, it must not keep you from what you do alone (Dec 28: whoever had ever fished with a friend found no way to fish off the Avalon's stern)
@@ -16,7 +16,7 @@ const csnHost=()=>{if(!csnIn())return'';csnRoom();return NET.code||M.bt||''};
 const csnGest=(k,a=0)=>{CN.g=[k,Date.now(),a];if(M.bt&&csnIn()&&aboard().length>1)setTimeout(()=>{M.last='';pub()},0)};
 let csnMe=()=>null,csnShow=()=>null;                                                                 // 91b tells where you are on the Olympic and what your machine shows
 let avMe=()=>[3,0,0,0,0,0,0],avShow=()=>null;                                                       // 79y1e the same for the Avalon. cc = the money you have, told only while you sit at a machine: it stands on its glass
-function csnOut(){const k=csnIn();if(!k)return{cs:null,cg:null,cm:null,cc:null};const al=aboard().length<2&&NET.list.length<2,cm=al?null:k===3?avShow():csnShow();return{cs:k===6?icmMe():k===7?MR.me():al?[k,0,0,0,0,0,0]:k===3?avMe():csnMe(k)||[k,0,0,0,0,0,0],cg:al?null:CN.g,cm,cc:cm?Math.round(S.cash):null}}
+function csnOut(){const k=csnIn();if(!k)return{cs:null,cg:null,cm:null,cc:null};const al=aboard().length<2&&NET.list.length<2,cm=al?null:k===3?avShow():csnShow();return{cs:k===6||k===8?icmMe():k===7?MR.me():al?[k,0,0,0,0,0,0]:k===3?avMe():csnMe(k)||[k,0,0,0,0,0,0],cg:al?null:CN.g,cm,cc:cm?Math.round(S.cash):null}}
 {const a=lvAll;lvAll=()=>({...a(),...csnOut(),...icmOut()});
  // on the Avalon the picture of you goes out from 81n; the hands ride along
  const q=netRoom.presence;netRoom.presence=o=>q(o.bt&&PY.on?{...o,...csnOut()}:o);
