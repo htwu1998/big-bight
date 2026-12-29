@@ -151,3 +151,11 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 
 - `PACE` in `78-play.js`: a touch screen never gets more than 60 pictures a second. On the Olympic and the Avalon it gets 30 once your fingers have rested for 2.5 s (`paceRest`). `PACE.x` is taken off the time between pictures wherever the game judges how fast the phone is
 - The Olympic draws her shadows every third picture, like the Avalon, and on a phone she goes without the shading in the corners. On phones people get thinner from 2.8 m and 6.5 m (`FAR.d`)
+
+## Dinner with friends in White Waves (Dec 29)
+
+- `84r2-wwtable.js`, names start with `wv`/`WV`. Everybody at a table tells the others `wt`: table, chair, the word about the bill, what is owed, their dishes (random number, what, place) and what they ate of which dish. Nobody runs the table: each game adds it up, so every game must reach the same answer from the same `wt`
+- `WVT` holds the places on each table. Dishes are at most .12 in radius and no two circles touch; a new table or a bigger plate must keep that. When two people take one place at the same moment, the higher chair moves its dish
+- Every game walks its own waiter (`wvServe`). Somebody who was there before you came has their dishes on the table at once
+- The bill: the newest word counts (`WV.c[0]` goes up). `wvBillSee` moves the money, and only on the game of the person who pays. Leaving the table pays your own part
+- The kitchen door in the end wall swings; the free tables are laid by `wvLay`, the others by `wwBuild`
