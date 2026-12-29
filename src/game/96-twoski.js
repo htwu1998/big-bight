@@ -26,7 +26,9 @@ function jtRide(id){const o=JT.m.get(id),e=jtAll().find(q=>q.id===id&&!q.s);if(!
  const s0=skiStop;skiStop=()=>{const on=JS.on;if(on){jtUp(JS.me);$('miniv').classList.remove('jtp')}JT.pas='';s0();if(on&&JT.m.size)jspOn();if(on&&M.bt&&PY.on)pub()};
  const b0=skiBar;skiBar=()=>{b0();const b=$('jsb');if(!b)return;[...b.children].forEach((e,i)=>{const o=jtDrv(i);if(!o)return;const full=!!jtSec(i),near=jtNear(o),n=o.nm;e.textContent=full?tr(`${n} and a friend are out on it`,`${n} 带着人骑出去了`):near?tr(`Get on behind ${n}`,`坐到 ${n} 后面`):tr(`${n} is out on it`,`${n} 骑出去了`);e.disabled=full||!near;e.onclick=()=>{snd.click();jtRide(o.id)}})}}
 // Nick gives his up as soon as a friend wants it
-function jtNick(){const n=JS.nk;if(!n)return;const h=!!jtDrv(n.k)||!!JT.pas;if(!!n.hide!==h){n.hide=h;n.g.visible=n.w.visible=!h}}
+function jtNick(){const n=JS.nk;if(!n)return;const h=!!jtDrv(n.k)||!!JT.pas;if(!!n.hide!==h){n.hide=h;n.g.visible=n.w.visible=!h}
+ // with friends about nobody rides it: it lies at its place, empty
+ const al=coop();if(!!n.al!==al){n.al=al;for(const c of n.g.children)if(c===n.p||c.isSprite)c.visible=!al}if(al&&!h&&JS.me){const [x,z,q]=jsPark[n.k];n.x=x;n.z=z;n.h=q;n.v=n.sl=n.yr=0;n.tr=[];n.w.visible=false;n.g.position.x=x-JS.me.x;n.g.position.z=z-JS.me.z}else if(!h)n.w.visible=true}
 // ── every frame on board ──
 function jtTick(dt){const L=jtAll(),D=L.filter(e=>!e.s),seen=new Set();let ch=0;
  for(const e of D){seen.add(e.id);let o=JT.m.get(e.id);if(o&&(o.k!==e.k||o.lk!==JSON.stringify(e.q.lk))){jtFree(o);JT.m.delete(e.id);o=null}if(!o){o=jtNew(e);o.id=e.id;o.nm=e.nm;o.lk=JSON.stringify(e.q.lk);JT.m.set(e.id,o);ch=1;if(!JS.on)say(e.k>1?tr(`${e.nm} is out on a foil board`,`${e.nm} 踩着水翼板出去了`):tr(`${e.nm} is out on a jet ski`,`${e.nm} 骑摩托艇出去了`))}

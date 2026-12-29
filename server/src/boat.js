@@ -67,6 +67,7 @@ const SAY = {
   // ar = how friends come out to a boat that is already fishing: [1 by boat, 2 by helicopter and parachute; seconds she has been out], av = your own way there: [how, seconds on the way]
   ar: v => list(v, 2, 0, 1e6), av: v => list(v, 2, 0, 60),
   pk: v => fin(v, 0, 200),                                                                        // how many cells of the hold your backpack fills: the captain's hold makes room
+  bl: v => list(v, 2, 0, 1e9),                                                                    // the blinds of the Avalon's card room: [down, how often they were turned]
   hl: v => list(v, 2, 0, 1e9),                                                                    // the hatch on the foredeck: [open, how often it was turned]
   // what everybody aboard hears and sees alike: dr = the radio [how many songs so far, which, since when in seconds, channel], tv = the television below [channel, when it was changed], li = the captain's ring of light [on, hue, white],
   // ho = when the horn was last blown (never hn: that is a guest's number on an open boat, given by the server), rd = the rods I have standing in the holders, by number
@@ -83,7 +84,7 @@ const SAY = {
   gp: v => list(v, 2, 0, 9e15), ps: v => list(v, 9, -9, 99), fh: fish,                            // a photo together: the captain calls it, everybody sets their own pose and fish
   // in the casinos. cs = [1 casino deck of the Olympic 2 her upper decks 3 the Avalon, x, z, heading, 0 walking 1 at a machine 2 on a stool 3 in a chair, which one, the drink in hand],
   // cg = what the hands just did: [press, key, lever, cheer, sip, order, cards, chips; when; which drink], cm = the machine: [pull, turning, stake, win, bun round, three pots, then up to 15 pictures]
-  cs: v => list(v, 7, -60, 999), cg: v => list(v, 3, -1, 9e15), cm: v => list(v, 23, -9, 1e9),
+  cs: v => list(v, 7, -60, 999), cg: v => list(v, 3, -1, 9e15), cm: v => list(v, 23, -9, 1e9), cc: v => fin(v, 0, 1e12),   // cc = the money of whoever sits at a machine, it stands on the glass
   // on the ice of Lake Tahoe (cs = [6, x + 200, z + 300, heading, act, …]). ih: holes I drilled, two numbers each. ik: my flag lines, six each. iq: my fish in the snow, five each. ig: I pulled in a line of yours [whose, which, when]
   ih: v => list(v, 60, -9999, 9999), ik: v => list(v, 24, -9999, 1e6), iq: v => list(v, 60, -9999, 9999), ig: v => list(v, 3, 0, 9e15),
   // diving from the boat: [which dive, x ×10, y ×10, z ×10, heading ×100, up or down ×100, 0 swimming 1 a fish on 2 a lobster in hand, gun + 4 × long fins]

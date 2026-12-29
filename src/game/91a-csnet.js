@@ -15,7 +15,8 @@ const csnHost=()=>{if(!csnIn())return'';csnRoom();return NET.code||M.bt||''};
 // hands: said once, seen by everybody
 const csnGest=(k,a=0)=>{CN.g=[k,Date.now(),a];if(M.bt&&csnIn()&&aboard().length>1)setTimeout(()=>{M.last='';pub()},0)};
 let csnMe=()=>null,csnShow=()=>null;                                                                 // 91b tells where you are on the Olympic and what your machine shows
-function csnOut(){const k=csnIn();if(!k)return{cs:null,cg:null,cm:null};const al=aboard().length<2&&NET.list.length<2;return{cs:k===6?icmMe():k===7?MR.me():al?[k,0,0,0,0,0,0]:k===3?[3,0,0,0,0,0,0]:csnMe(k)||[k,0,0,0,0,0,0],cg:al?null:CN.g,cm:al?null:csnShow()}}
+let avMe=()=>[3,0,0,0,0,0,0],avShow=()=>null;                                                       // 79y1e the same for the Avalon. cc = the money you have, told only while you sit at a machine: it stands on its glass
+function csnOut(){const k=csnIn();if(!k)return{cs:null,cg:null,cm:null,cc:null};const al=aboard().length<2&&NET.list.length<2,cm=al?null:k===3?avShow():csnShow();return{cs:k===6?icmMe():k===7?MR.me():al?[k,0,0,0,0,0,0]:k===3?avMe():csnMe(k)||[k,0,0,0,0,0,0],cg:al?null:CN.g,cm,cc:cm?Math.round(S.cash):null}}
 {const a=lvAll;lvAll=()=>({...a(),...csnOut(),...icmOut()});
  // on the Avalon the picture of you goes out from 81n; the hands ride along
  const q=netRoom.presence;netRoom.presence=o=>q(o.bt&&PY.on?{...o,...csnOut()}:o);
@@ -45,7 +46,7 @@ function csnOver(m,dt,q,d=.98){const G=Array.isArray(q?.cg)?q.cg:null,n=G?num(G[
  else A('R',L([.20,.84,-.34],s.k===1?[.24,.93,-Math.min(.74,d*.82)]:[-.10,.92,-Math.min(.74,d*.82)]),V3(.8,-.5,.3),V3(0,-.35,-1),V3(0,-1,.2),[.12,.7,.9,1],.5);r.done()}
 {const y=ynPose;ynPose=(m,dt)=>{y(m,dt);if(PY.on&&m.q&&m.t.k!==3)csnOver(m,dt,m.q,.92)}}
 // on the Avalon a hand that goes to the table, the lever or the reels says so by itself
-{const a=acHand;let t=0;acHand=function(s,p,o){if(p&&PY.on&&performance.now()-t>900&&aboard().length>1){t=performance.now();csnGest(typeof SL!=='undefined'&&SL.on?SL.on.busy?3:2:7)}return a.apply(this,arguments)};lzOn('slots',()=>{const w=slEnd;slEnd=function(m,v){if(v>0)csnGest(4);return w.apply(this,arguments)}})}
+{const a=acHand;let t=0;acHand=function(s,p,o){if(p&&PY.on&&performance.now()-t>900&&aboard().length>1){t=performance.now();csnGest(typeof SL!=='undefined'&&SL.on?SL.on.busy?SL.on.i?1:3:2:7)}return a.apply(this,arguments)};lzOn('slots',()=>{const w=slEnd;slEnd=function(m,v){if(v>0)csnGest(4);return w.apply(this,arguments)}})}
 // a code typed where boats are joined can belong to somebody who is in the hotel or a casino: then you go to them there, not to the dock to wait for a boat (Dec 28). Only the one longest aboard counts: who stays upstairs while the captain leaves is no reason to turn back
 {const a=netNews;netNews=function(){const c=NET.want;if(c&&NET.up&&!CN.go&&!M.bt&&!G.on&&!MR.on&&(!MG.on||WDK.on)&&R3){const q=[...NET.crew].filter(([i,p])=>i!==NET.id&&!p.aw&&p.bt).sort((x,y)=>num(x[1].j,0,9e15)-num(y[1].j,0,9e15))[0]?.[1];if(q&&Array.isArray(q.cs)&&num(q.cs[0],0,9)>0){NET.want='';csnGuestIn(c);return}}return a.apply(this,arguments)}}
 LVS.add('cs');

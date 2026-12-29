@@ -64,12 +64,13 @@ function aDJ(r,t=0){const s=r.sd||0,b=pyBeat(t),q=Math.exp(-(((b%1)-.10)**2)*34)
  const [i,u]=aK(t,s+5,6.6,.6),f=(n,k)=>{const x=B.hx*.5,c=Math.sin(b*Math.PI*2)*.018;if(k<0)return[[x-.20+c,1.125,-.36+c],[-.9,-.6,.4],[.12,-.2,-1],[0,-1,-.1],[.25,.28,.3,.35],.25];return n===0?[[x+.17+.03*aN(t*1.6,s),1.15,-.37],[.9,-.6,.4],[-.25,-.35,-1],[-.1,-1,0],[.6,.75,.9,.95],.4]:n===1?[[x+.36,1.66+.055*q,-.16],[.9,-.6,.1],[.05,1,-.25],[-.3,0,-1],[.15,.18,.2,.25],.15]:[[x+.165,1.545,-.055],[1,-.7,.15],[-.25,.95,.15],[-1,0,.05],[.35,.4,.45,.5],.3]},g=i=>Math.floor(aH(s,i+60)*3);aArms(r,k=>aMix(f(g(i-1),k),f(g(i),k),u,k));aHands(r)}
 // at a table or on a stool
 const ASI={
- table:(r,k,t,s,m,h)=>[[k*.155,h+.32+(h>.6?.075:0)+Math.max(0,aN(t*1.1,s+k*2))*.022,r.who?.d[0]==='mahjong'?-.245:-.355],[k*.9,-.6,.4],[-k*.35,-.1,-1],[-k*.3,-1,0],[.35,.4,.45,.5],.3],
- cross:(r,k,t,s,m,h)=>[[-k*.035,h+.335+(h>.6?.075:0)+(k===m?.03:0),-.315-(k===m?.03:0)],[k,-.45,.1],[-k,-.04,-.22],[0,-1,-.1],[.2,.24,.28,.32],.2],
+ table:(r,k,t,s,m,h)=>[[k*.155,h+.32+(h>.6?.075:0)+Math.max(0,aN(t*1.1,s+k*2))*.022,r.mj||r.who?.d[0]==='mahjong'?-.245:-.355],[k*.9,-.6,.4],[-k*.35,-.1,-1],[-k*.3,-1,0],[.35,.4,.45,.5],.3],
+ // one hand laid over the other at the edge of the table. No wrist goes past the middle: the arms lay across each other, and on the way to the next thing a hand hung before the other side, palm up (Rick, Dec 28)
+ cross:(r,k,t,s,m,h)=>[[k*(k===m?.082:.070),h+.325+(h>.6?.075:0)+(k===m?.034:0),-.325-(k===m?.012:0)],[k*.95,-.5,.35],[-k*.80,-.06,-.55],[-k*.05,-1,-.10],[.26,.30,.34,.38],.2],
  chin:(r,k,t,s,m,h)=>k===m?[aChin(r,k),[k*.75,-1,-.15],[-k*.22,1,.06],[-k*.25,0,1],[.75,1,1.1,1.15],.3]:ASI.cross(r,k,t,s,-k,h),
  talk:(r,k,t,s,m,h)=>{if(k!==m)return ASI.table(r,k,t,s,m,h);const a=aN(t*3.1,s+5),b=aN(t*2.4,s+11);return[[k*(.20+.05*b),h+.50+.06*a,-.33-.04*b],[k*.8,-.8,.4],[-k*(.10-.35*b),.35+.35*a,-1],[-k*(.7-.25*a),.6,.05],[.22,.28,.34,.4],.12]},
  lap:(r,k,t,s,m,h)=>[[k*.105,h+.165,-.235],[k*.9,-.25,.6],[-k*.35,-.12,-1],[0,-1,-.1],[.25,.28,.32,.36],.25]};
-const ASL={table:.10,cross:.21,chin:.20,talk:.07,lap:-.05};
+const ASL={table:.10,cross:.13,chin:.17,talk:.07,lap:-.05};
 function aSit(r,t=0,o={}){const s=r.sd||0,h=o.h??.50,dp=r.J[0].y-h-.12,L=aLook(r,t,-.12,.75),game=['mahjong','texas','guandan','ddz'].includes(r.who?.d[0]),N=o.N||(game?['table','lap','talk','table','lap']:['table','cross','talk','chin','lap']),[i,u]=aK(t,s+5,8,1.1),g=i=>{const n=N.length;let a=Math.floor(aH(s,i+60)*n);if(a===Math.floor(aH(s,i+59)*n))a=(a+1)%n;return N[a]},m=i=>aH(s,i+77)<.5?-1:1,dt=clamp(t-(r.dl??t),0,.1),n=aN(t,s+1),br=Math.sin(t*1.5+s*6);r.dl=t;r.wk=lerp(r.wk||0,r.who?.hot>0||r.cw&&['L','R'].some(q=>r.cw.cw.h[q]?.k>.02)?1:0,1-Math.exp(-dt*5));const e=1-r.wk,w=aV(t,s+3,7.5,1.2,i=>(aH(s,i+31)-.5)*2)*e;
  stance(r,{lean:lerp(.10,lerp(ASL[g(i-1)],ASL[g(i)],u),e)+.014*n,dip:dp,hz:.02,step:0,sw:-.07*w,pr:.03*w,tw:L.y*.35+.05*w,hy:L.y*.8*lerp(1,.5,r.wk),hd:L.p,br:.020*br,sh:.03+.016*br});
  const f=aV(t,s+9,11,.9,i=>aH(s,i+15)),tap=!game&&aH(s,Math.floor(t/9))>.55?Math.max(0,Math.sin(t*7.5))*.10*smooth3(0,.6,t%9)*smooth3(9,8.2,t%9):0;

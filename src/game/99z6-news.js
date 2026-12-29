@@ -1,6 +1,9 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:16,d:'2026-12-28',L:[
+  ['autoslot',['Auto play on the Avalon','阿瓦隆号老虎机能自动转'],['Tap the buttons on the machine, or let it spin by itself. You see your friend’s reels and cash too','机器上的按钮能直接按，也能自动连转。朋友转到什么、还剩多少现金，你都看得到']],
+  ['blinds',['Blinds and a K-pop floor','窗帘和 K-pop 舞池'],['Lower the blinds in the card room upstairs. On the dance floor the DJ plays Neon Pulse','二楼牌室的窗帘能升降，一楼舞池 DJ 会放 Neon Pulse']]]},
  {n:15,d:'2026-12-28',L:[
   ['hifi',['Music at home','家里有音响了'],['The big speaker in your room plays the boat radio, with a new channel, Seaside Music. Friends who come over hear the same song','房间里的落地音响能放电台，多了 Seaside Music 频道。来做客的朋友听到的是同一首']]]},
  {n:14,d:'2026-12-28',L:[

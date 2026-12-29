@@ -11,7 +11,7 @@ function plgSay(a){const m=PLG.m;if(m)palSay(m.k,a,{pri:1})}
 function plgBtn(show){const h=$('pyb');let b=$('plgb');if(!h||!show){if(b)b.hidden=true;return}
  if(!b){b=el('button');b.id='plgb';b.onclick=()=>{snd.click();const m=PLG.m;if(!m)return;m.gx={k:Math.random()<.5?0:1,t:0};PLG.say=30;PLG.n=((PLG.n??-1)+1)%PALB.yacht.length;plgSay(PALB.yacht[PLG.n])};h.append(b)}
  b.hidden=false;const t=tr(`Talk to ${palN(PLG.m.k)}`,`跟${palN(PLG.m.k)}说句话`);if(b.textContent!==t)b.textContent=t}
-function plgTick(dt){const m=PLG.m;if(!m)return;const g=m.g,p=g.position,d=Math.min(dt,.05);if(S.pal!==m.k)return plgOut();
+function plgTick(dt){const m=PLG.m;if(!m)return;const g=m.g,p=g.position,d=Math.min(dt,.05);if(S.pal!==m.k||coop())return plgOut();
  // on the way over in the tender she sits on the bench
  if(PLG.on==='star'&&MS.ride){const b=MSB.m;if(b&&g.parent!==b){b.add(g);p.set(-.88,.56,1.5);g.rotation.y=-Math.PI/2;PLG.p=null}g.visible=true;PLG.lab.visible=false;m.v=0;m.eye=null;lvPose(m,d,13);return}
  if(g.parent!==PLG.par){PLG.par.add(g);PLG.p=null}

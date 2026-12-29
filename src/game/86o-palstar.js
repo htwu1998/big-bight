@@ -11,7 +11,7 @@ function psWear(w){const m=PLG.m;if(!m||!!PS.w===!!w)return;PS.w=w?1:0;const a=m
 // the sea here is so clear that a swimmer seems to stand on it: a patch of deeper water just under the surface hides what is below, as at the Avalon's slide (98)
 function psDeep(on,x,z){if(!on){if(PS.dp){PS.dp.removeFromParent();PS.dp.geometry.dispose();PS.dp.material.dispose();PS.dp=null}return}if(!PS.dp){PS.dp=new THREE.Mesh(new THREE.CircleGeometry(3.6,40).rotateX(-Math.PI/2),new THREE.ShaderMaterial({uniforms:{uDeep:U.uDeep,uDay:U.uDay},transparent:true,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=position.xz/3.6;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform vec3 uDeep;uniform float uDay;void main(){float r=length(v);gl_FragColor=vec4(uDeep*(.1+.9*uDay)*1.15+vec3(0.,.012,.018)*uDay,.86*smoothstep(1.,.4,r));}'}));PS.dp.userData.keep=1;MS.ship.add(PS.dp)}PS.dp.position.set(x,-.17,z)}
 const psCrewAt=(x,z,r=.9)=>(MS.cr||[]).some(c=>c.g?.visible&&Math.hypot(c.g.position.x-x,c.g.position.z-z)<r);
-{const t0=plgTick;plgTick=dt=>{const m=PLG.m;if(!m||PLG.on!=='star'||typeof MS==='undefined'||!MS.on||MS.ride||PW.gone)return t0(dt);if(S.pal!==m.k)return plgOut();
+{const t0=plgTick;plgTick=dt=>{const m=PLG.m;if(!m||PLG.on!=='star'||typeof MS==='undefined'||!MS.on||MS.ride||PW.gone)return t0(dt);if(S.pal!==m.k||coop())return plgOut();
   const A=MS.act;psWear((A?.sea||A?.swim||A?.k==='tub'||A?.k==='sun')&&pwMood()>=20&&!PW.free);
   const d=Math.min(dt,.05),g=m.g,p=g.position,par=psPar(),fw=[-Math.sin(PR.yaw),-Math.cos(PR.yaw)],rt=[Math.cos(PR.yaw),-Math.sin(PR.yaw)];PW.cool-=d;PS.t+=d;
   const still=(k,pose=0)=>{g.visible=true;m.eye=null;lvPose(m,d,pose);PLG.lab.visible=false;plgBtn(0)};

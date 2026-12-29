@@ -15,7 +15,11 @@ const DSQ=[
  c:[[55,59,62,66],[55,61,64,66],[55,59,62,66],[55,61,64,66],[55,59,64,67],[57,59,62,66],[55,60,64,67],[57,63,66,69]],bs:[0,,,0,,,10,12,,,0,,7,,10,12],gt:[,1,,1,1,,1,,,1,,1,1,,1,1],kd:[0,7,8,11],
  m:[[0,0,76,.25],[0,.5,79,.25],[0,.75,81,.6],[0,2.5,83,.25],[0,3,81,.75],[1,.5,79,.25],[1,.75,78,.6],[1,1.5,76,.9],[2,0,76,.25],[2,.5,79,.25],[2,.75,81,.6],[2,2.5,83,.25],[2,3,81,.75],[3,.5,83,.25],[3,.75,86,.6],[3,1.5,83,.5],[3,2.25,81,.25],[3,2.5,79,1.2],[4,0,79,.5],[4,.75,76,.5],[4,1.5,79,.5],[4,2,83,1.6],[5,0,81,.5],[5,.75,78,.5],[5,1.5,74,1.3],[6,0,76,.5],[6,.75,79,.5],[6,1.5,84,1.3],[6,3,83,.5],[6,3.5,81,.5],[7,0,83,.5],[7,.75,81,.25],[7,1,79,.5],[7,1.5,75,.5],[7,2,78,.25],[7,2.5,83,.25],[7,3,83,.25]]}];
 const DSJ=[{k:'jazz',n:['Midnight Harbor','午夜港湾'],by:['Slow jazz with a saxophone','慢爵士，萨克斯'],bpm:58},{k:'jazz2',n:['Midnight Harbor, upbeat','午夜港湾（快版）'],by:['The same band, wide awake','同一支乐队，精神版'],bpm:92}];
-const DSL=[...DSJ,...DSQ],DSC={L:[],v:0,t:0,at:0,rk:''},dsNow=()=>DSL.find(q=>q.k===(DSC.rk||S.song))||DSJ[0];
+// a song that is a recording (Rick, Dec 28: K-pop without the singing for the dance floor, the sung one is for the radio). f = its file in voice/radio, o = when the first beat falls; 180 seconds are 93 bars, so it goes round without a seam
+const DSN=[{k:'neon',n:['Neon Pulse','Neon Pulse'],by:['K-pop to dance to, no singing','K-pop 舞曲，无歌词'],bpm:124,c:1,f:'b5',o:.43,v:.85}];
+const DSL=[...DSN,...DSQ,...DSJ],DSC={L:[],v:0,t:0,at:0,rk:''},dsNow=()=>{const q=DSL.find(q=>q.k===(DSC.rk||S.song))||DSJ[0];return q.f&&DSC.bad?DSQ[0]:q};
+function dsFile(q){if(DSC.fl)return;DSC.fl=1;rdGet(q.f,32000).then(b=>{DSC.fb=b;DSC.fl=0},()=>{DSC.fl=0;DSC.bad=1;setTimeout(()=>DSC.bad=0,60000);if(LGE.on)lgStop()})}
+function dsPlay(q,B,t){if(!B.src){if(!DSC.fb)return dsFile(q);const s=B.c.createBufferSource(),g=B.c.createGain();s.buffer=DSC.fb;s.loop=true;s.loopEnd=Math.min(180,s.buffer.duration);g.gain.value=q.v;s.connect(g);g.connect(B.m);s.start(t);B.src=s;B.t0=t}DSC.L.push([t,(t-B.t0-q.o)*q.bpm/60,q.bpm/60]);if(DSC.L.length>4)DSC.L.shift()}
 // eight bars at a time, round and round: k kick, h hats, b bass, g guitar or piano, p strings behind, m the tune, u the tune an octave up as well
 const DSF=['khbg','khbgpm','khbgp','khbgpmu','pm','khbgpmu'];
 // ── the instruments ──
@@ -48,14 +52,14 @@ function dsBar(q,B,i,t){const bt=60/q.bpm,s=bt/4,b=i%8,F=DSF[(i>>3)%DSF.length],
  if(on('p'))C.forEach((n,j)=>dsStr(B,t,n+(q.pn?0:12),bt*3.9,on('k')?.03:.045,(j-1.5)*.4,2300));
  if(on('m'))for(const [bb,x,n,l] of q.m)if(bb===b){DSV[q.ld](B,t+x*bt,n,l*bt*.94,1);if(on('u'))DSV[q.ld](B,t+x*bt+.006,n-12,l*bt*.94,.55)}}
 // ── which song, and where the beat is ──
-{const b0=lgBar;lgBar=(B,i,t)=>{const q=dsNow(),m=q.c?1:q.bpm<70?2:1;DSC.L.push([t,i*4*m,q.bpm*m/60]);if(DSC.L.length>4)DSC.L.shift();return q.c?dsBar(q,B,i,t):b0(B,i,t)};
+{const b0=lgBar;lgBar=(B,i,t)=>{const q=dsNow();if(q.f)return dsPlay(q,B,t);const m=q.c?1:q.bpm<70?2:1;DSC.L.push([t,i*4*m,q.bpm*m/60]);if(DSC.L.length>4)DSC.L.shift();return q.c?dsBar(q,B,i,t):b0(B,i,t)};
  const t0=lgTick;lgTick=()=>{const q=dsNow(),n=performance.now(),dt=Math.min(.1,(n-(DSC.at||n))/1e3),m=q.c?1:q.bpm<70?2:1;DSC.at=n;LGE.bpm=q.bpm;t0();DSC.v+=dt*q.bpm*m/60;
   // slide onto the beat you hear, never jump
   if(LGE.on&&snd.ctx?.state==='running'){const x=snd.ctx.currentTime,L=DSC.L.filter(l=>l[0]<=x).pop();if(L){const raw=L[1]+(x-L[0])*L[2],d=((raw-DSC.v+2)%4+4)%4-2;DSC.v+=d*Math.min(1,dt*3)}}};
- const s0=lgStop;lgStop=()=>{s0();DSC.L=[]};
+ const s0=lgStop;lgStop=()=>{const s=LGE.B?.src;s0();if(s)try{s.stop(snd.ctx.currentTime+1.4)}catch{}DSC.L=[]};
  dsBeat=t=>performance.now()-DSC.at<600?DSC.v:t*116/60}
 function dsPick(k){if(k===dsNow().k&&LGE.on)return;S.song=k;save();const q=dsNow();lgStop();
- if(q.c&&PY.on&&!LND.fl){LND.fl=1+DSQ.indexOf(q)%3;lnFloor()}
+ if(q.c&&PY.on&&!LND.fl){LND.fl=1+Math.max(0,DSQ.indexOf(q))%3;lnFloor()}
  if(!S.snd)return;lgTick();if(LGE.B&&q.c){const g=LGE.B.m.gain,n=snd.ctx.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime(LGE.vol??.9,n,.06)}}
 function dsMenu(){acMenu(tr('Pick a song','选首歌'),tr('Done','好了'),sc=>{const ul=el('div','dsl');for(const q of DSL){const b=el('button'),s=el('span'),on=()=>dsNow().k===q.k;b.dataset.k=q.k;b.setAttribute('aria-pressed',on());s.append(el('b','',tr(...q.n)),el('small','',tr(...q.by)));b.append(s,el('i','',`${q.bpm} BPM`));b.onclick=e=>{e.stopPropagation();snd.on();dsPick(q.k);for(const o of ul.children)o.setAttribute('aria-pressed',o===b)};ul.append(b)}sc.append(ul);if(!S.snd)sc.append(el('p','',tr('Sound is off. Turn it on in the settings to hear the music.','声音现在关着，到设置里打开才听得到。')))})}
 document.head.append(Object.assign(document.createElement('style'),{textContent:'.dsl{display:grid;gap:8px;margin:2px 0 8px}.dsl button{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:2px solid #c9c4b2;border-radius:12px;background:none;color:inherit;font:600 17px/1.25 Barlow,"PingFang SC","Noto Sans SC",sans-serif;text-align:left;cursor:pointer}.dsl span{flex:1}.dsl b,.dsl small{display:block}.dsl small{font-weight:500;font-size:14px;color:#3d5766}.dsl i{font:600 14px/1 Barlow,sans-serif;color:#3d5766;white-space:nowrap}.dsl button[aria-pressed=true]{border-color:#c94a06;background:#ffe9da}.dsl button[aria-pressed=true] i{color:#a33a02}'}));
@@ -66,3 +70,5 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
  lzOn('star',()=>{const s=MS.spots.find(s=>s.k==='show'),o=s.btn;s.btn=()=>[...o(),[tr('Pick a song','换歌'),dsMenu,{alt:1}]];
  const P=PLAY.star,t0=P.tick,f0=msFree;P.tick=function(dt){t0.call(this,dt);if(!MS.on||MS.ride)return;lgTick();const B=LGE.B;if(!B||(DSC.w=(DSC.w||0)-dt)>0)return;DSC.w=.3;const d=Math.hypot(PR.x,PR.z+16),v=MS.show||MS.act?.k==='helm'?0:MS.lv?.9*clamp(1.12-d/46,.10,1):MS.bc?0:.95*smooth3(36,7,d);if(Math.abs(v-(B.vv??-1))>.01){B.vv=v;B.m.gain.cancelScheduledValues(snd.ctx.currentTime);B.m.gain.setTargetAtTime(v,snd.ctx.currentTime,.35)}};
  msFree=()=>{if(MS.on)lgStop();f0()}})}
+// the first time you step onto the floor of the Avalon while the slow jazz plays, the DJ puts on something to dance to
+{const P=PLAY.partyyacht,t0=P.tick,s0=P.start;P.start=function(){DSC.fd=0;s0.call(this)};P.tick=function(dt){t0.call(this,dt);if(!DSC.fd&&PY.on&&PY.ws&&!PY.gate&&!AC.on&&S.snd&&acNearY(PYD.d1)&&Math.abs(YWK.x)<1.7&&YWK.z>10.8&&YWK.z<14.4){DSC.fd=1;if(dsNow().k==='jazz')dsPick('neon')}}}
