@@ -14,7 +14,9 @@ function kdPage(B){B.innerHTML=kdHtml();B.scrollTop=0;B.querySelectorAll('canvas
 {const p=panel;panel=(k,f)=>{if(k==='kinds'&&!(G.on&&G.P))return;p(k,f);if(k==='kinds')$('ptitle').textContent=tr('Fish at this spot','这个钓点的鱼')};const r=renderPanel;renderPanel=(...a)=>open==='kinds'?kdPage($('pbody')):r(...a);
  const go=e=>{e.stopPropagation();snd.click();panel('kinds')},btn=()=>{const N=Object.keys(fishOf(G.P)).length,b=el('button','kdb',tr(`All ${N} kinds`,`全部 ${N} 种`));b.onclick=go;return b};
  // under the depth ruler while the line is down
- const d0=depthUi;depthUi=()=>{d0();const e=$('dep');if(e.hidden||HL()>1||!e.firstChild||e.querySelector('.kdb'))return;e.append(btn())};
+ const d0=depthUi;depthUi=()=>{d0();const e=$('dep');if(e.hidden)return;if(HL()<2&&e.firstChild&&!e.querySelector('.kdb')){e.append(btn());DP.ck=0}dpFit(e)};
+ // the panel is as tall as the buttons under it leave room for, measured on the screen it is on: on an iPad in Safari it lay over the button that lets out line (Rick, Dec 28)
+ const dpFit=e=>{const now=performance.now(),wh=G.W+'x'+G.H;if(DP.wh!==wh){DP.wh=wh;DP.cap=0;DP.ck=0}if(now-(DP.ck||0)<400)return;DP.ck=now;const r=e.getBoundingClientRect();let y=innerHeight;for(const i of ['lf','cue','mid','spd']){const q=$(i),b=q&&!q.hidden&&q.getBoundingClientRect();if(b&&b.height&&b.left<r.right&&b.right>r.left&&b.top>r.top+90&&getComputedStyle(q).opacity>.05)y=Math.min(y,b.top)}const over=r.bottom+8-y;if(over>1&&DP.h>112){DP.cap=Math.max(112,Math.floor(DP.h-over));depthUi()}};
  // and in the open list of likely fish. That list is itself a button, so this one is a line in it that listens for the tap
  const c0=chips;chips=(...a)=>{const q=c0(...a);const m=$('may');if(mayOpen&&!m.hidden&&G.on&&G.P&&HL()<2&&!m.querySelector('.kdb')){const N=Object.keys(fishOf(G.P)).length,s=el('span','kdb',tr(`All ${N} kinds`,`全部 ${N} 种`));s.setAttribute('role','link');m.append(s)}return q};
  $('may').addEventListener('click',e=>{if(e.target.closest('.kdb')){e.stopImmediatePropagation();go(e)}},true)}
