@@ -7,10 +7,10 @@ function ctKeep(o=ctNow()){if(!o||!played())return;const a=S.at;if(a&&a.k===o.k&
 function ctTo(){if(!played())return'sea';if(S.planned)return'sea';const k=S.at?.k||'map';if(k==='sea'||k==='map')return k;if(k==='ice')return icOpen()?k:'map';return MINI[k]?k:'map'}
 const ctFee=k=>S.at?.in&&(k==='partyyacht'||k==='star')?0:{partyyacht:PYFEE,star:MSFEE,...WSP.fee}[k]||0;
 {const l=lastTrip;lastTrip=()=>{const k=ctTo();if(k!=='sea'&&k!=='map')return;l()};
- const t=titleUi;titleUi=()=>{t();if(!TT.on)return;CTU.up=1;if(!played())return;const k=ctTo();if(k==='sea')return;const f=ctFee(k);$('tgt').textContent=tr('Continue','继续');$('tgs').textContent=k==='map'?tr('Map, ','地图，')+PLACES[S.place].n:(k==='ice'?PLACES.tahoeice.n:tr(...MINI[k].n))+(f?tr(', ','，')+money(f):'')};
+ const t=titleUi;titleUi=()=>{t();if(!TT.on)return;CTU.up=1;if(!played())return;const k=ctTo();if(k==='sea')return;const f=ctFee(k);$('tgt').textContent=tr('Continue','继续');$('tgs').textContent=k==='map'?tr('Map, ','地图，')+PLACES[S.place].n:(k==='ice'?PLACES[(IBS[S.icl]||IBS.emerald).id].n:tr(...MINI[k].n))+(f?tr(', ','，')+money(f):'')};
  // a button of the other trips ends at the start screen: that one is over
  const mo=miniOut;miniOut=(...a)=>{const k=MG.on&&MG.k,r=mo(...a);if(k&&TT.on&&played()&&!CTU.skip[k]){S.at={k,in:0};save();titleUi()}return r};
- const g=$('tgo').onclick;$('tgo').onclick=e=>{const k=ctTo();if(k==='sea')return g(e);snd.on();snd.click();const free=S.at?.in;if(k==='map')return titleOut(1);if(k==='ice')return icGo();
+ const g=$('tgo').onclick;$('tgo').onclick=e=>{const k=ctTo();if(k==='sea')return g(e);snd.on();snd.click();const free=S.at?.in;if(k==='map')return titleOut(1);if(k==='ice')return icGo(IBS[S.icl]?S.icl:'emerald');
   if(free&&k==='partyyacht')return void ylRun(()=>{FY.re=PY.fr=1;try{miniIn(k)}finally{FY.re=PY.fr=0}},tr('Coming aboard the Avalon','正在登上阿瓦隆号'),ylTip());
   if(free&&k==='star'&&lzOk(k)){MS.go=1;MS.h0=null;titleOut();try{miniIn(k)}finally{MS.go=0;MS.back=null}return}
   if(free&&k==='star')return void lzGo(k,()=>$('tgo').onclick());

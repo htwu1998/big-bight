@@ -9,7 +9,7 @@ const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); assert.o
 const rules = cut(read('82r-iceplay.js'), '// ── the rules', '// ── sound'), bay = cut(read('82p-icebay.js'), 'const IBY=', 'const IBG=');
 const box = vm.createContext({console, Math});
 const cold = cut(read('82t-icecold.js'), 'const icWind=', '// what it is like') + cut(read('82t-icecold.js'), 'const icWorn=', '\nfunction icCold'), lines = read('82s-icelines.js').match(/const ilRate=[^\n]*/)[0].replace('const ilRate=(B,sl)=>{const W=icWho', 'const ilRate=(B,sl)=>{const W=icWho');
-const g = vm.runInContext(['20-data.js', '22-tackle.js', '24-zh.js'].map(read).join('\n') + ';const ICF=["rainbow","kokanee","brown","mackinaw"];' + rules + bay + cut(read('95b-iceplace.js'), 'const ICM=', '\n') + ';' + cold.replace(/^/, '\nconst lerp2=0;') + '\n' + lines + '\n;({icWind,icSun,icWorn,icRest,ilRate,SP,PLACES,ICF,icDrill,icWho,ICW,icWatch,icHand,icPull,icWeigh,ibD,ibE,ibI,ibOk,IBY,ICM,icOpen:m=>ICM.includes(m)})', box);
+const g = vm.runInContext(['20-data.js', '22-tackle.js', '24-zh.js'].map(read).join('\n') + ';const ICF=["rainbow","kokanee","brown","mackinaw"];' + rules + bay + ';const IBP={c:null};' + cut(read('95b-iceplace.js'), 'const ICM=', '\n') + ';' + cold.replace(/^/, '\nconst lerp2=0;') + '\n' + lines + '\n;({icWind,icSun,icWorn,icRest,ilRate,SP,PLACES,ICF,icDrill,icWho,ICW,icWatch,icHand,icPull,icWeigh,ibD,ibE,ibI,ibL,ibSet,ibOk,IBY,ICM,icOpen:m=>ICM.includes(m)})', box);
 const dice = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 test('held down, the drill goes through in a few seconds and comes out again; let go, it stops where it is', () => {
@@ -56,5 +56,9 @@ test('weights stay between a pan fish and what fits through the hole', () => {
 test('the bay: water under the ice, land round it, deep in the middle, and room to walk', () => {
   assert.ok(g.ibOk(0, 111) && g.ibOk(-9, 95) && g.ibOk(0, 0)); assert.ok(!g.ibOk(200, 0) && !g.ibOk(g.IBY.isl[0], g.IBY.isl[1]) && !g.ibOk(0, g.IBY.edge), 'you can walk on land, through the island or onto open water');
   let max = 0; for (let x = -120; x < 120; x += 4) for (let z = -140; z < 165; z += 4) { const d = g.ibD(x, z); assert.ok(Number.isFinite(d)); if (g.ibOk(x, z)) assert.ok(d >= 2); max = Math.max(max, d); } assert.ok(max > 150 && max < 260, 'deepest ' + max);
+});
+test('Caples Lake: ice to walk on, shallow, land round it, and the camp stands on ice on both lakes', () => {
+  for (const k of ['emerald', 'caples']) { g.ibSet(k); for (const [x, z] of [[2, 90], [-9, 95], [6, 100], [2, 111], [4, 104]]) assert.ok(g.ibE(x, z) > 5, `${k} ${x} ${z}`); assert.equal(g.ibL(2, 90), 0); }
+  let max = 0; for (let x = -140; x < 140; x += 4) for (let z = -200; z < 190; z += 4) { const d = g.ibD(x, z); assert.ok(Number.isFinite(d) && Number.isFinite(g.ibL(x, z))); max = Math.max(max, d); } assert.ok(max > 55 && max < 95, 'deepest ' + max); assert.ok(!g.ibOk(200, 0) && g.ibL(200, 0) > 5); g.ibSet('emerald');
 });
 test('open in December, January and February only', () => { assert.deepEqual(Array.from({length: 12}, (_, m) => m).filter(g.icOpen), [0, 1, 11]); });

@@ -26,21 +26,21 @@ const icAir=()=>{const c=snd.ctx;if(!c||!snd.sea)return;const i=IC.in||0;snd.wea
 const icStepS=()=>{snd.hiss(.075,1500,.13,.8,620);snd.hiss(.05,3600,.035,1.2,2200)};
 
 Object.defineProperty(MINI,'ice',{enumerable:false,value:{n:['Emerald Bay on ice','翡翠湾冰钓'],d:['',''],cue:['',''],u:['lb','磅'],hour:11,big:1}});
-const icTent=(x,z)=>[x-IBY.tent[0],z-IBY.tent[1]],icIn=(x,z)=>{const [a,b]=icTent(x,z);return Math.abs(a)<1.7&&Math.abs(b)<2.98};
+const icTent=(x,z)=>[x-IBY.tent[0],z-IBY.tent[1]],icIn=(x,z)=>{const [a,b]=icTent(x,z);return Math.abs(a)<1.7&&Math.abs(b)<2.98||bhIn(x,z)};
 // ── where feet may go ── the shore, the walls of the tent with the way in, holes and stools
-function icFree(x,z){if(!ibOk(x,z))return false;const [a,b]=icTent(x,z);if(Math.abs(a)<2.32&&Math.abs(b)<3.45&&!(Math.abs(a)<1.42&&Math.abs(b)<2.74)&&!(b>0&&Math.abs(a)<.36))return false;for(const h of IC.H){const dx=x-h.x,dz=z-h.z;if(dx*dx+dz*dz<.058)return false}for(const s of IC.st){const dx=x-s.x,dz=z-s.z;if(dx*dx+dz*dz<.085)return false}return true}
+function icFree(x,z){if(!ibOk(x,z))return false;const [a,b]=icTent(x,z);if(Math.abs(a)<2.32&&Math.abs(b)<3.45&&!(Math.abs(a)<1.42&&Math.abs(b)<2.74)&&!(b>0&&Math.abs(a)<.36)||bhBlock(x,z))return false;for(const h of IC.H){const dx=x-h.x,dz=z-h.z;if(dx*dx+dz*dz<.058)return false}for(const s of IC.st){const dx=x-s.x,dz=z-s.z;if(dx*dx+dz*dz<.085)return false}return true}
 // the nearest hole you could sit down at
 function icNear(){let b=null,d=1.5;for(const h of IC.H){if(h.d<1)continue;const l=Math.min(Math.hypot(h.x-IC.x,h.z-IC.z),h.sx===undefined?9:Math.hypot(h.sx-IC.x,h.sz-IC.z)*1.15);if(l<d&&icIn(IC.x,IC.z)===!!h.tent&&(!icUsed(h)||h.tip)){d=l;b=h}}return b}
 // where the drill would go in, or null where it can not
-function icSpot(){const x=IC.x-Math.sin(IC.yaw)*.74,z=IC.z-Math.cos(IC.yaw)*.74;if(ibD(x,z)<3||ibE(x,z)<3||!ibOk(x,z)||z<IBY.far+1)return null;const [a,b]=icTent(x,z);if(Math.abs(a)<2.7&&Math.abs(b)<4)return null;let h=null;for(const q of IC.H){const d=Math.hypot(q.x-x,q.z-z);if(q.d<1&&d<.35)h=q;else if(d<.85)return null}for(const s of IC.st)if(Math.hypot(s.x-x,s.z-z)<.5)return null;if(!h&&IC.H.length>=ICN)return null;return h||{x,z,d:0}}
+function icSpot(){const x=IC.x-Math.sin(IC.yaw)*.74,z=IC.z-Math.cos(IC.yaw)*.74;if(ibD(x,z)<3||ibE(x,z)<3||!ibOk(x,z)||z<IBY.far+1)return null;const [a,b]=icTent(x,z);if(Math.abs(a)<2.7&&Math.abs(b)<4||bhNear(x,z,.9))return null;let h=null;for(const q of IC.H){const d=Math.hypot(q.x-x,q.z-z);if(q.d<1&&d<.35)h=q;else if(d<.85)return null}for(const s of IC.st)if(Math.hypot(s.x-x,s.z-z)<.5)return null;if(!h&&IC.H.length>=ICN)return null;return h||{x,z,d:0}}
 
-PLAY.ice={own:1,P:()=>PLACES.tahoeice,start(){MG.wait=0;icStart()},cam(c,a){c.fov=a<.75?72:a<1.2?64:56;c.near=.03;c.far=1700},
+PLAY.ice={own:1,P:()=>PLACES[ibK().id],start(){MG.wait=0;icStart()},cam(c,a){c.fov=a<.75?72:a<1.2?64:56;c.near=.03;c.far=1700},
  scene3(c){const e=R3.toneMappingExposure;R3.toneMappingExposure=1;fishU.uSea.value.x=0;R3.render(IBY.s,c);R3.toneMappingExposure=e},
  score(){return''},down(){},up(){},
  tick(dt){MG.wait=0;if(IBY.s)icTick(Math.min(dt,.06))},quit(){icLeave()}};
 function icStart(){ibBuild();Object.assign(IC,{on:1,x:.4,z:111,yaw:.12,pit:-.05,eye:ICEYE,bob:0,ph:0,w:0,mode:'walk',mv:[0,0],j:null,l:null,k:{},hold:0,H:[],st:[],bag:[],fish:[],dl:null,ln:0,in:0,sit:null,sk:0,say:0,fp:0,big:0,pt:0,ov:0,tip:'',tp:[],tid:0,ar:null,cd:null,t:Math.random()*40,wd:.5,su:0,mt:new Map(),my:null,shw:0,jc:0,cl:null,dug:0});S.sh={en:100,fu:0};
- const s=IBY.s,g=IBY.g;MG.sc3=s;s.add(MG.cam);MG.cam.rotation.order='YXZ';IBY.T=igTent();g.add(IBY.T);
- for(const p of IGP){IC.H.push({x:p.x,z:p.z,d:1,sx:p.sx,sz:p.sz,tent:p.tent||0,s:p.tent?.62:1});IC.st.push({x:p.sx,z:p.sz,r:Math.atan2(p.x-p.sx,p.z-p.sz)})}
+ const s=IBY.s,g=IBY.g;MG.sc3=s;s.add(MG.cam);MG.cam.rotation.order='YXZ';IBY.T=igTent();g.add(IBY.T);bhBuild(g);
+ for(const p of IGP){IC.H.push({x:p.x,z:p.z,d:1,sx:p.sx,sz:p.sz,tent:p.tent||0,pool:p.pool||0,s:p.tent?.62:1});IC.st.push({x:p.sx,z:p.sz,r:Math.atan2(p.x-p.sx,p.z-p.sz)})}
  IC.hm=igHoles(ICN);IC.rm=igRing(ICN);g.add(IC.hm,IC.rm);
  IC.sm=new THREE.InstancedMesh(igStoolGeo(),vmat({roughness:.7,side:THREE.DoubleSide}),IGP.length+16);IC.sm.frustumCulled=false;IC.rl=new THREE.InstancedMesh(igLyingGeo(),vmat({roughness:.4,metalness:.1}),IGP.length);IC.rl.frustumCulled=false;g.add(IC.sm,IC.rl);
  IC.dr=igDrill();s.add(IC.dr);IC.fx=ilBox();IC.fx.visible=false;s.add(IC.fx);IC.hl=ilHands();IC.hl.visible=false;s.add(IC.hl);icBreaths(s);IC.rod=igRod();IC.rod.visible=false;s.add(IC.rod);igBend(IC.rod,.04,V3(0,-1,0));
@@ -54,7 +54,7 @@ function icStart(){ibBuild();Object.assign(IC,{on:1,x:.4,z:111,yaw:.12,pit:-.05,
 const _icM=new THREE.Matrix4(),_icQ=new THREE.Quaternion(),_icE=new THREE.Euler(),_ic1=V3(),_ic2=V3(),_ic3=V3();
 const icAtM=(x,y,z,r,sx=1,sy=sx,sz=sx,p=0)=>_icM.compose(_ic1.set(x,y,z),_icQ.setFromEuler(_icE.set(p,r,0,'YXZ')),_ic2.set(sx,sy,sz));
 // everything that comes in numbers goes to its place
-function icSet(){const n=IC.H.length,K=IC.hm.geometry.attributes.iK;IC.H.forEach((h,i)=>{K.setXYZ(i,IGR,h.d,h.sl??.5);IC.hm.setMatrixAt(i,icAtM(h.x,.004,h.z,0,.24,1,.24));const a=h.s??=.96+Math.random()*.1,u=h.d>=1?1:.25+.75*h.d;IC.rm.setMatrixAt(i,icAtM(h.x,.001,h.z,(h.x*7+h.z*3)%6.28,h.d>=1?a:lerp(.98,a,u),(h.tent?.45:1)*u,h.d>=1?a:lerp(.98,a,u)))});K.needsUpdate=IC.hm.instanceMatrix.needsUpdate=IC.rm.instanceMatrix.needsUpdate=true;IC.hm.count=IC.rm.count=n;
+function icSet(){const n=IC.H.length,K=IC.hm.geometry.attributes.iK;IC.H.forEach((h,i)=>{K.setXYZ(i,IGR,h.d,h.sl??.5);IC.hm.setMatrixAt(i,h.pool?_icM.makeScale(0,0,0):icAtM(h.x,.004,h.z,0,.24,1,.24));const a=h.s??=.96+Math.random()*.1,u=h.d>=1?1:.25+.75*h.d;IC.rm.setMatrixAt(i,h.pool?_icM.makeScale(0,0,0):icAtM(h.x,.001,h.z,(h.x*7+h.z*3)%6.28,h.d>=1?a:lerp(.98,a,u),(h.tent?.45:1)*u,h.d>=1?a:lerp(.98,a,u)))});K.needsUpdate=IC.hm.instanceMatrix.needsUpdate=IC.rm.instanceMatrix.needsUpdate=true;IC.hm.count=IC.rm.count=n;
  IC.sm.count=IC.st.length;IC.st.forEach((s,i)=>IC.sm.setMatrixAt(i,icAtM(s.x,0,s.z,s.r)));IC.sm.instanceMatrix.needsUpdate=true;IC.st.forEach((s,i)=>IC.bm.setMatrixAt(i+1,icAtM(s.x,.0025,s.z,0,.62,1,.62)));IC.bm.count=IC.st.length+1;IC.bm.instanceMatrix.needsUpdate=true;
  IC.rl.count=IGP.length;IGP.forEach((p,i)=>{const on=IC.sit?.h===IC.H[i]||!!icUsed(IC.H[i]);const r=Math.atan2(p.sx-p.x,p.sz-p.z);IC.rl.setMatrixAt(i,on?_icM.makeScale(0,0,0):icAtM(p.sx+Math.sin(r)*.02,.452,p.sz+Math.cos(r)*.02,r+.35,1))});IC.rl.instanceMatrix.needsUpdate=true}
 {const mc=miniClear;miniClear=()=>{if(IC.on)icClear();mc()}}
@@ -64,7 +64,7 @@ const icPay=()=>{if(S.ico){S.cash+=S.ico;S.ico=0;save()}};
 // ── every picture ──
 function icTick(dt){const c=MG.cam,o=!IC.ov&&!open;IC.t=(IC.t||0)+dt;icCold(dt);if(!o)icLet();
  if(IC.mode==='walk')icWalk(dt);else if(IC.mode==='drill')icWork(dt);else if(IC.mode==='sit')icSitT(dt);
- IC.in=lerp(IC.in,icIn(IC.x,IC.z)?1:0,1-Math.exp(-dt*3.5));IBY.hl.intensity=lerp(2.5-.25*IC.su,1.25,IC.in);IBY.sn.intensity=lerp(.9+1.9*IC.su,.18,IC.in);IBY.lp.intensity=lerp(1.0,2.6,IC.in);IBY.s.environmentIntensity=1;IBY.fl.visible=IC.in<.5;if((IC.sa=(IC.sa||0)-dt)<0){IC.sa=.5;icAir()}
+ IC.in=lerp(IC.in,icIn(IC.x,IC.z)?1:0,1-Math.exp(-dt*3.5));IBY.hl.intensity=lerp(2.5-.25*IC.su,1.25,IC.in);IBY.sn.intensity=lerp(.9+1.9*IC.su,.18,IC.in);IBY.lp.intensity=lerp(1.0,2.6,IC.in);IBY.s.environmentIntensity=1;{const c2=MG.cam;IBY.fl.material.uniforms.uH.value=R3.domElement.height/Math.tan(c2.fov*Math.PI/360)*.5}bhTick(dt);if((IC.sa=(IC.sa||0)-dt)<0){IC.sa=.5;icAir()}
  c.position.set(IC.x+(IC.ox||0),IC.eye+IC.bob,IC.z+(IC.oz||0));c.rotation.set(IC.pit+(IC.qp||0),IC.yaw,(IC.qr||0)+(IC.shv||0));c.updateMatrixWorld();icHoldDrill(dt);icChips(dt);icSled(dt);icFishT(dt);if(IC.mode==='sit'&&!IC.cd)IC.sit.tip?ilHandsT(dt):icRodT(dt);ilFlasher(dt);ilTick(dt);icDrinkT(dt);icmTick(dt);icCardT(dt);icShow(dt)}
 function icWalk(dt){const K=IC.k,f=clamp((K.f?1:0)-(K.b?1:0)-IC.mv[1],-1,1),s=clamp((K.r?1:0)-(K.l?1:0)+IC.mv[0],-1,1);IC.yaw+=((K.q?1:0)-(K.e?1:0))*1.9*dt;const l=Math.hypot(f,s),v=(1-.32*stTired())*(K.s||l>.94&&IC.mv[1]<-.8?3.7:2.3)*Math.min(1,l)*dt,sn=Math.sin(IC.yaw),cs=Math.cos(IC.yaw),d=l||1,dx=(-sn*f+cs*s)/d*v,dz=(-cs*f-sn*s)/d*v;let go=0;
  if(l>.05){const g=(a,b)=>{if(Math.hypot(a,b)<1e-5||!icFree(IC.x+a,IC.z+b))return 0;IC.x+=a;IC.z+=b;return 1};go=g(dx,dz)||g(dx,0)||g(0,dz);for(const a of [.5,-.5,1,-1]){if(go)break;const c=Math.cos(a),q=Math.sin(a);go=g((dx*c-dz*q)*c,(dx*q+dz*c)*c)}if(!go&&!icFree(IC.x,IC.z)){IC.x+=dx;IC.z+=dz;go=1}if(IC.z<IBY.far+1.2&&f>0)icSay(tr('The ice is thin from here on','再往前冰太薄了'),2.5)}
@@ -91,7 +91,7 @@ function icHoldDrill(dt){const g=IC.dr,k=IC.mode==='drill'?IC.ln:(IC.ln=lerp(IC.
  if(k>.001){if(h){const lift=q.up>0?ibS(.0,.8,q.up):0,y=lerp(-q.d*IGT-(q.up>0?.07*(1-lift):0),.10,lift),j=q.v*(.4+.6*q.load)*.0022;IC.dw=V3(h.x+Math.sin(IC.t*67)*j,y+.004,h.z+Math.cos(IC.t*59)*j);IC.dq=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(IC.t*31)*j*3+(q.d<.06&&q.v>.2?Math.sin(IC.t*13)*.012:0),IC.yaw+.80,Math.cos(IC.t*37)*j*3,'YXZ'))}if(IC.dw){const e=k*k*(3-2*k);pa.lerp(IC.dw,e);qa.slerp(IC.dq,e)}}
  g.position.copy(pa);g.quaternion.copy(qa);const a=g.userData.au;a.rotation.y-=dt*(q?.v||0)*21;a.userData.ch.rotation.y=a.rotation.y;g.updateMatrixWorld();const H=g.userData.hands;if(H){const [r,l]=icElbow(g);aimSleeve(H[0],r);aimSleeve(H[1],l)}}
 // ── the sled comes along on its rope ──
-function icSled(dt){const s=IC.sd,in2=(x,z)=>{const [a,b]=icTent(x,z);return Math.abs(a)<3&&Math.abs(b)<4.4},dx=IC.x-s.x,dz=IC.z-s.z,d=Math.hypot(dx,dz)||1,tow=IC.mode!=='sit'&&!in2(IC.x,IC.z)&&d<7;if(tow&&d>2.15){const m=Math.min(d-2.15,dt*4.2),x=s.x+dx/d*m,z=s.z+dz/d*m;if(!in2(x,z)&&ibOk(x,z)&&!IC.H.some(h=>Math.hypot(h.x-x,h.z-z)<.5&&Math.hypot(h.x-s.x,h.z-s.z)>.5)){s.x=x;s.z=z;s.r+=nrm(Math.atan2(-dx,-dz)-s.r)*(1-Math.exp(-dt*3.4));if((s.h=(s.h||0)+m)>.42){s.h=0;snd.hiss(.22,900,.035,.7,700)}}}s.g.position.set(s.x,.0,s.z);s.g.rotation.y=s.r;IC.bm.setMatrixAt(0,icAtM(s.x,.0025,s.z,s.r,.95,1,1.65));IC.bm.instanceMatrix.needsUpdate=true;
+function icSled(dt){const s=IC.sd,in2=(x,z)=>{const [a,b]=icTent(x,z);return Math.abs(a)<3&&Math.abs(b)<4.4||bhNear(x,z,1.1)},dx=IC.x-s.x,dz=IC.z-s.z,d=Math.hypot(dx,dz)||1,tow=IC.mode!=='sit'&&!in2(IC.x,IC.z)&&d<7;if(tow&&d>2.15){const m=Math.min(d-2.15,dt*4.2),x=s.x+dx/d*m,z=s.z+dz/d*m;if(!in2(x,z)&&ibOk(x,z)&&!IC.H.some(h=>Math.hypot(h.x-x,h.z-z)<.5&&Math.hypot(h.x-s.x,h.z-s.z)>.5)){s.x=x;s.z=z;s.r+=nrm(Math.atan2(-dx,-dz)-s.r)*(1-Math.exp(-dt*3.4));if((s.h=(s.h||0)+m)>.42){s.h=0;snd.hiss(.22,900,.035,.7,700)}}}s.g.position.set(s.x,.0,s.z);s.g.rotation.y=s.r;IC.bm.setMatrixAt(0,icAtM(s.x,.0025,s.z,s.r,.95,1,1.65));IC.bm.instanceMatrix.needsUpdate=true;
  const r=IC.rp;r.visible=tow&&d<4.2;if(r.visible){const p=r.geometry.attributes.position,ax=s.x-Math.sin(s.r)*.64,az=s.z-Math.cos(s.r)*.64,bx=IC.x+Math.sin(IC.yaw)*.16,bz=IC.z+Math.cos(IC.yaw)*.16,L=Math.hypot(ax-bx,az-bz),sg=Math.max(0,1.75-L)*.35+.05;for(let i=0;i<9;i++){const t=i/8;p.setXYZ(i,lerp(ax,bx,t),Math.max(.02,lerp(.22,.92,t)-Math.sin(t*Math.PI)*sg),lerp(az,bz,t))}p.needsUpdate=true}}
 
 // ── sitting at a hole ──
@@ -115,14 +115,14 @@ function icSitT(dt){const s=IC.sit;s.t+=dt;if(!s.tip&&s.t<ICSD)icSitIn(s,dt);els
 // one lift of the rod
 function icLiftIt(s){s.jg=0;IC.jc++}
 // who could be down here, for the lure that is tied on
-const icAll=s=>{const W=icWho(s.z,s.B,s.sl),L=icJig().like;for(const k of ICF)W[k]*=L[k];return W};
+const icAll=s=>{const W=icWho(s.z,s.B,s.sl),L=icJig().like,no=ibK().no;for(const k of ICF)W[k]*=no.includes(k)?0:L[k];return W};
 function icLost(t){const s=IC.sit;if(s.tip){ilDone();return icSay(t,1)}s.F=s.V=null;s.st='set';s.z=Math.min(s.z,s.B-.6);if(s.z<2){s.z=0;s.st='up'}s.near=0;icSay(t,1)}
 // the one big button: the same finger as at sea
 function icPress(){if(IC.ov||open||IC.cd)return;snd.wake();const s=IC.sit;IC.hold=1;if(IC.mode==='walk'){const h=icNear();if(h){IC.hold=0;return h.tip?ilAt(h.tip):icSitDown(h)}if(!icIn(IC.x,IC.z))icDig();return}if(!s)return;s.dn=0;
  if(s.st==='up'){IC.hold=0;icDrop()}else if(s.st==='drop'){s.st='set';s.to=0;s.tap=9}
  else if(s.st==='set'){if(S.rp){IC.hold=0;IC.ar=IC.ar?null:{t:0};s.tap=9;snd.tone(IC.ar?420:300,.05,'square',.06)}else{s.gap=s.tap;s.tap=0;icLiftIt(s)}}
  else if(s.st==='bite'){const V=s.V;s.F={k:V.k,w:V.w,d:Math.max(5,s.z),max:s.z+45,ten:.45,e:1,run:.55,nx:2.2,t:0,v:0};s.st='fight';s.jg=0;IC.hold=0;snd.tone(520,.14,'triangle',.15,800);buzz([40,30,80])}icShow(1)}
-const icLift=()=>{IC.hold=0};
+let icLift=()=>{IC.hold=0};
 // let the line run, all the way or to a depth
 function icDrop(to=0){const s=IC.sit;if(!s||!['up','set','drop'].includes(s.st)||s.V?.near)return;if(s.st==='drop'&&!to){s.st='set';s.to=0;s.tap=9;snd.tone(300,.05,'square',.06);return}if(s.st==='up'){s.near=.1;snd.cast();setTimeout(()=>IC.on&&snd.plip(.6),140)}else snd.tone(420,.05,'square',.06);IC.ar=null;s.V=null;s.st='drop';s.v=3;s.to=to}
 const icDr=()=>S.icd??.35;
@@ -138,11 +138,11 @@ function icRodT(dt){const s=IC.sit,g=IC.rod,U2=g.userData,R=[-s.dz,s.dx]/* to th
 
 // ── the catch ── up through the hole, onto the ice behind it, and the frost gets it
 function icLand(){const s=IC.sit,F=s.F,len=SP[F.k].inch*Math.cbrt(F.w)*.0254,m=swimClone(F.k),n=s.h.fn=(s.h.fn||0)+1;s.st='land';s.tl=0;IC.shw=60;icSay('');snd.thud(clamp(.25+F.w/90,.25,.8),clamp(110-F.w*.4,52,110));m.scale.setScalar(len);m.traverse(o=>{o.userData={...o.userData,keep:1,fish:1};if(o.isMesh)o.frustumCulled=false});IBY.g.add(m);const R=[-s.dz,s.dx],[off,out]=icLay(s.h,s,len);
- IC.fish.push({hang:1,h:s.h,m,len,k:F.k,w:F.w,t:0,fr:0,hx:s.h.x,hz:s.h.z,x:s.h.x+s.dx*out+R[0]*off,z:s.h.z+s.dz*out+R[1]*off,a:Math.atan2(s.dz,-s.dx)+(Math.random()-.5)*.07,ph:Math.random()*6});snd.splash(.45);buzz([30,30,50])}
+ IC.fish.push({hang:1,h:s.h,m,len,k:F.k,w:F.w,t:0,fr:0,hx:s.h.x,hz:s.h.z,x:s.h.x+s.dx*out+R[0]*off,z:s.h.z+s.dz*out+R[1]*off,a:Math.atan2(s.dz,-s.dx)+(Math.random()-.5)*.07,ph:Math.random()*6,up:s.h.pool?.05:0});snd.splash(.45);buzz([30,30,50])}
 // into the book, and the money waits until you leave the ice
-function icKeep(k,w,keep){const o=S.caught[k]?{...S.caught[k]}:{n:0,best:0};w=+w.toFixed(2);o.n++;if(w>o.best){o.best=w;o.at='tahoeice'}S.caught={...S.caught,[k]:o};S.top=[...(S.top||[]),{sp:k,w,at:'tahoeice'}].sort((a,b)=>b.w-a.w).slice(0,10);M.n++;M.ct={k,w,n:M.n};icTell();const pay=keep?purse(k,w):0;S.ico=(S.ico||0)+pay;if(keep)IC.bag.push({k,w,pay});S.icn=(S.icn||0)+1;const pts=Math.round(points(k,w)*hintMul()*(keep?1:1.5)),up=addPts(pts);save();return up}
+function icKeep(k,w,keep){const o=S.caught[k]?{...S.caught[k]}:{n:0,best:0};w=+w.toFixed(2);o.n++;if(w>o.best){o.best=w;o.at=ibK().id}S.caught={...S.caught,[k]:o};S.top=[...(S.top||[]),{sp:k,w,at:ibK().id}].sort((a,b)=>b.w-a.w).slice(0,10);M.n++;M.ct={k,w,n:M.n};icTell();const pay=keep?purse(k,w):0;S.ico=(S.ico||0)+pay;if(keep)IC.bag.push({k,w,pay});S.icn=(S.icn||0)+1;const pts=Math.round(points(k,w)*hintMul()*(keep?1:1.5)),up=addPts(pts);save();return up}
 const _icF=new THREE.Matrix4();
-function icFishT(dt){for(const f of IC.fish){if(f.fr>=1)continue;f.t=f.hang?Math.min(.54,f.t+dt):f.t+dt;const t=f.t,m=f.m,D=m.userData,o=D.own,dx=Math.cos(f.a),dz=-Math.sin(f.a),lie=f.len*.050+.004,U3=x=>x;
+function icFishT(dt){for(const f of IC.fish){if(f.fr>=1)continue;f.t=f.hang?Math.min(.54,f.t+dt):f.t+dt;const t=f.t,m=f.m,D=m.userData,o=D.own,dx=Math.cos(f.a),dz=-Math.sin(f.a),lie=f.len*.050+.004+(f.up||0),U3=x=>x;
   // nose up while it hangs on the line, on its side when it lies. The nose is the model's zero
   const q1=new THREE.Quaternion().setFromRotationMatrix(_icF.makeBasis(V3(0,1,0),V3(dx,0,dz),V3(0,1,0).cross(V3(dx,0,dz)))),q2=new THREE.Quaternion().setFromRotationMatrix(_icF.makeBasis(V3(dx,0,dz),V3(-dz,0,dx),V3(0,-1,0).negate().cross(V3(0,0,0)).add(V3(dx,0,dz).cross(V3(-dz,0,dx))))),rise=ibS(0,.62,t),sw=ibS(.55,1.15,t),fl=t>1.15&&t<2.6?Math.abs(Math.sin((t-1.15)*8.5))*Math.exp(-(t-1.15)*1.7):0,top=f.len+.07;
   const nx=f.x,nz=f.z;m.position.set(lerp(f.hx,nx,sw),lerp(-.12+(top+.12)*rise,lie,U3(sw*sw))+fl*.055,lerp(f.hz,nz,sw));m.quaternion.copy(q1).slerp(q2,sw);if(fl)m.quaternion.multiply(_icQ.setFromAxisAngle(_ic1.set(1,0,0),fl*.5*Math.sin(f.ph)));
@@ -156,7 +156,7 @@ const _icW=new THREE.Color('#eef4f8');
 const icFt=f=>UNI?`${Math.round(f*.3048)} ${un('f')}`:`${Math.round(f)} ${un('f')}`;
 // you, your holes and the tent on the plan. Small: the ice round you. Large: all of it
 function icPlan(c){const x=c.getContext('2d'),P=ibPlan(),W=c.width,h=c.height,k=P.width/IBP.w,[u,v]=ibAt(IC.x,IC.z),big=IC.big,m=big?W/IBP.w:W/104,X=big?0:u*IBP.w-W/m/2,Z=big?0:v*IBP.h-h/m/2,at=(a,b)=>{const [q,w]=ibAt(a,b);return[(q*IBP.w-X)*m,(w*IBP.h-Z)*m]};x.fillStyle='#b8c6b4';x.fillRect(0,0,W,h);x.drawImage(P,X*k,Z*k,W/m*k,h/m*k,0,0,W,h);const r=big?1.15:1;
- {const [a,b]=at(IBY.tent[0],IBY.tent[1]),w=Math.max(9*r,3.7*m/2),d=Math.max(13*r,6.2*m/2);x.fillStyle='#c01f2a';x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.roundRect(a-w,b-d,w*2,d*2,3);x.fill();x.stroke()}for(const q of IC.H){if(q.tent)continue;const [a,b]=at(q.x,q.z);x.beginPath();x.arc(a,b,5.5*r,0,7);x.fillStyle=q.d>=1?'#12303f':'#8fa9b6';x.fill();x.lineWidth=2;x.strokeStyle='#fff';x.stroke();if(q.tip){const up=q.tip.st==='up',k=up?1+.18*Math.sin(IC.t*9):1;x.strokeStyle='#12303f';x.lineWidth=2.6*r;x.beginPath();x.moveTo(a,b);x.lineTo(a,b-24*r*k);x.stroke();x.fillStyle=up?'#ff5410':'#b9a08c';x.beginPath();x.moveTo(a,b-24*r*k);x.lineTo(a+15*r*k,b-19*r*k);x.lineTo(a,b-13*r*k);x.fill()}}
+ {const [a,b]=at(IBY.tent[0],IBY.tent[1]),w=Math.max(9*r,3.7*m/2),d=Math.max(13*r,6.2*m/2);x.fillStyle='#c01f2a';x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.roundRect(a-w,b-d,w*2,d*2,3);x.fill();x.stroke();const [e,f]=at(IBY.hut[0],IBY.hut[1]),u2=Math.max(12*r,IBY.hut[2]*m),v2=Math.max(12*r,IBY.hut[3]*m);x.fillStyle='#17607f';x.beginPath();x.roundRect(e-u2,f-v2,u2*2,v2*2,3);x.fill();x.stroke()}for(const q of IC.H){if(q.tent)continue;const [a,b]=at(q.x,q.z);x.beginPath();x.arc(a,b,5.5*r,0,7);x.fillStyle=q.d>=1?'#12303f':'#8fa9b6';x.fill();x.lineWidth=2;x.strokeStyle='#fff';x.stroke();if(q.tip){const up=q.tip.st==='up',k=up?1+.18*Math.sin(IC.t*9):1;x.strokeStyle='#12303f';x.lineWidth=2.6*r;x.beginPath();x.moveTo(a,b);x.lineTo(a,b-24*r*k);x.stroke();x.fillStyle=up?'#ff5410':'#b9a08c';x.beginPath();x.moveTo(a,b-24*r*k);x.lineTo(a+15*r*k,b-19*r*k);x.lineTo(a,b-13*r*k);x.fill()}}
  for(const w of IC.mt?.values()||[]){const [a,b]=at(w.x??0,w.z??0);x.beginPath();x.arc(a,b,8*r,0,7);x.fillStyle=w.col;x.fill();x.lineWidth=2.5;x.strokeStyle='#fff';x.stroke()}
  const [a,b]=at(IC.x,IC.z);x.save();x.translate(a,b);x.rotate(-IC.yaw);x.beginPath();x.moveTo(0,-14*r);x.lineTo(10*r,11*r);x.lineTo(0,6*r);x.lineTo(-10*r,11*r);x.closePath();x.fillStyle='#ff6a1c';x.lineWidth=3;x.strokeStyle='#fff';x.stroke();x.fill();x.restore()}
 // ── packing up ── what lies in the snow is sold, and you are back at the map

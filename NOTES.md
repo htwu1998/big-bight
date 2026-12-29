@@ -189,3 +189,10 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 - The cabin boat has no bunk and no hatch any more, one long bench instead (her house is 2.3 m long). Loose gear (`dkwProps`) is never placed inside a cabin
 - The card of a fish asks where to: on the deck (`#ondk`) or straight into the box (`#keep`, `DF.str`), alone and with friends. With a deckhand, or with the setting `sdk` off, it always goes into the box (`dfOn`)
 - The reel lever is on the reel only; the second one at the upper right is gone and stays gone
+
+## Ice fishing on two lakes (Dec 29)
+- `IBS` in `82p-icebay` holds what differs between Emerald Bay (`tahoeice`, `cs[0]` 6) and Caples Lake (`caplesice`, 8). `ibSet(k)` before `miniIn('ice')`, `ibK()` for the one you are on, `S.icl` remembers it. The camp (red tent, big tent, grill, first holes) stands at the same place on both
+- `99z2c-icehut`: the big tent and its pool. Six places in `IGP` with `pool:1`; nobody drills there. `99z2d-icegrill`: the grill, and `BTI`, the buttons that float on things out on the ice. A fish put on the grill gives its money back out of `S.ico`; left there when you go, it is paid as usual
+- `99z2e-icewild`: bear and wolves. When and from where follows from the boat code and the clock (`bsPlan`), so friends see the same animal; `bw` says who drove it off. It takes what lies open, never what is in a cooler or a tent. Nothing dies and there is no blood
+- The gun and the drone are the sea's, with the eye of the ice (`GUN.ice`, `DRN.at === 'ic'`). `icmMe()[4]` 8 is a gun, 9 the drone
+- `icCooler(t)`: the box you own at its size, `ICBX`; the sixth number of `io` tells friends which

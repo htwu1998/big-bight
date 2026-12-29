@@ -1,6 +1,11 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:22,d:'2026-12-29',L:[
+  ['bigtent',['A big tent on the ice','冰上的大帐篷'],['One wide hole for six, with a warm stove. The blue tent on both frozen lakes.','一个大冰洞围坐六个人，旁边有暖炉。两个冰湖上的蓝色帐篷就是。']],
+  ['icegrill',['Grill your catch','现钓现烤'],['The grill stands between the tents. Put a fish on, turn it once, eat it.','烤架在两顶帐篷中间。放上刚钓的鱼，翻一次面，趁热吃。']],
+  ['icebear',['Bears and wolves','熊和狼'],['They come for fish left lying on the ice. Bring a gun or fly the drone at them.','它们会来叼冰面上的鱼。拿枪或放无人机把它们吓跑。']],
+  ['caples',['Caples Lake on ice','卡普尔斯湖冰钓'],['A second lake to ice fish, up at the pass. In the card of Lake Tahoe, December to February.','第二个冰钓湖，在山口上。从太浩湖的卡片进去，十二月到二月。']]]},
  {n:21,d:'2026-12-29',L:[
   ['avdinner',['Dinner together on the Avalon','在阿瓦隆号一起吃饭'],['Order a whole table of dishes, share them, and see who gets hold of the bill.','一次点满一桌，大家一起吃，最后抢着买单。']],
   ['curtains',['Curtains in your cabin','船舱里的窗帘'],['On every boat with a cabin. Draw them or tie them back, in four patterns.','有船舱的船都有。能拉上、能束起，四种花色。']]]},

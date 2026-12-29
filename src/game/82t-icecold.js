@@ -2,13 +2,13 @@
 // IC.wd: how hard it blows, 0 to 1.2. IC.su: how much sun, 0 to 1. Both only from the clock, so friends on the same ice could work them out too
 const icWind=t=>clamp(.55+.33*Math.sin(t*.11)+.24*Math.sin(t*.043+2)+.10*Math.sin(t*.71),.12,1.2),icSun=t=>ibS(.70,.90,Math.sin(t*.0205+.4));
 // what it is like out here, for the one temperature of the whole game (80d): a hard winter's day, the wind, the sun, the tent. How cold you get, what it costs and what you see of it comes from there
-{TMP.src.push(()=>IC.on&&MG.on&&MG.k==='ice'?{air:22,wind:4+20*(IC.wd??.5),sun:IC.su||0,rain:0,q:.8*(IC.in||0),shade:0}:null);
+{TMP.src.push(()=>IC.on&&MG.on&&MG.k==='ice'?/* it froze hard out there and the tents said sixty degrees (Rick, Dec 29). A tent keeps the wind off and holds a few degrees over freezing, and only close to the stove it is really warm */{air:lerp(ibK().air+7*(IC.su||0),39,IC.in||0)+30*(IC.wm||0),wind:(4+20*(IC.wd??.5))*(1-(IC.in||0)),sun:(IC.su||0)*(1-(IC.in||0)),rain:0,q:0,shade:0}:null);
  // a winter coat, the hat and the boots: on the ice whoever owns a coat has them on (99z4), elsewhere whoever took them from the wardrobe
  TMP.coat.push(()=>{if(IC.on&&(IC.lent||wcTop()))return .7;const l=lookOf(S.look);return(wcIs(l.top)?.55:0)+(l.hat===WNT.hat?.08:0)+(l.boot===WNT.boot?.07:0)})}
 const icBody=()=>TMP.b;
 // work costs strength, a rest in the tent gives it back once you are warm
 const icWorn=(work,F,hold)=>-(work?.16:0)-(F?(hold?1:.35)*(.05+.012*Math.min(25,F.F||0)):0),icRest=(inn,b)=>inn>.8&&b>-.2?.16:0;
-function icCold(dt){const t=IC.t;IC.wd=icWind(t);IC.su=icSun(t);const u=IBG.u;u.uSu.value=IC.su;u.uWo.value+=dt*(1.2+5.5*IC.wd);u.uWd.value=IC.wd;const work=IC.mode==='drill'&&IC.dl.q.v>.3,F=IC.sit?.st==='fight'?IC.sit.F:null;stAdd((icWorn(work,F,IC.hold)*(stSleepy()?1.8:1)+(work||F?0:icRest(IC.in,icBody())))*dt);const b=stEn();
+function icCold(dt){const t=IC.t;IC.wd=icWind(t);IC.su=icSun(t);IC.sf=clamp(ibK().sn*(.62+.30*Math.sin(t*.031+1)+.16*Math.sin(t*.083))-.35*IC.su,.04,1);const u=IBG.u;u.uSf.value=IC.sf;{const f=ibK().fog*(1+.55*IC.sf*(1-(IC.in||0)*.3));u.uFg.value=f*f;if(IBY.s)IBY.s.fog.density=f}u.uSu.value=IC.su;u.uWo.value+=dt*(1.2+5.5*IC.wd);u.uWd.value=IC.wd;const work=IC.mode==='drill'&&IC.dl.q.v>.3,F=IC.sit?.st==='fight'?IC.sit.F:null;stAdd((icWorn(work,F,IC.hold)*(stSleepy()?1.8:1)+(work||F?0:icRest(IC.in,icBody())))*dt);const b=stEn();
  // chilled through, you shiver
  const c=clamp((-icBody()-.40)/.5,0,1)*(calmUI.matches?0:1);IC.shv=c?Math.sin(t*43)*.0016*c*Math.max(0,Math.sin(t*2.3)):0;icBreath(dt)}
 // your breath, a small cloud every few seconds, quicker when you work
