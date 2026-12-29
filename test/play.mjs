@@ -711,7 +711,7 @@ if (want('economy')) {
   await open({}); await ready();
   await part('economy', async () => {
     const bad = await ev(async () => {
-      const o = [], raf = window.requestAnimationFrame, wait = ms => new Promise(r => setTimeout(r, ms)), S0 = JSON.stringify(S); window.requestAnimationFrame = () => 0; S.snd = 0; S.prep = 0; S.tips.off = 1;
+      const o = [], raf = window.requestAnimationFrame, wait = ms => new Promise(r => setTimeout(r, ms)), S0 = JSON.stringify(S); window.requestAnimationFrame = () => 0; S.snd = 0; S.prep = 0; S.tips.off = 1; setLang('en'); /* what follows reads English, also when this part is played alone */
       const go = (place, hour) => { S.trip = null; Object.assign(S, {place, hour, boat: 'skiff', sky: 'clear'}); openFish(); G.pause = false; while (CO.now) coachOut(1); TU.on = 0; G.pause = false; };
       const run = (h, f) => { const end = G.out + h; while (G.out < end && G.on) { step(.05); G.pause = false; f?.(); } };
       try {
