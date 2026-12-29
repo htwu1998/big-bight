@@ -72,6 +72,7 @@ test('friends on the ice: where you stand, your holes, flag lines, fish and a li
   const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), me = () => b.crew[a.id];
   a.say({ v: 1, nm: 'Ann', bt: c, j: 1, md: 8, cs: [6, 191.05, 384.2, -1.55, 3, 0, 12], ih: [60, 1980, -20, 1900], ik: [60, 1980, 1, 4, 62, 3], iq: [0, 14, 55, 4900, -120], ig: [2, 1, 1798340312294] });
   await until(() => me()?.ig); assert.deepEqual(me().cs, [6, 191.05, 384.2, -1.55, 3, 0, 12]); assert.deepEqual(me().ih, [60, 1980, -20, 1900]); assert.deepEqual(me().ik, [60, 1980, 1, 4, 62, 3]); assert.deepEqual(me().iq, [0, 14, 55, 4900, -120]); assert.deepEqual(me().ig, [2, 1, 1798340312294]);
+  a.say({ is: [2, 3, 73, 710, 4660, 1798340312294], pt: [-127, 0, 1399, 1798340312295] }); await until(() => me().pt); assert.deepEqual(me().is, [2, 3, 73, 710, 4660, 1798340312294], 'a fish I took off somebody else’s ice'); assert.deepEqual(me().pt, [-127, 0, 1399, 1798340312295], 'what I point at'); a.say({ is: Array(30).fill(1), pt: [1, 2, 3, 4, 5] }); await until(() => me().pt === null); assert.equal(me().is, null);
   a.say({ ih: Array(200).fill(1), ik: 'x', iq: [NaN, 1e9] }); await until(() => me().ih === null); assert.equal(me().ik, null); assert.ok(me().iq.every(v => Math.abs(v) <= 9999));
   for (const x of [a, b]) x.say({ bye: 1 });
 });

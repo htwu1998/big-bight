@@ -127,3 +127,12 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 - The card room upstairs on the Avalon (`99zq-cardroom.js`): the doors to the side decks are shut until somebody stands there, the blinds (`bl`) are the same for everybody aboard
 - Neon Pulse: without singing (`b5`) for the DJ of the Avalon (`DSN` in `84e`), with singing (`b6`) for the radio. A row of `RDS` that is off the air gets `off:1`, never remove one
 - On the ice, act 5 carries the fish itself in the last two numbers of `cs`
+- Batch of Dec 28, late (Rick, playing with friends):
+  - Pointing (`99zr-point.js`): the hand button or P, everywhere; `pt` is the direction the others see. `ownMe` builds your own body for a view that has none, `miniPaint(p,dt)` (79a) is the one hook after every place's picture
+  - Fish on the ice are picked up and stolen (`99z2b-icesteal.js`): `is` says whose fish went, act 7 is somebody walking with a fish
+  - Friends stand on deck in the film on the way out (`99zt-filmmates.js`); the button that puts you back on free floor shows after two seconds of pushing without moving (`99zu-unstick.js`)
+  - Dancing on the Avalon (`99zv-avdance.js`): numbers 6 and 7 in `ynMe` are the dance. A guest gets up from a seat a friend or you take (`ydSat`)
+  - Your own body wears short fine fur (`furFp`, 75r): long shells right before the eye turn into black noise
+  - Making coffee you are walked right up to the counter (`cfStand`): the arm reached 1.4 m before. Look at how far a hand has to go before you blame the sleeve
+  - At the card tables people sit with number 5 like at mahjong, or their hands go through the edge of the table. `tbRise` finds a place inside the room with a free way there, clear of the curtains
+  - The legs of the Avalon's slide stand on the cap of the ship's side, none on the steps (`slBuild`)

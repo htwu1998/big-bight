@@ -67,6 +67,8 @@ const SAY = {
   // ar = how friends come out to a boat that is already fishing: [1 by boat, 2 by helicopter and parachute; seconds she has been out], av = your own way there: [how, seconds on the way]
   ar: v => list(v, 2, 0, 1e6), av: v => list(v, 2, 0, 60),
   pk: v => fin(v, 0, 200),                                                                        // how many cells of the hold your backpack fills: the captain's hold makes room
+  pt: v => list(v, 4, -9999, 9e15),                                                               // what I point at: [x ×20, y ×20, z ×20 in the measure of the place we are in, which time]
+  is: v => list(v, 24, -9999, 9e15),                                                              // fish I took off the ice that were somebody else's, six numbers each: [whose, kind, weight ×10, x ×50, z ×50, when]
   bl: v => list(v, 2, 0, 1e9),                                                                    // the blinds of the Avalon's card room: [down, how often they were turned]
   hl: v => list(v, 2, 0, 1e9),                                                                    // the hatch on the foredeck: [open, how often it was turned]
   // what everybody aboard hears and sees alike: dr = the radio [how many songs so far, which, since when in seconds, channel], tv = the television below [channel, when it was changed], li = the captain's ring of light [on, hue, white],
