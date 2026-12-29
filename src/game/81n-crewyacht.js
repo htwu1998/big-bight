@@ -7,7 +7,7 @@ function ynMe(){const o=AC.on?AC.o:null;if(JS.on)return{...ynPack(0,1,24,8),y:0}
 const ynAll=()=>M.bt?aboard().filter(p=>!p.sameTab&&pz(p).md===7&&!pz(p).dv/* that one is diving, 99x2 */):[];
 {const p0=pub;pub=function(){if(!M.on||!M.bt||!PY.on)return p0();const w=ynMe(),o={v:1,nm:tidy(S.nick)||null,bt:M.bt,j:M.j,st:40,md:7,...w,r:YN.r,ct:M.ct,bg:M.bg,sh:YN.sh,lk:packLook(),tr:isCap()?YN.tr:null},s=JSON.stringify(o);if(s===M.last)return;M.last=s;M.room.presence(o).catch(()=>{})};
  const h0=hear;hear=ch=>{h0(ch);if(M.bt)ynHear()};
- const mi=miniIn;miniIn=k=>{const t=k==='partyyacht'&&M.bt&&G.on?tripOut():null;mi(k);if(t&&PY.on){YN.on=1;YN.tr=t;ynHear();pub()}else if(MG.on&&M.bt&&!PY.on&&!DV.bt/* over the side of the shared boat is still aboard (99x2) */)leaveBoat()};
+ const mi=miniIn;miniIn=k=>{const t=k==='partyyacht'&&M.bt&&G.on?tripOut():null;mi(k);if(t&&PY.on){YN.on=1;YN.tr=t;ynHear();pub()}else if(MG.on&&M.bt&&!PY.on&&!CN.go/* on the way to a friend's room the line stays open (91a) */&&!DV.bt/* over the side of the shared boat is still aboard (99x2) */)leaveBoat()};
  // back over the side onto the boat you share, wherever the captain has it now
  const mo=miniOut;miniOut=to=>{if(!YN.on)return mo(to);YN.on=0;ynClear();if(!M.bt)return mo(to);const b=PY.back;if(to||!b){leaveBoat();return mo(to)}PY.back=null;const c=captain(),t=(isCap()?null:readTrip(pz(c).tr))||readTrip(YN.tr);miniClear();MG.on=0;$('miniv').hidden=true;document.body.classList.remove('title');$('fishv').hidden=false;S.trip=b.trip;if(!t){leaveBoat();return mo(to)}S.place=t.p;S.month=t.mo;enter(t.p,t);G.out=b.out;chrome();ui();save();hear();pub();say(tr('Back on the boat','回到船上了'))};
  const fr=pyFree;pyFree=()=>{ynClear();fr()}}

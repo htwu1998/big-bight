@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none
 const NEWS=[
+ {n:13,d:'2026-12-28',L:[
+  ['home',['Your room at the marina','码头边有你的房间了'],['Tap the house on the chart. Eat at the oyster bar, wait for friends, cast off together','点海图上的小房子。去生蚝吧吃饭，等朋友来，一起开船']]]},
  {n:12,d:'2026-12-28',L:[
   ['dash',['Throttle, reverse and a horn','油门、倒车、鸣笛'],['At the wheel: turn it with your left thumb, push the lever. The instruments on the dash are live','点“掌舵”：左手转舵、推油门，仪表盘会跟着动']],
   ['bonus',['Bonus rounds on eight slot machines','8 台老虎机有奖励局了'],['The casino deck of the Olympic: a wheel, chests, free spins','奥林匹克号赌场层：转盘、开宝箱、免费旋转']]]},

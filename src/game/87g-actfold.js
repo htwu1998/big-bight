@@ -3,7 +3,7 @@
 // Within reach of a single thing its own button stays, since there is nothing to unfold. At a table, a machine or in the water the buttons there are the game's own and stay as they are
 const ACF={k:'',on:0,b:null,p:null},ACFB=['acb','dnb','jsb','msb','prwb'];
 const acfHost=()=>acfShip()?$('miniv'):null;
-const acfShip=()=>MG.on&&(PY.on&&!!PY.ws&&!PY.gate&&!JS.on&&!AC.on&&!DN.on||MS.on&&!MS.ride&&!MS.act&&!MS.show||PR.on&&PR.gw&&!PAL.tk);
+const acfShip=()=>MG.on&&(PY.on&&!!PY.ws&&!PY.gate&&!JS.on&&!AC.on&&!DN.on||MS.on&&!MS.ride&&!MS.act&&!MS.show||PR.on&&PR.gw&&!PAL.tk||MR.on===1&&!MR.act);
 // the buttons there are now: what is within reach, and the bottom row
 function acfList(){const see=b=>!b.hidden&&getComputedStyle(b).display!=='none',A=[],B=[];for(const id of ACFB){const r=$(id);if(r&&!r.classList.contains('sit'))for(const b of r.querySelectorAll('button'))if(!b.hidden)A.push(b)}const y=$('pyb');if(y&&y.style.display!=='none'&&!MS.lv)B.push(...[...y.children].filter(see));return[A,B]}
 function acfOpen(on){ACF.on=on?1:0;ACF.k='';acfTick();if(on)ACF.p?.querySelector('button:not(:disabled)')?.focus({preventScroll:true})}
