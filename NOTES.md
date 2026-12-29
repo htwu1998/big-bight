@@ -187,5 +187,5 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 - The hotel, its quay and the slips are in `79l1-lantern`, in the main file: `harbor()` builds them for the departure film, the dock of the wait, the way home and the arrival, so all of them are the Marina del Rey you walk into. `harbor(k, own, few)`: own = the caller adds hotel and quay itself, few = without the two fingers where the waiting dock lies
 - `84e1-avmusic`: the Avalon's music comes from the DJ. `avoAt(x, y, z)` gives loudness and the highest pitch for an ear there; nothing else sets the volume on board
 - The cabin boat has no bunk and no hatch any more, one long bench instead (her house is 2.3 m long). Loose gear (`dkwProps`) is never placed inside a cabin
-- A kept fish lands on the deck when you are alone too, unless a deckhand is hired (`dfOn`)
+- The card of a fish asks where to: on the deck (`#ondk`) or straight into the box (`#keep`, `DF.str`), alone and with friends. With a deckhand, or with the setting `sdk` off, it always goes into the box (`dfOn`)
 - The reel lever is on the reel only; the second one at the upper right is gone and stays gone
