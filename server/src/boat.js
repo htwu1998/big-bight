@@ -73,6 +73,8 @@ const SAY = {
   io: v => list(v, 6, -9999, 9999), bq: v => list(v, 18, 0, 999), bw: v => list(v, 2, 0, 1e6),
   // vc = the snow car, from whoever drove it last [when, x ×20, z ×20, heading ×100, speed ×10, steering ×100, tires 1 + paint ×2, how often the horn blew, my seat, sideways ×10]
   vc: v => list(v, 10, -9999, 9e15),
+  // sm = the snowmobiles that were moved, four at most [which, when, x ×20, z ×20, heading ×100, speed ×10, steering ×100, sideways ×10 …]
+  sm: v => list(v, 32, -9999, 9e15),
   bl: v => list(v, 2, 0, 1e9),                                                                    // the blinds of the Avalon's card room: [down, how often they were turned]
   hl: v => list(v, 4, 0, 1e9),                                                                    // the hatch on the foredeck: [open, how often it was turned], then the curtains of the cabin: [drawn + 2 * cloth, how often]
   // what everybody aboard hears and sees alike: dr = the radio [how many songs so far, which, since when in seconds, channel], tv = the television below [channel, when it was changed], li = the captain's ring of light [on, hue, white],
