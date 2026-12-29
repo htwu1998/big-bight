@@ -34,7 +34,7 @@ function drNear(){if(DRR.b!==boatG||!DRR.p.length)return null;const s=BOATS[G.bo
 {const b0=buildBoat;buildBoat=(...a)=>{const r=b0(...a);try{drPlace()}catch(e){console.warn('radio',e)}return r};
  // the dial and the ring are lit while it is on
  const d0=draw3;draw3=dt=>{const on=RDO.on&&S.rdo!==0?1:0;if(on!==DRR.lit&&DRR.m){DRR.lit=on;DRR.m.dial.emissiveIntensity=on?.95:0;DRR.m.led.emissiveIntensity=on?1.6:0}d0(dt)}}
-BW.acts.push(()=>{if(CB.on||BW.dn||BW.cl||bwUp()||DF.c||!S.snd)return null;/* close to it and looking its way */const p=DRR.b===boatG&&(DRR.r||DRR.p[0]);if(!p)return null;const dx=p.x-FRE.x,dz=p.z-FRE.z,d=Math.hypot(dx,dz);if(d>1.55||d>.2&&Math.cos(Math.atan2(dx,-dz)-FRE.yaw)<.62||Math.abs(p.y-FRE.y-1.1)>1.2)return null;return S.rdo===0?[[tr('Radio on','开电台'),rdPower]]:[[tr('Radio: '+RDC[1-rdCh()][0],'换台：'+RDC[1-rdCh()][1]),rdTune],[tr('Next song','换一首'),rdNext],[tr('Radio off','关电台'),rdPower]]});
-{const a=lvAll;lvAll=()=>({...a(),dr:M.bt&&RDO.now&&RDO.on?RDO.now:null})}
+BW.acts.push(()=>{if(CB.on||BW.dn||BW.cl||bwUp()||DF.c||!S.snd)return null;/* close to it and looking its way */const p=DRR.b===boatG&&(DRR.r||DRR.p[0]);if(!p)return null;const dx=p.x-FRE.x,dz=p.z-FRE.z,d=Math.hypot(dx,dz);if(d>1.55||d>.2&&Math.cos(Math.atan2(dx,-dz)-FRE.yaw)<.62||Math.abs(p.y-FRE.y-1.1)>1.2)return null;return S.rdo===0?[[tr('Radio on','开电台'),rdPower]]:[[tr('Radio: '+rdNx()[0],'换台：'+rdNx()[1]),rdTune],[tr('Next song','换一首'),rdNext],[tr('Radio off','关电台'),rdPower]]});
+{const a=lvAll;lvAll=()=>({...a(),dr:M.bt&&RDO.now&&(RDO.on||rdHome&&rdOff())?RDO.now:null})}
 // and the captain's ring of light (81k6)
 {const a=lvAll;lvAll=()=>{const o=a();if(M.bt&&G.on&&isCap()&&blHas()){const l=blSet();o.li=[l.r?1:0,Math.round(l.h)%360,l.w?1:0]}else o.li=null;return o}}

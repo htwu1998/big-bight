@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none
 const NEWS=[
+ {n:14,d:'2026-12-28',L:[
+  ['hifi',['Music at home','家里有音响了'],['The big speaker in your room plays the boat radio, with a new channel, Seaside Music. Friends who come over hear the same song','房间里的落地音响能放电台，多了 Seaside Music 频道。来做客的朋友听到的是同一首']]]},
  {n:13,d:'2026-12-28',L:[
   ['home',['Your room at the marina','码头边有你的房间了'],['Tap the house on the chart. Eat at the oyster bar, wait for friends, cast off together','点海图上的小房子。去生蚝吧吃饭，等朋友来，一起开船']]]},
  {n:12,d:'2026-12-28',L:[
