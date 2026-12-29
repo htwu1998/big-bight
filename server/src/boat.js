@@ -76,6 +76,9 @@ const SAY = {
   dr: v => list(v, 4, 0, 9e15), tv: v => list(v, 2, 0, 9e15), li: v => list(v, 3, 0, 360), ho: v => fin(v, 0, 9e15), rd: v => list(v, 20, 0, 99),
   js: v => list(v, 7, -9999, 9999),                                                               // out on a jet ski: [which, x ×10, z ×10, heading ×100, speed ×10, steering ×100, 0 drives 1 sits behind]
   tb: v => list(v, 16, 0, 9e15),                                                                  // at a card table: [which, chair, playing, stake, game, where the match stands, answers so far, who left ×3, the last six answers]
+  rc: v => list(v, 74, 0, 9999),                                                                  // at the Avalon's roulette table: [my place + 1, my stacks in $5 chips, then for every bet its field and its chips]
+  bv: v => list(v, 8, -9999, 9999),                                                               // on the Avalon: [in a tub, my drink, how full, at the lips, always held, where the glass stands ×100]
+  rs: v => list(v, 3, 0, 9e15),                                                                   // the ball everybody at the table plays: [which spin, the number, seconds until it runs]
   sl: v => list(v, 2, 0, 9999),                                                                   // on the Avalon's water slide: [number of the ride, its clock ×10]
   mp: v => list(v, 6, -1, 9e15),                                                                  // dining with friends on the Avalon: [chair, 0 no menu / 1 holding it / 2 handing it on, the chair it goes to, when, when I asked for it, 1 open in my hands]
   dn: v => list(v, 6, -9999, 9999),                                                               // your drone in the air: [which, x ×5, y ×5, z ×5, heading ×100, lights]

@@ -5,7 +5,7 @@ const LN={S:[],rec:0,g:null,o:null,q:null,own:0};
  const ch=pyChair;pyChair=(K,x,y,z,ry,...a)=>{ch(K,x,y,z,ry,...a);add1(x,y,z,ry,.51)};
  const so=pySofa;pySofa=(K,w,x,y,z,ry,...a)=>{so(K,w,x,y,z,ry,...a);const n=Math.max(1,Math.round(w/.8));for(let i=0;i<n;i++){const [p,q]=on(ry,(i+.5)/n*w-w/2,-.02);add1(x+p,y,z+q,ry,.40,{soft:1})}};
  const rm=pyRooms;pyRooms=(K,far)=>{if(!far){LN.S=[];LN.rec=1}rm(K,far);if(far)return;const {d1,d2,d3,dL}=PYD,P=Math.PI;
-  for(const s of [-1,1]){add1(s*2.75,1,22.2,0,.34,{lie:.62});for(const z of [-15.9,-14.9])add1(s*1.725,d2,z,s*P/2,.49,{soft:1})}
+  for(const s of [-1,1]){add1(s*2.75,1,22.2,0,.34,{lie:.62});for(const z of [-15.9,-14.9])add1(s*1.725,d2,z,s*P/2,.49,{soft:1,nr:.45});for(const x of [.90,1.45])add1(s*x,d2,-14.225,0,.49,{soft:1,nr:.45});add1(s*1.20,d2,-16.575,P,.49,{soft:1,nr:.3})}
   for(const x of [-1.15,0,1.15])add1(x,d2,-18.2,0,.40,{lie:.55});for(const [x,z] of [[-2.2,8.4],[2.55,7.5]])add1(x,d3,z,.3,.42,{lie:.22,round:1});
   for(const x of [-1.2,0,1.2])add1(x,1.12,18.5,P,.34,{nr:1.7});for(const x of [-3.38,-2.42,2.42,3.38])add1(x,1,25.55,P,.41,{lie:.62});for(const q of [-.95,0,.95])add1(.97,d1+.02,-9.95+q,P/2,.71,{up:.24});
   for(const [x,z,ry] of [[-2.78,7.4,-P/2],[2.78,8.55,P/2],[2.78,6.55,P/2],[0,-3.38,P]])add1(x,dL,z,ry,.56,{lie:.55,bed:1});for(const x of [-1.32,1.32])add1(x,d2,-9.55,0,.66,{up:.24});LN.rec=0}}
@@ -36,7 +36,9 @@ async function lnSip(){const G2=LN.g;if(!G2||LN.b||!AC.on)return;const run=AC.ru
 const LNT=[{k:1,x:0,z:4.3,d:'d3',w:.60,r:.94,hip:[-.42,-.40],n:['Hot tub','按摩浴缸'],nr:[0,4.3,2.05]},{k:2,x:-2.75,z:3.1,d:'dL',w:.52,r:.78,hip:[0,.38],n:['Bath','浴缸'],nr:[-2.2,3.1,1.35],e:[.44,.86]}];
 AC.spots.push({k:'tub',near:()=>!!lnTub(),btn:()=>[[tr('Get in the water','进去泡一会儿'),()=>lnSoak(lnTub())]]});
 function lnTub(){return LNT.find(t=>acAt(t.nr[0],PYD[t.d],t.nr[1],t.nr[2]))}
-function lnSoak(t){if(!t)return;const y=PYD[t.d],hx=t.x+t.hip[0],hz=t.z+t.hip[1],a=Math.atan2(t.hip[0],t.hip[1]),s=Math.sin(a),c=Math.cos(a);LN.o={tub:t.k,x:hx,y,z:hz,ry:a,h:.14};const far=t.k===1?3:2;
+// the places in a tub: the first where no friend sits
+const LNSP={1:[[-.42,-.40],[.42,.40],[.42,-.40],[-.42,.40]],2:[[0,.38],[0,-.38]]};
+function lnSoak(t){if(!t)return;t={...t,hip:LNSP[t.k].find(h=>![...YN.m.values()].some(m=>m.t&&Math.abs(m.t.y-PYD[t.d])<.6&&Math.hypot(m.t.x-t.x-h[0],m.t.z-t.z-h[1])<.35))||t.hip};const y=PYD[t.d],hx=t.x+t.hip[0],hz=t.z+t.hip[1],a=Math.atan2(t.hip[0],t.hip[1]),s=Math.sin(a),c=Math.cos(a);LN.o={tub:t.k,x:hx,y,z:hz,ry:a,h:.14};const far=t.k===1?3:2;
  if(!acSit({n:t.n,swim:1,eye:[hx+s*.02,y+t.w+.46,hz+c*.02],at:[hx-s*far,y+t.w-(t.k===1?.35:.45),hz-c*far],hip:[hx,hz],y:y+.02,h:.16,up:.05,ry:a,end:lnOut})){LN.o=null;return}LN.tub=t;LN.t=0;LN.jet=0;snd.splash(.5);
  // the surface: rings round you, foam from the jets and steam over it
  const e=t.e||[t.r,t.r],G2=new THREE.Group();G2.position.set(t.x,y+t.w+.012,t.z);const m=LN.wm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:U.uT,uJ:{value:0},uP:{value:new THREE.Vector2(t.hip[0]/e[0],t.hip[1]/e[1])},uN:{value:U.uDay?1-U.uDay.value:0}},vertexShader:'varying vec2 v;void main(){v=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 v;uniform float uT,uJ,uN;uniform vec2 uP;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
