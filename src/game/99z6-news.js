@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:19,d:'2026-12-29',L:[
+  ['tablefor',['Dinner with friends at White Waves','和朋友在 White Waves 吃饭'],['Order as much as you like in one go and eat from the same dishes. Then see who gets hold of the bill.','想吃的一次点齐，一桌人一起吃。最后看谁抢得到账单。']]]},
  {n:18,d:'2026-12-28',L:[
   ['feltbets',['Bets on the roulette cloth','轮盘直接押在桌布上'],['Tap the cloth itself, or keep the board on the screen. Friends at the table see each other’s $5 chips, and everybody plays the same ball.','点桌布就能下注，也可以继续用屏幕面板。同桌的朋友互相看得到筹码（一枚 $5），大家押同一颗球。']],
   ['fanhand',['Cards in the hand','牌拿在手里'],['Dou Dizhu and Guandan: you draw and hold real cards, a crown marks the landlord, and you choose how your hand is sorted.','斗地主和掼蛋：伸手摸牌、把牌捏在手里，皇冠标出地主，理牌方式自己选。']]]},

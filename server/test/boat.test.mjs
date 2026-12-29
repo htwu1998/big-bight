@@ -260,3 +260,10 @@ test('chips on the roulette table, the ball everybody plays, and a glass or a ba
   b.say({ rc: null, bv: null }); await until(() => a.crew[b.id]?.rc === null); assert.equal(a.crew[b.id].bv, null);
   for (const x of [a, b]) x.say({ bye: 1 });
 });
+
+test('one table in White Waves: dishes, bites and who pays reach the others', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c), wt = [1, 2, 1798529104 % 1e6 | 0, 1, 0, 0, 96, 80, 2, 9999999, 4, 7, 12, 95, 52, 9999999, 2]; a.say({ bt: c, nm: 'Nick', st: 0, tr: TRIP });
+  b.say({ bt: c, nm: 'Rick', st: 1, md: 8, wt }); await until(() => a.crew[b.id]?.wt); assert.deepEqual(a.crew[b.id].wt, wt);
+  b.say({ wt: null }); await until(() => a.crew[b.id]?.wt === null);
+  for (const x of [a, b]) x.say({ bye: 1 });
+});
