@@ -1,7 +1,7 @@
 // ───────── Every seat in every cabin ───────── (Rick, Dec 28: "I want to be able to sit down in the cabin")
 // Each bench, sofa, berth edge and captain's chair is a line [x1,z1,x2,z2] where the eyes of whoever sits there are. You sit where you stand along it, and beside a friend who is already there
 const CBS={
-cabin:[[-.60,-.88,-.60,-.66,-Math.PI/2,.46],[.52,-.92,.52,-.92,0,.56]],
+cabin:[[-.60,-1.66,-.60,-.62,-Math.PI/2,.46],[.52,-.92,.52,-.92,0,.56]],
 express:[[-.78,-3.16,-.78,-2.40,-Math.PI/2,.46],[-.32,-3.52,.32,-3.52,Math.PI,.63]],
 sport:[[-.26,-2.34,.26,-2.34,Math.PI,.59]],
 yacht:[[-1.24,-.12,-1.24,1.36,-Math.PI/2,.46],[-1.40,-2.26,-.84,-2.26,Math.PI,.46],[-1.40,-1.14,-.84,-1.14,0,.46]],

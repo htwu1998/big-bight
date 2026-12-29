@@ -2,7 +2,7 @@
 // a fish still on the deck: dk = [x, z, turn] on its line in the trip's log. The game of the angler who caught it has the last word; the others say what they do with it (fp)
 Object.assign(DF,{m:new Map(),by:new Map(),fp:[],bl:new Set(),on1:new Map(),bx:null,hb:0,wn:0,ws:new Map()});
 let _dfk=null;const dfK=()=>_dfk||(_dfk=Object.keys(SP)),dfMe=()=>NET.id||0,dfPals=()=>M.bt&&G.on&&!PY.on?aboard().filter(p=>!p.sameTab&&pz(p).md!==7):[];
-const dfUse=()=>dkwUse()&&!!S.trip&&!BOATS[G.boat].crew&&!S.trip.cap&&!TC.on&&!PY.on,/* by hand only with friends aboard and nobody hired to do it; alone, or with a deckhand, what you keep goes straight into the box (Nick, Dec 28) */dfOn=()=>dfUse()&&!hasMate(G.boat)&&shw('sdk')&&dfPals().length>0;
+const dfUse=()=>dkwUse()&&!!S.trip&&!BOATS[G.boat].crew&&!S.trip.cap&&!TC.on&&!PY.on,/* by hand unless somebody is hired to do it. For a day it was only with friends aboard (Nick, Dec 28); Rick missed the fish on the deck when out alone (Dec 29). Who does not want it turns it off in the settings (sdk) */dfOn=()=>dfUse()&&!hasMate(G.boat)&&shw('sdk');
 // nobody has to carry any more (the friends went home, or the setting is off): what you left on the planks goes into the box. DF.man = 1 while it is done by hand. A friend whose phone drops out for a moment changes nothing
 function dfAuto(dt){if(dfOn()){DF.man=1;DF.nt=0;return}if(DF.man&&(DF.nt=(DF.nt||0)+dt)<6&&shw('sdk'))return;DF.man=0;let n=0;S.trip.log.forEach((f,i)=>{if(f.dk&&!DF.by.has(i)&&!(DF.c?.o===dfMe()&&DF.c.n===i)){delete f.dk;n++}});if(n){DF.hb=1.2;save();pub()}}
 const dfNum=p=>+String(p.peer).slice(1)||0,dfLen=(k,w)=>inches(k,w)*.0254,dfBig=(k,w)=>dfLen(k,w)>1.35;

@@ -70,7 +70,7 @@ const SAY = {
   pt: v => list(v, 4, -9999, 9e15),                                                               // what I point at: [x ×20, y ×20, z ×20 in the measure of the place we are in, which time]
   is: v => list(v, 24, -9999, 9e15),                                                              // fish I took off the ice that were somebody else's, six numbers each: [whose, kind, weight ×10, x ×50, z ×50, when]
   bl: v => list(v, 2, 0, 1e9),                                                                    // the blinds of the Avalon's card room: [down, how often they were turned]
-  hl: v => list(v, 2, 0, 1e9),                                                                    // the hatch on the foredeck: [open, how often it was turned]
+  hl: v => list(v, 4, 0, 1e9),                                                                    // the hatch on the foredeck: [open, how often it was turned], then the curtains of the cabin: [drawn + 2 * cloth, how often]
   // what everybody aboard hears and sees alike: dr = the radio [how many songs so far, which, since when in seconds, channel], tv = the television below [channel, when it was changed], li = the captain's ring of light [on, hue, white],
   // ho = when the horn was last blown (never hn: that is a guest's number on an open boat, given by the server), rd = the rods I have standing in the holders, by number
   dr: v => list(v, 4, 0, 9e15), tv: v => list(v, 2, 0, 9e15), li: v => list(v, 3, 0, 360), ho: v => fin(v, 0, 9e15), rd: v => list(v, 20, 0, 99),

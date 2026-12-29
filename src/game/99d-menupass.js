@@ -1,11 +1,11 @@
 // ───────── One menu for the table ───────── friends who dine together sit on chairs of their own, and there is one menu book: whoever holds it orders, then hands it on. The others see it go from hand to hand, and can ask for it.
 // mp = [my chair (0..5 round the table), 0 no menu / 1 holding it / 2 handing it over, the chair it goes to, when, when I last asked for it, 1 while it is open in my hands]. Alone at the table nothing changes
 const MPS={seat:0,st:1,to:-1,at:0,ask:0,got:0,heard:{},bk:null,lone:0,sig:''},MPT=1150;
-// the chairs: 0 is the one the table keeps free for you, then on round the table. Each of you sees the own chair as that one
-const mpChair=r=>{const s=r===0||r===1||r===5?1:-1,q=r===1||r===2?.85:r===4||r===5?-.85:0;return[DN.x+s*(r?.88:1.02),DN.z+q,s*Math.PI/2,s]},mpHold=r=>{const [x,z,,s]=mpChair(r);return V3(x-s*.37,PYD.d1+.87,z)};
+// the chairs: 0 is the middle one on the side of the room, then on round the table. Everybody sits on a chair of their own, and all of you see the same table (Rick, Dec 29)
+const mpChair=r=>{const s=r===0||r===1||r===5?1:-1,q=r===1||r===2?.85:r===4||r===5?-.85:0;return[DN.x+s*(s>0?1.02:.88),DN.z+q*(s>0?1.2:1),s*Math.PI/2,s]},mpHold=r=>{const [x,z,,s]=mpChair(r);return V3(x-s*.37,PYD.d1+.87,z)};
 const mpMates=()=>PY.on?[...YN.m.entries()].filter(([,m])=>Array.isArray(m.q?.mp)&&m.t?.k!==9).map(([id,m])=>({id,m,nm:m.nm2||tr('A friend','朋友'),s:num(m.q.mp[0],0,5)|0,st:num(m.q.mp[1],0,2)|0,to:num(m.q.mp[2],-1,5)|0,at:num(m.q.mp[3],0,9e15),ask:num(m.q.mp[4],0,9e15),op:num(m.q.mp[5],0,1)|0,j:num(m.q.j,0,9e15)})):[];
 // where a friend's chair is on your screen
-const mpRing=s=>DN.on?((s-MPS.seat+6)%6||1):s,mpPub=()=>{M.last='';pub()},mpSet=o=>{Object.assign(MPS,o,{at:Date.now()});mpPub();mpUi()};
+const mpRing=s=>s,mpFree=L=>{const u=new Set(L.map(f=>f.s));return[0,1,5,3,2,4].find(s=>!u.has(s))??0},mpPub=()=>{M.last='';pub()},mpSet=o=>{Object.assign(MPS,o,{at:Date.now()});mpPub();mpUi()};
 {const y=ynMe;ynMe=()=>({...y(),mp:DN.on?[MPS.seat,MPS.st,MPS.to,MPS.at,MPS.ask,$('dnm')?1:0]:null})}
 // a friend at the table sits on the chair, wherever they stood when they sat down
 {const h=ynHear;ynHear=()=>{h();if(!PY.on)return;for(const f of mpMates()){const [x,z,ry]=mpChair(mpRing(f.s)),t=f.m.t;t.x=x;t.z=z;t.y=PYD.d1;t.h=ry;t.k=1}}}
@@ -21,17 +21,17 @@ function mpUi(){if(!DN.on)return;const L=mpMates(),bar=$('dnb'),bk=$('dnm');if(!
   const add=(t,f,k)=>{const b=el('button','go alt',t);b.dataset.mp=k;b.onclick=e=>{e.stopPropagation();snd.click();f()};bar.insertBefore(b,mb?.nextSibling||null);return b};
   if(MPS.st===1)for(const f of L.filter(x=>x.st===0).sort((a,b)=>b.ask-a.ask).slice(0,2))add(tr(`Menu to ${f.nm}`,`菜单给 ${f.nm}`),()=>mpPass(f),'to');else if(MPS.st===0){const n=mpName(L);if(n)add(tr(`Ask ${n} for the menu`,`向 ${n} 要菜单`),mpAsk,'ask')}}
  if(bk&&MPS.st===1){const t=bk.querySelector('.bt0');if(t){t.querySelectorAll('[data-mp]').forEach(e=>e.remove());for(const f of L.filter(x=>x.st===0).sort((a,b)=>b.ask-a.ask).slice(0,2)){const b=el('button','',tr(`Hand to ${f.nm}`,`递给 ${f.nm}`));b.dataset.mp='to';b.onclick=e=>{e.stopPropagation();mpPass(f)};t.insertBefore(b,t.lastChild)}}}}
-{const s0=dnSit;dnSit=()=>{const was=DN.on;s0();if(!DN.on||was)return;const L=mpMates(),used=new Set(L.map(f=>f.s));let s=0;while(used.has(s)&&s<5)s++;Object.assign(MPS,{seat:s,st:mpHolder(L)?0:1,to:-1,at:Date.now(),ask:0,got:0,heard:{},lone:0});mpPub();if(MPS.st!==1){$('dnm')?.remove();MNB.lf=null;$('mc').textContent=tr(`${mpName(L)} has the menu`,`菜单在 ${mpName(L)} 手里`);dnTable()}else mpUi()};
+{const s0=dnSit;dnSit=()=>{if(DN.on||!dnNear())return;const L=mpMates(),s=mpFree(L);DN.q=mpChair(s);s0();if(!DN.on)return;Object.assign(MPS,{seat:s,st:mpHolder(L)?0:1,to:-1,at:Date.now(),ask:0,got:0,heard:{},lone:0});mpPub();if(MPS.st!==1){$('dnm')?.remove();MNB.lf=null;$('mc').textContent=tr(`${mpName(L)} has the menu`,`菜单在 ${mpName(L)} 手里`);dnTable()}else mpUi()};
  const m0=dnMenu;dnMenu=function(dir){if(DN.on&&MPS.st!==1&&mpMates().length){const n=mpName(mpMates());$('mc').textContent=n?tr(`${n} has the menu`,`菜单在 ${n} 手里`):'';if(!$('dnb'))dnTable();return}m0.call(this,dir);mpUi()};
  const t0=dnTable;dnTable=function(){t0.apply(this,arguments);mpUi()};
  const u0=dnUp;dnUp=()=>{const was=DN.on;u0();if(was&&!DN.on){MPS.st=1;MPS.seat=0;mpPub()}}}
 // ── the turns ── several times a second: who sits where, who holds it, what comes my way
 function mpTurn(){if(!PY.on)return;const L=mpMates(),now=Date.now();{const o=DN.on&&$('dnm')?1:0;if(o!==MPS.op){MPS.op=o;if(DN.on&&L.length)mpPub()}}
  // a friend dining on a chair where one of the ship's guests sits: the guest makes room
- for(const c of PY.cr||[])if(c.d[0]==='dine'&&c.g){const hit=L.some(f=>{const [x,z]=mpChair(mpRing(f.s));return Math.hypot(x-c.d[1],z-c.d[3])<.3});c.g.position.y=hit?-40:PYD.d1}
+ for(const c of PY.cr||[])if(c.d[0]==='dine'&&c.g){const hit=[...L.map(f=>f.s),...(DN.on?[MPS.seat]:[])].some(s=>{const [x,z]=mpChair(s);return Math.hypot(x-c.d[1],z-c.d[3])<.3});c.g.position.y=hit?-40:PYD.d1}
  if(!DN.on||!L.length){if(DN.on&&MPS.st!==1){MPS.st=1;mpPub();dnTable()}return}
  // two on one chair, or two with a menu: the one who came aboard later gives way
- const first=f=>f.j<M.j||f.j===M.j&&String(f.id)<String(NET.id||'');for(const f of L)if(f.s===MPS.seat&&first(f)){const used=new Set(L.map(x=>x.s));let s=0;while(used.has(s)&&s<5)s++;MPS.seat=s;mpPub()}
+ const first=f=>f.j<M.j||f.j===M.j&&String(f.id)<String(NET.id||'');for(const f of L)if(f.s===MPS.seat&&first(f)){avMoveTo(mpFree(L));mpPub()}
  if(MPS.st===1&&L.some(f=>f.st===1&&first(f))){$('dnm')?.remove();MNB.lf=null;mpSet({st:0});dnTable()}
  // it comes to me
  for(const f of L)if(f.st===2&&f.to===MPS.seat&&f.at!==MPS.got&&now-f.at<8000){MPS.got=f.at;MPS.in={f,t:now};snd.hiss(.14,1300,.12,.7);setTimeout(()=>{MPS.in=null;if(!DN.on)return;mpSet({st:1,to:-1});snd.tone(740,.10,'triangle',.13,880);$('mc').textContent=tr(`${f.nm} hands you the menu`,`${f.nm} 把菜单递给你`);if(!WAI.b&&!WAI.bill&&!WAI.paid&&!$('dnm'))dnMenu();else dnTable()},MPT)}
@@ -44,10 +44,10 @@ function mpTurn(){if(!PY.on)return;const L=mpMates(),now=Date.now();{const o=DN.
  const sig=MPS.st+'|'+L.map(f=>f.s+':'+f.st+':'+f.nm).join();if(sig!==MPS.sig){MPS.sig=sig;if($('dnb')&&!$('dnm'))dnTable();else mpUi()}}
 setInterval(mpTurn,250);
 // ── what you see ── the book in the hands that hold it, on its way across the table, or by your own plate
-function mpDraw(){const L=mpMates(),now=Date.now();if(!PY.on||!PY.g||!L.length&&!MPS.bk)return;let p=null,ry=0,tilt=0;const mine=mpHold(0),flight=(a,b,t0)=>{const u=mpSmo((now-t0)/MPT);p=a.clone().lerp(b,u);p.y+=.10*Math.sin(Math.PI*u);tilt=.5*(1-u)};
+function mpDraw(){const L=mpMates(),now=Date.now();if(!PY.on||!PY.g||!L.length&&!MPS.bk)return;let p=null,ry=0,tilt=0;const mine=mpHold(MPS.seat),flight=(a,b,t0)=>{const u=mpSmo((now-t0)/MPT);p=a.clone().lerp(b,u);p.y+=.10*Math.sin(Math.PI*u);tilt=.5*(1-u)};
  if(DN.on&&MPS.in)flight(mpHold(mpRing(MPS.in.f.s)),mine,MPS.in.t);else if(DN.on&&MPS.st===2&&now-MPS.at<MPT+400)flight(mine,mpHold(mpRing(MPS.to)),MPS.at);
- else if(DN.on&&MPS.st===1){if(!$('dnm')){p=V3(DN.px+.05,PYD.d1+.781,DN.z+.36);ry=.25}}
- else{const f=L.find(x=>x.st===2&&now-x.at<MPT+400)||L.find(x=>x.st===1);if(f){const a=mpHold(mpRing(f.s));if(f.st===2){const me=DN.on&&f.to===MPS.seat;if(!me)flight(a,mpHold(mpRing(f.to)),f.at)}else if(f.op){p=a;tilt=.75;ry=mpChair(mpRing(f.s))[2]}else{/* closed, beside their plate */const [x,z,r0,sd]=mpChair(mpRing(f.s));p=V3(x-sd*.62,PYD.d1+.781,z+.34);ry=r0+.25}}}
+ else if(DN.on&&MPS.st===1){/* closed: it lies in your lap, the table is for the dishes */}
+ else{const f=L.find(x=>x.st===2&&now-x.at<MPT+400)||L.find(x=>x.st===1);if(f){const a=mpHold(mpRing(f.s));if(f.st===2){const me=DN.on&&f.to===MPS.seat;if(!me)flight(a,mpHold(mpRing(f.to)),f.at)}else if(f.op){p=a;tilt=.75;ry=mpChair(mpRing(f.s))[2]}}}
  if(!p||!L.length){if(MPS.bk)MPS.bk.visible=false;return}const b=MPS.bk&&MPS.bk.parent===PY.g?MPS.bk:(MPS.bk=mpBook(),PY.g.add(MPS.bk),MPS.bk);b.visible=true;b.position.copy(p);b.rotation.set(0,ry,0);b.rotateX(-tilt)}
 // the arms of a friend who reads it, hands it on or takes it
 function mpPose(m){const q=m.q?.mp,r=m.g?.userData.rig;if(!Array.isArray(q)||!r||m.t?.k!==1)return;const st=num(q[1],0,2)|0,now=Date.now(),at=num(q[3],0,9e15),h=.51,A=(S,p,dr,nn)=>{r.reach(S+' UpperArm',S+' Forearm',S+' Hand',p,V3((S==='L'?-1:1)*.9,-.6,.3));r.hand(S,dr,nn,.5,.35)};

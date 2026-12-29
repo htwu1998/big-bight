@@ -139,7 +139,7 @@ function aluParts(k,b){const A=ALU[k],K1=new PYKit(),K2=new PYKit(),H=HULLC[b.hu
 function aluIn(k,K,A,V){V={'#3a4146':'#7d8a92','#1d3a52':'#47688a','#8a5a3a':'#a9744f'}[V]||V;const {d,z0,z1,hw,ry}=A,x=hw-.06,f=d+.006;
  if(k==='hardtop'){abDash(K,.46,f,z0+.42,.98,{});abDash(K,-.62,f,z0+.42,.62,{});K.box('plast',.36,.40,.30,-.14,f+.20,z0+.25,ABCO.in2);
   abSeat(K,.56,f,z0+1.20,Math.PI,V);abFridge(K,-x+.25,f,z0+1.30,Math.PI/2);K.cush('clothp',.50,.10,.52,-x+.26,f+.72,z0+1.30,V,0,0,.035);K.cush('clothp',.10,.40,.50,-x+.06,f+.95,z0+1.30,V,0,0,.03);
-  abVest(K,-x+.03,f+1.42,z1-.42,Math.PI/2);abExt(K,x-.07,f+.55,z1-.16);K.box('walnut',.05,.02,.62,x-.03,f+.78,z1-.62,'#ffffff');/* a small one, on the strip between glass and roof */abClock(K,k,-.33,ry-.060,z0+.095,0,.72)}
+  abVest(K,-x+.03,f+.62,z1-.30,Math.PI/2);abExt(K,x-.07,f+.55,z1-.16);K.box('walnut',.05,.02,.62,x-.03,f+.78,z1-.62,'#ffffff');/* a small one, on the strip between glass and roof */abClock(K,k,-.33,ry-.060,z0+.095,0,.72)}
  else if(k==='pilot'){abDash(K,.50,f,z0+.42,.92,{});abSeat(K,.56,f,z0+1.12,Math.PI,V);
   // the way down into the bow
   K.box('plast',.05,1.06,.55,.02,f+.53,z0+.20,ABCO.in2);abBunk(K,-.02,f+.16,z0-.72,0,1.55,1.95,{h:.34,t:.62,nb:1});K.grid('walnut',1,1,(u,v)=>[lerp(-hw+.06,.0,u),lerp(f,f+.50,v),z0+.24],ABCO.wood);K.tube('steel',[-hw+.12,f+.95,z0+.02],[-.02,f+.95,z0+.02],.010,ABCO.alu);for(let i=0;i<7;i++)K.cush('clothp',.09,.50,.03,-hw+.13+i*.028,f+.69,z0+.02,'#2f4a5a',0,0,.012);

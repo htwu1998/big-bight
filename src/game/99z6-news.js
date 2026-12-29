@@ -1,6 +1,9 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:21,d:'2026-12-29',L:[
+  ['avdinner',['Dinner together on the Avalon','在阿瓦隆号一起吃饭'],['Order a whole table of dishes, share them, and see who gets hold of the bill.','一次点满一桌，大家一起吃，最后抢着买单。']],
+  ['curtains',['Curtains in your cabin','船舱里的窗帘'],['On every boat with a cabin. Draw them or tie them back, in four patterns.','有船舱的船都有。能拉上、能束起，四种花色。']]]},
  {n:20,d:'2026-12-29',L:[
   ['selfie',['Selfies everywhere','到处都能自拍'],['The camera at the upper right, or C: on both ships, in the hotel, on the pier and on the ice. Turn it round to photograph your friends.','按右上角的相机或 C 键：两艘大船、酒店、栈桥、冰面都能拍。翻转镜头就能拍朋友。']],
   ['decorate',['Do up your hotel room','装修酒店房间'],['Walls, wallpaper, floor, curtains and sofa. Friends who visit see your taste.','墙色、墙纸、地面、窗帘、沙发都能选，来做客的朋友看得到。']],

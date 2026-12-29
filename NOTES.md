@@ -179,3 +179,13 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 ## The yacht's aft wall (Dec 29)
 
 - `cdHole` takes the old hull's whole aft bulkhead away; what you see from outside is the wall and glass of `cbParts`, the same as from inside. A strip on top closes it to the roof
+
+## Curtains, the Avalon's table, one harbor, one source of music (Dec 29)
+
+- `99zx-curtains`: every cabin's windows (`curWin(k)`) get cloth that folds, hangs from a rod and sways with the roll. `CUR.v` = drawn + 2 * pattern, saved as `S.cur`, told to friends in `hl[2], hl[3]` (the higher count wins, as with the hatch)
+- `79x6-avtable` is the Avalon's dining table with friends, built like White Waves' (`84r2`). What both need (who sits there, what is left on a plate, the contest for the bill) is in `79x0-tablemates`. Pick with `avPick`, send with `avOrder`, `AV.v` is what stands on the table
+- The hotel, its quay and the slips are in `79l1-lantern`, in the main file: `harbor()` builds them for the departure film, the dock of the wait, the way home and the arrival, so all of them are the Marina del Rey you walk into. `harbor(k, own, few)`: own = the caller adds hotel and quay itself, few = without the two fingers where the waiting dock lies
+- `84e1-avmusic`: the Avalon's music comes from the DJ. `avoAt(x, y, z)` gives loudness and the highest pitch for an ear there; nothing else sets the volume on board
+- The cabin boat has no bunk and no hatch any more, one long bench instead (her house is 2.3 m long). Loose gear (`dkwProps`) is never placed inside a cabin
+- A kept fish lands on the deck when you are alone too, unless a deckhand is hired (`dfOn`)
+- The reel lever is on the reel only; the second one at the upper right is gone and stays gone
