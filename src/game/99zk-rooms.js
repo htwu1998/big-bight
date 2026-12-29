@@ -78,9 +78,11 @@ function mrSuite(g){const Y=MRD.UY,H=MRD.UH,P=[],W=[],E=[],K=mrKit(P),V=mrKit(W)
   mrMesh(g,B,vmat({roughness:.75})).userData.out=1}}
 // a chandelier: a gilded hoop, drops of crystal, and the light inside
 let mrCry=null;function mrChand(K,L,x,T,z,r,h){K.cy(.05,.07,.04,mrGold,x,T-.02,z,20);K.cy(.008,.008,.20,mrGold,x,T-.12,z,8);K.tor(r,.014,mrGold,x,T-.22,z);K.tor(r*.62,.011,mrGold,x,T-.22-h*.5,z);for(let i=0;i<3;i++)K.bx(r*2,.012,.012,mrGold,x,T-.22,z,i*Math.PI/3);L.ball(r*.42,'#fff0d2',x,T-.22-h*.28,z,1,.8,1,16);for(let j=0;j<3;j++){const q=r*(1-.19*j),n=Math.round(26*(1-.18*j));for(let i=0;i<n;i++){const a=i/n*Math.PI*2+j*.1;K.put(new THREE.OctahedronGeometry(.021),['#eef6fa','#ffffff','#dfeaf0'][i%3],at4(x+Math.cos(a)*q,T-.28-h*(.06+.26*j)-.03*(i%2),z+Math.sin(a)*q,0,a,0,.75,1.9,.75))}}}
-// ── the hallway ── doors on both sides, the lift at the far end. Door 0 is at x 3.4 on the water side; whose door it is goes by the number the boat's server gave you
+// ── the hallway ── doors on both sides, the lift at the far end. Door 0 is at x 3.4 on the water side. Everybody has a number of their own (homeNo); when two in the hotel have the same one, the later one gets the next free door for as long as they are here
 const MRHX=[-21.4,23.2],MRHZ=[56.3,59.1],MRDX=[3.4,8.8,-2,14.2,-7.4,19.6,-12.8,-18.2];
-const mrDoor=o=>{const i=((o%16)+16)%16;return[MRDX[i>>1],i&1]};
+const mrAt=i=>[MRDX[i>>1],i&1];
+function mrDoorNo(o){const L=[[mrId(),homeNo()-201],...[...MR.m.values()].map(w=>[w.nid,w.dr??w.nid%16])].sort((a,b)=>a[0]-b[0]),T=new Set();for(const [id,w] of L){let i=((w%16)+16)%16;for(let n=0;n<16&&T.has(i);n++)i=(i+1)%16;if(id===o)return i;T.add(i)}return((o%16)+16)%16}
+const mrDoor=o=>mrAt(mrDoorNo(o));
 // the ceilings upstairs share one paint, whoever is built first
 function mrCeil(){return MR.mc??=mrMat({color:'#efe7d8',map:mrTx(8,8,x=>{x.fillStyle='#fff';x.fillRect(0,0,8,8)})})}
 function mrHall(g){const Y=MRD.UY,H=2.75,P=[],E=[],K=mrKit(P),L=mrKit(E),iv='#f3ecdc',cr='#fbf8ef',[A,B]=MRHX,[Z0,Z1]=MRHZ,T=Y+H,M=(A+B)/2,W=B-A;
@@ -95,7 +97,7 @@ function mrHall(g){const Y=MRD.UY,H=2.75,P=[],E=[],K=mrKit(P),L=mrKit(E),iv='#f3
  mrPlane(g,W,Z1-Z0,mrCeil(),M,T,(Z0+Z1)/2,Math.PI/2);for(let x=A;x<=B+.01;x+=2.23)K.bx(.24,.17,Z1-Z0,cr,x,T-.085,57.7);for(const z of [Z0+.5,Z1-.5])K.bx(W,.17,.18,cr,M,T-.085,z);
  for(const x of MRLP[1].map(q=>q[0]))mrChand(K,L,x,T-.02,57.7,.30,.30);
  // the doors: gilded number, a white frame, a bell
- MR.dn=[];for(let i=0;i<16;i++){const [x,s]=mrDoor(i),z=s?Z1:Z0,n=s?-1:1,D=K.at(at4(x,Y,z,0,s?Math.PI:0));D.bx(1.0,2.15,.06,'#e9e0cc',0,1.075,-.06);for(const y of [.58,1.52])for(const [a,b,c,d] of [[0,.36,.70,.03],[0,-.36,.70,.03],[-.35,0,.03,.74],[.35,0,.03,.74]])D.bx(c,d,.025,cr,a,y+b,-.025);for(const q of [-1,1])D.bx(.10,2.25,.06,cr,q*.55,1.125,.02);D.bx(1.36,.16,.09,cr,0,2.23,.03);D.bx(1.46,.05,.13,cr,0,2.33,.04);D.cy(.012,.012,.13,mrGold,.38,1.02,.03,8,0,Math.PI/2);D.cy(.028,.028,.02,mrGold,.42,1.02,-.02,16,Math.PI/2);D.bx(.05,.08,.02,mrGold,.72,1.15,.012);
+ MR.dn=[];for(let i=0;i<16;i++){const [x,s]=mrAt(i),z=s?Z1:Z0,n=s?-1:1,D=K.at(at4(x,Y,z,0,s?Math.PI:0));D.bx(1.0,2.15,.06,'#e9e0cc',0,1.075,-.06);for(const y of [.58,1.52])for(const [a,b,c,d] of [[0,.36,.70,.03],[0,-.36,.70,.03],[-.35,0,.03,.74],[.35,0,.03,.74]])D.bx(c,d,.025,cr,a,y+b,-.025);for(const q of [-1,1])D.bx(.10,2.25,.06,cr,q*.55,1.125,.02);D.bx(1.36,.16,.09,cr,0,2.23,.03);D.bx(1.46,.05,.13,cr,0,2.33,.04);D.cy(.012,.012,.13,mrGold,.38,1.02,.03,8,0,Math.PI/2);D.cy(.028,.028,.02,mrGold,.42,1.02,-.02,16,Math.PI/2);D.bx(.05,.08,.02,mrGold,.72,1.15,.012);
   mrSign(g,String(201+i),.24,.11,x,Y+1.74,z+n*.006,s?Math.PI:0,'#b08a4a','#fff8e6')}
  // gilded mirrors over white tables, a lamp on each
  for(const [x,s] of [[6.1,1],[-4.7,1],[-15.5,1],[17,1],[.7,0],[11.5,0],[-10.1,0]]){const z=s?Z1:Z0,n=s?-1:1;K.bx(1.0,.045,.30,'#fdfcf8',x,Y+.80,z+n*.17);for(const q of [-1,1])K.cy(.02,.012,.78,mrGold,x+q*.42,Y+.39,z+n*.26,10);mrLampOn(K,L,x,Y+.825,z+n*.16,.9);const m=mrPlane(g,.74,1.0,MR.mih??=new THREE.MeshBasicMaterial({map:mrGlim()}),x,Y+1.82,z+n*.012,0,s?Math.PI:0);for(const [a,b,c,d] of [[0,.52,.88,.07],[0,-.52,.88,.07],[-.40,0,.07,1.04],[.40,0,.07,1.04]])K.bx(c,d,.05,mrGold,x+a,Y+1.82+b,z+n*.022);for(const a of [-1,1])for(const b of [-1,1])K.ball(.055,'#dcb468',x+a*.40,Y+1.82+b*.52,z+n*.03,1,1,.5,10)}

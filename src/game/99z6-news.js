@@ -1,6 +1,9 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:27,d:'2026-12-29',L:[
+  ['doorlock',['A lock on your door','房门可以上锁了'],['Set four digits at your own door in the hotel. Friends type them to come in.','在酒店自己的房门口设四位数密码，朋友输对才能进来。']],
+  ['balcony',['Friends on the next balcony','隔壁阳台看得到朋友'],['Step out together and look left and right.','大家都到阳台上，左右看看就能看到对方。']]]},
  {n:26,d:'2026-12-29',L:[
   ['topup',['The top-up counter is free','充值中心限时免费'],['In the tackle shop. Eleven packs, up to $1,000,000, one of each. Nobody can pay for anything.','在渔具店里。十一档随便领，最多一次 $1,000,000，每档一次。想花钱也花不出去。']]]},
  {n:25,d:'2026-12-29',L:[
