@@ -79,6 +79,7 @@ const SAY = {
   rc: v => list(v, 74, 0, 9999),                                                                  // at the Avalon's roulette table: [my place + 1, my stacks in $5 chips, then for every bet its field and its chips]
   bv: v => list(v, 8, -9999, 9999),                                                               // on the Avalon: [in a tub, my drink, how full, at the lips, always held, where the glass stands ×100]
   wt: v => list(v, 110, 0, 1e7),                                                                  // at a table in White Waves (84r2-wwtable): [table + 1, chair, what I say about the bill ×5, what I owe, how many dishes, each three numbers, then what I ate of which]
+  rm: v => list(v, 4, 0, 99),                                                                     // how your hotel room looks (99zo-suite): paper, floor, curtains, sofa
   rs: v => list(v, 3, 0, 9e15),                                                                   // the ball everybody at the table plays: [which spin, the number, seconds until it runs]
   sl: v => list(v, 2, 0, 9999),                                                                   // on the Avalon's water slide: [number of the ride, its clock ×10]
   mp: v => list(v, 6, -1, 9e15),                                                                  // dining with friends on the Avalon: [chair, 0 no menu / 1 holding it / 2 handing it on, the chair it goes to, when, when I asked for it, 1 open in my hands]

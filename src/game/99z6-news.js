@@ -1,6 +1,10 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:20,d:'2026-12-29',L:[
+  ['selfie',['Selfies everywhere','到处都能自拍'],['The camera at the upper right, or C: on both ships, in the hotel, on the pier and on the ice. Turn it round to photograph your friends.','按右上角的相机或 C 键：两艘大船、酒店、栈桥、冰面都能拍。翻转镜头就能拍朋友。']],
+  ['decorate',['Do up your hotel room','装修酒店房间'],['Walls, wallpaper, floor, curtains and sofa. Friends who visit see your taste.','墙色、墙纸、地面、窗帘、沙发都能选，来做客的朋友看得到。']],
+  ['closet',['Dress in front of the mirror','对着镜子换衣服'],['The wardrobe in the bedroom has real mirrors: pick clothes and see them on you.','卧室衣柜换上了真镜子，边选衣服边看上身效果。']]]},
  {n:19,d:'2026-12-29',L:[
   ['tablefor',['Dinner with friends at White Waves','和朋友在 White Waves 吃饭'],['Order as much as you like in one go and eat from the same dishes. Then see who gets hold of the bill.','想吃的一次点齐，一桌人一起吃。最后看谁抢得到账单。']]]},
  {n:18,d:'2026-12-28',L:[
