@@ -8,7 +8,7 @@ const pz=p=>p.presence||{},people=()=>M.on?M.room.peers().filter(p=>p.kind==='vi
 const byAge=(a,b)=>num(pz(a).j,0,9e15,9e15)-num(pz(b).j,0,9e15,9e15)||(a.peer<b.peer?-1:1);
 const aboard=(bt=M.bt)=>bt?people().filter(p=>pz(p).bt===bt).sort(byAge):[];
 const captain=()=>aboard()[0],isCap=()=>{const c=captain();return!M.bt||!c||c.sameTab};
-const nameOf=p=>pz(p).hn>=0?boatName(+pz(p).hn):tidy(pz(p).nm)||tidy(M.names[p.by])||tr('Angler','钓友');
+const nameOf=p=>pz(p).hn!=null&&pz(p).hn>=0?boatName(+pz(p).hn):tidy(pz(p).nm)||tidy(M.names[p.by])||tr('Angler','钓友');
 const WK=['wind','dir','swell','rain','cover','fog','water','air','rk'],WL=[[1,38],[0,360],[0,10],[0,1],[0,1],[0,1],[32,90],[10,110],[0,1]];
 // at: where the boat lies on this water, and whether she is under way (99x3-wheel): [x, z, at anchor, 1 driving, heading ×100, speed ×10, the captain's marks here]
 let atOut=()=>null;const atIn=a=>Array.isArray(a)&&a.length>6&&a.every(Number.isFinite)?[clamp(a[0],-1500,1500),clamp(a[1],-1500,1500),a[2]?1:0,a[3]?1:0,clamp(a[4],-700,700)/100,clamp(a[5],0,300)/10,clamp(a[6]|0,0,255)]:null;
