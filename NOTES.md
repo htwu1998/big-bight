@@ -182,7 +182,8 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 
 ## Curtains, the Avalon's table, one harbor, one source of music (Dec 29)
 
-- `99zx-curtains`: every cabin's windows (`curWin(k)`) get cloth that folds, hangs from a rod and sways with the roll. `CUR.v` = drawn + 2 * pattern, saved as `S.cur`, told to friends in `hl[2], hl[3]` (the higher count wins, as with the hatch)
+- `99zy-plus` (`PLU`): on a phone (`pluSmall()`) three or more buttons within reach become one, the rest go into the + (`#fra`, `#frb [data-pl]`); on the ships only the first thing floats and `#acts` is a +. The wheel is in the + too (`#fr-h`, `99zd-helm`), its own button only shows beside the wheel
+- `99zx-curtains`: every cabin's windows (`curWin(k)`) get cloth that folds, hangs from a rod and sways with the roll. The pattern belongs to the boat (`boatSet(k).cur`) and is chosen on the page of the boat, not in the cabin. `CUR.v` = drawn + 2 * pattern, saved as `S.cur`, told to friends in `hl[2], hl[3]` (the higher count wins, as with the hatch)
 - `79x6-avtable` is the Avalon's dining table with friends, built like White Waves' (`84r2`). What both need (who sits there, what is left on a plate, the contest for the bill) is in `79x0-tablemates`. Pick with `avPick`, send with `avOrder`, `AV.v` is what stands on the table
 - The hotel, its quay and the slips are in `79l1-lantern`, in the main file: `harbor()` builds them for the departure film, the dock of the wait, the way home and the arrival, so all of them are the Marina del Rey you walk into. `harbor(k, own, few)`: own = the caller adds hotel and quay itself, few = without the two fingers where the waiting dock lies
 - `84e1-avmusic`: the Avalon's music comes from the DJ. `avoAt(x, y, z)` gives loudness and the highest pitch for an ear there; nothing else sets the volume on board

@@ -36,5 +36,7 @@ function hvTurn(){if(!hvOwn()||HSD.end)return;S.hsv=S.hsv?0:1;save();snd.click()
  addEventListener('keydown',e=>{if(e.code==='KeyC'&&HSD.on&&!e.repeat&&!e.metaKey&&!e.ctrlKey){e.preventDefault();hvTurn()}});
  // with the rod put down, wherever you stand aboard. By the wheel itself it is the first thing at hand
  const near=()=>{const c=hvAt(G.boat);return!!c&&Math.hypot(FRE.x-c[0],FRE.z-c[2])<1.1&&Math.abs(FRE.y+1-c[1])<.9};
- BW.acts.push(()=>hsWheel()&&!BW.dn&&!BW.cl&&!DF.c&&!CB.sit&&!HM.ph&&!G.moving?[[tr('Take the wheel','掌舵'),hsTake,near()?1:0]]:null)}
+ // Elsewhere aboard it is one of the icons in the + (Rick, Dec 29)
+ const can=()=>hsWheel()&&!BW.dn&&!BW.cl&&!DF.c&&!CB.sit&&!HM.ph&&!G.moving;BW.acts.push(()=>can()&&near()?[[tr('Take the wheel','掌舵'),hsTake,1]]:null);
+ const fu=freUi;freUi=()=>{fu();const B=$('frb');if(!FRE.on||FRE.self||!B||$('fr-h')||!hsWheel())return;const b=el('button','gl'),t=tr('Take the wheel','掌舵');b.id='fr-h';b.innerHTML=hic('helm')+`<span>${t}</span>`;b.setAttribute('aria-label',t);b.title=t;b.onclick=()=>{if(CB.sit)cbUp();if(can())hsTake()};B.prepend(b);fafPut();fafWay()}}
 document.head.append(Object.assign(document.createElement('style'),{textContent:`#hsv>#hsx{bottom:calc(138px + env(safe-area-inset-bottom,0px));min-width:54px;width:54px;padding:0;justify-content:center}@media(max-aspect-ratio:1/1){body.hskay #hsv>#hsx{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}`}));

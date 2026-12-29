@@ -1,7 +1,7 @@
 // ───────── One icon for what you can do on deck ───────── while you walk about the fishing boat the icons on the right are one; a tap spreads them out from it, a tap anywhere folds them again (Rick, Dec 26)
 // With the hose or the glasses in hand the one icon is the way to put them back
 const FAF={on:0,b:null,k:'',lab:0};
-Object.assign(HIC,{acts:'<path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5z"/><path d="M16.500 13.500v6M13.500 16.500h6"/>'});
+Object.assign(HIC,{acts:'<path d="M12 4v16M4 12h16" stroke-width="2.800"/>'});
 const fafIce=()=>typeof IC!=='undefined'&&!!IC.on&&IC.mode==='walk'&&!$('frv').hidden;/* on the ice too (Rick, Dec 29) */
 const fafMode=()=>FRE.on&&!FRE.self||fafIce();
 // every icon knows the way back to the one it came from

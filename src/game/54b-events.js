@@ -40,7 +40,7 @@ function evDoes(e,P=G.P){const d=EVS[e?.k];if(!d)return'';const x=n=>+n.toFixed(
 // every one of this trip so far, newest first: what, from when, how long, what it did and how many fish you landed in it
 const evLog=(T=S.trip)=>(T?.evs||[]).filter(e=>EVS[e.k]).map(e=>{let n='';try{n=EVS[e.k].tag(e)}catch{}const P=PLACES[e.p];return{k:e.k,n:e.k==='blow'?tr('Wind','起风'):n,h:e.hr,on:e.on===1,left:e.on===1?Math.max(0,e.t1-G.out):0,does:evDoes(e,G.P?.id===e.p?G.P:P&&{...P,fish:allFish(e.p)}),fish:e.n||0}}).reverse();
 function evGone(){G.here=presence();evHide();chips();ui()}
-const evChip=()=>{const e=evNow();if(!e)return'';const m=Math.max(0,(e.t1-G.out)*60);return`<span class="gl ev">${EVS[e.k].tag(e)}${m<90?tr(`, ${Math.ceil(m/5)*5} min left`,`，还有 ${Math.ceil(m/5)*5} 分钟`):''}</span>`};
+const evChip=()=>{const e=evNow();if(!e)return'';const m=Math.max(0,(e.t1-G.out)*60);return`<span class="gl ev">${EVS[e.k].tag(e)}${m<90?innerWidth<=480?` ${Math.ceil(m/5)*5}′`:tr(`, ${Math.ceil(m/5)*5} min left`,`，还有 ${Math.ceil(m/5)*5} 分钟`):''}</span>`};
 // a tagged fish pays when it comes aboard
 function evLand(F){const e=evNow();if(e)e.n=(e.n||0)+1;if(e?.k!=='tagfish')return;e.on=2;e.paid=1;S.cash+=75;setTimeout(()=>{snd.cash();feed(tr(`Tag No. ${1000+Math.floor(e.r*8999)} on your ${lc(SP[F.k].n)}. +$75`,`你的${SP[F.k].n}带着 ${1000+Math.floor(e.r*8999)} 号标记。+$75`),'lv')},1500);chips()}
 // ───────── what you see ─────────
