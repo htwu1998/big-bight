@@ -40,7 +40,7 @@ const dvBentTxt=()=>tr('Your joints ache. You came up too fast, so it is oxygen 
 function dvBend(){const D=DV;if(D.bent||D.over)return;D.bent=1;dvDrop();const t=stT();if(t)t.en=Math.max(5,(t.en??100)-35);if(S.trip)S.trip.nd=1;buzz?.([60,60,60]);$('dvv').classList.add('out');dvCue(tr('Too fast. Your joints hurt','太快了，关节疼'),1);D.over=1;D.out=1;setTimeout(()=>MG.on&&MG.k==='dive'&&PLAY.dive.end(),1500)}
 function dvTank(dt,V,top){const D=DV,p=D.p,d=-p.y;if(D.over)return;
  if(!D.under&&!top){D.under=1;D.dive++;snd.splash(.35);dvCue(tr('Follow the slope down. The wreck lies to the left','顺着坡往下，沉船在左前方'))}
- if(!top)D.air-=dt/780*(1+Math.max(0,d-2)/16)*(1+.4*Math.min(1.4,V))*(1+.45*stTired()+.4*Math.max(0,-TMP.b))*D.sa*(D.F?1.3:1);
+ if(!top)D.air-=dt/780*(1+Math.max(0,d-2)/16)*(1+.4*Math.min(1.4,V)+(D.cw||0)*.5)*(1+.45*stTired()+.4*Math.max(0,-TMP.b))*D.sa*(D.F?1.3:1);
  // in, and out with a rush of bubbles that everything around hears
  if(!top&&(D.bub-=dt)<0){D.bub=4.4;snd.hiss(.75,1500,.035,.8,2100);setTimeout(()=>{if(!MG.on||MG.k!=='dive'||D.over)return;snd.hiss(1.1,420,.10,.7,240);const f=dvFwd();dvBub(D.p.x+f.x*.18,D.p.y-.05,D.p.z+f.z*.18,12,.024,.14);for(const q of D.f)if(!q.hit){const l=q.p.distanceTo(D.p);if(l<6)q.al+=.13*(1-l/6)}},1700)}
  const up=D.v.y;D.sg=lerp(D.sg||0,up,1-Math.exp(-dt*4));if(d>4&&D.sg>1.12){D.fast+=dt;if(D.fast>.35)dvSay(tr('Slower! Not faster than your bubbles','慢一点！别比气泡快'));if(D.fast>2.8)return dvBend()}else D.fast=Math.max(0,D.fast-dt*.6);
