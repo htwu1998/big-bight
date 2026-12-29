@@ -136,3 +136,13 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
   - Making coffee you are walked right up to the counter (`cfStand`): the arm reached 1.4 m before. Look at how far a hand has to go before you blame the sleeve
   - At the card tables people sit with number 5 like at mahjong, or their hands go through the edge of the table. `tbRise` finds a place inside the room with a free way there, clear of the curtains
   - The legs of the Avalon's slide stand on the cap of the ship's side, none on the steps (`slBuild`)
+
+## Card hands, roulette on the cloth, friends in the water (Dec 28)
+
+- `81p3-cardhands.js`: hands for Dou Dizhu and Guandan. All cards are one size (`CDS`). `cdArms` holds the fan in the left hand, `cdAct` moves the right one ("draw", "put"). `cdCrown` stands before the landlord. `S.srt` 0/1/2 is how your own hand is sorted
+- `81q2-roulettefelt.js`: `S.rlf` 1 = bets on the painted cloth, 0 = board on the screen. On a wide screen the cloth is seen from its long side with its own painting (`rcSide`). Every chip is $5 (`rcStack`, `RC.pile` = what you won). `rc` = my place, my stacks, my bets; `rs` = the ball everybody plays, six seconds after somebody asks for it
+- `99-ynwet.js`: `bv` tells friends aboard the Avalon that you are in a tub or pool and what you drink. Friends lie on what is really under them: `ynFeel` asks with three rays once per place
+- Swimwear on another build than the plain one: ask for a part with `swmIs(geometry, name)`, never with `PPL.g[name+'|0']`. The women's cuts are drawn on the plain body
+- `ybWay` is the way round the ship for the fish outside the lounge: always outside `x` 3.1, `z` 5 to 17, where the stairs are
+- `ho` is the horn, from the wheel, the flybridge and the Avalon's bridge
+- `wkFit` is slimmer (.10) on the Avalon's foredeck beside the wheelhouse

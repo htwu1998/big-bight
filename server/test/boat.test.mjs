@@ -252,3 +252,11 @@ test('where the boat lies and that she is under way reach the others, and nothin
   b.say({ bt: c, nm: 'Rick', st: 1 }); a.say({ tr: { ...TRIP, at: [9e9, 'x', 0, 0, 0, 0, 0] } }); await until(() => b.crew[a.id]?.tr?.at?.[0] === 1500); assert.deepEqual(b.crew[a.id].tr.at, [1500, 0, 0, 0, 0, 0, 0]);
   a.say({ tr: { ...TRIP, at: [1, 2, 3, 4, 5, 6, 7, 8] } }); await until(() => b.crew[a.id]?.tr?.at === null); a.ws.close(); b.ws.close();
 });
+
+test('chips on the roulette table, the ball everybody plays, and a glass or a bath aboard reach the others', async () => {
+  const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c); a.say({ bt: c, nm: 'Nick', st: 0, tr: TRIP });
+  b.say({ bt: c, nm: 'Rick', st: 1, md: 7, rc: [1, 180, 45, 5, 17, 20], rs: [1798529104387, 17, 6], bv: [1, 5, 10, 0, 1, -245, 91, 318] });
+  await until(() => a.crew[b.id]?.rc); assert.deepEqual(a.crew[b.id].rc, [1, 180, 45, 5, 17, 20]); assert.deepEqual(a.crew[b.id].rs, [1798529104387, 17, 6]); assert.deepEqual(a.crew[b.id].bv, [1, 5, 10, 0, 1, -245, 91, 318]);
+  b.say({ rc: null, bv: null }); await until(() => a.crew[b.id]?.rc === null); assert.equal(a.crew[b.id].bv, null);
+  for (const x of [a, b]) x.say({ bye: 1 });
+});
