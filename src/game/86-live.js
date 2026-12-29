@@ -23,6 +23,7 @@ const lvMates=()=>NET.list.filter(p=>!p.sameTab);
 const lvOpen=()=>NET.list.some(p=>pz(p).hn>=0);   // strangers on an open boat: no typing there
 function lvBub(id,t){LV.bub.get(id)?.s?.removeFromParent();LV.bub.set(id,{t,u:performance.now()+4200+t.length*130,s:null})}
 function lvHear(){const live=new Set();for(const p of lvMates()){const q=pz(p),id=p.peer;live.add(id);let s=LV.seen.get(id);const g=Array.isArray(q.gx)?num(q.gx[1],0,9e15):0,x=q.tx&&typeof q.tx==='object'?num(q.tx.n,0,9e15):0;if(!s){LV.seen.set(id,{g,x});continue}
+  if(blkHas(q.pc)){s.g=g;s.x=x;s.gx=null;continue}   /* blocked: their gestures and words stay off your screen, like their catches do (76) */
   if(g!==s.g){s.g=g;if(g){s.gx={k:num(q.gx[0],0,LVG.length-1)|0,t:0};if(s.gx.k===1)snd.tone(720,.10,'triangle',.05,980)}}
   if(x!==s.x){s.x=x;const t=lvTidy(q.tx?.t);if(t&&!(q.hn>=0)){lvBub(id,t);lvLog(nameOf(p),t);snd.tone(940,.05,'sine',.06,1180)}}}
  for(const id of LV.seen.keys())if(!live.has(id)){LV.seen.delete(id);LV.bub.get(id)?.s?.removeFromParent();LV.bub.delete(id)}}
