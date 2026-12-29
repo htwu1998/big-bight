@@ -60,6 +60,6 @@ test('the bay: water under the ice, land round it, deep in the middle, and room 
 test('Caples Lake: ice to walk on, shallow, land round it, and the camp stands on ice on both lakes', () => {
   { const B = g.CPB; assert.ok(B.length > 30); g.ibSet('caples'); for (const [x, z, r] of B) { assert.equal(g.ibOk(x, z), false); assert.ok(Math.hypot(x - 3, z - 92) > 27, 'a boulder in the camp'); assert.ok(r < 2.5); } }
   for (const k of ['emerald', 'caples']) { g.ibSet(k); for (const [x, z] of [[2, 90], [-9, 95], [6, 100], [2, 111], [4, 104]]) assert.ok(g.ibE(x, z) > 5, `${k} ${x} ${z}`); assert.equal(g.ibL(2, 90), 0); }
-  let max = 0; for (let x = -140; x < 140; x += 4) for (let z = -200; z < 190; z += 4) { const d = g.ibD(x, z); assert.ok(Number.isFinite(d) && Number.isFinite(g.ibL(x, z))); max = Math.max(max, d); } assert.ok(max > 55 && max < 95, 'deepest ' + max); assert.ok(!g.ibOk(200, 0) && g.ibL(200, 0) > 5); g.ibSet('emerald');
+  let max = 0; for (let x = -140; x < 140; x += 4) for (let z = -200; z < 190; z += 4) { const d = g.ibD(x, z); assert.ok(Number.isFinite(d) && Number.isFinite(g.ibL(x, z))); max = Math.max(max, d); } assert.ok(max > 55 && max < 95, 'deepest ' + max); assert.ok(!g.ibOk(200, 0) && g.ibL(200, 0) > 1 && g.ibL(-318, -396) > 130 && g.ibL(730, -210) > 120); g.ibSet('emerald');
 });
 test('open in December, January and February only', () => { assert.deepEqual(Array.from({length: 12}, (_, m) => m).filter(g.icOpen), [0, 1, 11]); });

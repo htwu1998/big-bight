@@ -62,7 +62,7 @@ function icClear(){IC.on=0;icPay();icHum(0,0,0);if(icS.n){for(const k of ['a','b
 const icPay=()=>{if(S.ico){S.cash+=S.ico;S.ico=0;save()}};
 
 // ── every picture ──
-function icTick(dt){const c=MG.cam,o=!IC.ov&&!open;IC.t=(IC.t||0)+dt;icCold(dt);if(!o)icLet();
+function icTick(dt){const c=MG.cam,o=!IC.ov&&!open;/* never a place that is not a number: the picture would be gone for good */{const g=IC.ok||(IC.ok={});for(const k of ['x','z','yaw','pit','eye','bob','ox','oz','qp','qr','shv']){if(Number.isFinite(IC[k]))g[k]=IC[k];else if(IC[k]!==undefined&&IC[k]!==null){IC[k]=g[k]||0;oopNote('ice: '+k+' was not a number')}}if(!Number.isFinite(IC.mv[0]+IC.mv[1]))IC.mv=[0,0]}IC.t=(IC.t||0)+dt;icCold(dt);if(!o)icLet();
  if(IC.mode==='walk')icWalk(dt);else if(IC.mode==='drill')icWork(dt);else if(IC.mode==='sit')icSitT(dt);
  IC.in=lerp(IC.in,icIn(IC.x,IC.z)?1:0,1-Math.exp(-dt*3.5));IBY.hl.intensity=lerp(2.5-.25*IC.su,1.25,IC.in);IBY.sn.intensity=lerp(.9+1.9*IC.su,.18,IC.in);IBY.lp.intensity=lerp(1.0,2.6,IC.in);IBY.s.environmentIntensity=1;{const c2=MG.cam;IBY.fl.material.uniforms.uH.value=R3.domElement.height/Math.tan(c2.fov*Math.PI/360)*.5}bhTick(dt);if((IC.sa=(IC.sa||0)-dt)<0){IC.sa=.5;icAir()}
  c.position.set(IC.x+(IC.ox||0),IC.eye+IC.bob,IC.z+(IC.oz||0));c.rotation.set(IC.pit+(IC.qp||0),IC.yaw,(IC.qr||0)+(IC.shv||0));c.updateMatrixWorld();icHoldDrill(dt);icChips(dt);icSled(dt);icFishT(dt);if(IC.mode==='sit'&&!IC.cd)IC.sit.tip?ilHandsT(dt):icRodT(dt);ilFlasher(dt);ilTick(dt);icDrinkT(dt);icmTick(dt);icCardT(dt);icShow(dt)}
