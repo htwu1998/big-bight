@@ -105,6 +105,9 @@ const msLook=(c,dt)=>MS.ride?msRideCam(c,dt):msView(c,dt);
 function msGlow(){prLit();msLit();const n=1-U.uDay.value;if(!MS.dk)return;MS.mcF.opacity=.38+.42*n;MS.L1.intensity=5*n;MS.L2.intensity=5+3*n;MS.pf.material.emissiveIntensity=.12+.9*n;for(const t of MS.tub)t.material.emissiveIntensity=.35+.7*n;MS.sm.material.emissiveIntensity=.28*n}
 function msFree(){if(!MS.on)return;MS.on=0;if(MS.act?.end)try{MS.act.end()}catch{}MS.act=null;MS.ride=null;MS.show=0;for(const c of MS.cr){c.g.removeFromParent();freeP(c.g)}MS.cr=[];MS.dk.removeFromParent();MS.ship.removeFromParent();MS.fw=null;for(const i of ['msb','msm','msf'])$(i)?.remove();MS.w=null;voxStop?.()}
 {const mc=miniClear;miniClear=function(){msFree();mc()}}
+// ── lighter pictures on the Olympic ── (Rick, Dec 28: she eats the battery) as on the Avalon the shadows are drawn anew every third picture, and a phone goes without the soft shading in the corners
+{const P=PLAY.star,tk=P.tick,st=P.start,fr=msFree,touch=matchMedia('(pointer:coarse)').matches;let n=0;P.start=function(){n=0;if(touch&&glowAuto())GLOW.noao=1;return st.call(this)};
+ P.tick=function(dt){tk.call(this,dt);if(!MS.on)return;const m=R3.shadowMap;m.autoUpdate=false;if(++n%3===0||n<4||MS.ride)m.needsUpdate=true};msFree=()=>{R3.shadowMap.autoUpdate=true;fr()}}
 ;
 // 84b-starplay
 // ───────── What there is to do on the Olympic ───────── slide and swim, sail her, the show, the spa, dinner, claw machines and hoops
