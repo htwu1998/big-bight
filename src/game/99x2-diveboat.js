@@ -14,7 +14,7 @@ function dbtStart(){if(G.mode!=='idle')linesUp();if(FRE.on)freOff(1);const b=DV.
 // the clock of the trip runs on. It is read off the dive's own, which jumps when your buddy has to bring you up
 function dbtTick(dt){const b=DV.bt,d=MG.t-b.t0;if(d>0){b.t0=MG.t;b.out+=d/HR;S.hour=(S.hour+d/HR)%24;if(S.trip)S.trip.out=b.out}
  // a fish on the stringer is news for the others at once
- for(;b.n<DV.bag.length;b.n++){const f=DV.bag[b.n];if(f.s||!SP[f.k])continue;M.n++;M.ct={k:f.k,w:+f.w.toFixed(2),n:M.n};if(!M.bg||f.w>M.bg.w)M.bg={k:f.k,w:+f.w.toFixed(2)}}
+ for(;b.n<DV.bag.length;b.n++){const f=DV.bag[b.n];if(f.s||!SP[f.k])continue;M.n++;M.ct={k:f.k,w:+f.w.toFixed(2),n:M.n};if(!M.bg||f.w>M.bg.w)M.bg={k:f.k,w:+f.w.toFixed(2)};if(typeof blogAdd==='function')blogAdd(null,f.k,+f.w.toFixed(2),1)}
  if((DBT.lt-=dt)<0){DBT.lt=.5;dbtCall()}
  // called up, with time to finish what is on the line
  if(b.rc&&!DV.over){b.rc-=dt;if(b.rc<=0){b.rc=0;b.end()}}
