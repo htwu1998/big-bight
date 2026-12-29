@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:26,d:'2026-12-29',L:[
+  ['topup',['The top-up counter is free','充值中心限时免费'],['In the tackle shop. Eleven packs, up to $1,000,000, one of each. Nobody can pay for anything.','在渔具店里。十一档随便领，最多一次 $1,000,000，每档一次。想花钱也花不出去。']]]},
  {n:25,d:'2026-12-29',L:[
   ['snowmobile',['Snowmobiles','雪地摩托'],['Four stand in a row at the camp on both frozen lakes. One for each of you, and a friend can sit behind.','两个冰湖的营地边停着一排四辆。每人一辆，后座还能带一个朋友。']],
   ['icebasket',['Your gear in tow','装备全在拖篮里'],['Backpack, fish box, stool, rods and drill ride in a basket behind you, on foot, by car or by snowmobile.','背包、鱼箱、折叠凳、鱼竿、钻机都放在身后的篮子里，走路、开车、骑雪地摩托都拖着。']]]},
