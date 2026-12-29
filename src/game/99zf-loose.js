@@ -2,7 +2,7 @@
 // LSO.s = where everything is on this boat, kept while the room itself is put away and hung again; h = 0 at its place, 1 on its top, 2 in the air or on the floor, 3 in your hand on its way back
 const LSO={k:'',s:null,g:null,ac:0,jx:0,jz:0,jt:0,sp:null},LSG=9.8*3.1;
 // how hard she has to lean before it moves, its radius lying down, how much it jumps
-const LSK={mug:[1.10,.036,.30],cup:[1.05,.034,.30],bowl:[1.25,.026,.22],fruit:[.10,.026,.42],chart:[1.0,.002,0],pen:[.80,.004,.2],bottle:[1.20,.035,.25]};
+const LSK={mug:[1.10,.036,.30],cup:[1.05,.034,.30],bowl:[1.25,.026,.22],fruit:[.10,.026,.42],chart:[1.0,.002,0],pen:[.80,.004,.2],bottle:[1.20,.035,.25],/* it sits in its ring on the stove */kettle:[99,.085,0]};
 // the floor between the furniture, wider than where you can walk
 const LSF={yacht:[[-.50,-2.55,1.10,1.70],[-1.0,-.70,-.45,1.70]]};
 const lsFl=k=>LSF[k]??=(CBR[k]||ABI[k]).floor.map(([a,b,c,d])=>[a-.12,b-.10,c+.12,d]);
@@ -15,8 +15,9 @@ function lsMake(i){const g=new THREE.Group(),Q=new PYKit(),c=i.c,o=new THREE.Gro
  else if(i.k==='chart'){const [w,d]=c;Q.box('gloss',w,.0016,d,0,0,0,'#dfeef2');Q.box('gloss',w*.38,.0018,d*.44,-w*.08,.0002,.03,'#e6cf9a',.38);Q.box('gloss',w*.19,.0018,d*.28,w*.19,.0002,-d*.24,'#e6cf9a',.78);for(let n=0;n<3;n++)Q.box('gloss',w*.92,.0017,.0012,0,.0001,d*(.3-n*.3),'#b9ccd2')}
  else if(i.k==='pen'){Q.tube('gloss',[-.065,0,0],[.055,0,0],.004,c);Q.tube('gloss',[.055,0,0],[.066,0,0],.0026,'#e8d2a8')}
  else if(i.k==='bottle')Q.put('gloss',lsLathe([[0,-.14],[.033,-.14],[.0355,-.135],[.0355,.035],[.030,.062],[.0135,.090],[.0125,.140],[.0145,.142],[.0145,.150],[0,.150]]),c);
+ else if(i.k==='kettle'){Q.cyl('steel',.060,.082,.10,0,.050,0,c,24);Q.ball('steel',.058,0,.100,0,c,18,.45);Q.ball('matte',.011,0,.134,0,'#1a1f23',10);Q.tube('steel',[-.065,.048,.03],[-.110,.093,.055],.013,c);for(let n=0;n<8;n++){const a=n/8*Math.PI,b=(n+1)/8*Math.PI;Q.tube('matte',[-Math.cos(a)*.062,.098+Math.sin(a)*.085,0],[-Math.cos(b)*.062,.098+Math.sin(b)*.085,0],.006,'#1a1f23')}}
  Q.build(g,()=>.96);g.traverse(q=>{q.userData.soft=1;if(q.isMesh){q.castShadow=false;q.receiveShadow=true;q.raycast=()=>{}}});return g}
-const LSH={mug:.040,cup:.040,bowl:.022,fruit:.026,chart:.0016,pen:.004,bottle:.14};
+const LSH={mug:.040,cup:.040,bowl:.022,fruit:.026,chart:.0016,pen:.004,bottle:.14,kettle:.0215};
 const lsFresh=k=>LSD[k].i.map(i=>({i,h:0,x:i.x,y:i.y+LSH[i.k]+(i.k==='fruit'?.030:0),z:i.z,vx:0,vy:0,vz:0,q:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,i.a,0)),w:V3(),t:0,n:0}));
 // hang them in a room, where they were left
 function lsPut(g,k){const D=LSD[k];if(!D?.i.length)return;const c=new THREE.Group();c.name='loose';for(const i of D.i)c.add(lsMake(i));g.add(c);g.userData.ls=c;c.userData.k=k;lsShow(c,LSO.k===k&&LSO.s||lsFresh(k))}
@@ -26,9 +27,14 @@ function lsOpen(k,T){return T.op??=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>{con
 function lsHit(s,v){if(!CZ.in&&!FRE.on)return;const d=Math.hypot(s.x-FRE.x,s.z-FRE.z),k=clamp(v*.35,.1,1)*clamp(1.3-d*.18,.15,1),t=s.i.k;if(t==='chart')return void snd.hiss(.16,2400,.10*k,.6,1200);if(t==='fruit')return void snd.thud(.30*k,150);if(t==='pen')return void snd.tone(1500,.03,'triangle',.05*k,1100);const f=t==='bottle'?1250:t==='bowl'?1700:2100;snd.tone(f*(1+Math.random()*.08),.09,'triangle',.16*k,f*.93);snd.tone(f*2.4,.05,'sine',.06*k,f*2.3);snd.thud(.22*k,190)}
 const lsV=new THREE.Vector3(),lsQ=new THREE.Quaternion(),lsE=new THREE.Euler();
 function lsGo(s){s.h=2;s.sp=s.i.k==='mug'||s.i.k==='cup'?1:0;const v=Math.hypot(s.vx,s.vz)||.01,r=2+Math.random()*3;/* it tips the way it goes */s.w.set(s.vz/v*r,(Math.random()-.5)*2,-s.vx/v*r);s.vx*=1.15;s.vz*=1.15;s.vy=.05}
+// two things never stand in one another: they push each other along the table, and the kettle and the radio do not budge (Rick, Dec 28: one cup stood inside the other)
+function lsApart(k,L,s){if(s.h>2||s.i.k==='fruit'||s.i.k==='chart'||s.i.k==='kettle')return;const r=LSK[s.i.k][1]+(s.i.k==='mug'?.010:0)+(s.i.k==='bowl'?.045:0);
+ for(const q of L){if(q===s||q.h>2||q.i.k==='fruit'||q.i.k==='chart'||q.i.k==='pen'||(q.h===2)!==(s.h===2)||Math.abs(q.y-s.y)>.2)continue;if(s.h===2&&q.i.k==='kettle')continue;const R=r+LSK[q.i.k][1]+(q.i.k==='bowl'?.045:0),dx=s.x-q.x,dz=s.z-q.z,d=Math.hypot(dx,dz);if(d>=R)continue;const a=d>.001?dx/d:1,b=d>.001?dz/d:0,m=q.i.k==='kettle'||s.i.k==='pen'?1:.5,o=R-d;s.x+=a*o*m;s.z+=b*o*m;if(m<1){q.x-=a*o*.5;q.z-=b*o*.5}const v=s.vx*a+s.vz*b;if(v<0){s.vx-=a*v*1.2;s.vz-=b*v*1.2;if(m<1){q.vx+=a*v*.6;q.vz+=b*v*.6;if(!q.h)q.h=1}if(v<-.12&&s.h<2)lsHit(s,.3)}}
+ const D=CZP[k]?.radio;if(D&&s.h<2&&Math.abs(D[1]-s.y)<.25){const S=Math.sin(D[3]),C=Math.cos(D[3]),dx=s.x-D[0],dz=s.z-D[2],X=dx*C-dz*S,Z=dx*S+dz*C,w=.19+r,h=.075+r;if(Math.abs(X)<w&&Math.abs(Z)<h){let nx=X,nz=Z;if(w-Math.abs(X)<h-Math.abs(Z))nx=Math.sign(X)*w;else nz=(Math.sign(Z)||1)*h;s.x=D[0]+nx*C+nz*S;s.z=D[2]-nx*S+nz*C;s.vx*=.3;s.vz*=.3}}}
 function lsStep(k,L,h,ax,az){const D=LSD[k],F=lsFl(k),fl0=(CBR[k]||ALU[k]).d+.008,a=Math.hypot(ax,az);
- for(const s of L){const [mu,r,jump]=LSK[s.i.k];if(s.h===3){s.t+=h;const u=clamp(s.t/.55,0,1),e=u*u*(3-2*u),H=s.o;s.x=lerp(s.f[0],H.x,e);s.z=lerp(s.f[2],H.z,e);s.y=lerp(s.f[1],H.y,e)+Math.sin(Math.PI*u)*.16;s.q.copy(s.fq).slerp(H.q,e);if(u>=1){Object.assign(s,{h:0,sp:0,vx:0,vy:0,vz:0,g:14});s.q.copy(H.q);snd.tone(900,.03,'triangle',.05,700)}continue}
+ for(const s of L){const [mu,r,jump]=LSK[s.i.k];if(s.hold)continue;if(s.h===3){s.t+=h;const u=clamp(s.t/.55,0,1),e=u*u*(3-2*u),H=s.o;s.x=lerp(s.f[0],H.x,e);s.z=lerp(s.f[2],H.z,e);s.y=lerp(s.f[1],H.y,e)+Math.sin(Math.PI*u)*.16;s.q.copy(s.fq).slerp(H.q,e);if(u>=1){Object.assign(s,{h:0,sp:0,vx:0,vy:0,vz:0,g:14});s.q.copy(H.q);snd.tone(900,.03,'triangle',.05,700)}continue}
   if(s.g>0)s.g-=h;
+  lsApart(k,L,s);
   if(s.h<2){if(s.i.k==='fruit'){/* the fruit stays in the bowl until the bowl goes */const b=L.find(q=>q.i.k==='bowl'&&q.i.t===s.i.t);if(b&&b.h===2){s.vx=b.vx*(.7+Math.random()*.7)+(Math.random()-.5)*.4;s.vz=b.vz*(.7+Math.random()*.7)+(Math.random()-.5)*.5;lsGo(s);s.vy=.3+Math.random()*.4}else if(b&&b.h===1){s.x=b.x+s.i.x-b.i.x;s.z=b.z+s.i.z-b.i.z}continue}
    const v=Math.hypot(s.vx,s.vz),T=D.t[s.i.t],op=lsOpen(k,T);if(v<.004){if(s.g>0||a<mu)continue;s.h=1}
    /* sliding: what pulls it, less what holds it */s.vx+=ax*h*.8;s.vz+=az*h*.8;const n=Math.hypot(s.vx,s.vz),f=Math.max(0,n-mu*.30*h);s.vx*=f/(n||1);s.vz*=f/(n||1);s.x+=s.vx*h;s.z+=s.vz*h;if(s.i.k==='pen')s.q.premultiply(lsQ.setFromAxisAngle(lsV.set(0,1,0),n*h*2));else s.q.premultiply(lsQ.setFromAxisAngle(lsV.set(0,1,0),n*h*.6*(s.i.x>0?1:-1)));

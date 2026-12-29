@@ -1,34 +1,39 @@
 // ───────── The berth in the bow ───────── the sport fisher's salon ended in a wall behind its little stairs, and the skylight on the foredeck was only a picture. Now the stairs lead to a berth under the foredeck, and the skylight is its hatch: lift it and drop down onto the bed, or climb out of it from below (Rick, Dec 27)
 const FPK={y:.75,za:-3.55,zb:-7.70,bed:-4.22,top:1.22,hz:-7.15,lid:null,a:0,open:0,near:0,hn:0,hl:null};
+// the window over the bed: from z to z, half its width
+const FPS=[-3.84,-4.96,.60];
 // half the width of the room at a place along the boat, and the underside of the deck over it
 const fpkW=z=>lerp(1.18,.27,Math.pow(clamp((FPK.za-z)/(FPK.za-FPK.zb),0,1),1.15)),fpkH=z=>z>-5.1?lerp(2.86,2.01,clamp((FPK.za-z)/1.55,0,1)):2.01+(-5.1-z)*.19;
-CBR.yacht.use.push({k:'bed',x:.05,z:-3.92,s:[0,-4.66,0,FPK.top-CBR.yacht.d],fp:1});
+CBR.yacht.use.push({k:'bed',x:.05,z:-3.92,s:[0,-4.56,0,FPK.top-CBR.yacht.d],fp:1,r:1.15});
 {const p0=cbParts;cbParts=k=>{const L=p0(k);if(k!=='yacht'){/* on the other boats the hatch is a pane of daylight in the ceiling over the bunk, where the bunk lies inside the room */const H=typeof FPH!=='undefined'&&FPH[k],R=CBR[k];if(!H||H.z<R.z0+.3)return L;const o=new THREE.Mesh(new THREE.PlaneGeometry(.54,.50).rotateX(Math.PI/2).translate(H.x,R.h-.014,H.z),FPK.pm??=new THREE.MeshBasicMaterial({color:'#cfe4ef',fog:false}));o.name='fpkglass';o.geometry.userData.keep=1;const fr=new THREE.Mesh(new THREE.BoxGeometry(.62,.02,.58).translate(H.x,R.h-.008,H.z),FPK.fm??=new THREE.MeshBasicMaterial({color:'#f4f2ea',fog:false}));fr.geometry.userData.keep=1;return[...L,fr,o]}const K=new PYKit(),F=FPK,y=F.y,I=ABCO.in,H=3.02,wood='#d9c9b4';
   // the passage between the two bulkheads, floor and sides
   K.grid('walnut',1,1,(u,v)=>[lerp(-.33,.50,u),y,lerp(-3.30,F.za-.01,v)],'#ffffff');for(const x of [-.33,.50])K.grid('walnut',1,1,(u,v)=>[x,lerp(y-.1,H,v),lerp(-3.05,F.za,u)],wood);K.grid('ceil',1,1,(u,v)=>[lerp(-.33,.50,u),CBR.yacht.d+1.86,lerp(-3.05,F.za,v)],'#efeee8');
   // floor, sides, the deck overhead with the hatch left open, the end at the stem
   K.grid('walnut',1,3,(u,v)=>{const z=lerp(F.za,F.bed,v);return[lerp(-1,1,u)*fpkW(z),y,z]},'#ffffff');
-  for(const s of [-1,1]){K.grid('plast',14,1,(u,v)=>{const z=lerp(F.za,F.zb,u);return[s*fpkW(z),lerp(y,fpkH(z),v),z]},I);K.grid('walnut',14,1,(u,v)=>{const z=lerp(F.bed,F.zb,u);return[s*(fpkW(z)-.008),lerp(F.top,F.top+.34,v),z]},wood);K.tube('brass',[s*(fpkW(F.bed-.3)-.03),F.top+.36,F.bed-.3],[s*(fpkW(-7.2)-.03),F.top+.36,-7.2],.009,'#c9a45a')}
-  const top=(za,zb,a,b,n=6)=>K.grid('ceil',1,n,(u,v)=>{const z=lerp(za,zb,v),w=fpkW(z);return[lerp(a<-9?-w:a,b>9?w:b,u),fpkH(z),z]},'#efeee8'),hz0=F.hz+.25,hz1=F.hz-.25;top(F.za,hz0,-99,99,10);top(hz0,hz1,-99,-.27,1);top(hz0,hz1,.27,99,1);top(hz1,F.zb,-99,99,1);
+  for(const s of [-1,1]){/* the sides go up through the ceiling and the ceiling out through the sides: they were cut to the same line, each in its own steps, and the sky showed in the corners (Rick, Dec 28) */for(const [a,b,n] of [[F.za,-5.1,8],[-5.1,F.zb,10]])K.grid('plast',n,1,(u,v)=>{const z=lerp(a,b,u);return[s*fpkW(z),lerp(y,fpkH(z)+.06,v),z]},I);K.grid('walnut',14,1,(u,v)=>{const z=lerp(F.bed,F.zb,u);return[s*(fpkW(z)-.008),lerp(F.top,F.top+.34,v),z]},wood);K.tube('brass',[s*(fpkW(F.bed-.3)-.03),F.top+.36,F.bed-.3],[s*(fpkW(-7.2)-.03),F.top+.36,-7.2],.009,'#c9a45a')}
+  const top=(za,zb,a,b,n=6)=>K.grid('ceil',1,n,(u,v)=>{const z=lerp(za,zb,v),w=fpkW(z)+.07;return[lerp(a<-9?-w:a,b>9?w:b,u),fpkH(z),z]},'#efeee8'),hz0=F.hz+.25,hz1=F.hz-.25,[s0,s1,sx]=FPS;top(F.za+.02,s0,-99,99,2);top(s0,s1,-99,-sx,4);top(s0,s1,sx,99,4);top(s1,-5.1,-99,99,2);top(-5.1,hz0,-99,99,6);
+  // the window over the pillows, behind the dark band across the front of the house: from the bed you look up into the weather
+  {const Q=(x,z)=>[x,fpkH(z)+.02,z],P=[Q(-sx,s0),Q(sx,s0),Q(sx,s1),Q(-sx,s1)];abQuad(K,'pane',...P,'#1c2a30');for(const [a,b] of [[P[0],P[1]],[P[1],P[2]],[P[2],P[3]],[P[3],P[0]]]){const a1=a.slice(),b1=b.slice();a1[1]-=.026;b1[1]-=.026;K.tube('walnut',a1,b1,.026,'#cbb496')}K.tube('walnut',[0,P[0][1]-.02,s0],[0,P[2][1]-.02,s1],.014,'#cbb496')}
+  top(hz0,hz1,-99,-.27,1);top(hz0,hz1,.27,99,1);top(hz1,F.zb,-99,99,1);
   K.grid('plast',1,1,(u,v)=>[lerp(-1,1,u)*fpkW(F.zb),lerp(F.top,fpkH(F.zb),v),F.zb],I);
-  for(let i=1;i<5;i++){const z=lerp(F.za,F.zb,i/5.6);K.box('walnut',fpkW(z)*2,.018,.03,0,fpkH(z)-.009,z,'#cbb496')}
+  for(const z of [-5.1]){K.box('walnut',fpkW(z)*2,.018,.03,0,fpkH(z)-.009,z,'#cbb496')}
   // the hatch from below: daylight in a wooden frame, two steps on the stem to reach it
   {const yh=fpkH(F.hz);for(const s of [-1,1])K.box('plast',.03,.07,.54,s*.275,yh+.03,F.hz,'#ffffff',0,.19);for(const z of [hz0,hz1])K.box('plast',.58,.07,.03,0,fpkH(z)+.03,z,'#ffffff');for(const s of [-1,1])K.tube('steel',[s*.20,yh+.02,hz1+.03],[s*.20,yh-.16,hz1+.10],.008,ABCO.alu);for(let i=0;i<2;i++)K.box('steel',.26,.016,.10,0,F.top+.30+i*.30,F.zb+.09+i*.02,ABCO.alu)}
   // the bed: a base that follows the bow, a mattress, pillows aft, a blanket turned back
-  K.grid('walnut',1,1,(u,v)=>[lerp(-1,1,u)*fpkW(F.bed),lerp(y,F.top-.13,v),F.bed],wood);K.grid('clothp',1,1,(u,v)=>[lerp(-1,1,u)*(fpkW(F.bed)-.02),lerp(F.top-.13,F.top,v),F.bed-.004],'#e9e4d8');K.grid('clothp',2,14,(u,v)=>{const z=lerp(F.bed-.004,F.zb,v);return[lerp(-1,1,u)*(fpkW(z)-.02),F.top,z]},'#e9e4d8');
-  K.grid('clothp',2,10,(u,v)=>{const z=lerp(-5.55,F.zb+.05,v);return[lerp(-1,1,u)*(fpkW(z)-.035),F.top+.022+.012*Math.sin(u*Math.PI),z]},'#36506a');K.grid('clothp',2,1,(u,v)=>{const z=lerp(-5.33,-5.55,v);return[lerp(-1,1,u)*(fpkW(z)-.035),F.top+.030,z]},'#f1ece0');
+  K.grid('walnut',1,1,(u,v)=>[lerp(-1,1,u)*fpkW(F.bed),lerp(y,F.top-.13,v),F.bed],wood);K.grid('clothp',1,1,(u,v)=>[lerp(-1,1,u)*(fpkW(F.bed)+.01),lerp(F.top-.13,F.top,v),F.bed-.004],'#e9e4d8');K.grid('clothp',2,14,(u,v)=>{const z=lerp(F.bed-.004,F.zb,v);return[lerp(-1,1,u)*(fpkW(z)+.01),F.top,z]},'#e9e4d8');
+  K.grid('clothp',2,10,(u,v)=>{const z=lerp(-5.55,F.zb+.05,v);return[lerp(-1,1,u)*(fpkW(z)+.004),F.top+.022+.012*Math.sin(u*Math.PI),z]},'#7fa3c4');K.grid('clothp',2,1,(u,v)=>{const z=lerp(-5.33,-5.55,v);return[lerp(-1,1,u)*(fpkW(z)+.004),F.top+.030,z]},'#f1ece0');
   for(const s of [-1,1])K.cush('clothp',.50,.12,.32,s*.36,F.top+.07,F.bed-.30,'#ffffff',s*.10,0,.05);
   K.box('walnut',.56,.20,.26,.05,y+.10,F.bed+.14,'#ffffff');
   // a shelf with a lamp on either side, and one lamp overhead
   for(const s of [-1,1]){const z=-4.75,x=s*(fpkW(z)-.10);K.box('walnut',.18,.02,.40,x,F.top+.36,z,'#ffffff');K.cyl('brass',.030,.040,.05,x,F.top+.395,z,'#c9a45a',14);K.cyl('glow',.045,.062,.10,x,F.top+.47,z,'#ffdca8',16)}
-  abLight(K,0,fpkH(-4.3)-.01,-4.3);
+  abLight(K,0,fpkH(-5.45)-.01,-5.45);
   const g=new THREE.Group();K.build(g,(x,yy)=>.64+.30*clamp((yy-y)/1.3,0,1));
   // the glass of the closed lid, seen from below: a piece of its own, because with the lid up there is sky in its place
   {const o=new THREE.Mesh(new THREE.PlaneGeometry(.56,.52).rotateX(Math.PI/2).applyMatrix4(at4(0,fpkH(F.hz)+.040,F.hz,.19,0,0)),FPK.pm??=new THREE.MeshBasicMaterial({color:'#cfe4ef',fog:false}));o.name='fpkpane';g.add(o)}
   g.traverse(o=>{if(o.isMesh)o.geometry.userData.keep=1});return[...L,...g.children]}}
 // ── walking in ── down the last of the stairs, through the passage, as far as the foot of the bed
 {const f0=freFloor;freFloor=(x,z,y)=>{if(CB.on&&CB.k==='yacht'&&z<-2.56&&z>FPK.bed+.20&&(z>FPK.za?x>-.24&&x<.41:Math.abs(x)<.74)){const h=CBR.yacht.d-.15*clamp((-2.68-z)/.62,0,1);if(Math.abs(y-h)<.4)return h}return f0(x,z,y)}}
-{const s0=cbSit;cbSit=u=>{s0(u);if(u.fp){FRE.yaw=0;FRE.pit=.46}}}
+{const s0=cbSit;cbSit=u=>{s0(u);if(u.fp){FRE.yaw=0;FRE.pit=.92}}}
 // under the foredeck nobody stands upright: the eye comes down as you step in, the way it dips at the cabin door
 const fpkStoop=()=>{if(!CB.on||CB.k!=='yacht'||CB.sit)return 0;const t=clamp((-3.15-FRE.z)/.5,0,1);return .50*t*t*(3-2*t)};
 {const d0=cbDip;cbDip=()=>Math.max(d0(),fpkStoop())}
@@ -62,5 +67,5 @@ function fpkUp(){const H=fpkH0();if(CB.b||!CB.on||!H)return;snd.click();CB.b=1;c
 // ── sky through the open hatch ── while you are below, the deck's own picture of the hatch (glass and the plate under it) is cut out of the hull, so with the lid up you look at the sky and at the lid standing against it
 {const c0=cbCut;cbCut=on=>{c0(on);if(!on||CB.k!=='yacht')return;const B=[-.31,.31,2.36,2.62,FPK.hz-.30,FPK.hz+.30];FPK.gc??={};for(const m of boatG.children){if(!m.isMesh||m===CB.g||m.isInstancedMesh||m.parent!==boatG)continue;const q=m.geometry;let n=FPK.gc[q.uuid];if(n===undefined){const P=q.attributes.position,I=q.index,N=I?I.count:P.count,J=[];for(let i=0;i<N;i+=3){const a=[0,1,2].map(j=>I?I.getX(i+j):i+j);/* a piece goes when it lies flat at the height of the deck and reaches over the opening: from below only the opening shows, the rest is behind the lining */let x0=9,x1=-9,y0=9,y1=-9,z0=9,z1=-9;for(const v of a){const x=P.getX(v),y=P.getY(v),z=P.getZ(v);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);z0=Math.min(z0,z);z1=Math.max(z1,z)}if(y0>B[2]&&y1<B[3]&&x1>B[0]&&x0<B[1]&&z1>B[4]&&z0<B[5])continue;J.push(...a)}if(J.length===N)n=null;else{n=new THREE.BufferGeometry();for(const t in q.attributes)n.setAttribute(t,q.attributes[t]);n.setIndex(J);n.userData={keep:1}}FPK.gc[q.uuid]=n}if(n){if(!CB.cut.some(c=>c[0]===m))CB.cut.push([m,q]);m.geometry=n}}}
  // the deck of the old model dips lower than the ceiling just ahead of the bed. Whoever stood there had it across the room at the height of the eyes, so that stretch is cut out while you are below (Rick, Dec 27)
- const c1=cbCut,gd={};cbCut=on=>{c1(on);if(!on||CB.k!=='yacht')return;for(const m of boatG.children){if(!m.isMesh||m===CB.g||m.isInstancedMesh||!m.geometry.attributes.position)continue;const q=m.geometry,n=gd[q.uuid]??=cdClip(q,[-1.24,.70,-6.70,1.24,2.31,-3.60]);if(n===q)continue;if(!CB.cut.some(c=>c[0]===m))CB.cut.push([m,q]);m.geometry=n}}
+ const c1=cbCut,gd={};cbCut=on=>{c1(on);if(!on||CB.k!=='yacht')return;for(const m of boatG.children){if(!m.isMesh||m===CB.g||m.isInstancedMesh||!m.geometry.attributes.position)continue;const q=m.geometry,n=gd[q.uuid]??=cdClip(cdClip(q,[-1.24,.70,-6.70,1.24,2.31,-3.60]),[-FPS[2]-.08,2.0,-5.4,FPS[2]+.08,3.32,-3.5]);if(n===q)continue;if(!CB.cut.some(c=>c[0]===m))CB.cut.push([m,q]);m.geometry=n}}
  const t1=cbTick,cd=new THREE.Color('#cfe4ef'),cn=new THREE.Color('#0d1824');cbTick=dt=>{t1(dt);if(!CB.on)return;FPK.pm?.color.copy(cd).lerp(cn,clamp(U.uNight.value,0,1));if(CB.k!=='yacht')return;if(FPK.pg!==CB.g){FPK.pg=CB.g;FPK.pn=[];boatG.traverse(o=>{if(o.name==='fpkpane')FPK.pn.push(o)})}for(const p of FPK.pn)p.visible=FPK.a<.35}}

@@ -64,6 +64,9 @@ const SAY = {
   ar: v => list(v, 2, 0, 1e6), av: v => list(v, 2, 0, 60),
   pk: v => fin(v, 0, 200),                                                                        // how many cells of the hold your backpack fills: the captain's hold makes room
   hl: v => list(v, 2, 0, 1e9),                                                                    // the hatch on the foredeck: [open, how often it was turned]
+  // what everybody aboard hears and sees alike: dr = the radio [how many songs so far, which, since when in seconds, channel], tv = the television below [channel, when it was changed], li = the captain's ring of light [on, hue, white],
+  // hn = when the horn was last blown, rd = the rods I have standing in the holders, by number
+  dr: v => list(v, 4, 0, 9e15), tv: v => list(v, 2, 0, 9e15), li: v => list(v, 3, 0, 360), hn: v => fin(v, 0, 9e15), rd: v => list(v, 20, 0, 99),
   js: v => list(v, 7, -9999, 9999),                                                               // out on a jet ski: [which, x ×10, z ×10, heading ×100, speed ×10, steering ×100, 0 drives 1 sits behind]
   tb: v => list(v, 16, 0, 9e15),                                                                  // at a card table: [which, chair, playing, stake, game, where the match stands, answers so far, who left ×3, the last six answers]
   sl: v => list(v, 2, 0, 9999),                                                                   // on the Avalon's water slide: [number of the ride, its clock ×10]
