@@ -98,7 +98,7 @@ function wwDoor(){if(WW.door?.parent===MS.ship)return;const g=WW.door=new THREE.
  // a carpet from the door toward the stairs, and a stand with tonight's menu
  bx(1.5,.012,1.7,navy,x,y+.02,z+1.05);bx(1.34,.014,1.54,'#27506e',x,y+.021,z+1.05);bx(.05,1.12,.05,brass,x+1.02,y+.56,z+1.1);bx(.32,.02,.32,brass,x+1.02,y+.02,z+1.1);P.push([new THREE.BoxGeometry(.42,.03,.32),navy,at4(x+1.02,y+1.16,z+1.1,.6)],[new THREE.BoxGeometry(.32,.01,.24),'#f4efe2',at4(x+1.02,y+1.18,z+1.11,.6)]);
  g.add(new THREE.Mesh(shape(P),vmat({roughness:.45})),new THREE.Mesh(shape(E),new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false})));
- {const w=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.1),ADG.m[1]);w.position.set(x,y+1.07,z+.085);const u=w.geometry.attributes.uv;for(let i=0;i<4;i++)u.setX(i,.31+u.getX(i)*.14);g.add(w)}
+ {const w=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.1),ADG.m[1]);w.position.set(x,y+1.07,z+.085);const u=w.geometry.attributes.uv;for(let i=0;i<4;i++)u.setX(i,.3+u.getX(i)*.2);g.add(w)}
  const s=new THREE.Mesh(new THREE.PlaneGeometry(2.0,.32),new THREE.MeshBasicMaterial({map:signArt('WHITE WAVES','#16324a','#f4efe2',1024,164),transparent:true,toneMapped:false}));s.position.set(x,y+2.62,z+.376);g.add(s);g.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.geometry.userData.keep=1}});MS.ship.add(g)}
 // ── at table ── the same kitchen as the top deck's, brought to wherever you sat down
 function wwDine(s){let d=null,m=null,b=0;const [x,z,yaw,tx,tz]=s,stop=()=>msStop(tr('Leave the table','离席')),list=()=>msBtns([...MSM.map(q=>[`${tr(...q.n)} ${money(q.c)}`,()=>{if(!msPay(q.c))return;m?.removeFromParent();m=msDish(q.k);m.position.set(tx,.785,tz);WW.g.add(m);d=q;b=0;snd.tone(1200,.2,'sine',.05);eat()},{alt:1}]),stop()]),
