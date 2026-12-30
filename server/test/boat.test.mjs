@@ -272,6 +272,7 @@ test('how somebody did up their hotel room reaches the others, and only four sma
   const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c); a.say({ bt: c, nm: 'Nick', st: 0, tr: TRIP });
   b.say({ bt: c, nm: 'Rick', st: 1, md: 9, rm: [4, 5, 2, 1] }); await until(() => a.crew[b.id]?.rm); assert.deepEqual(a.crew[b.id].rm, [4, 5, 2, 1]);
   b.say({ rm: [1, 2, 3, 4, 5] }); await until(() => a.crew[b.id]?.rm === null);
+  b.say({ gm: [1, 1767000000000, 3, 1767000000001] }); await until(() => a.crew[b.id]?.gm); assert.deepEqual(a.crew[b.id].gm, [1, 1767000000000, 3, 1767000000001]);
   for (const x of [a, b]) x.say({ bye: 1 });
 });
 

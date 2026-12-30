@@ -480,3 +480,4 @@ Write them as: what is needed, in which file, and why.
 - [ ] Dec 28. Checks `dive` ("#mot is covered by photo") and `boatdive` ("a friend who dives is not told") fail on a Mac set to Chinese, on the version before this one too: `boatdive` probably reads English words only
 - [ ] Dec 28. Check `friends` fails on a Mac set to Chinese: it looks for “never use” in English after a wrong letter in a boat code. The hint itself is there in both languages
 - [ ] Dec 29 (Rick, for later). **Your own car.** The make you own decides how long the drive to the lakes takes (Big Bear, Tahoe, Caples). The makes are in `CVM` (`79l2-cars`), each can get a speed there
+- [ ] Dec 29. Check `boats` fails on the live version before this day's changes too: “the sea shows through the boat: yacht, Flybridge: 3 looks through the hull”, at x -1.7, y 4, z .1
