@@ -6,12 +6,15 @@ import vm from 'node:vm';
 
 const c = vm.createContext({clamp: (v, a, b) => Math.max(a, Math.min(b, v))});
 const src = f => fs.readFileSync(new URL('../src/game/' + f, import.meta.url), 'utf8');
-vm.runInContext(src('99zo5-deeds.js') + src('99zo5a-ladeeds.js') + ';globalThis.D={DPXK,DPXG,DPXP,DPXE,DPXN,DPXR,dpNew,dpDo,dpThink,dpWho,dpPack,dpOpen,dpRent,dpWorth,dpLeft,dpHouses,dpHotels,dpJoin,dpLeave}', c);
+vm.runInContext(src('99zo5-deeds.js') + src('99zo5a-ladeeds.js') + ';globalThis.D={DPXK,DPXG,DPXP,DPXE,DPXN,DPXR,DPXS,DPXO,DPXH,DPXC,dpOn,dpIx,dpBox,dpNew,dpDo,dpThink,dpWho,dpPack,dpOpen,dpRent,dpWorth,dpLeft,dpHouses,dpHotels,dpJoin,dpLeave}', c);
 const D = c.D, rnd = s => () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
 
 test('the three boards are whole', () => {
-  for (const E of D.DPXE) { assert.equal(E.sq.length, 40); assert.equal(E.c.length, E.key === 'la' ? 12 : 16); assert.equal(E.d.length, E.c.length); for (const q of [...E.sq, ...Object.values(E.w), ...E.c, ...E.d]) assert.ok(q[0] && /[\u4e00-\u9fff0-9]/.test(q[1]), q[0]); for (const q of [...E.c, ...E.d]) if (q[2] === 'g') assert.ok(q[1].includes(Math.abs(q[3])) && q[0].includes(Math.abs(q[3])), q[0]); }
-  assert.equal(D.DPXK.length, 40); assert.equal(D.DPXP.length, 40);
+  for (const E of D.DPXE) { assert.equal(E.sq.length, 56); assert.equal(E.c.length, E.key === 'la' ? 12 : 16); assert.equal(E.d.length, E.c.length); for (const q of [...E.sq, ...Object.values(E.w), ...E.c, ...E.d]) assert.ok(q[0] && /[\u4e00-\u9fff0-9]/.test(q[1]), q[0]); for (const q of [...E.c, ...E.d]) if (q[2] === 'g') assert.ok(q[1].includes(Math.abs(q[3])) && q[0].includes(Math.abs(q[3])), q[0]); }
+  for (const L of [D.DPXK, D.DPXP]) assert.equal(L.length, 56);
+  for (const n of [40, 48, 56]) { const O = D.DPXO[n], q = n / 4; assert.deepEqual([...O].sort((a, b) => a - b), Array.from({length: n}, (_, i) => i), 'every square once'); for (let k = 0; k < 4; k++) assert.equal(O[k * q], k * 10, 'the corners'); for (const S of D.DPXS.filter(S => S[0] < n)) { assert.ok(S.every(i => i < n)); assert.equal(new Set(S.map(i => O.indexOf(i) / q | 0)).size, 1, 'a colour lies on one side'); } const P = O.filter(i => D.DPXK[i] === 'p').map(i => D.DPXP[i]); assert.ok(P.every((p, i) => !i || p >= P[i - 1]), 'dearer all the way round: ' + P); }
+  assert.equal(D.DPXH.length, 12); assert.equal(new Set(D.DPXC).size, 12);
+  { const G = D.dpNew(0, Array(8).fill(1), 0, rnd(1)); G.own[46] = G.own[54] = G.own[5] = G.own[15] = G.own[25] = G.own[35] = 3; assert.equal(D.dpRent(G, 54), 400); G.own[12] = G.own[28] = G.own[47] = 1; assert.equal(D.dpRent(G, 47, 6), 96); assert.equal(D.dpOn(G, 39, 1), 0); assert.equal(D.dpOn(G, 0, -1), 39); assert.equal(D.dpOn(G, 9, 1), 40); }
   const G = D.dpNew(0, [1, 1, 0, 0], 0, rnd(1)); assert.equal(D.dpPack(G).length, D.DPXN);
   G.own[39] = 1; G.bld[39] = 5; assert.ok(D.dpRent(G, 39) > 1500); G.own[5] = G.own[15] = 2; assert.equal(D.dpRent(G, 5), 50);
 });
@@ -39,6 +42,27 @@ test('whole games: they end, no house too many, and what friends are sent is the
     if (G.ph === 6) { over++; if (!G.lim) assert.equal(D.dpLeft(G).length, 1); }
   }
   assert.ok(over >= 54, 'games that came to an end: ' + over + ' of 60');
+});
+
+test('six and eight at the big table: the turn goes round, whole games end, a full table still fits into what is sent', () => {
+  for (const N of [6, 8]) {
+    const R0 = [0, 4, 1, 6, 2, 5, 3, 7].filter(s => s < N); let over = 0;
+    for (let s = 1; s <= 24; s++) {
+      const r = rnd(s * 104729 + N), who = Array(N).fill(1); if (s % 3 === 0) who[s % N] = 0;
+      let G = D.dpNew(s % 3, who, s % 2 ? 0 : 20, r), k = 0, cur = G.cur, rd = G.rd;
+      for (; k < 30000 && G.ph !== 6; k++) {
+        const w = D.dpWho(G), m = D.dpThink(G, w, r); assert.ok(m && D.dpDo(G, w, m[0], m[1], undefined, r), `${N} players, game ${s}: ${JSON.stringify(m)} in phase ${G.ph}`);
+        if (G.ed !== 2 /* there a card makes you miss a turn */ && G.cur !== cur && G.ph !== 6 && !G.who.some((_, t) => G.out[t])) { let i = R0.indexOf(cur), n = 0; do { i = (i + 1) % N; n++; } while (!G.who[R0[i]]); assert.equal(G.cur, R0[i], 'the next one round the table'); }
+        cur = G.cur; assert.ok(G.rd >= rd); rd = G.rd;
+        assert.ok(D.dpHouses(G) <= D.dpBox(G)[0] && D.dpHotels(G) <= D.dpBox(G)[1]); assert.equal(G.own.length, N > 6 ? 56 : 48); assert.ok(G.pos.every(p => p >= 0 && p < G.own.length)); assert.ok(G.cash.every(v => v >= 0)); const P = D.dpPack(G); assert.ok(P.length <= 228, 'too long to send: ' + P.length); assert.ok(P.every(v => Number.isSafeInteger(v) && v >= 0));
+        if (k % 5 === 0) { const Q = D.dpOpen(JSON.parse(JSON.stringify(P))); assert.equal(JSON.stringify(D.dpPack(Q)), JSON.stringify(P)); assert.equal(Q.who.length, N); G = Q; }
+      }
+      if (G.ph === 6) over++;
+    }
+    assert.ok(over >= 20, `${N} players, games that ended: ${over} of 24`);
+    const G = D.dpNew(0, [2, ...Array(N - 1).fill(1)], 0, rnd(5)); assert.ok(D.dpJoin(G, N - 1, 9)); assert.equal(G.who[N - 1], 9); assert.ok(D.dpLeave(G, N - 1)); assert.equal(G.who[N - 1], 0); assert.ok(D.dpLeave(G, 0)); assert.equal(G.ph, 0); assert.equal(G.who.length, N);
+  }
+  assert.equal(D.dpOpen(Array(150).fill(0)), null);
 });
 
 vm.runInContext(src('99zo6-rails.js') + ';globalThis.R={RLXC,RLXT,RLXD,RLXV,RLXL,RLXN,rlNew,rlDo,rlThink,rlWho,rlPack,rlOpen,rlLeft,rlDone,rlMine,rlLong,rlHow,rlJoin,rlLeave}', c);
