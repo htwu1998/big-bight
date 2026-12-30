@@ -2,7 +2,7 @@
 let PFINE=0;const HD={on:{},n:0},hdOk=()=>S.gfx!==2;
 // phones take the face, the hair and the cloth, and leave out the finest cloth relief
 const hdSkip=n=>matchMedia('(pointer:coarse)').matches&&/^[bf]\d.*_n$/.test(n);
-function hdTex(t){const n=t?.userData?.n;if(!n||HD.on[n]||!hdOk()||hdSkip(n)||!/^(h_|o_|b\d|f1)/.test(n)||n==='f17t')return;HD.on[n]=1;const im=new Image();HD.n++;const end=()=>{if(!--HD.n)hdReady()};im.onload=()=>{const put=()=>{t.dispose();t.image=texFit(im);t.anisotropy=8;t.needsUpdate=true;t.userData.hd=1;end()};
+function hdTex(t){const n=t?.userData?.n;if(!n||HD.on[n]||!hdOk()||hdSkip(n)||!/^(h_|o_|b\d|f1)/.test(n)||n==='f17t')return;HD.on[n]=1;const im=new Image();HD.n++;const end=()=>{if(!--HD.n)hdReady()};im.onload=()=>{const put=()=>{t.dispose();t.image=texFit(im,texMax());t.anisotropy=8;t.needsUpdate=true;t.userData.hd=1;end()};
  // the small picture must have arrived first, or it would land on top of the sharp one
  const w=()=>t.userData.small?put():setTimeout(w,80);w()};im.onerror=()=>{HD.on[n]=0;end()};late().then(()=>{im.src='people/hd/'+PPL.d.tex[n]})}
 // how shiny each part of a face is: lips, nose and forehead
