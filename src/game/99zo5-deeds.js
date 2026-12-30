@@ -82,6 +82,12 @@ function dpDo(G,s,m,a,b,r=Math.random){if(dpWho(G)!==s)return false;const own=G.
  if(m==='yes'||m==='no'){if(G.ph!==7)return false;const d=dpDeal(G);G.ph=G.tr[7];if(m==='yes'&&dpDealOk(G,d.a,d.b,d.give,d.get,d.cash)){for(const i of d.give)G.own[i]=d.b+1;for(const i of d.get)G.own[i]=d.a+1;G.cash[d.a]-=d.cash;G.cash[d.b]+=d.cash;dpEv(G,'deal',d.a,1,0,d.b+1)}else dpEv(G,'no',s,99);return ok()}
  if(m==='end'){if(G.ph!==5)return false;dpEnd(G);return ok()}
  return false}
+// sitting down in the middle of a game: a computer player hands over what it has, an empty chair starts with the money everybody got. w = who sits there from now on
+function dpJoin(G,s,w){if(G.ph<1||G.ph>5&&G.ph!==7||G.who[s]>1)return false;const nw=!G.who[s]||G.out[s];G.who[s]=w;if(nw){G.out[s]=G.pos[s]=G.jail[s]=G.free[s]=0;G.cash[s]=1500;if(G.ph===3)G.au[4]|=1<<s}G.v++;return true}
+// up from the table for good (Rick, Dec 29: no computer player may take the place by itself): the deeds go back to the bank and the others play on
+function dpLeave(G,s){if(G.ph<1||G.ph===6||!G.who[s])return false;const was=!G.out[s];G.who[s]=G.out[s]=G.cash[s]=G.pos[s]=G.jail[s]=G.free[s]=0;for(let i=0;i<40;i++)if(G.own[i]===s+1)G.own[i]=G.bld[i]=G.mort[i]=0;G.v++;
+ if(!G.who.some(w=>w>1)){G.ph=0;G.who=[0,0,0,0];return true}if(!was)return true;const L=dpLeft(G),z=()=>{G.tr=[0,0,0,0,0,0,0,0]};if(L.length<2){G.debt=[0,0,0,0];z();dpOver(G,L[0]??0);return true}
+ if(s===G.cur){G.debt=[0,0,0,0];z();G.au=[0,0,0,0,0];dpEnd(G)}else if(G.ph===3)G.au=[G.au[0],0,0,dpNext(G,G.cur),0];else if(G.ph===7&&G.tr[1]===s){G.ph=G.tr[7];z()}else if(G.debt[2]===s+1)G.debt[2]=0;return true}
 // ── somebody to play against ── what a square is worth to a seat: more when it makes a set, or keeps another from one
 function dpValue(G,s,i){const p=DPXP[i];if(DPXK[i]==='r')return p*(1+.22*DPXR.filter(q=>q!==i&&G.own[q]===s+1).length);if(DPXK[i]==='u')return p*(DPXU.some(q=>q!==i&&G.own[q]===s+1)?1.3:.85);const S=DPXS[DPXG[i]].filter(q=>q!==i),m=S.filter(q=>G.own[q]===s+1).length,o=S.map(q=>G.own[q]);if(m===S.length)return p*2.1;if(o[0]&&o[0]!==s+1&&o.every(q=>q===o[0]))return p*1.5;return p*(1+.25*m)}
 function dpThink(G,s,r=Math.random){const c=G.cash[s],mine=i=>G.own[i]===s+1,low=120+Math.min(200,G.rd*12);

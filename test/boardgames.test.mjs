@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const c = vm.createContext({clamp: (v, a, b) => Math.max(a, Math.min(b, v))});
 const src = f => fs.readFileSync(new URL('../src/game/' + f, import.meta.url), 'utf8');
-vm.runInContext(src('99zo5-deeds.js') + ';globalThis.D={DPXK,DPXG,DPXP,DPXE,DPXN,DPXR,dpNew,dpDo,dpThink,dpWho,dpPack,dpOpen,dpRent,dpWorth,dpLeft,dpHouses,dpHotels}', c);
+vm.runInContext(src('99zo5-deeds.js') + ';globalThis.D={DPXK,DPXG,DPXP,DPXE,DPXN,DPXR,dpNew,dpDo,dpThink,dpWho,dpPack,dpOpen,dpRent,dpWorth,dpLeft,dpHouses,dpHotels,dpJoin,dpLeave}', c);
 const D = c.D, rnd = s => () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
 
 test('the two boards are whole', () => {
@@ -32,7 +32,7 @@ test('whole games: they end, no house too many, and what friends are sent is the
   assert.ok(over >= 54, 'games that came to an end: ' + over + ' of 60');
 });
 
-vm.runInContext(src('99zo6-rails.js') + ';globalThis.R={RLXC,RLXT,RLXD,RLXV,RLXL,RLXN,rlNew,rlDo,rlThink,rlWho,rlPack,rlOpen,rlLeft,rlDone,rlMine,rlLong,rlHow}', c);
+vm.runInContext(src('99zo6-rails.js') + ';globalThis.R={RLXC,RLXT,RLXD,RLXV,RLXL,RLXN,rlNew,rlDo,rlThink,rlWho,rlPack,rlOpen,rlLeft,rlDone,rlMine,rlLong,rlHow,rlJoin,rlLeave}', c);
 const R = c.R;
 
 test('the railway: every city can be reached, tickets are worth their way', () => {
@@ -55,4 +55,18 @@ test('whole railway games: no card lost, they end, and the same game is sent', (
     assert.equal(G.ph, 6, 'game ' + s + ' did not end'); T.push(k); for (const p of R.rlLeft(G)) for (const q of R.rlMine(G, p)) { all++; if (R.rlDone(G, p, q)) done++; }
   }
   assert.ok(done / all > .6, 'tickets the computer players finish: ' + (done / all).toFixed(2));
+});
+
+test('people come and go in the middle of a game: it always goes on, nothing is lost', () => {
+  for (const [X, nw, who, think, act, join, leave, pack, open] of [[D, (w, r) => D.dpNew(0, w, 0, r), D.dpWho, D.dpThink, D.dpDo, D.dpJoin, D.dpLeave, D.dpPack, D.dpOpen], [R, R.rlNew, R.rlWho, R.rlThink, R.rlDo, R.rlJoin, R.rlLeave, R.rlPack, R.rlOpen]]) for (let s = 1; s <= 60; s++) {
+    const r = rnd(s * 104729); let G = nw([2, s % 2, 0, 3], r), k = 0, moved = 0; const on = () => G.ph > 0 && G.ph !== 6;
+    for (; k < 3000 && on(); k++) {
+      if (r() < .06) { const q = Math.floor(r() * 4), n = G.who[q]; if (n > 1) { if (G.who.filter(w => w > 1).length > 1 || r() < .02) { assert.ok(leave(G, q, r)); assert.equal(G.who[q], 0); moved++; } } else { assert.ok(join(G, q, 5 + q, r)); assert.equal(G.who[q], 5 + q); moved++; } if (!on()) break; }
+      const w = who(G); assert.ok(G.who[w] > 0, `an empty chair is to move: ${w} in phase ${G.ph}`); const m = think(G, w, r); assert.ok(m && act(G, w, m[0], m[1], undefined, r), `game ${s}: ${JSON.stringify(m)} in phase ${G.ph}`);
+      if (X === R) assert.equal(G.dk.concat(G.ds, ...G.hand).reduce((a, b) => a + b, 0) + G.up.filter(c => c < 9).length, 110, 'cards');
+      const P = pack(G); assert.ok(P.every(v => Number.isSafeInteger(v) && v >= 0)); G = open(JSON.parse(JSON.stringify(P)));
+    }
+    assert.ok(moved || k < 60);
+  }
+  const G = D.dpNew(0, [2, 1, 0, 0], 0, rnd(3)); assert.ok(D.dpLeave(G, 0)); assert.equal(G.ph, 0);
 });
