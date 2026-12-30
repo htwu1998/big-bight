@@ -21,6 +21,8 @@ const hulls=()=>HULLS.filter(k=>k==='skiff'||k==='kayak'||(S.fl?.own||[]).includ
 const hasMate=k=>!!(BOATS[k].crew||BOATS[k].mate);
 const BDEF={hull:0,eng:0,cool:0,radar:0,tower:0,top:1,deck:0,vin:1,gyro:0,name:''},BDEFK={cabin:{hull:1},express:{hull:0,deck:1,vin:0},sport:{hull:2,vin:0},yacht:{hull:0,deck:1,vin:0}};
 const boatSet=(k=G?.on&&own(G.boat)?G.boat:myHull())=>({...BDEF,...BDEFK[k],...(k==='skiff'?S.bt:S.bts?.[k]),kind:k});
+// what is drawn: as a guest you see the captain's paint and name (99zy3-slip), your own settings are never touched
+let boatGuest=null;const boatLook=(k=G?.on&&own(G.boat)?G.boat:myHull())=>boatGuest?.(k)||boatSet(k);
 const engRow=(k=myHull(),b=boatSet(k))=>FLEET[k].eng?.[clamp(b.eng|0,0,1)];
 // gas and wear per hour, time between spots, better odds on big fish
 const engOf=(k=G?.on&&own(G.boat)?G.boat:myHull())=>{const r=engRow(k);return r?{gas:r[3],run:r[4],hunt:r[5]}:ENG[boatSet(k).eng]||ENG[0]};

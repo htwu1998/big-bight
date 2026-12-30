@@ -42,8 +42,19 @@ mrPaint=()=>MR.own!==mrId()?[mrOff()]:[[tr('Decorate the room','装修房间'),(
 // ── the closet ──
 function mdDress(){if(MR.fd)return;mrDo({k:'dress',n:0,x:-2.36,z:47.66,h:-Math.PI/2,ey:1.60,fw:0,btn:()=>[],start(){document.body.classList.add('mrdr');PACE.side=1;panel('me')},end:mdShut},innerWidth>innerHeight?-Math.PI/2-.42:-Math.PI/2,innerWidth>innerHeight?-.20:-.34)}
 function mdShut(){if(!document.body.classList.contains('mrdr'))return;document.body.classList.remove('mrdr');PACE.side=0;if(open)closePanel(1)}
-{const c=closePanel;closePanel=a=>{c(a);if(!open&&document.body.classList.contains('mrdr')){document.body.classList.remove('mrdr');PACE.side=0;if(MR.act?.k==='dress')mrUp()}};
+{const c=closePanel;closePanel=a=>{c(a);if(!open&&document.body.classList.contains('mrdr')){document.body.classList.remove('mrdr');PACE.side=0;if(MR.act?.k==='dress'||MR.act?.k==='fit')mrUp()}};
  const s=mrSpots;mrSpots=()=>{const L=s();if(mrK()===2){L.push({x:-2.05,z:48.0,r:1.15,o:[-3.0,46.9,1.25],b:[[tr('Change clothes','换衣服'),mdDress,{big:1}]]});if(MR.own===mrId()){const d=L.find(q=>q.b[0][1]===mrOutRoom);d?.b.push([tr('Decorate','装修'),mdDeco,{alt:1}])}}return L}}
+// ── the boatyard at your slip ── (Rick, Dec 29) you stand on the quay beside her and see every change on the boat herself
+function mdFit(b){if(MR.fd)return;const w=innerWidth>innerHeight,ty=Math.tan((MG.cam?.fov||60)*Math.PI/360),tx=ty*innerWidth/innerHeight,vis=w?1-Math.min(.46,440/innerWidth):1,d=Math.max(6.5,b.l*(w?.62:.60)/(vis*tx));let best=[-1,1];
+ // from off the bow, on the side where no neighbor stands in between
+ for(const e of [1,-1]){let a=.92;for(const q of MR.bt)if(q!==b&&(q.x-b.x)*e>0){const gap=Math.abs(q.x-b.x)-2,over=(b.z)-(q.z-q.l/2)+.6;if(over>0)a=Math.min(a,Math.atan2(gap,over))}if(a>best[0]+.02)best=[a,e]}
+ const a=Math.max(.42,best[0]),x=b.x+Math.sin(a)*d*best[1],z=b.z-Math.cos(a)*d,yaw=Math.atan2(x-b.x,z-b.z),ey=1.5+b.l*.13;BSH.k=b.k;mrDo({k:'fit',n:0,x,z,h:yaw,ey,fw:0,btn:()=>[],start(){document.body.classList.add('mrdr');PACE.side=1;panel('boat')},end:mdShut},yaw-(w?Math.atan((1-vis)*tx):0),(w?-.05:-Math.atan(.54*ty))-Math.atan2(ey-1.1,d))}
+// new paint, a tower, another name: the boats in the slips are built again as soon as something about them changed
+const mdSig=()=>MR.bt.map(b=>JSON.stringify(boatSet(b.k))).join()+myHull();
+function mdSlips(){mrBoats();for(const b of MR.bt){b.g.removeFromParent();b.g.userData.ln.removeFromParent();MR.ex.add(b.g,b.g.userData.ln)}}
+{const t=PLAY.mdr.tick;let q=0;PLAY.mdr.tick=dt=>{t(dt);if(!MR.on||(q-=dt)>0)return;q=.25;const s=mdSig();if(MR.bg===s&&MR.bw===MR.bt)return;const first=MR.bw!==MR.bt;MR.bg=s;if(!first)mdSlips();MR.bg=mdSig();MR.bw=MR.bt};
+ // a friend who is aboard in the slip: the boat lies in the first one, painted as it is
+ const t1=PLAY.mdr.tick;PLAY.mdr.tick=dt=>{t1(dt);if(!MR.on)return;const p=MR.sl,b=MR.sb;if(b?.g)b.g.position.y=waveAt(b.x,b.z,U.uT.value)*.30;const q=p&&pz(p),t=q&&readTrip(q.tr),k=t?t.b+JSON.stringify([q.bp,q.bn]):'';if((b?.key||'')===k)return;if(b){b.g.removeFromParent();MR.sb=null}if(!t||!MR.ex)return;const l=(FLEET[t.b]?.len||24)*.305,g=tfBoat(t.b,boatOf(q)||{}),x=MRSL[0],z=MRD.PZ0-.55-l/2;g.rotation.order='YXZ';g.position.set(x,0,z);MR.ex.add(g);MR.sb={g,x,z,key:k};MR.near='-';prSay(tr(`${nameOf(p)} is aboard, slip 1`,`${nameOf(p)} 在 1 号泊位的船上`),4200)}}
 // ── the mirror ── both doors lie in one plane, so the room is drawn once more from behind the glass, only while you can see it
 function mdMe(){const k=JSON.stringify(S.look);if(MDC.me&&MDC.k===k)return MDC.me;if(!PPL.ok)return MDC.me;const o=MDC.me;MDC.k=k;const g=MDC.me=person(S.look,'stand',{});g.userData.keep=1;g.visible=false;shady(g);g.traverse(q=>{q.castShadow=false;q.frustumCulled=false});MR.g2.add(g);if(o){o.removeFromParent();freeP(o)}return g}
 const _mdF=new THREE.Frustum(),_mdA=new THREE.Matrix4(),_mdV=new THREE.Vector4();

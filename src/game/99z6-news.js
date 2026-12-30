@@ -1,6 +1,9 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:29,d:'2026-12-29',L:[
+  ['hullart',['Twenty paintings for your hull','二十款船身涂装'],['Camouflage, a shark’s grin, pixel monsters, big waves. Walk up to your boat at the hotel dock and pick “Fit her out”. Friends aboard see it.','迷彩、鲨鱼嘴、像素怪兽、大浪。走到酒店码头你的船边，点“装修这艘船”。同船的朋友也看得到。']],
+  ['aboard',['Aboard without leaving','不出海也能上船'],['Your boat works in her slip as it does out there. Eat, wash her down, sit with friends, then cast off together.','船拴在泊位上，一样能吃喝、洗船、和朋友坐坐，想走了再一起开出去。']]]},
  {n:28,d:'2026-12-29',L:[
   ['truck',['The captain’s old truck','船长的老皮卡'],['He takes the gear off it before you leave, wheels it past your hotel and asks if you are ready. Answer him.','出发前他从车上卸货，推着小车经过你家酒店，装好船再下来问你准备好了没。可以回他一句。']]]},
  {n:27,d:'2026-12-29',L:[
