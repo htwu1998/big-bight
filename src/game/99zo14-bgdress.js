@@ -3,7 +3,7 @@
 const BGX={g:null,k:0,ar:null,s:-1,u:0,a:0};
 function bgxFree(){const g=BGX.g;BGX.g=BGX.ar=null;BGX.k=0;if(!g)return;g.traverse(o=>{if(o.geometry&&!o.userData.lent)o.geometry.dispose();if(o.material&&!o.userData.lent)o.material.dispose()});g.removeFromParent()}
 // a place on the rim: s the chair, u along its edge from left to right, d out from the middle of the board. The table is longer than it is deep, so at its two ends things lie further out
-const bgxAt=(s,u,d)=>{d+=s%2?clamp(bgHalf()[0]-.49,.2,.33):.065;const a=s*Math.PI/2;return[Math.sin(a)*d+Math.cos(a)*u,Math.cos(a)*d-Math.sin(a)*u]};
+const bgxAt=(s,u,d)=>{d+=s%2?clamp(bgHalf()[0]-.49,.2,.34):.065+(bgR()?clamp(bgHalf()[1]-.565,0,.034):0);const a=s*Math.PI/2;return[Math.sin(a)*d+Math.cos(a)*u,Math.cos(a)*d-Math.sin(a)*u]};
 function bgxBuild(){bgxFree();if(!GRM.cv||!BGT.g)return;const g=BGX.g=new THREE.Group(),R=seeded(31+BGT.k),c=new THREE.Color(),m=new THREE.Matrix4(),q=new THREE.Quaternion(),P=[],K=mrKit(P);BGX.k=BGT.k;g.position.y=.0258;
  const lay=(src,L,col)=>src.forEach(o=>{const n=new THREE.InstancedMesh(o.geometry,o.material,L.length);n.userData.lent=1;n.castShadow=true;n.receiveShadow=true;n.frustumCulled=false;L.forEach(([x,z,ry,sc,h],i)=>{n.setMatrixAt(i,m.compose(V3(x,0,z),q.setFromAxisAngle(UP,ry),sc));if(col)n.setColorAt(i,c.set(h))});g.add(n)});
  if(bgV())bgV().dress?.(K,R,g);else if(bgR()){const T=[[],[],[]];for(let s=0;s<4;s++){/* thrown down, none on top of another */const a=s*Math.PI/2;[[.23,.586,0],[.298,.592,1],[.366,.578,0],[.432,.600,0],[.496,.580,2],[-.27,.590,0],[-.345,.582,2]].forEach(([u,d,w])=>{const [x,z]=bgxAt(s,u+(R()-.5)*.014,d+(R()-.5)*.012);T[w].push([x,z,a+(R()-.5)*1.1,V3(.054,1.35,1.35),BGC[s]])});

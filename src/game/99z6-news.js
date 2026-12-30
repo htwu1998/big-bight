@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:38,d:'2026-12-29',L:[
+  ['railscore',['Railway games: the score goes round','铁路桌游：分数绕着地图走'],['A ring of 100 spaces lies round all three maps, and a pawn for each player walks along it as points come in. Put on the hologram glasses and the scores hover in colour. Press and hold a train card to see it large.','三张地图外面多了一圈 100 格，谁得分，谁的棋子就往前走。戴上全息眼镜，分数会带着颜色悬在棋子上。按住一张火车牌，可以放大看。']]]},
  {n:37,d:'2026-12-29',L:[
   ['isles',['Harbor Isles','群岛拓荒'],['A new board game in your game room. Settle an island: build roads, houses and cities, trade with the others, watch out for the robber. With friends or computers.','你房间棋牌室的新桌游。修路、盖村庄、升级城市，缺什么就跟大家换，小心强盗。可以跟朋友玩，也可以跟电脑玩。']],
   ['xiangqi',['Xiangqi','象棋'],['On the same shelf, for two or against a computer of three strengths. A rosewood board with gold lines and pieces of ebony.','也在那个架子上，两个人下，或者跟三档电脑下。红木棋盘描金线，黑檀棋子刻红字和绿字。']]]},
