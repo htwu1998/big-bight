@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:44,d:'2026-12-30',L:[
+  ['places',['Every small game is on the map','小游戏都在地图上了'],['Open the map and tap Play: each game stands at a real place on the California coast. Squid light and lobster night are at a pier in San Francisco now, with the bridge and the city lights around your boat.','打开地图，点「玩法」：每个小游戏都标在加州的一个真实地点，点图标就能开始。捞鱿鱼和龙虾之夜搬到了旧金山码头，船边就是大桥和城市夜景。']]]},
  {n:43,d:'2026-12-30',L:[
   ['tokens',['Your own piece on the board','棋子自己选'],['The property games: be a cat, a sailboat, a sports car, an off-roader or a rocket. Drawn cards fill the screen, notes fly from one player to the other, and the ring of squares turns when you drag it.','地产游戏能选棋子了：小猫、帆船、跑车、越野车、火箭。抽到的卡会翻满屏幕，付钱时钞票真的飞过去，拖一下外圈，棋盘就转过来。']]]},
  {n:42,d:'2026-12-30',L:[
