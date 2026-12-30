@@ -33,7 +33,7 @@ const named = t => [...t.matchAll(NAMES)].map(m => m[1] || m[2]);
 export function choose(changes, T = JSON.parse(fs.readFileSync(TABLE, 'utf8')), P = parts()) {
   const score = new Map(), why = new Map(), known = new Set(P.map(p => p.k)); let core = '';
   const add = (k, n, r) => { if (!known.has(k)) return; score.set(k, (score.get(k) || 0) + n); if (!why.has(k)) why.set(k, r); };
-  const every = {}; for (const [f, F] of Object.entries(T.files)) for (const [n, v] of Object.entries(F)) (every[n] ??= new Set()).add(f);
+  const every = Object.create(null); /* a word like toString is no name of ours */ for (const [f, F] of Object.entries(T.files)) for (const [n, v] of Object.entries(F)) (every[n] ??= new Set()).add(f);
   const partsOf = (f, n) => (T.files[f]?.[n] || []).map(i => T.parts[i]);
   for (const c of changes) {
     const f = c.file;
