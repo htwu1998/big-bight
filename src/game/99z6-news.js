@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:43,d:'2026-12-30',L:[
+  ['tokens',['Your own piece on the board','棋子自己选'],['The property games: be a cat, a sailboat, a sports car, an off-roader or a rocket. Drawn cards fill the screen, notes fly from one player to the other, and the ring of squares turns when you drag it.','地产游戏能选棋子了：小猫、帆船、跑车、越野车、火箭。抽到的卡会翻满屏幕，付钱时钞票真的飞过去，拖一下外圈，棋盘就转过来。']]]},
  {n:42,d:'2026-12-30',L:[
   ['lastage',['L.A. Deeds plays its stories','洛杉矶地产会演故事了'],['Put on the glasses: the middle of the board splits into the places where the players stand and plays what happens there. Every house you buy stands up beside it, one floor higher each time. Real place names, and 24 new cards: miss a turn on the 405, roll again for a free parking spot.','戴上眼镜，棋盘中间会按人数分屏，谁站在哪儿就演哪儿的故事，每买一栋房，旁边就立起一栋更高的楼。地名全换成真的，还有 24 张新卡：405 堵车停一回合，抢到免费车位再投一次。']]]},
  {n:41,d:'2026-12-30',L:[

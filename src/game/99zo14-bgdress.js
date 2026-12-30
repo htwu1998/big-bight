@@ -10,9 +10,7 @@ function bgxBuild(){bgxFree();if(!GRM.cv||!BGT.g)return;const g=BGX.g=new THREE.
    /* tickets and a pile of cards, face down */const [x,z]=bgxAt(s,-.47,.588),C=K.at(at4(x,0,z,0,a+.2));for(let i=0;i<4;i++)C.bx(.070,.0014,.045,i%2?'#fff8e6':'#efe3c6',(R()-.5)*.006,.0008+i*.0015,(R()-.5)*.005,(R()-.5)*.12);C.bx(.062,.0008,.037,'#b5342a',0,.0066,0);C.bx(.050,.0009,.026,'#fff2d0',0,.0068,0);C.bx(.044,.0010,.020,'#8f261f',0,.0070,0)}
   T.forEach((L,w)=>lay(RW.tn[w],L,1))}
  else{const H=[],J=[];for(let s=0;s<4;s++){const a=s*Math.PI/2;
-   /* money: a fan of notes, two piles of coins, a few that rolled off */const [x,z]=bgxAt(s,.30,.575),C=K.at(at4(x,0,z,0,a));['#7fb58a','#d9b45c','#cf7f6a','#7fa6c9'].forEach((h,i)=>{C.bx(.084,.0008,.042,h,-.024+i*.021,.0007+i*.0010,(R()-.5)*.006,-.22+i*.15);C.bx(.066,.0009,.026,'#f7efdb',-.024+i*.021,.0008+i*.0010,0,-.22+i*.15)});
-   [[.385,.590,5],[.412,.566,3],[.440,.598,1],[-.25,.594,1],[-.285,.572,4]].forEach(([u,d,n])=>{const [X,Z]=bgxAt(s,u,d);for(let i=0;i<n;i++)K.cy(.0115,.0115,.0030,i%2?'#e2b13a':'#f0cb5a',X+(R()-.5)*.003,.0016+i*.0032,Z+(R()-.5)*.003,20);K.cy(.0082,.0082,.0034,BGC[s],X,.0016+(n-1)*.0032,Z,18)});
-   /* what the box still holds */for(let i=0;i<4;i++){const [X,Z]=bgxAt(s,.50+(i%2)*.040+(R()-.5)*.010,.555+(i>>1)*.036+(R()-.5)*.008);(s%2?J:H).push([X,Z,R()*6.28,V3(1.15,1.15,1.15)])}}
+   /* the money of each player: 99zo28 *//* what the box still holds */for(let i=0;i<4;i++){const [X,Z]=bgxAt(s,.50+(i%2)*.040+(R()-.5)*.010,.555+(i>>1)*.036+(R()-.5)*.008);(s%2?J:H).push([X,Z,R()*6.28,V3(1.15,1.15,1.15)])}}cashLay(g);
   lay([DW.hs],H);lay([DW.ht],J.filter((_,i)=>i%4!==3))}
  mrMesh(g,P,mrMat({roughness:.55}));
  // the arrow: it hangs over the edge of the board and points at whoever is to move

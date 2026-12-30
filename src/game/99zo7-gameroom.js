@@ -122,7 +122,7 @@ function grSit(s){const [x,z,h]=grSeat(s);if(mrBusy(x,z))return prSay(tr('Somebo
  const q=mrSuite;mrSuite=g=>{q(g);const R=GDR.R=new THREE.Group();g.add(R);grRoom(R);gdBuild(g,MRD.UY)};
  // eight lamps are all there are: in here the room's own take the places of those you can not see
  const LP=[[GRM.x,1.72,GRM.z,'#ffdfaa',.95,.16],[GRM.cb.x-.55,1.6,GRM.cb.z-1.5,'#ffd9a0',.42,.30],[GRM.cb.x-.55,1.6,GRM.cb.z+1.5,'#ffd9a0',.42,.30],[6.95,1.1,48.85,'#ffd6a0',.40,.26],[7.6,2.6,54.6,'#fff0dc',.34,.12]],ml=mrLamps;
- const put=(i,[x,y,z,c,s,f])=>{MRU.uMl.value[i].set(x,MRD.UY+y,z,f);MRU.uMc.value[i].set(c).multiplyScalar(s*(.72+.26*(1-U.uDay.value))*(rnOff()?0:MR.dim??1))};
+ const put=(i,[x,y,z,c,s,f])=>{MRU.uMl.value[i].set(x,MRD.UY+y,z,f);MRU.uMc.value[i].set(c).multiplyScalar(s*(.72+.26*(1-mrDay()))*(rnOff()?0:MR.dim??1))};
  mrLamps=()=>{ml();if(mrK()!==2)return;if(MR.x>4.6)LP.forEach((q,i)=>put([0,1,2,3,7][i],q));else if(MR.x>-.6)put(7,LP[0])};
  const tk=PLAY.mdr.tick;let wx=0;PLAY.mdr.tick=function(...a){tk.apply(this,a);if(MR.on===1&&mrK()===2){const w=MR.x>4.6?2:MR.x>-.6?1:0;if(w!==wx){wx=w;mrLamps()}grTick(Math.min(a[0]||0,.1))}};
  const fr=mrFree;mrFree=()=>{GRM.cv=null;GRM.bx=[];GRM.ck=-1;GRK.o=-1;fr()}}

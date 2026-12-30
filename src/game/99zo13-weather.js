@@ -6,7 +6,7 @@ function mrSky(h){const w=mrWx(),v={...w,wind:Math.min(9,w.wind*.45)};return{win
 const mrWxS=()=>{const w=mrWx();return[w.rain,w.cover,w.fog,w.wind,w.dir].map(v=>(+v||0).toFixed(2)).join()};
 const mrRains=()=>U.uRain.value>.02;
 {const a=lvAll;lvAll=()=>{const o=a();if(!M.bt||!isCap()||!(MR.on||slOn())){o.hw=null;return o}const w=wxFor('catalina');o.hw=[w.rain*100,w.cover*100,w.fog*100,w.wind*10,((w.dir%360)+360)%360].map(v=>Math.round(v));return o};
- const tk=PLAY.mdr.tick;let q=0;PLAY.mdr.tick=function(dt){tk.call(this,dt);if(!MR.on||(q-=dt)>0)return;q=.6;if(MRX.sig!==mrWxS())mrLight(PY.hr)};
+ const tk=PLAY.mdr.tick;let q=0;PLAY.mdr.tick=function(dt){tk.call(this,dt);if(!MR.on||(q-=dt)>0)return;q=.6;if(MRX.sig!==mrWxS()||MRX.in!==mrIndoor()&&U.uRain.value+U.uGrey.value>.03)mrEase()};
  const st=PLAY.mdr.start;PLAY.mdr.start=function(...a){Object.assign(MRX,{h:null,n:0,at:0,sig:''});st.apply(this,a)}}
 // ── what is overhead ── the house and the court drawn once from straight above (as the ships, 99za), so it is dry indoors, on the balconies and under the canopy
 function mrRoof(){const g=MR.ex;if(!g||!R3)return;const N=512,b=MRX.b,p=g.parent,v=g.visible,off=[],ct=VLT.g,cv=ct?.visible;
