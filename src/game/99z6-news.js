@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:35,d:'2026-12-29',L:[
+  ['rooms',['A room that is only yours','每人一间自己的房'],['Lantern Quay gives every player one room, furnished and free. Doors with a mat and a plate have an owner. The front desk shows who has which, and the lift goes up to a second floor of rooms.','灯塔码头酒店给每位玩家分一间房，家具齐全，不用买。门口有垫子和名牌的就是有主的。去前台能看整栋楼哪些房间有主，电梯还能到新开的 3 楼。']]]},
  {n:34,d:'2026-12-29',L:[
   ['holo',['Board games with holograms','桌游有全息效果了'],['In the game room of your suite. Buy a place and it rises over the board in light, coins fly when rent is paid, a train runs along your new track. The button beside the board turns it off.','在你套房的棋牌室。买下一块地，地标会从棋盘上亮起来；付租金时金币飞过去；铺好铁路，小火车会跑一趟。棋盘旁边的按钮可以关掉。']]]},
  {n:33,d:'2026-12-29',L:[

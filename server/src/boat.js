@@ -10,6 +10,8 @@ import { harbor } from './harbor.js';
 export { Harbor } from './harbor.js';
 import { pals } from './pals.js';
 export { Pals } from './pals.js';
+import { hotel } from './hotel.js';
+export { Hotel } from './hotel.js';
 
 const CODE = /^[a-hj-km-np-z2-9]{5}$/;                        // no i, l, o, 0 or 1: they are easy to misread
 const AWAY = 5e3, HAND = 9e4, GONE = 6e5, QUIET = 35e3;        // shown as away, captain passed on, seat given up, no sign of life
@@ -27,6 +29,7 @@ export default {
     if (p === '/' || p === '/boats') return new Response('The Big Bight boat server is running.\n');
     if (p.startsWith('/daily/')) return daily(req, env, p.slice(7), known);
     if (p.startsWith('/harbor/')) return harbor(req, env, p.slice(8), known);
+    if (p.startsWith('/hotel/')) return hotel(req, env, p.slice(7), known);
     if (p === '/pals') return pals(req, env, known);
     if (p.startsWith('/me/')) return players(req, env, p.slice(4), known);
     if (p === '/bag' || p.startsWith('/bag/')) return bags(req, env, p);
@@ -85,7 +88,7 @@ const SAY = {
   rc: v => list(v, 74, 0, 9999),                                                                  // at the Avalon's roulette table: [my place + 1, my stacks in $5 chips, then for every bet its field and its chips]
   bv: v => list(v, 8, -9999, 9999),                                                               // on the Avalon: [in a tub, my drink, how full, at the lips, always held, where the glass stands ×100]
   wt: v => list(v, 110, 0, 1e7),                                                                  // at a table in White Waves (84r2-wwtable): [table + 1, chair, what I say about the bill ×5, what I owe, how many dishes, each three numbers, then what I ate of which]
-  hr: v => list(v, 2, 0, 5e9),                                                                    // in the hotel: [my door from 1, what my lock makes of its code, 0 when it is open]
+  hr: v => list(v, 3, 0, 5e9),                                                                    // in the hotel: [my door from 1, what my lock makes of its code, 0 when it is open, which floor of rooms I am on from 1]
   rm: v => list(v, 4, 0, 99),                                                                     // how your hotel room looks (99zo-suite): paper, floor, curtains, sofa
   fu: v => list(v, 9, 0, 99),          // the furniture in it (99zo11): sofa, bed, chairs, lamps and their cloth
   gm: v => list(v, 4, 0, 9e15),        // the hotel room's computer and card table: on or off and when, what lies on the table and when

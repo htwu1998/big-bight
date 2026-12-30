@@ -59,4 +59,4 @@ function mrStation(n,dt){if(n>0){rdStop(1);RDO.next=RDO.t+2.5;rdHome={ok:()=>!!S
 const mrDial=()=>!S.snd?[]:rdOff()?[[tr('Music on','放音乐'),rdPower]]:[[tr('Next song','换一首'),rdNext],[tr('Radio: '+rdNx()[0],'换台：'+rdNx()[1]),rdTune],[tr('Music off','关音乐'),rdPower]];
 const mrDialSit=()=>[...mrDial().map(([t,f])=>[t,()=>{f();msBtns(mrDialSit())},{alt:1}]),mrOff()];
 // a friend who came over stands in the room of the one who called, or on the floor where they are
-function mrTo2(){let i=0;const go=()=>{if(!MR.on)return;const p=csnMates().find(p=>num(pz(p).cs[0],0,9)===7);if(!p){if(++i<20)setTimeout(go,150);return}const f=num(pz(p).cs[6],0,999)|0,o=+String(p.peer).slice(1)||0;f>=10?mrTo(f,f-10,3.4,55.2,.05):f===1?mrTo(1,0,22.2,57.7,Math.PI/2):mrTo(0,0,2.2,58.9,0)};go()}
+function mrTo2(){let i=0;const go=()=>{if(!MR.on)return;const p=csnMates().find(p=>num(pz(p).cs[0],0,9)===7);if(!p){if(++i<20)setTimeout(go,150);return}const f=num(pz(p).cs[6],0,999)|0,o=+String(p.peer).slice(1)||0;f>=10?mrTo(f,f-10,3.4,55.2,.05):f===1?mrUpTo(Math.max(0,(num(pz(p).hr?.[2],0,20)|0)-1)):mrTo(0,0,2.2,58.9,0)};go()}

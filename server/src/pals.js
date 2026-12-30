@@ -16,7 +16,7 @@ export async function pals(req, env, known) {
   let q; try { const t = await req.text(); if (t.length > BIG) return say({ no: 'big' }, 413); q = JSON.parse(t); } catch { return say({ no: 'json' }, 400); }
   const me = code(q?.me); if (!me || typeof q.key !== 'string' || !KEY.test(q.key)) return say({ no: 'who' }, 400);
   const at = c => env.PALS.getByName(c), list = Array.isArray(q.fr) ? [...new Set(q.fr.map(code))].filter(c => c && c !== me).slice(0, MOST) : null;
-  const now = { nm: text(q.nm, 16), lk: look(q.lk), st: WHERE.includes(q.st) ? q.st : 'home', bt: code(q.bt), pl: /^[a-z]{0,14}$/.test(q.pl) ? q.pl : '', hid: q.hid ? 1 : 0 };
+  const now = { nm: text(q.nm, 16), lk: look(q.lk), st: WHERE.includes(q.st) ? q.st : 'home', bt: code(q.bt), pl: /^[a-z]{0,14}$/.test(q.pl) ? q.pl : '', hid: q.hid ? 1 : 0, hr: Number.isInteger(q.hr) && q.hr > 200 && q.hr < 2117 ? q.hr : 0 };
   const nay = Array.isArray(q.nay) ? q.nay.map(code).filter(Boolean).slice(0, 40) : [];
   const r = await at(me).beat(q.key, now, list, nay); if (r.no) return say(r, 403);
   // may I be your friend? 2: you are already on their list. 1: it waits for them, also while they are away. 0: no player has that code. -1: enough for today
@@ -32,7 +32,7 @@ export class Pals extends DurableObject {
   async print(key) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('big-bight-pals:' + key)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); }
   async beat(key, now, list, nay = []) {
     const fp = await this.print(key), m = this.me; if (m && m.fp !== fp) return { no: 'key' };
-    const t = Date.now(), sig = o => JSON.stringify([o?.nm, o?.lk, o?.st, o?.bt, o?.pl, o?.hid, o?.list, o?.asks?.map(a => a.c)]);
+    const t = Date.now(), sig = o => JSON.stringify([o?.nm, o?.lk, o?.st, o?.bt, o?.pl, o?.hid, o?.hr, o?.list, o?.asks?.map(a => a.c)]);
     const n = this.me = { fp, ...now, list: list || m?.list || [], at: t, calls: [], did: m?.did };
     // whoever is on the list by now has the answer, and a no is simply forgotten: nobody is told
     n.asks = (m?.asks || []).filter(a => t - a.at < ASKING && !n.list.includes(a.c) && !nay.includes(a.c));
@@ -42,7 +42,7 @@ export class Pals extends DurableObject {
   }
   peek(who) {
     const m = this.me; if (!m || !m.list.includes(who)) return null;
-    const on = !m.hid && m.st !== 'off' && Date.now() - m.at < FRESH; return { on: on ? 1 : 0, nm: m.nm, lk: m.lk, ...(on ? { st: m.st, bt: m.bt, pl: m.pl } : m.hid ? {} : { at: m.at }) };
+    const on = !m.hid && m.st !== 'off' && Date.now() - m.at < FRESH; return { on: on ? 1 : 0, nm: m.nm, lk: m.lk, ...(m.hr ? { hr: m.hr } : {}), ...(on ? { st: m.st, bt: m.bt, pl: m.pl } : m.hid ? {} : { at: m.at }) };
   }
   // 1: it is waiting for them. 0: they are not online, or do not know you
   call(who, c) { const m = this.me; if (!m || m.hid || !m.list.includes(who) || m.st === 'off' || Date.now() - m.at > FRESH) return 0; m.calls = [...m.calls.filter(x => x.c !== who), { ...c, c: who, at: Date.now() }].slice(-CALLS); this.keep(); return 1; }

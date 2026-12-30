@@ -292,3 +292,21 @@ test('the snow car with its slide and four snowmobiles reach the others, and a f
   b.say({ sm: [...sm, ...one] }); await until(() => a.crew[b.id]?.sm === null);
   for (const x of [a, b]) x.say({ bye: 1 });
 });
+
+test('the hotel: everybody gets one room of their own, keeps it, and sees which are taken without learning whose', async () => {
+  const go = async (b, o = SITE, house = 'mdr') => { const r = await fetch(`http://${AT}/hotel/${house}`, { method: 'POST', headers: { Origin: o }, body: JSON.stringify(b) }); return [r.status, r.status === 200 ? await r.json() : null]; };
+  const who = (w, want) => ({ me: codeOf(), key: 'room' + w + 'abcdefghijklmnop', want }), A = who('a', 207), B = who('b', 207), C = who('c', 9999);
+  const a = (await go(A))[1], b = (await go(B))[1], c = (await go(C))[1];
+  assert.equal(a.room, 207, 'the number already on the door stays when it is free'); assert.equal(b.room, 201, 'somebody has it: the first free one'); assert.equal(c.room, 202);
+  assert.deepEqual(c.taken, [201, 202, 207]); assert.deepEqual(Object.keys(c).sort(), ['room', 'taken'], 'nothing about who lives there');
+  assert.equal((await go({ ...A, want: 203 }))[1].room, 207, 'one room each'); assert.equal((await go({ ...A, key: 'other' + 'abcdefghijklmnop' }))[0], 403, 'another key on the same code');
+  // many at once, all wanting the same one, and the house goes on upstairs
+  const L = await Promise.all([...Array(16)].map((_, i) => go(who('m' + i, 210)))), rooms = L.map(r => r[1].room); assert.equal(new Set([...rooms, 201, 202, 207]).size, 19, 'two got the same room: ' + rooms); assert.ok(rooms.includes(301) && !rooms.includes(217), String(rooms));
+  assert.equal((await go(A, 'https://elsewhere.example'))[0], 403); assert.equal((await go(A, SITE, 'ritz'))[0], 404); assert.equal((await go({ me: 'x', key: A.key }))[0], 400);
+});
+
+test('friends: the number of your room goes to friends only', async () => {
+  const pal = async b => (await fetch(`http://${AT}/pals`, { method: 'POST', headers: { Origin: SITE }, body: JSON.stringify(b) })).json();
+  const [a, b, c] = [codeOf(), codeOf(), codeOf()], k = x => 'rooms' + x + 'abcdefghijklmnop', A = { me: a, key: k('a'), nm: 'Ben', st: 'home', hr: 305 }, B = { me: b, key: k('b'), nm: 'Mia', st: 'home', hr: 5 };
+  await pal({ ...A, fr: [b] }); await pal({ ...B, fr: [a] }); assert.equal((await pal({ ...B, fr: [a] })).fr[a].hr, 305); assert.equal((await pal({ ...A, fr: [b] })).fr[b].hr, undefined, 'no such room'); assert.deepEqual((await pal({ me: c, key: k('c'), nm: 'Who', fr: [a] })).fr, {});
+});
