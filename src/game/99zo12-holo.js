@@ -1,7 +1,7 @@
 // ───────── The board comes alive ───────── (Rick, Dec 29: "can the board games have AR effects like this, set off by the game")
 // Light rises out of the board when something happens: a landmark over the square you bought, a fish out of the fishing ground, coins on their way to the owner, a train along the track you laid.
 // It only listens to what happened (G.e), so everybody at the table sees the same without a word being sent. S.holo = 0 turns it off for you
-const HOL={g:null,fx:[],veil:null,ring:null,v:0,done:null,n:0},holOn=()=>S.holo!==0,holCy='#5fe3ff';
+const HOL={g:null,fx:[],veil:null,ring:null,v:0,done:null,n:0},holOn=()=>S.holo!==0&&!holNo(),/* a game can go without (na in its BGV): xiangqi does, Rick did not like its figures */holNo=()=>!!(typeof BGV!=='undefined'&&BGV[BGT.k]?.na),holCy='#5fe3ff';
 const holVS=`uniform float uT,uW;varying vec3 vN,vV,vL;varying vec3 vC;void main(){vec3 p=position;p.z+=uW*sin(p.x*5.+uT*13.)*(.25-p.x)*.16;vL=p;
 #ifdef USE_COLOR
  vC=color;
