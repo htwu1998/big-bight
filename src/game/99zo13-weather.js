@@ -3,9 +3,10 @@ const MRX={h:null,b:[-46,6,92,98,0,25],n:0,at:0,g:null,rt:null,s:0,sig:''};
 function mrWx(){const c=M.bt&&!isCap()?captain():null,q=c&&pz(c).hw;if(Array.isArray(q)&&q.length===5)return{rain:num(q[0],0,100)/100,cover:num(q[1],0,100)/100,fog:num(q[2],0,100)/100,wind:num(q[3],0,380)/10,dir:num(q[4],0,720)};return wxFor('catalina')}
 // the basin behind the breakwater takes the edge off the wind, as in the slip
 function mrSky(h){const w=mrWx(),v={...w,wind:Math.min(9,w.wind*.45)};return{wind:windNow(v,h),wdir:(w.dir+180)*Math.PI/180-(MG.P?.dh||0),rain:w.rain||0,cover:w.cover,fog:(w.fog||0)*clamp(1.25-(h-9)*.09,.35,1),swell:.12}}
+const mrWxS=()=>{const w=mrWx();return[w.rain,w.cover,w.fog,w.wind,w.dir].map(v=>(+v||0).toFixed(2)).join()};
 const mrRains=()=>U.uRain.value>.02;
 {const a=lvAll;lvAll=()=>{const o=a();if(!M.bt||!isCap()||!(MR.on||slOn())){o.hw=null;return o}const w=wxFor('catalina');o.hw=[w.rain*100,w.cover*100,w.fog*100,w.wind*10,((w.dir%360)+360)%360].map(v=>Math.round(v));return o};
- const tk=PLAY.mdr.tick;let q=0;PLAY.mdr.tick=function(dt){tk.call(this,dt);if(!MR.on||(q-=dt)>0)return;q=.6;const w=mrWx(),s=[w.rain,w.cover,w.fog,w.wind,w.dir].map(v=>(+v||0).toFixed(2)).join();if(MRX.sig!==s){const f=MRX.sig;MRX.sig=s;if(f)mrLight(PY.hr)}};
+ const tk=PLAY.mdr.tick;let q=0;PLAY.mdr.tick=function(dt){tk.call(this,dt);if(!MR.on||(q-=dt)>0)return;q=.6;if(MRX.sig!==mrWxS())mrLight(PY.hr)};
  const st=PLAY.mdr.start;PLAY.mdr.start=function(...a){Object.assign(MRX,{h:null,n:0,at:0,sig:''});st.apply(this,a)}}
 // ── what is overhead ── the house and the court drawn once from straight above (as the ships, 99za), so it is dry indoors, on the balconies and under the canopy
 function mrRoof(){const g=MR.ex;if(!g||!R3)return;const N=512,b=MRX.b,p=g.parent,v=g.visible,off=[],ct=VLT.g,cv=ct?.visible;
