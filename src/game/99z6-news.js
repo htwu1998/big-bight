@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:45,d:'2026-12-30',L:[
+  ['pier',['The pier at Pier View','Pier View 前面真的有码头了'],['From your table upstairs you look at a pier with a Ferris wheel. The little map in the hotel takes you there. At the property games you now choose your color, tap any square to see its card, and with the glasses on there is a bank to pay.','楼上餐厅的窗外多了一座带摩天轮的木栈桥，酒店角落的小地图点一下就能过去。地产游戏里颜色自己挑，点任意一格看大卡，戴上眼镜桌边还有一家银行。']]]},
  {n:44,d:'2026-12-30',L:[
   ['places',['Every small game is on the map','小游戏都在地图上了'],['Tap an island or a lake with a purple sign: its card shows what else there is to do. Squid light and lobster night have moved to a pier in San Francisco, on the page with the lakes.','点带紫色小标的海岛或湖泊，卡片里就有那里的小游戏。捞鱿鱼和龙虾之夜搬到了旧金山码头，在「湖泊」那一页。']]]},
  {n:43,d:'2026-12-30',L:[
