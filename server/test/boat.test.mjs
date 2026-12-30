@@ -124,8 +124,10 @@ test('junk, floods and strangers are turned away', async () => {
   const a = await sail(c, { make: 1 }), b = await sail(c); a.say('not json'); a.say('[]'); a.say('null');
   a.say({ nm: '<b>\u202eBoss</b> and a very long name', st: 'x', y: 1e99, ct: { k: '__proto__', w: 'x' }, evil: 1, __proto__: { q: 1 }, bt: 'other' }); await wait(200);
   const p = b.crew[a.id]; assert.ok(p.nm.length <= 16 && !/[<>\u202e]/.test(p.nm)); assert.equal(p.st, null); assert.equal(p.y, 7); assert.equal(p.ct, null); assert.equal(p.evil, undefined); assert.equal(p.bt, null);
-  a.say('x'.repeat(4000)); await shut(a); assert.equal(a.closed, 4400);
-  for (let i = 0; i < 200; i++) if (b.ws.readyState === 1) b.say({ st: i % 4 }); await shut(b); assert.equal(b.closed, 4400);
+  a.say('x'.repeat(7000)); await shut(a); assert.equal(a.closed, 4400);
+  // what a phone had waiting while it was without a signal is no flood
+  for (let i = 0; i < 200; i++) b.say({ st: i % 4 }); await wait(400); assert.equal(b.closed, 0);
+  for (let i = 0; i < 900; i++) if (b.ws.readyState === 1) b.say({ st: i % 4 }); await shut(b); assert.equal(b.closed, 4400);
 });
 test('a ping is answered without waking the boat', async () => {
   const c = codeOf(), a = await sail(c, { make: 1 }); a.say('ping'); await wait(150); assert.ok(a.raw.includes('pong')); a.say({ bye: 1 });

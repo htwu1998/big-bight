@@ -15,7 +15,7 @@ export { Hotel } from './hotel.js';
 
 const CODE = /^[a-hj-km-np-z2-9]{5}$/;                        // no i, l, o, 0 or 1: they are easy to misread
 const AWAY = 5e3, HAND = 9e4, GONE = 6e5, QUIET = 35e3;        // shown as away, captain passed on, seat given up, no sign of life
-const SEATS = 15, BIG = 2500, FAST = 25;                      // most seats, longest message, messages a second
+const SEATS = 15, BIG = 6000, FAST = 25, HEAP = 400;          // most seats, longest message, messages a second, and how many may come at once: a phone that had no signal for a quarter of a minute sends all it had waiting in one go, and was thrown off the boat for it (Rick, Dec 29)
 // why a boat closes a line. The game turns these into words
 const NOBOAT = 4404, TAKEN = 4409, FULL = 4429, ELSEWHERE = 4410, RUDE = 4400, KICKED = 4403;
 
@@ -151,7 +151,7 @@ export class Boat extends DurableObject {
       const op = make ? open : [...this.crew.values()][0].open || '';
       p = { id, key, code, max, host: make, open: op, hn: op ? this.number() : 0, ws, j: this.last() + 1, s: {}, off: 0, late: false }; this.crew.set(id, p); this.tell(id, { j: p.j, aw: 0, ...(op ? { hn: p.hn } : {}) }); this.port();
     }
-    p.seen = Date.now(); p.room = FAST; p.at = p.seen; this.note(p);
+    p.seen = Date.now(); p.room = HEAP; p.at = p.seen; this.note(p);
     ws.send(JSON.stringify({ hi: p.id, max: p.max, crew: Object.fromEntries([...this.crew.values()].map(x => [x.id, this.view(x)])) }));
     return new Response(null, { status: 101, webSocket: mine });
   }
@@ -159,7 +159,7 @@ export class Boat extends DurableObject {
   // ── on the way ──
   webSocketMessage(ws, m) {
     const p = this.who(ws); if (!p) return;
-    const now = Date.now(); p.room = Math.min(FAST * 2, p.room + (now - p.at) / 1000 * FAST) - 1; p.at = p.seen = now;
+    const now = Date.now(); p.room = Math.min(HEAP, p.room + (now - p.at) / 1000 * FAST) - 1; p.at = p.seen = now;
     if (typeof m !== 'string' || m.length > BIG || p.room < 0) { hangUp(ws, RUDE); return this.lost(p); }
     let d; try { d = JSON.parse(m); } catch { return; } if (!d || typeof d !== 'object') return;
     if (d.bye) { this.drop(p); return ws.close(1000, 'bye'); }
