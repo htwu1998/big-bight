@@ -30,7 +30,7 @@ function dpOpen(a){if(!Array.isArray(a)||a.length!==DPXN||a.some(v=>typeof v!=='
 // who has to act now, -1 nobody
 const dpWho=G=>G.ph===3?G.au[3]:G.ph===4?G.debt[0]:G.ph===7?G.tr[1]:G.ph>0&&G.ph<6?G.cur:-1;
 // what just happened, for the picture and the words: [what, who, square or card, how much, to whom]
-const DPXV={roll:1,buy:2,rent:3,card:4,tax:5,jail:6,out:7,bid:8,won:9,pay:10,build:11,sell:12,mort:13,lift:14,deal:15,no:16,broke:17,over:18,free:19,none:20,pass:21};
+const DPXV={roll:1,buy:2,rent:3,card:4,tax:5,jail:6,out:7,bid:8,won:9,pay:10,build:11,sell:12,mort:13,lift:14,deal:15,no:16,broke:17,over:18,free:19,none:20,pass:21,skip:22};
 const dpEv=(G,k,s=0,a=0,n=0,t=0)=>{G.e=[DPXV[k],s,a,n,t];G.en++};
 function dpOwe(G,s,n,to){/* pay, or raise the money first */if(n<=0)return true;if(G.cash[s]>=n){G.cash[s]-=n;if(to)G.cash[to-1]+=n;return true}G.debt=[s,n,to,G.ph===4?G.debt[3]:0];G.ph=4;return false}
 function dpAfter(G){/* the square is dealt with: roll again after a double, else the end of the turn */if(G.ph===4)return;G.ph=G.dbl&&!G.jail[G.cur]&&!G.out[G.cur]?1:5}
@@ -41,19 +41,21 @@ function dpLand(G,r,x=1){const s=G.cur,i=G.pos[s],k=DPXK[i];G.ph=5;if('pru'.incl
  if(k==='g'){dpJail(G,s);return dpAfter(G)}
  if(k==='c'||k==='d')return dpCard(G,k==='c'?0:1,r);
  dpEv(G,'none',s,i);dpAfter(G)}
-function dpCard(G,q,r){const s=G.cur;let c;for(let t=0;t<17;t++){if(G.di[q]>=16){G.dk[q]=dpMix(r);G.di[q]=0}c=G.dk[q][G.di[q]++];/* a pass somebody holds is not in the pile */if(DPXE[G.ed][q?'d':'c'][c][2]!=='f'||!G.free.some(f=>f&(1<<q)))break}const [,,k,v]=DPXE[G.ed][q?'d':'c'][c];dpEv(G,'card',s,q,c);
+function dpCard(G,q,r){const s=G.cur;let c;for(let t=0;t<17;t++){if(G.di[q]>=16){G.dk[q]=dpMix(r);G.di[q]=0}c=G.dk[q][G.di[q]++];if(!DPXE[G.ed][q?'d':'c'][c])continue;/* a pile may be shorter than sixteen *//* a pass somebody holds is not in the pile */if(DPXE[G.ed][q?'d':'c'][c][2]!=='f'||!G.free.some(f=>f&(1<<q)))break}const [,,k,v,w]=DPXE[G.ed][q?'d':'c'][c];dpEv(G,'card',s,q,c);
+ if(k==='s'){/* the third bit beside the two passes */G.free[s]|=4;return dpAfter(G)}
+ if(k==='a'){if(!G.dbl)G.dbl=1;return dpAfter(G)}
  if(k==='g'){if(v>0)G.cash[s]+=v;else dpOwe(G,s,-v,0);return dpAfter(G)}
  if(k==='m'){dpGo(G,s,v);return v?dpLand(G,r):dpAfter(G)}
- if(k==='b'){G.pos[s]=(G.pos[s]+40-v)%40;return dpLand(G,r)}
+ if(k==='b'){const to=(G.pos[s]+40-v)%40;if(w&&!dpOwe(G,s,w,0)){/* the way back waits until the money is there */G.debt[3]=(to+30)%40;return}G.pos[s]=to;return dpLand(G,r)}
  if(k==='j'){const e=G.e.slice();dpJail(G,s);G.e=e;return dpAfter(G)}
  if(k==='f'){G.free[s]|=1<<q;return dpAfter(G)}
- if(k==='h'){let n=0;for(let i=0;i<40;i++)if(G.own[i]===s+1&&DPXK[i]==='p')n+=G.bld[i]===5?v[1]:G.bld[i]*v[0];dpOwe(G,s,n,0);return dpAfter(G)}
+ if(k==='h'){let n=0;for(let i=0;i<40;i++)if(G.own[i]===s+1&&DPXK[i]==='p')n+=G.bld[i]===5?v[1]:G.bld[i]*v[0];dpOwe(G,s,n||v[2]||0,0);return dpAfter(G)}
  if(k==='e'){const L=dpLeft(G).filter(t=>t!==s);if(v>0)for(const t of L){const n=Math.min(v,Math.max(0,G.cash[t]));G.cash[t]-=n;G.cash[s]+=n}else{/* one after the other, as far as the money goes */const n=-v,all=n*L.length;if(G.cash[s]>=all){G.cash[s]-=all;for(const t of L)G.cash[t]+=n}else dpOwe(G,s,all,0)}return dpAfter(G)}
  const L=k==='r'?DPXR:DPXU,to=L.find(i=>i>G.pos[s])??L[0];dpGo(G,s,to);dpLand(G,r,k==='r'?2:10);if(G.ph===2)G.x=1}
 const dpNext=(G,s,ok=t=>dpIn(G,t))=>{for(let i=1;i<=4;i++){const t=(s+i)%4;if(ok(t))return t}return s};
-function dpEnd(G){const s=G.cur,L=dpLeft(G);if(L.length<2)return dpOver(G,L[0]??s);const n=dpNext(G,s);if(n<=s){G.rd++;if(G.lim&&G.rd>G.lim){const b=L.reduce((a,t)=>dpWorth(G,t)>dpWorth(G,a)?t:a,L[0]);return dpOver(G,b)}}G.cur=n;G.dbl=0;G.off=0;G.ph=1}
+function dpEnd(G){const s=G.cur,L=dpLeft(G);if(L.length<2)return dpOver(G,L[0]??s);let n=s;for(let i=0;i<8;i++){const p=n;n=dpNext(G,p);if(n<=p){G.rd++;if(G.lim&&G.rd>G.lim){const b=L.reduce((a,t)=>dpWorth(G,t)>dpWorth(G,a)?t:a,L[0]);return dpOver(G,b)}}if(!(G.free[n]&4))break;/* a card said: miss a turn */G.free[n]&=3;dpEv(G,'skip',n)}G.cur=n;G.dbl=0;G.off=0;G.ph=1}
 function dpOver(G,s){G.ph=6;G.cur=s;dpEv(G,'over',s,0,Math.round(dpWorth(G,s)))}
-function dpBroke(G){const [s,,to]=G.debt;G.out[s]=1;for(let i=0;i<40;i++)if(G.own[i]===s+1){if(DPXK[i]==='p'&&G.bld[i]){if(to)G.cash[to-1]+=G.bld[i]*DPXH[DPXG[i]]/2;G.bld[i]=0}G.own[i]=to;if(!to)G.mort[i]=0}if(to){G.cash[to-1]+=Math.max(0,G.cash[s]);G.free[to-1]|=G.free[s]}G.cash[s]=0;G.free[s]=0;G.jail[s]=0;dpEv(G,'broke',s,0,0,to);G.debt=[0,0,0,0];G.ph=5;const L=dpLeft(G);if(L.length<2)return dpOver(G,L[0]);if(s===G.cur)dpEnd(G);else dpAfter(G)}
+function dpBroke(G){const [s,,to]=G.debt;G.out[s]=1;for(let i=0;i<40;i++)if(G.own[i]===s+1){if(DPXK[i]==='p'&&G.bld[i]){if(to)G.cash[to-1]+=G.bld[i]*DPXH[DPXG[i]]/2;G.bld[i]=0}G.own[i]=to;if(!to)G.mort[i]=0}if(to){G.cash[to-1]+=Math.max(0,G.cash[s]);G.free[to-1]|=G.free[s]&3}G.cash[s]=0;G.free[s]=0;G.jail[s]=0;dpEv(G,'broke',s,0,0,to);G.debt=[0,0,0,0];G.ph=5;const L=dpLeft(G);if(L.length<2)return dpOver(G,L[0]);if(s===G.cur)dpEnd(G);else dpAfter(G)}
 const dpCanBuild=(G,s,i)=>{if(DPXK[i]!=='p'||G.own[i]!==s+1)return 0;const g=DPXG[i],h=G.bld[i],S=DPXS[g];return dpSet(G,g,s+1)&&!S.some(q=>G.mort[q])&&h<5&&S.every(q=>G.bld[q]>=h)&&G.cash[s]>=DPXH[g]&&(h===4?dpHotels(G)<12:dpHouses(G)<32)?1:0},
 dpCanSell=(G,s,i)=>DPXK[i]==='p'&&G.own[i]===s+1&&G.bld[i]>0&&DPXS[DPXG[i]].every(q=>G.bld[q]<=G.bld[i]),
 dpBare=(G,i)=>DPXK[i]!=='p'||DPXS[DPXG[i]].every(q=>!G.bld[q]),dpCanMort=(G,s,i)=>G.own[i]===s+1&&!G.mort[i]&&dpBare(G,i),dpLift=i=>Math.ceil(DPXP[i]*.55),dpCanLift=(G,s,i)=>G.own[i]===s+1&&!!G.mort[i]&&G.cash[s]>=dpLift(i);
@@ -66,7 +68,7 @@ function dpDo(G,s,m,a,b,r=Math.random){if(dpWho(G)!==s)return false;const own=G.
  if(m==='roll'){if(G.ph!==1)return false;const x=D(),y=D();G.d=[x,y];if(G.jail[s]){if(x===y){G.jail[s]=0;G.dbl=0;dpEv(G,'out',s);G.pos[s]=10+x+y;dpLand(G,r)}else if(++G.jail[s]>3){G.jail[s]=0;G.dbl=0;dpEv(G,'pay',s,0,50);if(dpOwe(G,s,50,0)){G.pos[s]=10+x+y;dpLand(G,r)}else G.debt[3]=x+y}else{dpEv(G,'roll',s,0,x+y);G.dbl=0;G.ph=5}return ok()}
   if(x===y){if(++G.dbl>=3){dpJail(G,s);G.ph=5;return ok()}}else G.dbl=0;dpEv(G,'roll',s,0,x+y);dpGo(G,s,(G.pos[s]+x+y)%40);dpLand(G,r);return ok()}
  if(m==='fine'){if(G.ph!==1||!G.jail[s]||G.cash[s]<50)return false;G.cash[s]-=50;G.jail[s]=0;dpEv(G,'pay',s,0,50);return ok()}
- if(m==='pass'){if(G.ph!==1||!G.jail[s]||!G.free[s])return false;G.free[s]&=G.free[s]&1?~1:~2;G.jail[s]=0;dpEv(G,'free',s);return ok()}
+ if(m==='pass'){if(G.ph!==1||!G.jail[s]||!(G.free[s]&3))return false;G.free[s]&=G.free[s]&1?~1:~2;G.jail[s]=0;dpEv(G,'free',s);return ok()}
  if(m==='buy'){const i=G.pos[s];if(G.ph!==2||G.cash[s]<DPXP[i])return false;G.cash[s]-=DPXP[i];G.own[i]=s+1;dpEv(G,'buy',s,i,DPXP[i]);G.ph=5;dpAfter(G);return ok()}
  if(m==='leave'){if(G.ph!==2)return false;const i=G.pos[s];G.au=[i,0,0,dpNext(G,s),0];G.ph=3;dpEv(G,'pass',s,i);return ok()}
  if(m==='bid'||m==='fold'){if(G.ph!==3)return false;if(m==='bid'){a|=0;if(a<=G.au[1]||a>G.cash[s])return false;G.au[1]=a;G.au[2]=s+1;dpEv(G,'bid',s,G.au[0],a)}else{G.au[4]|=1<<s;dpEv(G,'no',s,G.au[0])}const L=dpLeft(G).filter(t=>!(G.au[4]&1<<t));if(!L.length||L.length===1&&G.au[2]===L[0]+1){const i=G.au[0],w=G.au[2];if(w){G.cash[w-1]-=G.au[1];G.own[i]=w;dpEv(G,'won',w-1,i,G.au[1])}else dpEv(G,'none',s,i);G.ph=5;dpAfter(G)}else G.au[3]=dpNext(G,s,t=>L.includes(t));return ok()}
@@ -75,7 +77,7 @@ function dpDo(G,s,m,a,b,r=Math.random){if(dpWho(G)!==s)return false;const own=G.
  if(m==='raze'){/* no houses left in the box to change a hotel into: the whole street at once */if(!own||DPXK[a]!=='p'||G.own[a]!==s+1)return false;const S=DPXS[DPXG[a]],n=S.reduce((q,i)=>q+G.bld[i],0);if(!n)return false;for(const i of S)G.bld[i]=0;G.cash[s]+=n*DPXH[DPXG[a]]/2;dpEv(G,'sell',s,a,0);return ok()}
  if(m==='mort'){if(!own||!dpCanMort(G,s,a))return false;G.mort[a]=1;G.cash[s]+=DPXP[a]/2;dpEv(G,'mort',s,a,DPXP[a]/2);return ok()}
  if(m==='lift'){if(!own||G.ph===4||!dpCanLift(G,s,a))return false;G.mort[a]=0;G.cash[s]-=dpLift(a);dpEv(G,'lift',s,a,dpLift(a));return ok()}
- if(m==='settle'){if(G.ph!==4)return false;const [,n,to,go]=G.debt;if(G.cash[s]<n)return false;G.cash[s]-=n;if(to)G.cash[to-1]+=n;G.debt=[0,0,0,0];G.ph=5;if(go){G.pos[s]=10+go;dpLand(G,r)}else dpAfter(G);return ok()}
+ if(m==='settle'){if(G.ph!==4)return false;const [,n,to,go]=G.debt;if(G.cash[s]<n)return false;G.cash[s]-=n;if(to)G.cash[to-1]+=n;G.debt=[0,0,0,0];G.ph=5;if(go){G.pos[s]=(10+go)%40;dpLand(G,r)}else dpAfter(G);return ok()}
  if(m==='broke'){if(G.ph!==4||dpRaise(G,s)>=G.debt[1])return false;dpBroke(G);return ok()}
  if(m==='quit'){/* up from the table for good */G.debt=[s,0,0,0];dpBroke(G);return ok()}
  if(m==='offer'){const {to,give=[],get=[],cash=0}=a||{};if(G.ph!==1&&G.ph!==5||G.off>=3||!dpDealOk(G,s,to,give,get,cash))return false;G.off++;G.tr=[s,to,...dpBits(give),...dpBits(get),cash+1e6,G.ph];G.ph=7;dpEv(G,'deal',s,0,0,to+1);return ok()}
@@ -95,7 +97,7 @@ function dpThink(G,s,r=Math.random){const c=G.cash[s],mine=i=>G.own[i]===s+1,low
  if(G.ph===3){const top=Math.min(c-40,dpValue(G,s,G.au[0])*(.82+r()*.2)),n=G.au[1]+(G.au[1]<100?10:20);return n<=top?['bid',n]:['fold']}
  if(G.ph===4){if(c>=G.debt[1])return['settle'];if(dpRaise(G,s)<G.debt[1])return['broke'];const M=[];for(let i=0;i<40;i++)if(dpCanMort(G,s,i))M.push([DPXK[i]==='p'&&dpSet(G,DPXG[i],s+1)?2:1,DPXP[i],i]);M.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);if(M.length&&M[0][0]===1)return['mort',M[0][2]];for(let i=0;i<40;i++)if(dpCanSell(G,s,i)&&!(G.bld[i]===5&&dpHouses(G)>28))return['sell',i];for(let i=0;i<40;i++)if(mine(i)&&G.bld[i])return['raze',i];if(M.length)return['mort',M[0][2]];return['broke']}
  if(G.ph===7){const d=dpDeal(G),in_=d.a===s?d.get:d.give,out=d.a===s?d.give:d.get,cash=d.a===s?-d.cash:d.cash,H={...G,own:G.own.slice()};for(const i of d.give)H.own[i]=d.b+1;for(const i of d.get)H.own[i]=d.a+1;const w=(Q,t)=>{let v=0;for(let i=0;i<40;i++)if(Q.own[i]===t+1&&'pru'.includes(DPXK[i]))v+=DPXK[i]==='p'&&dpSet(Q,DPXG[i],t+1)?DPXP[i]*2.1:dpValue(Q,t,i);return v};const mineUp=w(H,s)-w(G,s)+cash,his=w(H,d.a===s?d.b:d.a)-w(G,d.a===s?d.b:d.a)-cash;return mineUp>=15+Math.max(0,his)*.35&&c+cash>=0&&(in_.length||out.length)?['yes']:['no']}
- if(G.ph===1&&G.jail[s]){if(G.free[s])return['pass'];if(c>=50&&G.rd<14&&c>300)return['fine']}
+ if(G.ph===1&&G.jail[s]){if(G.free[s]&3)return['pass'];if(c>=50&&G.rd<14&&c>300)return['fine']}
  if(G.ph===1||G.ph===5){/* build the cheapest house that brings the most, and lift a mortgage with money to spare */let best=null;for(let i=0;i<40;i++)if(dpCanBuild(G,s,i)&&c-DPXH[DPXG[i]]>=low){const q=(G.bld[i]<3?2:1)*DPXB(DPXP[i])/DPXH[DPXG[i]];if(!best||q>best[0])best=[q,i]}if(best)return['build',best[1]];for(let i=0;i<40;i++)if(dpCanLift(G,s,i)&&c-dpLift(i)>=low+150)return['lift',i];
   /* a deal for the last street of a set, now and then */if(G.ph===5&&!G.off&&r()<.45)for(let g=0;g<8;g++){const S=DPXS[g],h=S.filter(mine),o=S.filter(i=>!mine(i));if(o.length!==1||!h.length)continue;const i=o[0],t=G.own[i]-1;if(t<0||!dpBare(G,i))continue;let cash=Math.round(DPXP[i]*(1.25+r()*.7)/10)*10;const sw=[];for(let k=0;k<40;k++)if(mine(k)&&dpBare(G,k)&&'pru'.includes(DPXK[k])&&!(DPXK[k]==='p'&&(DPXG[k]===g||dpSet(G,DPXG[k],s+1)))&&dpValue(G,t,k)>DPXP[k]*1.2){sw.push(k);cash-=DPXP[k];break}cash=Math.max(-200,Math.min(cash,c-low));if(sw.length||cash>DPXP[i])if(dpDealOk(G,s,t,sw,[i],cash))return['offer',{to:t,give:sw,get:[i],cash}]}
   return[G.ph===1?'roll':'end']}

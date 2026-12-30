@@ -10,10 +10,19 @@ vm.runInContext(src('99zo5-deeds.js') + src('99zo5a-ladeeds.js') + ';globalThis.
 const D = c.D, rnd = s => () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
 
 test('the three boards are whole', () => {
-  for (const E of D.DPXE) { assert.equal(E.sq.length, 40); assert.equal(E.c.length, 16); assert.equal(E.d.length, 16); for (const q of [...E.sq, ...Object.values(E.w), ...E.c, ...E.d]) assert.ok(q[0] && /[\u4e00-\u9fff0-9]/.test(q[1]), q[0]); for (const q of [...E.c, ...E.d]) if (q[2] === 'g') assert.ok(q[1].includes(Math.abs(q[3])) && q[0].includes(Math.abs(q[3])), q[0]); }
+  for (const E of D.DPXE) { assert.equal(E.sq.length, 40); assert.equal(E.c.length, E.key === 'la' ? 12 : 16); assert.equal(E.d.length, E.c.length); for (const q of [...E.sq, ...Object.values(E.w), ...E.c, ...E.d]) assert.ok(q[0] && /[\u4e00-\u9fff0-9]/.test(q[1]), q[0]); for (const q of [...E.c, ...E.d]) if (q[2] === 'g') assert.ok(q[1].includes(Math.abs(q[3])) && q[0].includes(Math.abs(q[3])), q[0]); }
   assert.equal(D.DPXK.length, 40); assert.equal(D.DPXP.length, 40);
   const G = D.dpNew(0, [1, 1, 0, 0], 0, rnd(1)); assert.equal(D.dpPack(G).length, D.DPXN);
   G.own[39] = 1; G.bld[39] = 5; assert.ok(D.dpRent(G, 39) > 1500); G.own[5] = G.own[15] = 2; assert.equal(D.dpRent(G, 5), 50);
+});
+
+test('the cards of Los Angeles: miss a turn, roll again, back and pay, so much for a building', () => {
+  const E = D.DPXE[2], at = (q, k, w) => E[q ? 'd' : 'c'].findIndex(c => c[2] === k && (!w || c[3][2] === w)), draw = (q, i, f = () => {}) => { const G = D.dpNew(2, [1, 1, 0, 0], 0, rnd(3)); G.cur = 0; G.dk[q] = [15, i, ...G.dk[q].filter(v => v !== i && v !== 15)]; G.pos[0] = q ? 0 : 5; f(G); const r = [0, 0]; /* one and one: two squares on */ D.dpDo(G, 0, 'roll', undefined, undefined, () => r.length ? r.pop() : .5); return G; };
+  let G = draw(0, at(0, 's'), G => { G.dbl = 0; }); assert.equal(G.free[0] & 4, 4); G.ph = 5; G.dbl = 0; D.dpDo(G, 0, 'end'); assert.equal(G.cur, 1); G.ph = 5; D.dpDo(G, 1, 'end'); assert.equal(G.cur, 1, 'the one who is stuck misses the turn'); assert.equal(G.free[0], 0); G.ph = 5; D.dpDo(G, 1, 'end'); assert.equal(G.cur, 0);
+  G = draw(0, at(0, 'a')); assert.equal(G.ph, 1); assert.equal(G.cur, 0);
+  G = draw(0, at(0, 'b')); assert.equal(G.pos[0], 4); assert.equal(G.cash[0], 1500 - 50 - 200);
+  G = draw(0, at(0, 'b'), G => { G.cash[0] = 20; G.own[1] = 1; G.own[39] = 1; }); assert.equal(G.ph, 4); D.dpDo(G, 0, 'mort', 39); assert.ok(D.dpDo(G, 0, 'settle')); assert.equal(G.pos[0], 4);
+  const h = at(1, 'h', 50); assert.equal(draw(1, h).cash[0], 1450); assert.equal(draw(1, h, G => { G.bld[1] = 3; G.own[1] = G.own[3] = 1; }).cash[0], 1425);
 });
 
 test('whole games: they end, no house too many, and what friends are sent is the same game', () => {
