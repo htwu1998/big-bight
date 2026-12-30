@@ -5,6 +5,8 @@ One line for everything in the game that was not made for it from scratch. "Made
 | What | Name | By | Source | License | Added |
 |---|---|---|---|---|---|
 | 3D library | three.js r159 | three.js authors | https://github.com/mrdoob/three.js | MIT | December 2026 |
+| How two board games in the hotel room are played (rules only; names, maps, cards, art and code are our own) | monopoly | Daniel Moyer | https://github.com/intrepidcoder/monopoly | MIT, notice below | December 2026 |
+| | TicketToRide | Kiryushin Andrey | https://github.com/Kiryushin-Andrey/TicketToRide | MIT, notice below | December 2026 |
 | Lighter copies of shapes | meshoptimizer 1.3 | Arseny Kapoulkine | https://github.com/zeux/meshoptimizer | MIT, notice in `pov/light.js` | December 2026 |
 | People, and how they stand, walk and run | Microsoft Rocketbox Avatar Library | Microsoft | https://github.com/microsoft/Microsoft-Rocketbox | MIT, see `people/LICENSE.txt` | December 2026 |
 | English voices | ZipVoice distill zh-en, reading in the manner of short made-up samples from Kokoro v1.0. Deck calls checked against the H&M Landing glossary | k2-fsa, hexgrad | https://github.com/k2-fsa/ZipVoice and https://github.com/thewh1teagle/kokoro-onnx | Apache 2.0 | December 2026 |
@@ -45,3 +47,13 @@ The four songs on the boat radio are free music from OpenTracks (formerly DOVA-S
 - Size limits: California Department of Fish and Wildlife. This is a game, so check the current rules before a real trip.
 
 Brand names in the tackle shop belong to their owners. They only point to similar real gear, and nobody sponsored this.
+
+## MIT License
+
+For the two board game projects above: Copyright (c) 2013-2020 Daniel Moyer; Copyright (c) 2020 Kiryushin Andrey
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

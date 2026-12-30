@@ -1,0 +1,58 @@
+// The board games of the hotel room, their rules without a table: whole games between computer players, and the corners of the rules
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const c = vm.createContext({clamp: (v, a, b) => Math.max(a, Math.min(b, v))});
+const src = f => fs.readFileSync(new URL('../src/game/' + f, import.meta.url), 'utf8');
+vm.runInContext(src('99zo5-deeds.js') + ';globalThis.D={DPXK,DPXG,DPXP,DPXE,DPXN,DPXR,dpNew,dpDo,dpThink,dpWho,dpPack,dpOpen,dpRent,dpWorth,dpLeft,dpHouses,dpHotels}', c);
+const D = c.D, rnd = s => () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+
+test('the two boards are whole', () => {
+  for (const E of D.DPXE) { assert.equal(E.sq.length, 40); assert.equal(E.c.length, 16); assert.equal(E.d.length, 16); for (const q of [...E.sq, ...Object.values(E.w), ...E.c, ...E.d]) assert.ok(q[0] && /[\u4e00-\u9fff0-9]/.test(q[1]), q[0]); for (const q of [...E.c, ...E.d]) if (q[2] === 'g') assert.ok(q[1].includes(Math.abs(q[3])) && q[0].includes(Math.abs(q[3])), q[0]); }
+  assert.equal(D.DPXK.length, 40); assert.equal(D.DPXP.length, 40);
+  const G = D.dpNew(0, [1, 1, 0, 0], 0, rnd(1)); assert.equal(D.dpPack(G).length, D.DPXN);
+  G.own[39] = 1; G.bld[39] = 5; assert.ok(D.dpRent(G, 39) > 1500); G.own[5] = G.own[15] = 2; assert.equal(D.dpRent(G, 5), 50);
+});
+
+test('whole games: they end, no house too many, and what friends are sent is the same game', () => {
+  let over = 0;
+  for (let s = 1; s <= 60; s++) {
+    const r = rnd(s * 7919), n = 2 + s % 3; let G = D.dpNew(s % 2, [1, 1, n > 2 ? 1 : 0, n > 3 ? 1 : 0], s % 3 ? 0 : 20, r), k = 0;
+    for (; k < 20000 && G.ph !== 6; k++) {
+      const w = D.dpWho(G), m = D.dpThink(G, w, r), was = JSON.stringify(G); assert.ok(m, 'phase ' + G.ph);
+      assert.equal(D.dpDo(G, (w + 1) % 4, ...[m[0], m[1]], undefined, r), false, 'only one may act'); assert.equal(JSON.stringify(G), was);
+      assert.ok(D.dpDo(G, w, m[0], m[1], undefined, r), `game ${s}: ${JSON.stringify(m)} in phase ${G.ph}`);
+      assert.ok(D.dpHouses(G) <= 32 && D.dpHotels(G) <= 12); assert.ok(G.cash.every(v => v >= 0), 'cash below nothing');
+      const P = D.dpPack(G); assert.ok(P.every(v => Number.isSafeInteger(v) && v >= 0), 'a number that cannot be sent: ' + P.findIndex(v => !Number.isSafeInteger(v) || v < 0)); if (k % 7 === 0) G = D.dpOpen(JSON.parse(JSON.stringify(P)));
+    }
+    if (G.ph === 6) { over++; if (!G.lim) assert.equal(D.dpLeft(G).length, 1); }
+  }
+  assert.ok(over >= 54, 'games that came to an end: ' + over + ' of 60');
+});
+
+vm.runInContext(src('99zo6-rails.js') + ';globalThis.R={RLXC,RLXT,RLXD,RLXV,RLXL,RLXN,rlNew,rlDo,rlThink,rlWho,rlPack,rlOpen,rlLeft,rlDone,rlMine,rlLong,rlHow}', c);
+const R = c.R;
+
+test('the railway: every city can be reached, tickets are worth their way', () => {
+  assert.ok(R.RLXV.every(v => v > 3 && v < 27), [...R.RLXV].join()); assert.equal(new Set(R.RLXD.map(q => q.join())).size, R.RLXD.length);
+  assert.ok(R.RLXT.every(([a, b, n, k]) => a !== b && R.RLXC[a] && R.RLXC[b] && n > 0 && n < 7 && k >= 0 && k < 9));
+  const G = R.rlNew([1, 1, 0, 0], rnd(5)); assert.equal(R.rlPack(G).length, R.RLXL);
+});
+
+test('whole railway games: no card lost, they end, and the same game is sent', () => {
+  let done = 0, all = 0; const T = [];
+  for (let s = 1; s <= 60; s++) {
+    const r = rnd(s * 104729), n = 2 + s % 3; let G = R.rlNew([1, 1, n > 2 ? 1 : 0, n > 3 ? 1 : 0], r), k = 0;
+    for (; k < 3000 && G.ph !== 6; k++) {
+      const w = R.rlWho(G), m = R.rlThink(G, w, r); assert.equal(R.rlDo(G, (w + 1) % 4, m[0], m[1], undefined, r), false);
+      assert.ok(R.rlDo(G, w, m[0], m[1], undefined, r), `game ${s}: ${JSON.stringify(m)} in phase ${G.ph}`);
+      const cards = [...G.hand.flat(), ...G.dk, ...G.ds].reduce((a, b) => a + b, 0) + G.up.filter(c => c < 9).length; assert.equal(cards, 110);
+      for (const p of R.rlLeft(G)) assert.equal(G.left[p] + R.RLXT.reduce((a, t, i) => a + (G.rt[i] === p + 1 ? t[2] : 0), 0), R.RLXN);
+      const P = R.rlPack(G); assert.ok(P.every(v => Number.isSafeInteger(v) && v >= 0), 'cannot be sent'); G = R.rlOpen(JSON.parse(JSON.stringify(P)));
+    }
+    assert.equal(G.ph, 6, 'game ' + s + ' did not end'); T.push(k); for (const p of R.rlLeft(G)) for (const q of R.rlMine(G, p)) { all++; if (R.rlDone(G, p, q)) done++; }
+  }
+  assert.ok(done / all > .6, 'tickets the computer players finish: ' + (done / all).toFixed(2));
+});

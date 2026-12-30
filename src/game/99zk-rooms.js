@@ -18,14 +18,14 @@ const mrGold='#c79a4b';
 // ── one suite, everybody's ──
 function mrSuite(g){const Y=MRD.UY,H=MRD.UH,P=[],W=[],E=[],K=mrKit(P),V=mrKit(W),L=mrKit(E),w1='#ffffff',cr='#fbf9f3',T=Y+H;
  // the walls that take the color, then the white woodwork
- mrWall(V,1,46.2,56,5.32,Y,T,.12,w1);mrWall(V,1,46.2,56,-5.32,Y,T,.12,w1);mrWall(V,0,-5.4,5.4,56.02,Y,T,.12,w1,[[2.9,3.9,Y,Y+2.15]]);mrWall(V,1,46.2,56,-.65,Y,T,.12,w1,[[50.3,52.1,Y,Y+2.3]]);
+ mrWall(V,1,46.2,56,5.32,Y,T,.12,w1,[[52.4,54.0,Y,Y+2.3]]);/* behind it the game room, 99zo7 */mrWall(V,1,46.2,56,-5.32,Y,T,.12,w1);mrWall(V,0,-5.4,5.4,56.02,Y,T,.12,w1,[[2.9,3.9,Y,Y+2.15]]);mrWall(V,1,46.2,56,-.65,Y,T,.12,w1,[[50.3,52.1,Y,Y+2.3]]);
  const FH=[[-4.6,-1.7,Y+.62,Y+2.5],[1.1,4.3,Y,Y+2.45]];mrWall(V,0,-5.4,5.4,46.13,Y,T,.10,w1,FH);
  {const F=[];mrWall(mrKit(F),0,-5.4,5.4,45.98,Y-.35,MRD.MY+MRD.H0+.4+6.4,.22,'#f0e7d4',FH.map(q=>[...q]));mrMesh(g,F,vmat({roughness:.85})).userData.out=1}
- for(const [a,b] of [[46.18,56]]){mrTrim(K,1,a,b,5.26,Y,H,-1);mrTrim(K,1,a,b,-5.26,Y,H,1);for(const n of [1,-1]){mrTrim(K,1,a,50.2,-.65+n*.06,Y,H,n);mrTrim(K,1,52.2,b,-.65+n*.06,Y,H,n)}}
+ for(const [a,b] of [[46.18,56]]){mrTrim(K,1,a,52.3,5.26,Y,H,-1);mrTrim(K,1,54.1,b,5.26,Y,H,-1);mrTrim(K,1,a,b,-5.26,Y,H,1);for(const n of [1,-1]){mrTrim(K,1,a,50.2,-.65+n*.06,Y,H,n);mrTrim(K,1,52.2,n>0?53.97:b,-.65+n*.06,Y,H,n)}/* behind the desk only the skirting: the folded tiles take the wall above it */K.bx(.03,.16,b-53.97,'#fbf9f3',-.575,Y+.08,(b+53.97)/2);}
  mrTrim(K,0,-5.26,-.71,55.96,Y,H,-1);mrTrim(K,0,-.59,2.8,55.96,Y,H,-1);mrTrim(K,0,4.0,5.26,55.96,Y,H,-1);for(const [a,b] of [[-5.26,-4.7],[-1.6,-.71],[-.59,1.0],[4.4,5.26]])mrTrim(K,0,a,b,46.18,Y,H,1,cr,0);
  mrCrown(K,-.59,5.26,46.18,55.96,T);mrCrown(K,-5.26,-.71,46.18,55.96,T);
  // casings round the openings
- const cas=(a,u0,u1,w,y0,y1,d=.05,t=.10)=>{const b=(l,h,u,y)=>a?K.bx(d,h,l,cr,w,y,u):K.bx(l,h,d,cr,u,y,w);b(u1-u0+2*t,t,(u0+u1)/2,y1+t/2);b(t,y1-y0,u0-t/2,(y0+y1)/2);b(t,y1-y0,u1+t/2,(y0+y1)/2);if(y0>Y+.1)b(u1-u0+2*t,.06,(u0+u1)/2,y0-.03)};cas(0,1.1,4.3,46.17,Y,Y+2.45,.34);cas(0,-4.6,-1.7,46.17,Y+.62,Y+2.5,.34);cas(0,2.9,3.9,55.95,Y,Y+2.15);cas(1,50.3,52.1,-.65,Y,Y+2.3,.17);
+ const cas=(a,u0,u1,w,y0,y1,d=.05,t=.10)=>{const b=(l,h,u,y)=>a?K.bx(d,h,l,cr,w,y,u):K.bx(l,h,d,cr,u,y,w);b(u1-u0+2*t,t,(u0+u1)/2,y1+t/2);b(t,y1-y0,u0-t/2,(y0+y1)/2);b(t,y1-y0,u1+t/2,(y0+y1)/2);if(y0>Y+.1)b(u1-u0+2*t,.06,(u0+u1)/2,y0-.03)};cas(0,1.1,4.3,46.17,Y,Y+2.45,.34);cas(0,-4.6,-1.7,46.17,Y+.62,Y+2.5,.34);cas(0,2.9,3.9,55.95,Y,Y+2.15);cas(1,50.3,52.1,-.65,Y,Y+2.3,.17);cas(1,52.4,54.0,5.36,Y,Y+2.3,.24);
  // ceiling with a raised middle, carpet
  mrPlane(g,10.8,9.9,mrCeil(),0,T,51.1,Math.PI/2);for(const [x,z,w,d] of [[2.35,51.1,4.6,7.4],[-3,51.1,3.4,7.4]])for(const [a,b,c,e] of [[0,-d/2,w,.09],[0,d/2,w,.09],[-w/2,0,.09,d],[w/2,0,.09,d]])K.bx(c,.05,e,cr,x+a,T-.025,z+b);
  {const t=mrTx(512,512,(x,w)=>{x.fillStyle='#cfc4b2';x.fillRect(0,0,w,w);const R=seeded(3);for(let i=0;i<9000;i++){x.fillStyle=R()<.5?`rgba(255,250,238,${R()*.18})`:`rgba(110,92,70,${R()*.14})`;x.fillRect(R()*w,R()*w,1+R()*3,1+R()*3)}},6,6);mrPlane(g,10.7,9.9,MR.flr=mrMat({map:t,roughness:.96}),0,Y+.002,51.1,-Math.PI/2)}

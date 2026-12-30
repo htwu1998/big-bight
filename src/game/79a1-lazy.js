@@ -1,7 +1,7 @@
 // ───────── The casinos come aboard on their own ───────── the machines, the tables and the Olympic's decks are not part of the page: they are three files in casino/, fetched the first time you set out for one of the two ships, with a page that shows how far it is.
 // Once fetched they stay in the offline copy (sw.js) like every other file. slots: what both ships share. cards: the tables of the Avalon. star: everything aboard the Olympic
-const LZ={slots:{st:0,kb:0},cards:{st:0,kb:0},star:{st:0,kb:0},marina:{st:0,kb:0},on:null,fx:{}};
-const LZK={star:['slots','star'],partyyacht:['slots','cards'],mdr:['marina']},lzOk=k=>(LZK[k]||[]).every(n=>LZ[n].st===2);
+const LZ={slots:{st:0,kb:0},mj:{st:0,kb:0},cards:{st:0,kb:0},star:{st:0,kb:0},marina:{st:0,kb:0},on:null,fx:{}};
+const LZK={star:['slots','star'],partyyacht:['slots','mj','cards'],mdr:['marina']},lzOk=k=>(LZK[k]||[]).every(n=>LZ[n].st===2);
 // what other files want to change in there waits until it has arrived
 const lzOn=(n,f)=>{if(LZ[n].st===2)f();else(LZ.fx[n]??=[]).push(f)};
 // bring the words in, without running them. p: how much of it has arrived, 0 to 1
@@ -23,7 +23,7 @@ async function lzGo(k,go){if(lzOk(k))return go();if(LZ.busy)return;LZ.busy=1;snd
  try{await lzSteps(k,[...N.map(n=>[LZN[n]/1e5,lzW(k)[1],p=>lzText(n,p)]),...N.map(n=>[.6,lzW(k)[2],()=>lzRun(n)])]);LZ.busy=0;go();lzHide()}
  catch(e){console.warn('casino',e);LZ.busy=0;const v=$('lzv');if(!v)return;v.classList.add('bad');v.querySelector('p').textContent=navigator.onLine===false?lzW(k)[3]:lzW(k)[4];const B=v.querySelector('.btns'),a=el('button','go',tr('Try again','再试一次')),b=el('button','go alt',tr('Not now','先不去'));a.onclick=e=>{e.stopPropagation();lzGo(k,go)};b.onclick=e=>{e.stopPropagation();lzHide()};B.append(a,b);a.focus()}}
 // near one of the ships the files come quietly ahead of time, unless you asked your phone to save data
-let lzWarmT=0;function lzWarm(){if(lzWarmT||navigator.connection?.saveData)return;lzWarmT=1;setTimeout(async()=>{for(const n of ['slots','star','cards'])if(LZ[n].st!==2)try{await lzText(n)}catch{lzWarmT=0;return}},4000)}
+let lzWarmT=0;function lzWarm(){if(lzWarmT||navigator.connection?.saveData)return;lzWarmT=1;setTimeout(async()=>{for(const n of ['slots','star','mj','cards'])if(LZ[n].st!==2)try{await lzText(n)}catch{lzWarmT=0;return}},4000)}
 // ── the graphics card ── what is out of sight gives its memory back. The numbers stay with the page, so the first look at it afterwards puts it all there again by itself
 const lzTex=(o,S)=>{for(const m of [].concat(o.material||[]))for(const k in m){const q=m[k];if(q?.isTexture&&!q.isRenderTargetTexture&&q.image)S.add(q)}if(o.isSkinnedMesh&&o.skeleton?.boneTexture)S.add(o.skeleton.boneTexture)};
 // everything in the scene that is not shown right now, and what else is handed in (more: groups that are out of the scene altogether). What is still being drawn anywhere is left alone
