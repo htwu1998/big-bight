@@ -10,7 +10,7 @@ function drfPut(){const x=DRF.x,z=DRF.z;landG.position.set(-x,0,-z);U.uOff.value
 // a new spot, a new place or another boat: she starts on the spot again, at anchor if that is how you like it and the water is shallow enough
 function drfNew(){const k=W3.kelp;if(k&&k.userData.d0&&DRF.P)k.position.copy(k.userData.d0);if(k)k.userData.d0=k.position.clone();Object.assign(DRF,{bx:0,bz:0,x:0,z:0,vx:0,vz:0,P:G.P,sp:G.P.sp,b:G.boat,told:0});DRF.anc=drfOk()&&S.anc===1&&drfFt()<=DRF.deep?1:0;if(drfOk())drfPut();drfUi()}
 function drfStep(dt){if(!G.on||!G.P||MVR.on||G.moving)return;if(G.P!==DRF.P||G.P.sp!==DRF.sp||G.boat!==DRF.b)drfNew();const b=$('banc');if(!drfOk()){if(b&&!b.hidden)drfUi();return}
- const [wx,wz]=DRF.anc?[0,0]:drfWant(),k=1-Math.exp(-dt*(DRF.anc?1.4:.45));DRF.vx+=(wx-DRF.vx)*k;DRF.vz+=(wz-DRF.vz)*k;DRF.x+=DRF.vx*dt;DRF.z+=DRF.vz*dt;drfPut();
+ const held=DRF.anc&&!(ANC.run&&ANC.k<.9),[wx,wz]=held?[0,0]:drfWant(),k=1-Math.exp(-dt*(held?1.4:.45));DRF.vx+=(wx-DRF.vx)*k;DRF.vz+=(wz-DRF.vz)*k;DRF.x+=DRF.vx*dt;DRF.z+=DRF.vz*dt;drfPut();
  const d=drfFar();if(!S.drt&&d>14&&!DRF.anc){S.drt=1;save();feed(tr('The boat drifts with the wind and the tide. Drop the anchor to hold the spot','船会跟着风和潮水漂。想停在钓点上就抛锚'))}
  if(!DRF.told&&d>110){DRF.told=1;say(drfAway()?tr(`You have drifted ${drfFeet(d)} ft off your mark. Fewer bites out here`,`已经漂离标记点 ${drfFeet(d)} 英尺，这边咬口少`):tr(`You have drifted ${drfFeet(d)} ft off the spot. Fewer bites out here`,`已经漂离钓点 ${drfFeet(d)} 英尺，这边咬口少`),1);snd.tone?.(520,.12,'sine',.05)}else if(DRF.told&&d<60)DRF.told=0;
  // the anchor line off the bow, taut against whatever pushes her
@@ -23,8 +23,8 @@ function drfUi(){const b=$('banc');if(!b)return;const ok=drfOk()&&G.mode==='idle
 // a short run on this water: to the spot (0, 0) or to a place you marked
 function drfRun(x,z,txt,at){const home=!x&&!z;run3(txt||(home?tr('Motoring back onto the spot','开回钓点'):tr('Motoring back onto the mark','开回标记点')),()=>{Object.assign(DRF,{bx:x,bz:z,x,z,vx:0,vz:0,told:0});drfPut()},()=>{drfPut();say(at||(home?tr('Back on the spot','回到钓点了'):tr('Back on the mark','回到标记点了')));drfUi()})}
 function drfTap(){if(!drfOk())return;snd.click();if(drfFar()>100)return drfRun(DRF.bx,DRF.bz);
- if(DRF.anc){DRF.anc=0;S.anc=0;say(tr('Anchor up. She drifts again','起锚了，船又开始漂'))}else if(drfFt()>DRF.deep)return say(tr(`${Math.round(drfFt())} ft is too deep to anchor. Drift, and motor back when you are off the spot`,`这里水深 ${Math.round(drfFt())} 英尺，锚够不着底。只能漂着钓，漂远了再开回来`),1);
- else{DRF.anc=1;S.anc=1;snd.splash?.(.5);for(let i=0;i<7;i++)setTimeout(()=>snd.tone?.(900+Math.random()*500,.03,'square',.025),80+i*70);say(tr('Anchor down. She holds here','锚抛下去了，船停住了'))}save();drfUi()}
+ if(DRF.anc){DRF.anc=0;S.anc=0;if(ANB[G.boat])ANC.tell=1;else say(tr('Anchor up. She drifts again','起锚了，船又开始漂'))}else if(drfFt()>DRF.deep)return say(tr(`${Math.round(drfFt())} ft is too deep to anchor. Drift, and motor back when you are off the spot`,`这里水深 ${Math.round(drfFt())} 英尺，锚够不着底。只能漂着钓，漂远了再开回来`),1);
+ else{DRF.anc=1;S.anc=1;/* what it looks and sounds like, and the word when it has bitten: 99z8b */if(ANB[G.boat])ANC.tell=1;else{snd.splash(.5);say(tr('Anchor down. She holds here','锚抛下去了，船停住了'))}}save();drfUi()}
 // off the spot there is less to catch; drifting over it finds a few more than sitting still
 function drfBite(){if(!drfOk())return 1;const d=Math.hypot(DRF.x,DRF.z);return d<70?(DRF.anc?1:1.08):lerp(1,.4,smooth3(70,260,d))}
 {const st=step;step=dt=>{st(dt);drfStep(dt)};$('banc').onclick=drfTap}

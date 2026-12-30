@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:31,d:'2026-12-29',L:[
+  ['anchor',['Drop the anchor, weigh the anchor','抛锚和起锚'],['Tap the anchor button, or walk to the bow and work the windlass. Friends aboard see and hear the chain run out.','点抛锚按钮，或者走到船头按绞盘。锚链哗啦啦放下去，同船的朋友也看得到、听得到。']]]},
  {n:30,d:'2026-12-29',L:[
   ['desk',['A gaming desk in your room','房间里的电竞桌'],['Sit down in your hotel room, start the computer and sign in.','在酒店自己的房间坐下，打开电脑，登录进去。']]]},
  {n:29,d:'2026-12-29',L:[
