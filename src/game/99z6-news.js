@@ -1,6 +1,9 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:37,d:'2026-12-29',L:[
+  ['isles',['Harbor Isles','群岛拓荒'],['A new board game in your game room. Settle an island: build roads, houses and cities, trade with the others, watch out for the robber. With friends or computers.','你房间棋牌室的新桌游。修路、盖村庄、升级城市，缺什么就跟大家换，小心强盗。可以跟朋友玩，也可以跟电脑玩。']],
+  ['xiangqi',['Xiangqi','象棋'],['On the same shelf, for two or against a computer of three strengths. Put the glasses on and carved pieces stand on the board.','也在那个架子上，两个人下，或者跟三档电脑下。戴上眼镜，棋子上会站起精雕的帅、马、车、炮。']]]},
  {n:36,d:'2026-12-29',L:[
   ['huaxia',['Two new railway maps','铁路桌游多了中国和新疆'],['On the shelf of your game room: China by land and sea with 52 towns, and Xinjiang. With the hologram on, a caravan stops to haggle and smoke rises from the Great Wall. Link two towns and see which dishes meet.','在你房间棋牌室的架子上：纵横华夏有 52 座城，火车和船都能走；天山铁路跑遍新疆。打开全息，商队会停下来讲价，长城会升起狼烟。连通两座城，看看哪两道菜碰到了一起。']]]},
  {n:35,d:'2026-12-29',L:[
