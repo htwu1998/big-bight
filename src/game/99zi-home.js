@@ -2,7 +2,7 @@
 // This is only the way there: the sign on the chart and its card. The hotel itself is a file of its own (99zj and on), fetched the first time you go home, like the casinos (79a1)
 // there may be more than one home some day (Rick, Dec 29), so no page says "my home": each goes by its house and your number in it. The number is drawn once and stays yours (S.hms), it is the one on your door
 function homeNo(k='mdr'){const h=S.hms??={};if(!h[k]){h[k]=201+Math.floor(Math.random()*16);setTimeout(()=>save(),0)}return h[k]}
-function homeHouse(k='mdr'){return tr(...{mdr:['Lantern Quay','灯塔码头酒店']}[k])}
+function homeHouse(k='mdr'){return tr(...{mdr:['Rits Karlton','Rits Karlton 酒店']}[k])}
 function homeName(k='mdr'){return`${homeHouse(k)} ${homeNo(k)}`}
 Object.defineProperty(MINI,'mdr',{configurable:true,value:{big:1,get n(){const s=homeName();return[s,s]},d:['',''],cue:['',''],u:['',''],hour:18.1}});   // not enumerable, like the visitor dock: it is no trip
 let mrGo=function(){if(!R3)return say(tr('This needs the 3D view.','这个需要 3D 画面。'),1);if(G.on)return say(tr('Bring the boat in first.','先把船开回来。'),1);snd.on();miniIn('mdr')};

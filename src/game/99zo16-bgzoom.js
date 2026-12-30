@@ -13,4 +13,4 @@ const bzmUp=e=>{if(!BZM.p.delete(e.pointerId))return;BZM.pin=null;if(e.type!=='p
 document.addEventListener('pointerup',bzmUp,true);document.addEventListener('pointercancel',bzmUp,true);
 document.addEventListener('wheel',e=>{if(!bzmOn()||!bzmHit(e))return;e.preventDefault();bzmBy(Math.exp(-clamp(e.deltaY,-60,60)*(e.ctrlKey?.012:.0045)),bzmSpot(e.clientX,e.clientY))},{passive:false,capture:true});
 function bzmTick(dt){if(!bzmOn()){BZM.p.clear();bzmOff()}const e=1-Math.exp(-dt*9);BZM.k=lerp(BZM.k,BZM.to,e);BZM.x=lerp(BZM.x,BZM.tx,e);BZM.z=lerp(BZM.z,BZM.tz,e)}
-{const t=bgtTick;bgtTick=dt=>{bzmTick(dt);t(dt)};const s=bgSat;bgSat=q=>{s(q);if(BGT.k&&!S.bgz){S.bgz=1;setTimeout(()=>{if(bzmOn())prSay(tr('Tap twice to look closer, twice again to go back.','双击放大看细节，再双击缩回来。'),4200)},1600)}}}
+{const t=bgtTick;bgtTick=dt=>{bzmTick(dt);t(dt)};const s=bgSat;bgSat=q=>{s(q);if(BGT.k&&!S.bgz){S.bgz=1;setTimeout(()=>{if(bzmOn()&&!document.querySelector('#gbv .big'))prSay(tr('Tap twice to look closer, twice again to go back.','双击放大看细节，再双击缩回来。'),4200)},1600)}}}

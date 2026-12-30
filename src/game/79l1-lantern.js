@@ -1,4 +1,4 @@
-// ───────── Lantern Quay from outside ───────── (Rick, Dec 29: "make this place the same as the Marina del Rey we have now") the hotel, its terrace, the dock with the five slips and the brown flats: one harbor for the films, the wait at the dock, the way home and the hotel you walk into (99zj, 99zm)
+// ───────── The Rits Karlton from outside ───────── (Rick, Dec 29: "make this place the same as the Marina del Rey we have now") the hotel, its terrace, the dock with the five slips and the brown flats: one harbor for the films, the wait at the dock, the way home and the hotel you walk into (99zj, 99zm)
 const MRD={MY:2.2,DY:.66,H0:4.4,UY:10,UH:3.05,Z0:46,Z1:60,TZ:38.6,RZ:33.2,PZ0:29.9,PZ1:33.4,W:27,B:5.4,bar:[-9.6,53.2]};
 const MRSL=[-13.6,-6.8,0,6.8,13.6];   // the middle of each of the five slips
 // ── tools ──
@@ -37,7 +37,7 @@ function mrHotel(g,shut){const {MY,H0,Z0,W,B,UY}=MRD,P=[],K=mrKit(P),cr='#f4ecda
  // balconies: one drawn many times
  {const b=[],k=mrKit(b),ir='#23292d';k.bx(4.1,.16,1.15,cr,0,.02,-.58);k.bx(4.0,.05,.06,ir,0,1.02,-1.10);k.bx(4.0,.03,.04,ir,0,.16,-1.10);for(let i=0;i<=22;i++)k.bx(.022,.88,.022,ir,-2+i*4/22,.58,-1.10);for(const s of [-1,1]){k.bx(.05,.05,1.1,ir,s*2,1.02,-.55);for(let i=0;i<5;i++)k.bx(.022,.88,.022,ir,s*2,.58,-1.0+i*.22)}k.cu(.5,.12,.5,'#7fa0b8',-1.1,.52,-.55);k.bx(.52,.05,.52,'#a9835a',-1.1,.44,-.55);k.bx(.52,.5,.05,'#a9835a',-1.1,.66,-.30);k.cy(.17,.13,.3,'#c96f45',1.5,.25,-.7,12);for(let i=0;i<7;i++)k.ball(.13,['#5f7a44','#7d9058','#d8607a'][i%3],1.5+Math.cos(i*2.4)*.13,.5+(i%3)*.11,-.7+Math.sin(i*2.4)*.13,1,1,1,8);const L=[];for(let f=0;f<3;f++)for(let i=0;i<10;i++)if(shut||!(f===1&&(i===4||i===5)))L.push([-W+(i+.5)*B,T+f*fh]);const m=instOf(shape(b),vmat({roughness:.7}),L.length,(M,i)=>{M.makeTranslation(L[i][0],L[i][1],Z0)});g.add(m)}
  // her name on the roof, lit from behind
- {const s=mrSign(g,'LANTERN QUAY',19,2.5,0,T+3*fh+2.5,Z0-.9,Math.PI);const h=[];mrKit(h).bx(18,.12,.12,'#23292d',0,T+3*fh+1.35,Z0-.8);for(let i=0;i<7;i++)mrKit(h).bx(.09,2,.09,'#23292d',-8.4+i*2.8,T+3*fh+1.6,Z0-.7);mrMesh(g,h,vmat())}}
+ {const s=mrSign(g,'RITS KARLTON',19,2.5,0,T+3*fh+2.5,Z0-.9,Math.PI);const h=[];mrKit(h).bx(18,.12,.12,'#23292d',0,T+3*fh+1.35,Z0-.8);for(let i=0;i<7;i++)mrKit(h).bx(.09,2,.09,'#23292d',-8.4+i*2.8,T+3*fh+1.6,Z0-.7);mrMesh(g,h,vmat())}}
 // ── the land around it: a terrace, a ramp, five slips ──
 function mrQuay(g,out=0,few=0){const {MY,DY,TZ,RZ,PZ0,PZ1,Z0}=MRD,P=[],E=[],K=mrKit(P),G2=mrKit(E),R=seeded(41),wd=['#b9966c','#ad8a62','#b39068'];
  // the terrace: pale stone in a pattern, a parapet along the water with a gap at the ramp

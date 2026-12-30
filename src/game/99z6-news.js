@@ -3,7 +3,7 @@
 const NEWS=[
  {n:39,d:'2026-12-30',L:[
   ['shelves',['The game room is for sale','棋牌室要买下来了'],['Behind the sofa in your suite there is a door now. Buy the room there, with a mahjong table and a cabinet from wall to wall.','套房沙发后面多了一扇门，在门口就能买下棋牌室。里面有麻将桌，柜子做满了整面墙。']],
-  ['bmazon',['Order games from Bmazon','桌游从 Bmazon 订'],['Walk up to an empty place in the cabinet and order. A parcel lands on the shelf. Friends play whatever stands in your cabinet.','走到柜子的空位前下单，包裹直接送到架子上。朋友来你房间，玩的就是你柜子里的游戏。']],
+  ['bmazon',['Order games from Bmazon','桌游从 Bmazon 订'],['The boxes lie in stacks, one for each kind. Tap a stack to spread it out, and order what is missing. Friends play whatever stands in your cabinet.','同类的盒子叠成一摞，点一下就摊开，缺哪盒当场下单。朋友来你房间，玩的就是你柜子里的游戏。']],
   ['winboard',['Who won here','谁赢得多'],['A slate in the game room keeps count of every game won in your room, in 正 strokes. If you liked the chart better, hang it up again when you decorate.','棋牌室墙上的黑板用「正」字记下谁在你房间赢了多少次。想换回海图，装修里可以选。']]]},
  {n:38,d:'2026-12-29',L:[
   ['railscore',['Railway games: the score goes round','铁路桌游：分数绕着地图走'],['A ring of 100 spaces lies round all three maps, and a pawn for each player walks along it as points come in. Put on the hologram glasses and the scores hover in colour. Press and hold a train card to see it large.','三张地图外面多了一圈 100 格，谁得分，谁的棋子就往前走。戴上全息眼镜，分数会带着颜色悬在棋子上。按住一张火车牌，可以放大看。']]]},
@@ -13,7 +13,7 @@ const NEWS=[
  {n:36,d:'2026-12-29',L:[
   ['huaxia',['Two new railway maps','铁路桌游多了中国和新疆'],['On the shelf of your game room: China by land and sea with 52 towns, and Xinjiang. With the hologram on, a caravan stops to haggle and smoke rises from the Great Wall. Link two towns and see which dishes meet.','在你房间棋牌室的架子上：纵横华夏有 52 座城，火车和船都能走；天山铁路跑遍新疆。打开全息，商队会停下来讲价，长城会升起狼烟。连通两座城，看看哪两道菜碰到了一起。']]]},
  {n:35,d:'2026-12-29',L:[
-  ['rooms',['A room that is only yours','每人一间自己的房'],['Lantern Quay gives every player one room, furnished and free. Doors with a mat and a plate have an owner. The front desk shows who has which, and the lift goes up to a second floor of rooms.','灯塔码头酒店给每位玩家分一间房，家具齐全，不用买。门口有垫子和名牌的就是有主的。去前台能看整栋楼哪些房间有主，电梯还能到新开的 3 楼。']]]},
+  ['rooms',['A room that is only yours','每人一间自己的房'],['The Rits Karlton gives every player one room, furnished and free. Doors with a mat and a plate have an owner. The front desk shows who has which, and the lift goes up to a second floor of rooms.','Rits Karlton 酒店给每位玩家分一间房，家具齐全，不用买。门口有垫子和名牌的就是有主的。去前台能看整栋楼哪些房间有主，电梯还能到新开的 3 楼。']]]},
  {n:34,d:'2026-12-29',L:[
   ['holo',['Board games with holograms','桌游有全息效果了'],['In the game room of your suite. Buy a place and it rises over the board in light, coins fly when rent is paid, a train runs along your new track. The button beside the board turns it off.','在你套房的棋牌室。买下一块地，地标会从棋盘上亮起来；付租金时金币飞过去；铺好铁路，小火车会跑一趟。棋盘旁边的按钮可以关掉。']]]},
  {n:33,d:'2026-12-29',L:[
