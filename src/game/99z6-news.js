@@ -1,6 +1,10 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:41,d:'2026-12-30',L:[
+  ['pierview',['Pier View, the restaurant','Pier View 餐厅'],['A covered terrace on the side of the second floor. Take a table over the masts or sit by the fire, order from its own menu. In by the end of the hallway or straight from the lift.','酒店二楼侧面的露台餐厅。桌子对着桅杆和日落，也可以坐到火边，菜单和生蚝吧不一样。从二楼走廊尽头进，也可以坐电梯直达。']],
+  ['roomtypes',['Five kinds of room','五种房型'],['Ask at the front desk: a king room, half a marina view, a room with a bike you can ride, a junior suite with a balcony, and the executive suite, the largest.','到前台看看房型：大床房、半海景、带动感单车能骑的、带阳台的小套房，还有最大的行政套房。']],
+  ['rent',['The rent is due','房租来了'],['One real day is a month at the hotel and the rent is taken by itself. If the money is short it goes on your account, the power is cut, and the front desk rings the red phone in your room.','现实一天算酒店一个月，房租自动扣。钱不够就先赊着，房间断电，前台会打你房里的红色电话来催。']]]},
  {n:40,d:'2026-12-30',L:[
   ['ladeeds',['L.A. Deeds','洛杉矶地产'],['A new box in the property stack, $25 at Bmazon. Buy up Skid Row and K-Town, pay the broker, read five parking signs on one pole, and get towed anyway.','地产那一摞里的新盒子，Bmazon 卖 $25。从 Skid Row 买到 K-Town，付中介费，看懂一根杆子上的五块停车牌，车还是会被拖走。']],
   ['arsky',['The railway maps stand up','铁路地图立起来了'],['Put on the hologram glasses: the mountains rise and every town has its landmark. Rain and snow clouds, birds, a plane and a rocket pass over the table.','戴上全息眼镜，山会立起来，每座城市都有自己的地标。雨云、雪云、飞鸟、飞机和火箭会从桌面上空经过。']]]},

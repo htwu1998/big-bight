@@ -49,7 +49,7 @@ function mrCaliDraw(c,W,H,o,im){const lo0=-125.02,la1=42.42,s=W/((-113.86-lo0)*8
 // ── the station at home ── n 1: you come in, 0: every frame, -1: you leave
 function mrStation(n,dt){if(n>0){rdStop(1);RDO.next=RDO.t+2.5;rdHome={ok:()=>!!S.snd&&MR.on&&!rdOff(),say:t=>{if(MR.fl>=10&&!MR.fd)prSay(t,3200)},
    // how it reaches you: full in the room, through the door in the bedroom, over the balcony, hardly in the hallway, not at all downstairs
-   hear(){const [x,z]=MRHF,d=Math.hypot(MR.x-x,MR.z-z),q=(SPV.on||VOX.cur?.45:1);if(MR.fl>=10){const bed=MR.x<-.65,out=MR.z<46,a=Math.sin(Math.atan2(x-MR.x,-(z-MR.z))-PR.yaw);return[.52/(1+Math.pow(d/8,2))*(bed?.62:out?.5:1)*q,clamp(-a*-.5,-.5,.5)*clamp(d,0,1),42,bed?2600:out?5200:11500]}if(MR.fl===1){const [dx,s]=mrDoor(mrId()),D=Math.hypot(MR.x-dx,MR.z-(s?58.7:56.7));return[.10/(1+D*D/4)*q,0,60,620]}return[0,0,42,620]},
+   hear(){if(MR.fl>=10&&rnOff())return[0,0,42,620];const [x,z]=MRHF,d=Math.hypot(MR.x-x,MR.z-z),q=(SPV.on||VOX.cur?.45:1);if(MR.fl>=10){const bed=MR.x<-.65,out=MR.z<46,a=Math.sin(Math.atan2(x-MR.x,-(z-MR.z))-PR.yaw);return[.52/(1+Math.pow(d/8,2))*(bed?.62:out?.5:1)*q,clamp(-a*-.5,-.5,.5)*clamp(d,0,1),42,bed?2600:out?5200:11500]}if(MR.fl===1){const [dx,s]=mrDoor(mrId()),D=Math.hypot(MR.x-dx,MR.z-(s?58.7:56.7));return[.10/(1+D*D/4)*q,0,60,620]}return[0,0,42,620]},
    // the switch is one for all
    flip(){const now=RDO.now;if(rdOff()){RDO.now=[now[0],-1,0,rdCh()];RDO.bad=0;rdStart();if(MR.own===mrId())S.hrd=1}else{rdStop(1);RDO.now=[(now?.[0]||0)+1,999,Math.round(Date.now()/1e3),rdCh()];if(MR.own===mrId())S.hrd=0}save();mrTell()}};
   MR.to=mrTo2;if(MR.inv)setTimeout(()=>{if(MR.on&&MR.inv&&!$('ols'))mrCall();MR.inv=0},900);if(!M.bt&&S.hrd===0)RDO.now=[(RDO.now?.[0]||0)+1,999,Math.round(Date.now()/1e3),rdCh()];return}
@@ -59,4 +59,4 @@ function mrStation(n,dt){if(n>0){rdStop(1);RDO.next=RDO.t+2.5;rdHome={ok:()=>!!S
 const mrDial=()=>!S.snd?[]:rdOff()?[[tr('Music on','放音乐'),rdPower]]:[[tr('Next song','换一首'),rdNext],[tr('Radio: '+rdNx()[0],'换台：'+rdNx()[1]),rdTune],[tr('Music off','关音乐'),rdPower]];
 const mrDialSit=()=>[...mrDial().map(([t,f])=>[t,()=>{f();msBtns(mrDialSit())},{alt:1}]),mrOff()];
 // a friend who came over stands in the room of the one who called, or on the floor where they are
-function mrTo2(){let i=0;const go=()=>{if(!MR.on)return;const p=csnMates().find(p=>num(pz(p).cs[0],0,9)===7);if(!p){if(++i<20)setTimeout(go,150);return}const f=num(pz(p).cs[6],0,999)|0,o=+String(p.peer).slice(1)||0;f>=10?mrTo(f,f-10,3.4,55.2,.05):f===1?mrUpTo(Math.max(0,(num(pz(p).hr?.[2],0,20)|0)-1)):mrTo(0,0,2.2,58.9,0)};go()}
+function mrTo2(){let i=0;const go=()=>{if(!MR.on)return;const p=csnMates().find(p=>num(pz(p).cs[0],0,9)===7);if(!p){if(++i<20)setTimeout(go,150);return}const f=num(pz(p).cs[6],0,999)|0,o=+String(p.peer).slice(1)||0;f>=10?mrTo(f,f-10,3.4,55.2,.05):f===2?pvGo():f===1?mrUpTo(Math.max(0,(num(pz(p).hr?.[2],0,20)|0)-1)):mrTo(0,0,2.2,58.9,0)};go()}

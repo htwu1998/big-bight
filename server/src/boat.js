@@ -91,6 +91,7 @@ const SAY = {
   hr: v => list(v, 3, 0, 5e9),                                                                    // in the hotel: [my door from 1, what my lock makes of its code, 0 when it is open, which floor of rooms I am on from 1]
   hw: v => list(v, 5, 0, 720),                                                                    // the weather over the hotel, from the host: rain, cloud, fog in hundredths, wind in tenths of a knot, where it comes from
   rm: v => list(v, 4, 0, 99),                                                                     // how your hotel room looks (99zo-suite): paper, floor, curtains, sofa
+  rt: v => list(v, 3, 0, 9),           // the room I rent (99zo24): its kind, a computer or not, in debt
   fu: v => list(v, 9, 0, 99),          // the furniture in it (99zo11): sofa, bed, chairs, lamps and their cloth
   gm: v => list(v, 4, 0, 9e15),        // the hotel room's computer and card table: on or off and when, what lies on the table and when
   gb: v => list(v, 230, 0, 9e15),      // the board game on that table: which one, when it began, then the whole game (99zo5, 99zo6)
