@@ -40,6 +40,7 @@ Names worth knowing: `S` saved game, `G` the running trip (`G.mode`: idle, wind,
 - A fish photo or landing is staged (`stage`, `lsStart`) and must put back everything it moved (`s.back()`, `lsOff()`)
 - Friends: live presence only, 15 on a party boat. The server is in `server/` (a Durable Object per boat). What comes from another phone is not to be trusted
 - `QL` lowers the picture on a phone that cannot keep up and brings it back. `75d-light` swaps shapes for lighter copies only while a picture is drawn. A mesh that must stay as it is gets `userData.lgNo=1`
+- `82i1-lighter.js` (`PHL`): what this device can carry is kept in `big-bight-pace` (not in the save) and used from the first picture of the next visit. An unknown touch device that is not from Apple starts without the corner shade. Rain costs only a few percent, the finish (`GLOW`) and the number of points cost most. `phlHint` and `phlLine` say it once, only on a device that has been slow. The lesson's slow motion is nearly off there, because it looks like stutter
 
 ## Decided, do not undo
 

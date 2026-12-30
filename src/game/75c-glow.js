@@ -58,8 +58,8 @@ function glowWatch(dt){if(document.hidden||!dt)return;QL.t+=dt;qlBase(dt);const 
  if(LAN.on||HERO.on)QL.hold=Math.max(QL.hold,.6);
  if(QL.hold>0||Q.length){QL.hold-=dt;GLOW.n=QL.good=0;GLOW.lag=G.lag=QL.lag=.016;return}
  QL.lag=lerp(QL.lag,dt,1-Math.exp(-dt*1.4));QL.good=QL.lag<qlGood()?QL.good+dt:0;if(QL.good>QL.wait)return qualUp();
- if(GLOW.off||GLOW.pend||S.gfx)return;const d=Math.min(.1,dt);GLOW.lag=lerp(GLOW.lag,d,1-Math.exp(-d*1.4));if(GLOW.lag<=qlSlow()){GLOW.n=0;return}GLOW.n+=d;if(GLOW.n<=2)return;qualDrop();GLOW.n=0;if(!GLOW.noao){GLOW.noao=1;GLOW.lag=.018;return}
+ if(GLOW.off||GLOW.pend||S.gfx)return;const d=Math.min(.1,dt);GLOW.lag=lerp(GLOW.lag,d,1-Math.exp(-d*1.4));if(GLOW.lag<=qlSlow()){GLOW.n=0;return}GLOW.n+=d;/* far too slow: no half measures */const far=GLOW.lag>.042;if(GLOW.n<=(far?1:2))return;qualDrop();GLOW.n=0;if(!GLOW.noao&&!far){GLOW.noao=1;GLOW.lag=.018;return}
  // the plain screen needs its own shaders, so have them ready first
- GLOW.pend=1;warm([scene,...rdySet()],{rt:null}).then(()=>{GLOW.pend=0;if(!GLOW.off&&!S.gfx)glowDrop()})}
+ GLOW.pend=1;/* getting them ready takes many frames, and longest on the slowest phone: until then draw fewer points, which helps at once */const px=G.on&&!G.dmax&&pxCap()>1;if(px){G.dmax=1;size3()}warm([scene,...rdySet()],{rt:null,ms:GLOW.lag>.03?24:4}).then(()=>{GLOW.pend=0;if(px&&G.dmax===1){G.dmax=0;if(G.on)size3()}if(!GLOW.off&&!S.gfx)glowDrop()})}
 function glowDrop(){GLOW.off=1;GLOW.rt?.depthTexture?.dispose();GLOW.rt?.dispose();GLOW.b?.forEach(b=>b.dispose());GLOW.a?.forEach(b=>b.dispose());GLOW.d?.dispose();GLOW.rt=GLOW.a=GLOW.b=GLOW.d=null;G.lag=.016}
 const glowAuto=()=>glowOn()&&!S.gfx;

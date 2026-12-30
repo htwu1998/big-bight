@@ -8,7 +8,7 @@ function spFrame(d,k){const s=SPD;if(!s.w){s.w=1;return}/* the first frame after
 function spStart(){Object.assign(SPD,{on:1,t:0,n:0,w:0,mi:[],h:new Uint32Array(8),gap:0,by:{},last:performance.now()});let e=$('spdn');if(!e){e=el('b');e.id='spdn';e.setAttribute('aria-hidden','true');document.body.append(e)}e.textContent='··'}
 function spStop(){SPD.on=0;$('spdn')?.remove()}
 const spGpu=()=>{try{const g=R3.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)).replace(/^ANGLE \(|\)$/g,'').slice(0,60)}catch{return'?'}};
-const spDev=()=>{const u=navigator.userAgent,ipad=/Macintosh/.test(u)&&navigator.maxTouchPoints>1,d=/iPhone/.test(u)?'iPhone':ipad||/iPad/.test(u)?'iPad':(u.match(/Android[^;)]*(;[^;)]*)?/)||[/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'?'])[0],v=(u.match(/(?:OS |Version\/)(\d+[._]\d+)/)||[])[1];return`${d}${v?' '+v.replace('_','.'):''}, ${screen.width}×${screen.height} @${devicePixelRatio}`};
+const spDev=()=>{const u=navigator.userAgent,ipad=/Macintosh/.test(u)&&navigator.maxTouchPoints>1,d=/iPhone/.test(u)?'iPhone':ipad||/iPad/.test(u)?'iPad':(u.match(/OpenHarmony[^;)]*|Android[^;)]*(;[^;)]*)?/)||[/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'?'])[0],v=(u.match(/(?:OS |Version\/)(\d+[._]\d+)/)||[])[1];return`${d}${v?' '+v.replace('_','.'):''}, ${screen.width}×${screen.height} @${devicePixelRatio}`};
 // the slow end: what 99 of 100 frames stay above
 function spLow(){const n=SPD.n*.01;let c=0;for(let i=7;i>=0;i--){c+=SPD.h[i];if(c>=n)return Math.round(1e3/(i>6?400:SPB[i]))}return 60}
 const spAvg=a=>a&&a[0]?Math.round(1e3*a[1]/a[0]):0;

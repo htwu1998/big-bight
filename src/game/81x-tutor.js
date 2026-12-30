@@ -53,14 +53,14 @@ function tuStep(dt){const t=tuS();if(!tuHere()){TU.sl=1;return tuDraw('')}
  else if(k==='look'){if(Math.abs(nrm(G.yawT-TU.y0))>.3)tuOk('look',.9)}
  else if((k==='sink'||k==='drop')&&!b){if(t.fish<3&&G.quiet>tuWait()&&(TU.cd-=dt)<=0){TU.cd=.4;tuBite()}}
  else if(k==='wait'&&b){if(b.st==='look'){if(G.hold&&!b.tuh&&b.t>.45){b.tuh=1;tuBad('wait',tr('A fish is looking. Let go and hold still','有鱼在看饵，松手，别动'))}if(tuHelp('wait')>1)b.cold=Math.min(b.cold||0,.4);if(b.tu&&b.t>=b.T-.04)Object.assign(b,{st:'tap',t:0,T:rnd(...BPT[biteP(b.k)])*(LURES[(G.E||rigEnd()).f].live?1:.55),next:.05,n:0})}else if(tuHelp('wait')>1)sl=.8}
- else if(k==='hook'&&b){const h=tuHelp('hook');if(!b.tuo){b.tuo=1;if(!b.tub)tuOk('wait',b.tuh?.2:.5)}sl=h>1?.26:h?.6:1}
+ else if(k==='hook'&&b){const h=tuHelp('hook');if(!b.tuo){b.tuo=1;if(!b.tub)tuOk('wait',b.tuh?.2:.5)}sl=h>1?.45:h?.7:1}
  else if(F)sl=tuFight(F,k,dt);
- if(M.bt)sl=1;TU.sl=sl>TU.sl?lerp(TU.sl,sl,1-Math.exp(-dt*12)):lerp(TU.sl,sl,1-Math.exp(-dt*20));if(sl===1&&TU.sl>.97)TU.sl=1;tuDraw(k)}
+ /* slow motion on a slow phone only looks like more stutter */if(M.bt)sl=1;else if(phlSlow()||QL.lag>.034)sl=Math.max(sl,.85);TU.sl=sl>TU.sl?lerp(TU.sl,sl,1-Math.exp(-dt*12)):lerp(TU.sl,sl,1-Math.exp(-dt*20));if(sl===1&&TU.sl>.97)TU.sl=1;tuDraw(k)}
 // one judgement for each thing the fish does: did the thumb follow it in time?
 function tuFight(F,k,dt){const go=k==='ease',up=k==='reel'||k==='swing';if(TU.mood!==F.mood+k){TU.mood=F.mood+k;TU.ep=0;TU.wr=0;TU.h0=G.hold}if(k==='swing'&&Math.abs(G.lean||0)>.3)tuOk('swing',.9);if(!go&&!up)return 1;
  const right=go?!G.hold:G.hold,sk=go?'ease':'reel',h=tuHelp(sk);if(right){TU.rt=(TU.rt||0)+dt;if(!TU.ep&&TU.rt>.45){TU.ep=1;tuOk(sk,TU.wr>2.5?.12:go?TU.h0?.5:.28:.34)}return 1}
  TU.rt=0;TU.wr+=dt;if(!TU.ep&&TU.wr>(h>1?3.2:1.7)){TU.ep=1;tuBad(sk,go?tr('Winding while it pulls breaks the line','它往外冲时还收线，线会断'):tr('A loose line lets it shake the hook','线一松，它就能甩掉钩'))}
- return TU.wr>.15&&TU.wr<6?h>1?.34:h&&TU.wr>.9?.6:1:1}
+ return TU.wr>.15&&TU.wr<6?h>1?.55:h&&TU.wr>.9?.75:1:1}
 // ── what it looks like ──
 // the six stages of one fish by name, with where you are in them (Nick, Dec 27: interest, commit, set, fight, land)
 const TUG=()=>[tr('Cast','抛竿'),tr('Interest','引鱼'),tr('Commit','咬口'),tr('Set','扬竿'),tr('Fight','遛鱼'),tr('Land','上鱼')];
