@@ -72,12 +72,12 @@ test('people come and go in the middle of a game: it always goes on, nothing is 
 });
 
 // The two painted maps (Rick, Dec 29): China by land and sea, Xinjiang. Same rules, other towns
-vm.runInContext('globalThis.tr=(a,b)=>b;globalThis.rwEd=()=>{};' + src('99zo6a-railmaps.js') + src('99zo6b-railwords.js') + ';globalThis.Q={RLED,rlEd,rlQuip,rlQuipT,get C(){return RLXC},get T(){return RLXT},get D(){return RLXD},get N(){return RLXN}}', c);
+vm.runInContext('globalThis.tr=(a,b)=>b;globalThis.rwEd=()=>{};' + src('99zo6a-railmaps.js') + src('99zo6b-railwords.js') + ';globalThis.Q={RLED,rlEd,rlPair,rlKnow,get C(){return RLXC},get T(){return RLXT},get D(){return RLXD},get N(){return RLXN}}', c);
 for (const k of [4, 5]) test(`the map ${k}: every town is reached, has something to eat, and whole games end`, () => {
   const Q = c.Q; Q.rlEd(k); try {
     assert.equal(Q.RLED[k].S.length, Q.C.length); assert.ok(Q.RLED[k].S.every(q => /[\u4e00-\u9fff]/.test(q[0]) && /^[A-Za-z' -]+$/.test(q[1])));
     const at = new Set([0]); for (let n = 0; n < Q.C.length; n++) for (const [a, b] of Q.T) if (at.has(a) || at.has(b)) { at.add(a); at.add(b); } assert.equal(at.size, Q.C.length);
-    Q.T.forEach((t, i) => { const s = Q.rlQuip(i); assert.ok(s.includes(Q.RLED[k].S[t[0]][0]) && s.includes(Q.RLED[k].S[t[1]][0]) && s.length < 30, s); if (Q.C[t[0]][0] === 'Yichang' || Q.C[t[1]][0] === 'Yichang') assert.ok(!s.includes('漂洋'), s); });
+    for (const [a, b] of Q.T) { const p = Q.rlPair(a, b), s = Q.rlKnow(a, b); assert.ok(p.includes(Q.C[a][1]) && p.includes(Q.C[b][1]), p); assert.ok(s.startsWith('你知道吗') && [a, b].every(q => s.includes(Q.C[q][1] + '有' + Q.RLED[k].S[q][0])) && s.length < 40, s); }
     for (let s = 1; s <= 8; s++) { const r = rnd(s * 3571); let G = R.rlNew([1, 1, s % 2, 0], r), n = 0; for (; n < 3000 && G.ph !== 6; n++) { const w = R.rlWho(G), m = R.rlThink(G, w, r); assert.ok(R.rlDo(G, w, m[0], m[1], undefined, r)); const P = R.rlPack(G); assert.ok(P.length <= 230 && P.every(v => Number.isSafeInteger(v) && v >= 0), 'cannot be sent'); const H = R.rlOpen(JSON.parse(JSON.stringify(P))); assert.equal(H.rt.join(), G.rt.join()); G = H; } assert.equal(G.ph, 6); }
   } finally { Q.rlEd(3); }
 });
