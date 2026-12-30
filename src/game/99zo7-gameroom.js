@@ -2,8 +2,8 @@
 // Through the opening in the wall behind the sofa. A table for four, a lamp over it, and the cabinet with the boxes. MRGM cv says what lies on the table: 0 mahjong, 1 and 2 the property game (two boards), 3 the railway, 4 and 5 the railway in China and in Xinjiang
 // Two tables (Rick, Dec 29: "make the table bigger, it need not be square; a folding one, in the corner when it is not in use"): the square one for mahjong, a long folding one for everything else. Whichever is not wanted leans against the wall at the back
 const GRM={x:8.10,z:51.55,h:.758,x0:5.46,x1:10.9,z0:48.3,z1:55.9,dz:[52.4,54.0],cb:{x:10.63,z:52.1},bx:[],ck:-1};
-const GRN=[['Mahjong','麻将'],['Pacific Deeds','南加州地产'],['Pacific Catch','太平洋渔场'],['Golden State Rails','加州铁路'],['Huaxia Rails','纵横华夏'],['Tianshan Rails','天山铁路'],['Xiangqi','象棋'],['Harbor Isles','群岛拓荒']];
-const grIn=()=>MR.on===1&&MR.fl>=10&&MR.x>5.2,/* 0 mahjong, 1-7 a board, 9 nothing: the table is bare until somebody takes a game out (Rick, Dec 30: "no mahjong by default"). Sent and kept the other way round: 0 nothing, 9 mahjong */grCv=()=>{const c=num(MRGM.of().cv,0,9)|0;return c===9?0:c&&c<GRN.length&&grHas(c)?c:9};
+const GRN=[['Mahjong','麻将'],['Pacific Deeds','南加州地产'],['Pacific Catch','太平洋渔场'],['Golden State Rails','加州铁路'],['Huaxia Rails','纵横华夏'],['Tianshan Rails','天山铁路'],['Xiangqi','象棋'],['Harbor Isles','群岛拓荒'],['L.A. Deeds','洛杉矶地产']];
+const grIn=()=>MR.on===1&&MR.fl>=10&&MR.x>5.2,/* 0 mahjong, 1-8 a board, 9 nothing: the table is bare until somebody takes a game out (Rick, Dec 30: "no mahjong by default"). Sent and kept the other way round: 0 nothing, 9 mahjong */grCv=()=>{const c=num(MRGM.of().cv,0,9)|0;return c===9?0:c&&c<GRN.length&&grHas(c)?c:9};
 // how far a chair stands from the middle: the long table has two sides and two ends
 const grR=(s,c=grCv())=>c?s%2?1.28:1.02:.94;
 // big drawn letters with an edge and a shadow, a little on the slant
@@ -73,7 +73,7 @@ function grRoom(g){const Y=MRD.UY,H=MRD.UH,T=Y+H,P=[],W=[],E=[],D=[],K=mrKit(P),
  K.cy(.20,.20,.025,wn,6.95,Y+.55,48.85,28);K.cy(.018,.018,.54,mrGold,6.95,Y+.28,48.85,10);K.cy(.15,.17,.02,mrGold,6.95,Y+.012,48.85,24);mrLampOn(K,L,6.95,Y+.565,48.85,.85);
  mrMesh(g,P,mrMat({roughness:.55}));mrMesh(g,W,MR.wl);mrMesh(g,E,new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false}),{ns:1});if(D.length)mrMesh(g,D,mrMat({roughness:.4}));GRM.ck=-1;grPut()}
 // ── the cabinet ── walnut and brass, from wall to wall (Rick, Dec 29: "this cabinet can fill the wall"). Five bays; the boxes of one kind lie on one another in a bay of the middle, their names to the front (Rick, Dec 30: "stack the games of one kind, box on box, the logo on the side showing, a tap spreads them all out"): 99zo7d. A new game goes into its kind in GRB
-const GRB=[{t:'CLASSICS',n:['Classics','传统棋牌'],b:1,k:[6,0]},{t:'RAILWAYS',n:['Railways','铁路'],b:2,k:[5,4,3]},{t:'TRADE & PROPERTY',n:['Trade and property','贸易地产'],b:3,k:[2,1,7]}],GRW={W:7.56,D:.46,H:2.50,b:1.50};
+const GRB=[{t:'CLASSICS',n:['Classics','传统棋牌'],b:1,k:[6,0]},{t:'RAILWAYS',n:['Railways','铁路'],b:2,k:[5,4,3]},{t:'TRADE & PROPERTY',n:['Trade and property','贸易地产'],b:3,k:[2,1,8,7]}],GRW={W:7.56,D:.46,H:2.50,b:1.50};
 const grPl=([b,s,r])=>[(b-2)*GRW.b+(r?.35:-.35),s?1.30:.72],grKd=k=>GRB.findIndex(q=>q.k.includes(k)),grCd=k=>{const q=GRB[grKd(k)];return[(q.b-2)*GRW.b+(q.k.indexOf(k)-(q.k.length-1)/2)*.46,.72]};
 function grCabinet(g,K,L,Q,Y){const wn='#94684a',wd='#74503a',{x,z}=GRM.cb,{W,D,H,b:BW}=GRW,A0=at4(x,Y,z,0,-Math.PI/2),C=K.at(A0),E=L.at(A0);/* local: +z looks into the room, +x to the right as you stand before it */
  C.bx(W,H,.03,wd,0,H/2,-D/2+.02);for(let i=0;i<6;i++)C.bx(i%5?.05:.06,H,D,wn,i%5?(i-2.5)*BW:(i?1:-1)*(W/2-.03),H/2,0);C.bx(W,.06,D+.06,wn,0,H+.03,0);C.bx(W,.03,D+.03,mrGold,0,H-.015,0);C.bx(W,.10,D-.04,wd,0,.05,0);for(const y of [.10,.70,1.28,1.86])C.bx(W-.06,.035,D-.02,wn,0,y,0);

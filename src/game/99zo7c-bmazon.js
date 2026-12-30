@@ -1,6 +1,6 @@
 // ───────── Buying the game room and the games ───────── (Rick, Dec 29: "the game room has to be bought, and every board game", "you order from Bmazon at the empty places in the cabinet", "take real prices")
 // S.gro: 1 the room, with the mahjong table in it; 1<<k the game k of GRN. It is the owner's: friends play whatever stands in the cabinet of the room they are in (wb.g). Prices after shops in Dec 2026: a classic property game about $20, a railway game $55, its maps $34 to $40, an island game $55, a rosewood chess set $189; the room lies in what fitting out a game room costs ($5,000 to $35,000)
-const GRS={room:8000,c:[0,20,25,55,40,34,189,55],sig:-1,an:{},ask:0},GRALL=()=>(1<<GRN.length)-1;
+const GRS={room:8000,c:[0,20,25,55,40,34,189,55,25],sig:-1,an:{},ask:0},GRALL=()=>(1<<GRN.length)-1;
 const grMask=()=>{if(MR.own===mrId())return S.gro|0;const g=wbOwn()?.q?.wb?.g;return typeof g==='number'?num(g,0,4095)|0:/* a friend whose game does not know the word yet */GRALL()},grHas=k=>!!(grMask()>>k&1),grMine=()=>MR.own===mrId();
 const grBuy=L=>{const c=L.reduce((n,k)=>n+GRS.c[k],0);if(!L.length||S.cash<c)return false;S.cash-=c;for(const k of L)S.gro=(S.gro|0)|1<<k;L.forEach((k,i)=>GRS.an[k]=-1.6-i*.45);save();snd.cash();chrome();mrTell();MR.near='-';return true};
 // the mark of the shop: a bee, and its name

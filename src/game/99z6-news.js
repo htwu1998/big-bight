@@ -1,6 +1,9 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:40,d:'2026-12-30',L:[
+  ['ladeeds',['L.A. Deeds','洛杉矶地产'],['A new box in the property stack, $25 at Bmazon. Buy up Skid Row and K-Town, pay the broker, read five parking signs on one pole, and get towed anyway.','地产那一摞里的新盒子，Bmazon 卖 $25。从 Skid Row 买到 K-Town，付中介费，看懂一根杆子上的五块停车牌，车还是会被拖走。']],
+  ['arsky',['The railway maps stand up','铁路地图立起来了'],['Put on the hologram glasses: the mountains rise and every town has its landmark. Rain and snow clouds, birds, a plane and a rocket pass over the table.','戴上全息眼镜，山会立起来，每座城市都有自己的地标。雨云、雪云、飞鸟、飞机和火箭会从桌面上空经过。']]]},
  {n:39,d:'2026-12-30',L:[
   ['shelves',['The game room is for sale','棋牌室要买下来了'],['Behind the sofa in your suite there is a door now. Buy the room there, with a mahjong table and a cabinet from wall to wall.','套房沙发后面多了一扇门，在门口就能买下棋牌室。里面有麻将桌，柜子做满了整面墙。']],
   ['bmazon',['Order games from Bmazon','桌游从 Bmazon 订'],['The boxes lie in stacks, one for each kind. Tap a stack to spread it out, and order what is missing. Friends play whatever stands in your cabinet.','同类的盒子叠成一摞，点一下就摊开，缺哪盒当场下单。朋友来你房间，玩的就是你柜子里的游戏。']],

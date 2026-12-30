@@ -41,7 +41,7 @@ function holTick(dt){if(!holOn()||!BGT.G){if(HOL.g){HOL.fx.forEach(holDrop);HOL.
  HOL.fx=HOL.fx.filter(f=>{if(!f.o){if(f.wait&&!f.wait()&&(f.w0=(f.w0||0)+dt)<7)return true;f.o=new THREE.Group();f.make(f.o,f);g.add(f.o);f.snd?.()}f.t+=dt;if(f.t>=f.life){holDrop(f);return false}f.go?.(f.t,f.o,f);/* seen from straight above, the panel moves up the screen, off what it stands over */if(f.tg)f.tg.center.y=BGT.vw===2?-.75:.5;v=Math.max(v,f.veil*holIn(f.t,f.life));return true});
  HOL.v+=(v-HOL.v)*Math.min(1,dt*9);HOL.veil.visible=HOL.v>.01;HOL.veil.material.opacity=HOL.v;
  // whose turn: a ring under the piece
- const G=BGT.G,w=BGT.k<3?bgE().who(G):-1,r=HOL.ring;r.visible=w>=0&&bgLive()&&!!DW.pc?.[w]?.visible;if(r.visible){const p=DW.pc[w].position;r.position.x=p.x;r.position.z=p.z;r.rotation.z=-U.uT.value*.9;r.material.color.set(BGC[w]).lerp(_holW,.25);r.scale.setScalar(1+.05*Math.sin(U.uT.value*4))}
+ const G=BGT.G,w=bgDp()?bgE().who(G):-1,r=HOL.ring;r.visible=w>=0&&bgLive()&&!!DW.pc?.[w]?.visible;if(r.visible){const p=DW.pc[w].position;r.position.x=p.x;r.position.z=p.z;r.rotation.z=-U.uT.value*.9;r.material.color.set(BGC[w]).lerp(_holW,.25);r.scale.setScalar(1+.05*Math.sin(U.uT.value*4))}
  if(bgR())holTickets(G)}
 const _holW=new THREE.Color('#ffffff');
 // ── what rises ── built about one unit high, on a small island of rock
@@ -90,9 +90,9 @@ function holWin(s,a,b){holAdd({life:8,veil:.86,snd(){[523,659,784,1047].forEach(
 // ── the two property games ──
 function holDeed(G,rolled,from){if(!holOn()||!BGT.g||!DW.pc)return;const [k,s,a,n,t]=G.e,E=DPXE[G.ed],V=Object.keys(DPXV).find(q=>DPXV[q]===k),wait=()=>DW.dt>1.2&&Math.abs(DW.pos[s]-G.pos[s])<.01,nm=i=>E.sq[i][0];
  if(rolled){const q=G.d[0]+G.d[1];holWord(String(q)+(G.d[0]===G.d[1]?' · DOUBLE':''),'',0,.12,{life:1.7,veil:.30,w:G.d[0]===G.d[1]?.26:.13,wait:()=>DW.dt>.95});if(!(V==='jail'))holWay(G.cur===s||V==='roll'?s:G.cur,Math.round(from)%40,((Math.round(from)+q)%40+40)%40)}
- if(V==='buy'||V==='won'){const m=HOLS[G.ed][a];G.ed&&!m?holFish(a,HOLF[a],nm(a),money(n),{who:s}):holRise(a,m||'homes',nm(a),money(n),undefined,{who:s})}
+ if(V==='buy'||V==='won'){const m=HOLS[G.ed][a];G.ed===1&&!m?holFish(a,HOLF[a],nm(a),money(n),{who:s}):holRise(a,m||'homes',nm(a),money(n),undefined,{who:s})}
  else if(V==='rent')holPay(s,t-1,n,wait);else if(V==='tax')holPay(s,-1,n,wait);
- else if(V==='build')holRise(a,G.ed?n>4?'light':'buoy':n>4?'tower':'homes',nm(a),n>4?(G.ed?'LIGHTHOUSE':'TOWER'):`${n} ${E.w.house[0].toUpperCase()}${n>1?'S':''}`,holCy,{hold:1.2,life:3,who:s});
+ else if(V==='build')holRise(a,G.ed===1?n>4?'light':'buoy':n>4?'tower':'homes',nm(a),n>4?(G.ed===1?'LIGHTHOUSE':'TOWER'):`${n} ${E.w.house[0].toUpperCase()}${n>1?'S':''}`,holCy,{hold:1.2,life:3,who:s});
  else if(V==='jail')holStuck(s,E.w.jail[0],()=>DW.dt>1.2&&Math.abs(DW.pos[s]-10)<.01);
  else if(V==='pass'){const [x,z]=dwAt(a),[nx,nz]=dwIn(a);holWord('Auction',nm(a),x+nx*.06,z+nz*.06,{hold:.8,wait,c:holCy})}
  else if(V==='deal'&&a)holWord('Deal','',0,0,{c:'#9df0a6',rc:'#9df0a6'});else if(V==='over')holWin(s,holNm(s),money(n))}

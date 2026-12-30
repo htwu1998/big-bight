@@ -6,10 +6,10 @@ import vm from 'node:vm';
 
 const c = vm.createContext({clamp: (v, a, b) => Math.max(a, Math.min(b, v))});
 const src = f => fs.readFileSync(new URL('../src/game/' + f, import.meta.url), 'utf8');
-vm.runInContext(src('99zo5-deeds.js') + ';globalThis.D={DPXK,DPXG,DPXP,DPXE,DPXN,DPXR,dpNew,dpDo,dpThink,dpWho,dpPack,dpOpen,dpRent,dpWorth,dpLeft,dpHouses,dpHotels,dpJoin,dpLeave}', c);
+vm.runInContext(src('99zo5-deeds.js') + src('99zo5a-ladeeds.js') + ';globalThis.D={DPXK,DPXG,DPXP,DPXE,DPXN,DPXR,dpNew,dpDo,dpThink,dpWho,dpPack,dpOpen,dpRent,dpWorth,dpLeft,dpHouses,dpHotels,dpJoin,dpLeave}', c);
 const D = c.D, rnd = s => () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
 
-test('the two boards are whole', () => {
+test('the three boards are whole', () => {
   for (const E of D.DPXE) { assert.equal(E.sq.length, 40); assert.equal(E.c.length, 16); assert.equal(E.d.length, 16); for (const q of [...E.sq, ...Object.values(E.w), ...E.c, ...E.d]) assert.ok(q[0] && /[\u4e00-\u9fff0-9]/.test(q[1]), q[0]); for (const q of [...E.c, ...E.d]) if (q[2] === 'g') assert.ok(q[1].includes(Math.abs(q[3])) && q[0].includes(Math.abs(q[3])), q[0]); }
   assert.equal(D.DPXK.length, 40); assert.equal(D.DPXP.length, 40);
   const G = D.dpNew(0, [1, 1, 0, 0], 0, rnd(1)); assert.equal(D.dpPack(G).length, D.DPXN);
@@ -19,7 +19,7 @@ test('the two boards are whole', () => {
 test('whole games: they end, no house too many, and what friends are sent is the same game', () => {
   let over = 0;
   for (let s = 1; s <= 60; s++) {
-    const r = rnd(s * 7919), n = 2 + s % 3; let G = D.dpNew(s % 2, [1, 1, n > 2 ? 1 : 0, n > 3 ? 1 : 0], s % 3 ? 0 : 20, r), k = 0;
+    const r = rnd(s * 7919), n = 2 + s % 3; let G = D.dpNew(s % 3, [1, 1, n > 2 ? 1 : 0, n > 3 ? 1 : 0], s % 3 ? 0 : 20, r), k = 0;
     for (; k < 20000 && G.ph !== 6; k++) {
       const w = D.dpWho(G), m = D.dpThink(G, w, r), was = JSON.stringify(G); assert.ok(m, 'phase ' + G.ph);
       assert.equal(D.dpDo(G, (w + 1) % 4, ...[m[0], m[1]], undefined, r), false, 'only one may act'); assert.equal(JSON.stringify(G), was);
