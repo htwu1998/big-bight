@@ -3,7 +3,7 @@
 const DKO=[-.24,54.95],DKC={c:'#35e6dc'},dkMat4=Y=>at4(DKO[0],Y,DKO[1],0,-Math.PI/2);
 // what stands on or off in a room, for whoever is in it: pc = the computer, cv = what lies on the card table (99zo5). pt, ct say when, the newest word counts
 const MRGM={L:new Map(),of(o=MR.own){let r=this.L.get(o);if(!r)this.L.set(o,r={pc:0,pt:0,cv:0,ct:0});return r},set(k,v){const r=this.of();r[k]=v;r[k==='pc'?'pt':'ct']=Date.now();mrTell()},
- hear(){if(MR.fl<10)return;const r=this.of();for(const w of MR.m.values()){if(w.fl!==MR.fl)continue;const p=NET.list.find(p=>p.peer===w.id)||aboard().find(p=>p.peer===w.id),g=p&&pz(p).gm;if(!Array.isArray(g))continue;const t=num(g[1],0,9e15),c=num(g[3],0,9e15);if(t>r.pt&&t<Date.now()+6e4){r.pt=t;r.pc=num(g[0],0,1)|0}if(c>r.ct&&c<Date.now()+6e4){r.ct=c;r.cv=num(g[2],0,5)|0}}}};
+ hear(){if(MR.fl<10)return;const r=this.of();for(const w of MR.m.values()){if(w.fl!==MR.fl)continue;const p=NET.list.find(p=>p.peer===w.id)||aboard().find(p=>p.peer===w.id),g=p&&pz(p).gm;if(!Array.isArray(g))continue;const t=num(g[1],0,9e15),c=num(g[3],0,9e15);if(t>r.pt&&t<Date.now()+6e4){r.pt=t;r.pc=num(g[0],0,1)|0}if(c>r.ct&&c<Date.now()+6e4){r.ct=c;r.cv=num(g[2],0,9)|0}}}};
 {const o=csnOut;csnOut=()=>{const r=MR.on&&MR.fl>=10?MRGM.of():null;return{...o(),gm:r?[r.pc,r.pt,r.cv,r.ct]:null}}}
 // a leaf, folded along the middle
 const dkLeaf=()=>{const g=new THREE.BufferGeometry(),p=[0,0,0,.5,.16,.42,0,.04,.45,0,0,0,0,.04,.45,-.5,.16,.42,.5,.16,.42,0,.02,1.05,0,.04,.45,0,.04,.45,0,.02,1.05,-.5,.16,.42];g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Array(24).fill(0),2));g.setIndex([0,1,2,3,4,5,6,7,8,9,10,11]);g.computeVertexNormals();return g};

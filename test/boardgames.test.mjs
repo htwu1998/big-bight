@@ -81,3 +81,26 @@ for (const k of [4, 5]) test(`the map ${k}: every town is reached, has something
     for (let s = 1; s <= 8; s++) { const r = rnd(s * 3571); let G = R.rlNew([1, 1, s % 2, 0], r), n = 0; for (; n < 3000 && G.ph !== 6; n++) { const w = R.rlWho(G), m = R.rlThink(G, w, r); assert.ok(R.rlDo(G, w, m[0], m[1], undefined, r)); const P = R.rlPack(G); assert.ok(P.length <= 230 && P.every(v => Number.isSafeInteger(v) && v >= 0), 'cannot be sent'); const H = R.rlOpen(JSON.parse(JSON.stringify(P))); assert.equal(H.rt.join(), G.rt.join()); G = H; } assert.equal(G.ph, 6); }
   } finally { Q.rlEd(3); }
 });
+
+// ── xiangqi (99zo20) ──
+vm.runInContext(src('99zo20-xqrules.js') + ';globalThis.Q={XQE,XQN,xqNew,xqDo,xqPack,xqOpen,xqBan,xqWho,xqUndo}', c);
+const Q = c.Q;
+test('xiangqi: every piece goes as it should, counted against the known numbers', () => {
+  const n = (b, s, d) => { const L = Q.XQE.legal(b, s); if (d === 1) return L.length; let k = 0; for (const m of L) { const f = m / 90 | 0, t = m % 90, q = b[t]; b[t] = b[f]; b[f] = 0; k += n(b, 1 - s, d - 1); b[f] = b[t]; b[t] = q; } return k; };
+  assert.deepEqual([1, 2, 3].map(d => n(Q.XQE.ST.slice(), 0, d)), [44, 1920, 79666]);
+});
+test('xiangqi: whole games end, only the one whose turn it is moves, and a move can be taken back', () => {
+  for (let g = 0; g < 8; g++) { const r = rnd(g * 31 + 7); let G = Q.xqNew([1, 0, 1, 0]);
+    for (let k = 0; k < 900 && G.ph === 2; k++) { const m = Q.XQE.think(G.b, G.sd, 1, Q.xqBan(G), r), was = G.b.join(); assert.equal(Q.xqDo(G, 2 - G.sd * 2, 'mv', m), false); assert.ok(Q.xqDo(G, G.sd * 2, 'mv', m), 'move ' + m); const P = Q.xqPack(G); assert.ok(P.length <= 228 && P.every(v => Number.isSafeInteger(v) && v >= 0)); if (G.ph === 2 && k % 9 === 0) { G = Q.xqOpen(JSON.parse(JSON.stringify(P))); assert.ok(G); const H = Q.xqOpen(P); Q.xqUndo(H, 1 - H.sd); assert.equal(H.b.join(), was); } }
+    assert.equal(G.ph, 6, 'game ' + g + ' never ended'); assert.ok(G.res > 0); }
+});
+test('xiangqi: the corners of the rules', () => {
+  const at = o => { const b = Array(90).fill(0); for (const [i, p] of Object.entries(o)) b[i] = p; return b; };
+  /* two generals on one open file: the piece between may not leave it */
+  const b = at({4: 8, 85: 1, 49: 5}); assert.ok(Q.XQE.legal(b, 0).filter(m => (m / 90 | 0) === 49).every(m => m % 9 === 4));
+  /* giving check for ever loses */
+  const G = Q.xqNew([2, 0, 3, 0]); G.b = at({3: 8, 84: 0, 86: 1, 17: 5}); const go = (s, f, t) => assert.ok(Q.xqDo(G, s * 2, 'mv', f * 90 + t), `${f} ${t}`); go(0, 17, 8); let k = 0; for (; k < 9 && G.ph === 2; k++) { go(1, k % 2 ? 12 : 3, k % 2 ? 3 : 12) ; if (G.ph !== 2) break; go(0, k % 2 ? 17 : 8, k % 2 ? 8 : 17); } assert.equal(G.ph, 6); assert.equal(G.res, 4); assert.equal(G.cur, 2);
+  /* asked and answered */
+  const H = Q.xqNew([2, 0, 3, 0]); Q.xqDo(H, 0, 'mv', 64 * 90 + 67); assert.ok(Q.xqDo(H, 0, 'un')); assert.equal(Q.xqDo(H, 0, 'ok'), false); assert.ok(Q.xqDo(H, 2, 'ok')); assert.equal(H.n, 0); assert.equal(H.sd, 0);
+  assert.ok(Q.xqDo(H, 2, 'rs')); assert.equal(H.cur, 0);
+});

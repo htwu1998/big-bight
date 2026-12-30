@@ -27,7 +27,7 @@ const holNm=s=>BGT.G?.who[s]===2+mrId()&&S.nick||bgNm(s);
 const holFlat=(k,w,h,c,y=.0056)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),holB({map:holTex(k),c}));m.rotation.x=-Math.PI/2;m.position.y=y;m.renderOrder=3;return m};
 function holBeam(r0,r1,h,c=holCy,dx=0,dz=0){const g=new THREE.CylinderGeometry(r1,r0,h,28,1,true);g.translate(0,h/2,0);if(dx||dz){const p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getY(i)/h;p.setX(i,p.getX(i)+dx*u);p.setZ(i,p.getZ(i)+dz*u)}}const m=new THREE.Mesh(g,holB({map:holTex('beam'),c,a:.55,add:1}));m.renderOrder=4;return m}
 // ── running effects ──
-function holRoot(){const p=BGT.k>2?RW.g:BGT.g;if(!p)return null;if(HOL.g?.parent===p)return HOL.g;HOL.fx=[];HOL.v=0;const g=HOL.g=new THREE.Group();p.add(g);const e=BGT.k>2?RWS:DWS;HOL.veil=holFlat('veil',BGT.k>2?RWW:DWS,e,'#ffffff',.0050);HOL.veil.material.opacity=0;HOL.veil.renderOrder=2;HOL.veil.visible=false;HOL.ring=holFlat('ring',.092,.092,holCy,.0062);HOL.ring.visible=false;g.add(HOL.veil,HOL.ring);HOL.done=null;return g}
+function holRoot(){const p=bgR()?RW.g:BGT.g;if(!p)return null;if(HOL.g?.parent===p)return HOL.g;HOL.fx=[];HOL.v=0;const g=HOL.g=new THREE.Group();p.add(g);const [e0,e]=bgV()?.sz||(bgR()?[RWW,RWS]:[DWS,DWS]);HOL.veil=holFlat('veil',e0,e,'#ffffff',.0050);HOL.veil.material.opacity=0;HOL.veil.renderOrder=2;HOL.veil.visible=false;HOL.ring=holFlat('ring',.092,.092,holCy,.0062);HOL.ring.visible=false;g.add(HOL.veil,HOL.ring);HOL.done=null;return g}
 // life in seconds, how dark the board goes, wait: a test that has to pass first, hold: how long the computer players watch
 function holAdd(o){const g=holRoot();if(!g||HOL.fx.length>14)return;HOL.fx.push({t:0,veil:.0,hold:0,...o,o:null})}
 const holDrop=f=>{if(!f.o)return;f.o.removeFromParent();f.o.traverse(m=>{if(!m.geometry?.userData.keep&&!m.isSprite)m.geometry?.dispose();for(const q of [].concat(m.material||[]))q.dispose();m.userData.own?.dispose?.()})};
@@ -38,7 +38,7 @@ function holTick(dt){if(!holOn()||!BGT.G){if(HOL.g){HOL.fx.forEach(holDrop);HOL.
  HOL.v+=(v-HOL.v)*Math.min(1,dt*9);HOL.veil.visible=HOL.v>.01;HOL.veil.material.opacity=HOL.v;
  // whose turn: a ring under the piece
  const G=BGT.G,w=BGT.k<3?bgE().who(G):-1,r=HOL.ring;r.visible=w>=0&&bgLive()&&!!DW.pc?.[w]?.visible;if(r.visible){const p=DW.pc[w].position;r.position.x=p.x;r.position.z=p.z;r.rotation.z=-U.uT.value*.9;r.material.color.set(BGC[w]).lerp(_holW,.25);r.scale.setScalar(1+.05*Math.sin(U.uT.value*4))}
- if(BGT.k>2)holTickets(G)}
+ if(bgR())holTickets(G)}
 const _holW=new THREE.Color('#ffffff');
 // ── what rises ── built about one unit high, on a small island of rock
 function holIsle(K,gr='#5fae62'){K.cy(.50,.47,.06,gr,0,.03,0,22);K.cy(.47,.30,.14,'#8a6a4c',0,-.07,0,9);K.cy(.30,.07,.20,'#6d523c',0,-.24,0,7)}
