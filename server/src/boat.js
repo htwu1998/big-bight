@@ -87,6 +87,7 @@ const SAY = {
   wt: v => list(v, 110, 0, 1e7),                                                                  // at a table in White Waves (84r2-wwtable): [table + 1, chair, what I say about the bill ×5, what I owe, how many dishes, each three numbers, then what I ate of which]
   hr: v => list(v, 2, 0, 5e9),                                                                    // in the hotel: [my door from 1, what my lock makes of its code, 0 when it is open]
   rm: v => list(v, 4, 0, 99),                                                                     // how your hotel room looks (99zo-suite): paper, floor, curtains, sofa
+  fu: v => list(v, 9, 0, 99),          // the furniture in it (99zo11): sofa, bed, chairs, lamps and their cloth
   gm: v => list(v, 4, 0, 9e15),        // the hotel room's computer and card table: on or off and when, what lies on the table and when
   gb: v => list(v, 230, 0, 9e15),      // the board game on that table: which one, when it began, then the whole game (99zo5, 99zo6)
   bp: v => list(v, 12, 0, 99), bn: v => text(v, 24),                                              // the captain's boat as it is painted [hull, engines, deck, vinyl, radar, tower, top, hull drawing, letters, their color, box, brackets], and her name
