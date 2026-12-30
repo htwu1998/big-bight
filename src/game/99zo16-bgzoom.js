@@ -3,7 +3,7 @@ const BZM={k:1,x:0,z:0,to:1,tx:0,tz:0,p:new Map(),pin:null,last:null,moved:0};
 const bzmOn=()=>MR.on===1&&MR.act?.gr!==undefined&&!!BGT.k&&!!BGT.vw&&!open&&!!MG.cam,bzmHit=e=>e.target?.id==='wk'||e.target?.id==='miniv'||e.target?.tagName==='CANVAS';
 const _bzR=new THREE.Raycaster(),_bzP=new THREE.Plane(V3(0,1,0),0);
 function bzmSpot(X,Y){_bzR.setFromCamera(new THREE.Vector2(X/innerWidth*2-1,1-Y/innerHeight*2),MG.cam);_bzP.constant=-(MRD.UY+GRM.h+.033);const h=_bzR.ray.intersectPlane(_bzP,V3());return h?[h.x-GRM.x,h.z-GRM.z]:null}
-function bzmClamp(){BZM.to=clamp(BZM.to,1,3.6);const m=.52*(1-1/BZM.to)*1.12;BZM.tx=clamp(BZM.tx,-m,m);BZM.tz=clamp(BZM.tz,-m,m)}
+function bzmClamp(){BZM.to=clamp(BZM.to,1,3.6);const m=1.05*(1-1/BZM.to),[w,h]=bgHalf();BZM.tx=clamp(BZM.tx,-m*w,m*w);BZM.tz=clamp(BZM.tz,-m*h,m*h)}
 // nearer by f, and what lies under the finger stays there
 function bzmBy(f,q){const k=clamp(BZM.to*f,1,3.6),r=1-BZM.to/k;if(q){BZM.tx+=(q[0]-BZM.tx)*r;BZM.tz+=(q[1]-BZM.tz)*r}BZM.to=k;bzmClamp()}
 const bzmOff=()=>{BZM.to=1;BZM.tx=BZM.tz=0};

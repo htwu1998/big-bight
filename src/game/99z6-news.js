@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:36,d:'2026-12-29',L:[
+  ['huaxia',['Two new railway maps','铁路桌游多了中国和新疆'],['On the shelf of your game room: China by land and sea with 52 towns, and Xinjiang. With the hologram on, a caravan stops to haggle and smoke rises from the Great Wall. Link two towns and see which dishes meet.','在你房间棋牌室的架子上：纵横华夏有 52 座城，火车和船都能走；天山铁路跑遍新疆。打开全息，商队会停下来讲价，长城会升起狼烟。连通两座城，看看哪两道菜碰到了一起。']]]},
  {n:35,d:'2026-12-29',L:[
   ['rooms',['A room that is only yours','每人一间自己的房'],['Lantern Quay gives every player one room, furnished and free. Doors with a mat and a plate have an owner. The front desk shows who has which, and the lift goes up to a second floor of rooms.','灯塔码头酒店给每位玩家分一间房，家具齐全，不用买。门口有垫子和名牌的就是有主的。去前台能看整栋楼哪些房间有主，电梯还能到新开的 3 楼。']]]},
  {n:34,d:'2026-12-29',L:[
