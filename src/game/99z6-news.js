@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:34,d:'2026-12-29',L:[
+  ['holo',['Board games with holograms','桌游有全息效果了'],['In the game room of your suite. Buy a place and it rises over the board in light, coins fly when rent is paid, a train runs along your new track. The button beside the board turns it off.','在你套房的棋牌室。买下一块地，地标会从棋盘上亮起来；付租金时金币飞过去；铺好铁路，小火车会跑一趟。棋盘旁边的按钮可以关掉。']]]},
  {n:33,d:'2026-12-29',L:[
   ['furniture',['Furnish your suite','房间家具随你换'],['Decorate by the door, or tap “Change it” on the sofa, bed or chair. Try a piece in your room first, then buy it. Friends who visit see it.','门口点“装修”，或者在沙发、床、椅子旁点“换一款”。先摆进房间看看，喜欢再买，来串门的朋友也看得到。']]]},
  {n:32,d:'2026-12-29',L:[
