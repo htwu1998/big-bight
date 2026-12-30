@@ -15,7 +15,7 @@ function mrRoof(){const g=MR.ex;if(!g||!R3)return;const N=512,b=MRX.b,p=g.parent
  Object.assign(shC,{left:-b[2]/2,right:b[2]/2,top:b[3]/2,bottom:-b[3]/2,far:b[5]+4});shC.up.set(0,0,-1);shC.position.set(b[0]+b[2]/2,b[4]+b[5]+1,b[1]+b[3]/2);shC.lookAt(b[0]+b[2]/2,0,b[1]+b[3]/2);shC.updateProjectionMatrix();
  g.traverse(o=>{if(o.visible&&(o.isSkinnedMesh||o.isSprite||o.isLine||o.isPoints||o.isMesh&&(o.material?.isShaderMaterial||o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender))){o.visible=false;off.push(o)}});
  const rt=R3.getRenderTarget(),cc=R3.getClearColor(new THREE.Color()),ca=R3.getClearAlpha(),ac=R3.autoClear;
- try{shSc.add(g);g.visible=true;if(ct)ct.visible=true;R3.setRenderTarget(MRX.rt);R3.setClearColor(0,1);R3.autoClear=true;R3.clear();R3.render(shSc,shC);const h=new Uint8Array(N*N*4);R3.readRenderTargetPixels(MRX.rt,0,0,N,N,h);MRX.h=h}
+ try{shSc.add(g);g.visible=true;if(ct)ct.visible=true;R3.setRenderTarget(MRX.rt);R3.setClearColor(0,1);R3.autoClear=true;R3.clear();R3.render(shSc,shC);const h=new Uint8Array(N*N*4);R3.readRenderTargetPixels(MRX.rt,0,0,N,N,h);let any=0;for(let i=0;i<h.length&&!any;i+=388)any=h[i];/* nothing on it: it was not drawn this time, so once more */if(any)MRX.h=h;else{MRX.n--;MRX.at=performance.now()+400}}
  finally{R3.setRenderTarget(rt);R3.setClearColor(cc,ca);R3.autoClear=ac;for(const o of off)o.visible=true;p?.add(g);g.visible=v;if(ct)ct.visible=cv;g.updateMatrixWorld(true)}
  for(const c of MR.pp||[])c.wet=undefined}
 function mrDry(x,y,z){const b=MRX.b,N=512,i=Math.floor((x-b[0])/b[2]*N),j=Math.floor((1-(z-b[1])/b[3])*N);if(!MRX.h||i<0||j<0||i>=N||j>=N)return 0;return MRX.h[(j*N+i)*4]/255*b[5]+b[4]>y+1.9?1:0}
