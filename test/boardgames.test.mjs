@@ -83,24 +83,48 @@ for (const k of [4, 5]) test(`the map ${k}: every town is reached, has something
 });
 
 // ── xiangqi (99zo20) ──
-vm.runInContext(src('99zo20-xqrules.js') + ';globalThis.Q={XQE,XQN,xqNew,xqDo,xqPack,xqOpen,xqBan,xqWho,xqUndo}', c);
-const Q = c.Q;
+vm.runInContext(src('99zo20-xqrules.js') + ';globalThis.X={XQE,XQN,xqNew,xqDo,xqPack,xqOpen,xqBan,xqWho,xqUndo}', c);
+const X = c.X;
 test('xiangqi: every piece goes as it should, counted against the known numbers', () => {
-  const n = (b, s, d) => { const L = Q.XQE.legal(b, s); if (d === 1) return L.length; let k = 0; for (const m of L) { const f = m / 90 | 0, t = m % 90, q = b[t]; b[t] = b[f]; b[f] = 0; k += n(b, 1 - s, d - 1); b[f] = b[t]; b[t] = q; } return k; };
-  assert.deepEqual([1, 2, 3].map(d => n(Q.XQE.ST.slice(), 0, d)), [44, 1920, 79666]);
+  const n = (b, s, d) => { const L = X.XQE.legal(b, s); if (d === 1) return L.length; let k = 0; for (const m of L) { const f = m / 90 | 0, t = m % 90, q = b[t]; b[t] = b[f]; b[f] = 0; k += n(b, 1 - s, d - 1); b[f] = b[t]; b[t] = q; } return k; };
+  assert.deepEqual([1, 2, 3].map(d => n(X.XQE.ST.slice(), 0, d)), [44, 1920, 79666]);
 });
 test('xiangqi: whole games end, only the one whose turn it is moves, and a move can be taken back', () => {
-  for (let g = 0; g < 8; g++) { const r = rnd(g * 31 + 7); let G = Q.xqNew([1, 0, 1, 0]);
-    for (let k = 0; k < 900 && G.ph === 2; k++) { const m = Q.XQE.think(G.b, G.sd, 1, Q.xqBan(G), r), was = G.b.join(); assert.equal(Q.xqDo(G, 2 - G.sd * 2, 'mv', m), false); assert.ok(Q.xqDo(G, G.sd * 2, 'mv', m), 'move ' + m); const P = Q.xqPack(G); assert.ok(P.length <= 228 && P.every(v => Number.isSafeInteger(v) && v >= 0)); if (G.ph === 2 && k % 9 === 0) { G = Q.xqOpen(JSON.parse(JSON.stringify(P))); assert.ok(G); const H = Q.xqOpen(P); Q.xqUndo(H, 1 - H.sd); assert.equal(H.b.join(), was); } }
+  for (let g = 0; g < 8; g++) { const r = rnd(g * 31 + 7); let G = X.xqNew([1, 0, 1, 0]);
+    for (let k = 0; k < 900 && G.ph === 2; k++) { const m = X.XQE.think(G.b, G.sd, 1, X.xqBan(G), r), was = G.b.join(); assert.equal(X.xqDo(G, 2 - G.sd * 2, 'mv', m), false); assert.ok(X.xqDo(G, G.sd * 2, 'mv', m), 'move ' + m); const P = X.xqPack(G); assert.ok(P.length <= 228 && P.every(v => Number.isSafeInteger(v) && v >= 0)); if (G.ph === 2 && k % 9 === 0) { G = X.xqOpen(JSON.parse(JSON.stringify(P))); assert.ok(G); const H = X.xqOpen(P); X.xqUndo(H, 1 - H.sd); assert.equal(H.b.join(), was); } }
     assert.equal(G.ph, 6, 'game ' + g + ' never ended'); assert.ok(G.res > 0); }
 });
 test('xiangqi: the corners of the rules', () => {
   const at = o => { const b = Array(90).fill(0); for (const [i, p] of Object.entries(o)) b[i] = p; return b; };
   /* two generals on one open file: the piece between may not leave it */
-  const b = at({4: 8, 85: 1, 49: 5}); assert.ok(Q.XQE.legal(b, 0).filter(m => (m / 90 | 0) === 49).every(m => m % 9 === 4));
+  const b = at({4: 8, 85: 1, 49: 5}); assert.ok(X.XQE.legal(b, 0).filter(m => (m / 90 | 0) === 49).every(m => m % 9 === 4));
   /* giving check for ever loses */
-  const G = Q.xqNew([2, 0, 3, 0]); G.b = at({3: 8, 84: 0, 86: 1, 17: 5}); const go = (s, f, t) => assert.ok(Q.xqDo(G, s * 2, 'mv', f * 90 + t), `${f} ${t}`); go(0, 17, 8); let k = 0; for (; k < 9 && G.ph === 2; k++) { go(1, k % 2 ? 12 : 3, k % 2 ? 3 : 12) ; if (G.ph !== 2) break; go(0, k % 2 ? 17 : 8, k % 2 ? 8 : 17); } assert.equal(G.ph, 6); assert.equal(G.res, 4); assert.equal(G.cur, 2);
+  const G = X.xqNew([2, 0, 3, 0]); G.b = at({3: 8, 84: 0, 86: 1, 17: 5}); const go = (s, f, t) => assert.ok(X.xqDo(G, s * 2, 'mv', f * 90 + t), `${f} ${t}`); go(0, 17, 8); let k = 0; for (; k < 9 && G.ph === 2; k++) { go(1, k % 2 ? 12 : 3, k % 2 ? 3 : 12) ; if (G.ph !== 2) break; go(0, k % 2 ? 17 : 8, k % 2 ? 8 : 17); } assert.equal(G.ph, 6); assert.equal(G.res, 4); assert.equal(G.cur, 2);
   /* asked and answered */
-  const H = Q.xqNew([2, 0, 3, 0]); Q.xqDo(H, 0, 'mv', 64 * 90 + 67); assert.ok(Q.xqDo(H, 0, 'un')); assert.equal(Q.xqDo(H, 0, 'ok'), false); assert.ok(Q.xqDo(H, 2, 'ok')); assert.equal(H.n, 0); assert.equal(H.sd, 0);
-  assert.ok(Q.xqDo(H, 2, 'rs')); assert.equal(H.cur, 0);
+  const H = X.xqNew([2, 0, 3, 0]); X.xqDo(H, 0, 'mv', 64 * 90 + 67); assert.ok(X.xqDo(H, 0, 'un')); assert.equal(X.xqDo(H, 0, 'ok'), false); assert.ok(X.xqDo(H, 2, 'ok')); assert.equal(H.n, 0); assert.equal(H.sd, 0);
+  assert.ok(X.xqDo(H, 2, 'rs')); assert.equal(H.cur, 0);
+});
+
+// ── the islands (99zo22) ──
+vm.runInContext(src('99zo22-isrules.js') + ';globalThis.I={ISH,ISV,ISE,ISP,ISC,isMap,isNew,isPack,isOpen,isDo,isThink,isWho,isPts,isRoad,isSum,isLeft,isRate,isVs,isCnt,isLeave,isJoin,isFree}', c);
+const I = c.I;
+test('the islands: the map is whole', () => {
+  assert.deepEqual([I.ISH.length, I.ISV.length, I.ISE.length, I.ISP.length], [19, 54, 72, 9]); assert.equal(I.ISV.filter(v => v.p).length, 18); assert.ok(I.ISV.every(v => v.n.length > 1 && v.n.length < 4));
+  for (let s = 1; s < 60; s++) { const m = I.isMap(rnd(s * 77)), red = h => [6, 8].includes(m.hx[h] & 15); assert.ok(!I.ISE.some(e => e.h.length > 1 && red(e.h[0]) && red(e.h[1])), 'two red numbers side by side'); assert.equal(m.hx.filter(q => !(q >> 4)).length, 1); }
+});
+test('the islands: whole games end, nothing is lost or made up, only one may act', () => {
+  let turns = 0, over = 0; const kinds = new Set();
+  for (let g = 1; g <= 40; g++) { const r = rnd(g * 7919 + 3), n = 2 + g % 3; let G = I.isNew([1, n > 3 ? 1 : 0, 1, n > 2 ? 1 : 0], g % 4 ? 10 : 8, r), k = 0;
+    for (; k < 9000 && G.ph === 2; k++) { const w = I.isWho(G), m = I.isThink(G, w, r), was = JSON.stringify(G); assert.equal(I.isDo(G, (w + 1) % 4, m[0], m[1], 0, r), false); assert.equal(JSON.stringify(G), was); assert.ok(I.isDo(G, w, m[0], m[1], 0, r), `game ${g} step ${k}: ${JSON.stringify(m)} st ${G.st}`); kinds.add(m[0]);
+      for (let t = 0; t < 5; t++) assert.ok(I.isLeft(G, t) >= 0 && G.h.every(a => a[t] >= 0)); const P = I.isPack(G); assert.ok(P.length <= 228 && P.every(v => Number.isSafeInteger(v) && v >= 0)); if (k % 11 === 0) { const H = I.isOpen(JSON.parse(JSON.stringify(P))); assert.ok(H); assert.equal(JSON.stringify(I.isPack(H)), JSON.stringify(P)); G = H; }
+      I.ISE.forEach((e, i) => { if (G.V[e.a] && G.V[e.b]) assert.fail('two houses side by side'); }); }
+    if (G.ph === 6) { over++; assert.ok(I.isPts(G, G.cur) >= G.gl); } turns += k; }
+  assert.ok(over >= 38, over + ' of 40 games ended'); for (const q of ['h', 'r', 'c', 'd', 'kn', 'ro', 'rb', 'dc', 'bt', 'en']) assert.ok(kinds.has(q), 'never seen: ' + q);
+});
+test('the islands: trading, the longest road, coming and going', () => {
+  const r = rnd(5), G = I.isNew([2, 0, 3, 1], 10, r); while (G.st < 2) { const w = I.isWho(G), m = I.isThink(G, w, r); assert.ok(I.isDo(G, w, m[0], m[1], 0, r)); }
+  assert.equal(I.isCnt(G, 0).h, 2); assert.equal(I.isCnt(G, 2).r, 2); const s = G.sd; G.st = 3; G.h = [0, 1, 2, 3].map(() => [0, 0, 0, 0, 0]); G.h[s] = [4, 0, 0, 0, 0]; const o = [0, 2, 3].filter(q => q !== s); G.h[o[0]] = [0, 0, 0, 0, 1]; G.h[o[1]] = [0, 0, 0, 0, 1];
+  assert.equal(I.isDo(G, s, 'of', [[1, 0, 0, 0, 0], [0, 0, 1, 0, 0]]), false, 'nobody has wool'); assert.ok(I.isDo(G, s, 'of', [[1, 0, 0, 0, 0], [0, 0, 0, 0, 1]])); const a = G.ac; assert.notEqual(a, s); assert.ok(I.isDo(G, a, 'na')); assert.notEqual(G.ac, a); assert.ok(I.isDo(G, G.ac, 'ya')); assert.equal(G.ac, s); assert.deepEqual([...G.h[s]], [3, 0, 0, 0, 1]);
+  assert.ok(I.isLeave(G, s)); assert.notEqual(G.sd, s); assert.equal(G.who[s], 0); assert.equal(I.isJoin(G, 1, 7), false, 'that chair never played'); assert.ok(I.isJoin(G, s, 7));
+  const H = I.isNew([1, 0, 1, 0], 10, r); const e = I.ISH[9].e; for (let i = 0; i < 5; i++) H.E[e[i]] = 1; assert.equal(I.isRoad(H, 0), 5); const mid = [I.ISE[e[1]].a, I.ISE[e[1]].b].find(v => [I.ISE[e[2]].a, I.ISE[e[2]].b].includes(v)); H.V[mid] = 5; assert.equal(I.isRoad(H, 0), 3);
 });
