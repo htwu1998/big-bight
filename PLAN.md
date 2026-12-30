@@ -483,3 +483,4 @@ Write them as: what is needed, in which file, and why.
 - [ ] Dec 29. Check `boats` fails on the live version before this day's changes too: “the sea shows through the boat: yacht, Flybridge: 3 looks through the hull”, at x -1.7, y 4, z .1
 - Test `casino` now and then gives up at "the top deck from the beach club" (twice on Dec 29, passes when played again): the tap on the way up is perhaps lost while the button is drawn anew. Not looked into yet
 - `casino` also stuck once at "the reels to stop" (Dec 29, two parts side by side); the same build passed alone
+- `casino` stuck once at "the sea" off the beach club (Dec 29, two parts side by side): again a tap on `#msb .go` with no answer, like the way up
