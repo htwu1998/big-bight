@@ -1,6 +1,10 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:39,d:'2026-12-30',L:[
+  ['shelves',['The game room is for sale','棋牌室要买下来了'],['Behind the sofa in your suite there is a door now. Buy the room there, with a mahjong table and a cabinet from wall to wall.','套房沙发后面多了一扇门，在门口就能买下棋牌室。里面有麻将桌，柜子做满了整面墙。']],
+  ['bmazon',['Order games from Bmazon','桌游从 Bmazon 订'],['Walk up to an empty place in the cabinet and order. A parcel lands on the shelf. Friends play whatever stands in your cabinet.','走到柜子的空位前下单，包裹直接送到架子上。朋友来你房间，玩的就是你柜子里的游戏。']],
+  ['winboard',['Who won here','谁赢得多'],['A slate in the game room keeps count of every game won in your room, in 正 strokes. If you liked the chart better, hang it up again when you decorate.','棋牌室墙上的黑板用「正」字记下谁在你房间赢了多少次。想换回海图，装修里可以选。']]]},
  {n:38,d:'2026-12-29',L:[
   ['railscore',['Railway games: the score goes round','铁路桌游：分数绕着地图走'],['A ring of 100 spaces lies round all three maps, and a pawn for each player walks along it as points come in. Put on the hologram glasses and the scores hover in colour. Press and hold a train card to see it large.','三张地图外面多了一圈 100 格，谁得分，谁的棋子就往前走。戴上全息眼镜，分数会带着颜色悬在棋子上。按住一张火车牌，可以放大看。']]]},
  {n:37,d:'2026-12-29',L:[

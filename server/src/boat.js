@@ -94,6 +94,8 @@ const SAY = {
   fu: v => list(v, 9, 0, 99),          // the furniture in it (99zo11): sofa, bed, chairs, lamps and their cloth
   gm: v => list(v, 4, 0, 9e15),        // the hotel room's computer and card table: on or off and when, what lies on the table and when
   gb: v => list(v, 230, 0, 9e15),      // the board game on that table: which one, when it began, then the whole game (99zo5, 99zo6)
+  // wins in a game room (99zo7a): wb = the slate of my own room, names and how often, what hangs on that wall, which games I own (g); wc = games I saw end in somebody's room [which, the winner's line + 1, …]
+  wb: v => v && typeof v === 'object' && Array.isArray(v.n) && v.n.length <= 6 ? { n: v.n.map(x => text(x, 16) ?? ''), c: list(v.c, 6, 0, 99999), w: fin(v.w, 0, 9), g: fin(v.g, 0, 4095) } : null, wc: v => list(v, 6, 0, 9e15),
   bp: v => list(v, 12, 0, 99), bn: v => text(v, 24),                                              // the captain's boat as it is painted [hull, engines, deck, vinyl, radar, tower, top, hull drawing, letters, their color, box, brackets], and her name
   rs: v => list(v, 3, 0, 9e15),                                                                   // the ball everybody at the table plays: [which spin, the number, seconds until it runs]
   sl: v => list(v, 2, 0, 9999),                                                                   // on the Avalon's water slide: [number of the ride, its clock ×10]
