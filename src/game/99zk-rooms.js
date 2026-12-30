@@ -25,7 +25,7 @@ function mrSuite(g){const Y=MRD.UY,H=MRD.UH,P=[],W=[],E=[],K=mrKit(P),V=mrKit(W)
  mrTrim(K,0,-5.26,-.71,55.96,Y,H,-1);mrTrim(K,0,-.59,2.8,55.96,Y,H,-1);mrTrim(K,0,4.0,5.26,55.96,Y,H,-1);for(const [a,b] of [[-5.26,-4.7],[-1.6,-.71],[-.59,1.0],[4.4,5.26]])mrTrim(K,0,a,b,46.18,Y,H,1,cr,0);
  mrCrown(K,-.59,5.26,46.18,55.96,T);mrCrown(K,-5.26,-.71,46.18,55.96,T);
  // casings round the openings
- const cas=(a,u0,u1,w,y0,y1,d=.05,t=.10)=>{const b=(l,h,u,y)=>a?K.bx(d,h,l,cr,w,y,u):K.bx(l,h,d,cr,u,y,w);b(u1-u0+2*t,t,(u0+u1)/2,y1+t/2);b(t,y1-y0,u0-t/2,(y0+y1)/2);b(t,y1-y0,u1+t/2,(y0+y1)/2);if(y0>Y+.1)b(u1-u0+2*t,.06,(u0+u1)/2,y0-.03)};cas(0,1.1,4.3,46.17,Y,Y+2.45,.34);cas(0,-4.6,-1.7,46.17,Y+.62,Y+2.5,.34);cas(0,2.9,3.9,55.95,Y,Y+2.15);cas(1,50.3,52.1,-.65,Y,Y+2.3,.17);cas(1,52.4,54.0,5.36,Y,Y+2.3,.24);
+ /* its inner faces stand 12 mm inside the hole: in one plane with the wall's own edge the two flickered (Rick, Dec 29) */const cas=(a,u0,u1,w,y0,y1,d=.05,t=.10)=>{const e=.012;u0+=e;u1-=e;y1-=e;t+=e;const b=(l,h,u,y)=>a?K.bx(d,h,l,cr,w,y,u):K.bx(l,h,d,cr,u,y,w);b(u1-u0+2*t,t,(u0+u1)/2,y1+t/2);b(t,y1-y0,u0-t/2,(y0+y1)/2);b(t,y1-y0,u1+t/2,(y0+y1)/2);if(y0>Y+.1)b(u1-u0+2*t,.06,(u0+u1)/2,y0-.03+e)};cas(0,1.1,4.3,46.17,Y,Y+2.45,.34);cas(0,-4.6,-1.7,46.17,Y+.62,Y+2.5,.34);cas(0,2.9,3.9,55.95,Y,Y+2.15);cas(1,50.3,52.1,-.65,Y,Y+2.3,.17);cas(1,52.4,54.0,5.36,Y,Y+2.3,.24);
  // ceiling with a raised middle, carpet
  mrPlane(g,10.8,9.9,mrCeil(),0,T,51.1,Math.PI/2);for(const [x,z,w,d] of [[2.35,51.1,4.6,7.4],[-3,51.1,3.4,7.4]])for(const [a,b,c,e] of [[0,-d/2,w,.09],[0,d/2,w,.09],[-w/2,0,.09,d],[w/2,0,.09,d]])K.bx(c,.05,e,cr,x+a,T-.025,z+b);
  {const t=mrTx(512,512,(x,w)=>{x.fillStyle='#cfc4b2';x.fillRect(0,0,w,w);const R=seeded(3);for(let i=0;i<9000;i++){x.fillStyle=R()<.5?`rgba(255,250,238,${R()*.18})`:`rgba(110,92,70,${R()*.14})`;x.fillRect(R()*w,R()*w,1+R()*3,1+R()*3)}},6,6);mrPlane(g,10.7,9.9,MR.flr=mrMat({map:t,roughness:.96}),0,Y+.002,51.1,-Math.PI/2)}
@@ -76,7 +76,7 @@ function mrNums(){const g=MR.g1,f=MR.hf|0;if(!g||MR.nbf===f&&MR.nb?.[0]?.parent=
 // the ceilings upstairs share one paint, whoever is built first
 function mrCeil(){return MR.mc??=mrMat({color:'#efe7d8',map:mrTx(8,8,x=>{x.fillStyle='#fff';x.fillRect(0,0,8,8)})})}
 function mrHall(g){const Y=MRD.UY,H=2.75,P=[],E=[],K=mrKit(P),L=mrKit(E),iv='#f3ecdc',cr='#fbf8ef',[A,B]=MRHX,[Z0,Z1]=MRHZ,T=Y+H,M=(A+B)/2,W=B-A;
- const ho=s=>MRDX.slice().sort((a,b)=>a-b).map(x=>[x-.5,x+.5,Y,Y+2.15]);
+ const ho=s=>MRDX.slice().sort((a,b)=>a-b).map(x=>[x-.5,x+.5,Y,Y+2.165]);
  for(const [z,n] of [[Z0,1],[Z1,-1]]){mrWall(K,0,A,B,z-n*.06,Y,T,.12,iv,ho());let u=A;for(const [p,q] of ho()){mrTrim(K,0,u,p-.1,z,Y,H,n,cr);u=q+.1}mrTrim(K,0,u,B,z,Y,H,n,cr);
   // tall panels above the rail
   u=A;for(const [p,q] of [...ho(),[B+.1,B+.1]]){const a=u,b=p-.1,k=Math.max(1,Math.round((b-a)/1.5)),w=(b-a)/k;for(let i=0;i<k&&b-a>.5;i++){const c=a+(i+.5)*w,s=w-.26;for(const [l,h,x,y] of [[s,.025,0,1.14],[s,.025,0,2.44],[.025,1.3,-s/2,1.79],[.025,1.3,s/2,1.79]])K.bx(l,h,.022,cr,c+x,Y+y,z+n*.011)}u=q+.1}}

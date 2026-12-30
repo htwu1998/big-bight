@@ -22,7 +22,7 @@ function mrHotel(g,shut){const {MY,H0,Z0,W,B,UY}=MRD,P=[],K=mrKit(P),cr='#f4ecda
  // three floors of rooms over the ground floor. Yours is a hole in the front when you walk in, its own wall fills it. From outside (shut) it is closed and the lights are on
  for(let f=0;f<3;f++)for(let i=0;i<10;i++){const own=f===1&&(i===4||i===5);if(own&&!shut)continue;const x=-W+i*B;F.push([x,x+B,T+f*fh,T+(f+1)*fh,Z0,1,own?i===4?1:3:(i*3+f*5)%4])}
  const q=new THREE.Mesh(mrFront(F),hm);q.castShadow=q.receiveShadow=true;g.add(q);
- {const L=[[D,3*fh,.2,at4(-W+.1,T,Z0+D/2,0,-Math.PI/2,0)],[D,3*fh,.2,at4(W-.1,T,Z0+D/2,0,Math.PI/2,0)],[2*W,3*fh,.2,at4(0,T,Z0+D-.1)]],m=new THREE.Mesh(mdrWalls(L,B*4,fh),hm);m.castShadow=true;g.add(m)}
+ {const L=[[D,3*fh,.2,at4(-W+.1,T,Z0+D/2+.04,0,-Math.PI/2,0)],[D,3*fh,.2,at4(W-.1,T,Z0+D/2+.04,0,Math.PI/2,0)],[2*W,3*fh,.2,at4(0,T,Z0+D-.1)]],m=new THREE.Mesh(mdrWalls(L,B*4,fh),hm);m.castShadow=true;g.add(m)}
  // the ledges between the floors, the roof with its brow, the penthouse line
  for(let f=0;f<=3;f++)if(f===1||f===2){for(const s of [-1,1])K.bx(W-B,.22,.34,cr,s*(W+B)/2,T+f*fh,Z0-.12)}else K.bx(2*W+.4,f?.5:.4,f?1.3:.7,cr,0,T+f*fh+(f?.1:-.05),Z0-(f?.35:.2));K.bx(2*W+1.4,.36,D+2.2,'#8f4a34',0,T+3*fh+.5,Z0+D/2-.2);K.bx(2*W-3,1.5,D-6,'#e6dcc6',0,T+3*fh+1.3,Z0+D/2+1);K.bx(2*W-2,.3,D-5,'#8f4a34',0,T+3*fh+2.1,Z0+D/2+1);
  // the ground floor: ends, back, piers, a band over the glass
