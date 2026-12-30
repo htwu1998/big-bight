@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:33,d:'2026-12-29',L:[
+  ['furniture',['Furnish your suite','房间家具随你换'],['Decorate by the door, or tap “Change it” on the sofa, bed or chair. Try a piece in your room first, then buy it. Friends who visit see it.','门口点“装修”，或者在沙发、床、椅子旁点“换一款”。先摆进房间看看，喜欢再买，来串门的朋友也看得到。']]]},
  {n:32,d:'2026-12-29',L:[
   ['gameroom',['A game room in your suite','房间里多了间棋牌室'],['Through the opening beside the sofa. Mahjong on the table, or put the cover on and take a box from the cabinet: Southern California real estate, fishing grounds, or railways. Friends in your room sit down and play along.','沙发旁边的门洞进去。桌上能打川麻，盖上盖板就能玩桌游：南加州地产、太平洋渔场、加州铁路，点柜子里的盒子就换。来你房间的朋友坐下就能一起玩。']]]},
  {n:31,d:'2026-12-29',L:[
