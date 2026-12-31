@@ -20,8 +20,8 @@ const wrPaint=(m,key,code,rough='')=>fx(m,'wr'+key,s=>{s.vertexShader=s.vertexSh
 const SHAZ=x=>x==='m'?.0145:.0625;
 function shoeMat(i,x,sole){const o=SHOES[i],z=SHAZ(x).toFixed(4),k='shoe'+i+x+sole;if(PPL.m[k])return PPL.m[k];const m=bootFx(pMat(k,{color:lin(sole?o.s:o.c),roughness:sole?.6:.46,envMapIntensity:.85,side:THREE.DoubleSide}));
  let c='float dz=p.z-('+z+');';if(o.camo&&!sole)c+=`k=camo(p*17.,${gl3('#9c8d68')},${gl3('#6d6042')},${gl3('#3e3d27')},${gl3('#1c1a14')});k=mix(k,${gl3('#c0b28c')},smoothstep(.70,.74,cN(p*vec3(120.,18.,120.)))*.55);`;
- if(o.snk){/* a low sneaker: gum sole, cream leather, suede round the toe, the laces and the heel */const S=gl3('#c9bfcb'),L=gl3('#eadbb6'),xc=x==='m'?'.128':'.126';c+=`float top=dz>.03?mix(.076,.099,smoothstep(.03,.066,dz)):dz>-.018?.076+.0*dz:mix(.078,.112,smoothstep(-.018,-.040,dz));if(p.y>top)discard;
-float xx=p.x*sign(p.x)-(${xc}+max(0.,-dz-.06)*.16),ax=abs(xx),ed=0.;`+(sole?`if(p.y<.0265){k=${gl3('#c98f4a')};if(abs(p.y-.0235)<.0008)k*=.7;}else k=dz<-.118?${S}:${L};`:`k=${L};
+ if(o.snk){/* a low sneaker: gum sole, cream leather, suede round the toe, the laces and the heel */const S=gl3(o.sd||'#c9bfcb'),L=gl3(o.c),xc=x==='m'?'.128':'.126';c+=`float top=dz>.03?mix(.076,.099,smoothstep(.03,.066,dz)):dz>-.018?.076+.0*dz:mix(.078,.112,smoothstep(-.018,-.040,dz));if(p.y>top)discard;
+float xx=p.x*sign(p.x)-(${xc}+max(0.,-dz-.06)*.16),ax=abs(xx),ed=0.;`+(sole?`if(p.y<.0265){k=${gl3(o.s)};if(abs(p.y-.0235)<.0008)k*=.7;}else k=dz<-.118?${S}:${L};`:`k=${L};
 float ov=length(vec2(xx/.030,(dz+.118)/.040));if(dz<-.112&&ov>1.||p.y<.036&&dz<-.10){k=${S};ed=abs(ov-1.);if(ed<.05)k*=.86;}
 else if(ov<.86&&dz<-.098){vec2 g=vec2(xx,dz)*vec2(150.,150.);if(length(fract(g)-.5)<.17)k*=.42;}
 if(dz>-.108&&dz<-.022&&p.y>.050){float w=.013+.10*max(0.,-dz-.07)*0.;if(ax>w&&ax<w+.017){k=${S};if(min(ax-w,w+.017-ax)<.0014)k*=.84;}else if(ax<=w)k*=1.03;}

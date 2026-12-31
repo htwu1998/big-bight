@@ -1,6 +1,9 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:52,d:'2026-12-31',L:[
+  ['folk',['Twenty new people, and their cards','二十位新客人，每人一张人物卡'],['Say hello to a guest on the Avalon and you get their card. The album is in My angler, with a card of your own in the pose you choose.','在阿瓦隆号上和客人打招呼，就能拿到人物卡。收集册在「我的钓手」里，你自己也有一张，姿势自己选。']],
+  ['hair',['New hair and town clothes','新发型和日常装'],['Six hairstyles for women, six for men, fourteen tops and four pairs of sneakers. Hair is in My angler, the clothes are in the wardrobe.','男女各六款发型，十四件日常上衣，四双板鞋。发型在「我的钓手」里换，衣服在衣柜里。']]]},
  {n:51,d:'2026-12-31',L:[
   ['maison',['Maison Marée, luxury tackle','Maison Marée 奢侈品渔具'],['A flagship on the ground floor of the hotel, to the right of the lobby: rods and reels in gold and blush, fishing watches, swimwear, wakesurf boards, a quilted wetsuit. All of it can be used, and the prices are absurd.','酒店一楼大堂右侧的旗舰店：老花竿、鎏金轮、钓鱼腕表、泳衣、尾波板、菱格潜水服。买了都能用，价格很离谱。']],
   ['wakeswim',['Swimwear on the wave','尾波冲浪可以换泳衣'],['Your own swimwear is worn behind the boat, under the parachute and on the surf board. The button at the top left changes it in the middle of a ride.','尾波、拖伞和冲浪都穿你自己的泳衣，左上角「泳衣」随时换。']]]},

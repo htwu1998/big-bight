@@ -98,7 +98,7 @@ function vlWater(g){const R=seeded(58),Y=MRD.MY+.935,Z=VLT.z,J=VLT.jt=[[0,0,2.15
 function vlJets(){const d=U.uDay.value;VLU.uLt.value.copy(U.uFog.value).lerp(_vlw,.55).multiplyScalar(.09+.91*d);VLU.uWm.value=.7*(1-d)}
 // ── who works there ──
 const VLQ=[['“Welcome to the Rits Karlton! Keys go on the board, your boat is out back.”','“欢迎来到 Rits Karlton 酒店！钥匙挂板上，船在后面等着呢。”'],['“The orange one? Its owner has been marlin fishing since Tuesday.”','“橙色那台？车主周二就去钓旗鱼了，还没回来。”'],['“I only drove it round the fountain twice. Three times.”','“我就绕喷泉开了两圈……好吧，三圈。”'],['“Somebody left a yellowtail in the trunk once. Once.”','“有人把黄尾鰤忘在后备箱里。那车洗了三天。”']];
-MRP.push({x:-11.35,z:73.55,h:.9,f:()=>person(PYL(4,{shirt:9,pants:7,hair:1}),'stand',{small:1}),p:'stand'},{x:9.6,z:70.8,h:1.9,f:()=>person(PYL(11,{shirt:9,pants:7,hair:2}),'stand',{small:1}),p:'stand'});
+MRP.push({x:-11.35,z:73.55,h:.9,f:()=>person(PYL(2,{shirt:9,pants:7,hcol:1}),'stand',{small:1}),p:'stand'},{x:9.6,z:70.8,h:1.9,f:()=>person(PYL(11,{shirt:9,pants:7,hair:2}),'stand',{small:1}),p:'stand'});
 {const ml=mrLamps;mrLamps=()=>{ml();if(MR.fl===0&&MR.z>62)VLK.forEach(([x,y,z,c,s,f],i)=>{MRU.uMl.value[i].set(x,MRD.MY+y,z,f);MRU.uMc.value[i].set(c).multiplyScalar(s*(.8+.5*(1-U.uDay.value)))})};
  const X=-4.6,A=MRA[0];A.push([-VLT.ex+2,VLT.ex-2,63.35,VLT.z1-1.3],[27.4,38.95,61,64],[-38.95,-27.4,61,64]);
  // the door from the lobby

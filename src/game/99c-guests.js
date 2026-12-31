@@ -1,6 +1,6 @@
 // ───────── Other guests every visit ───────── who eats, who stands at the roulette table and who sits at the cards is drawn anew each time you board: the nine picture women and the drawn men and women in other clothes.
 // The crew, the dancers and anybody with a name stay who they are. Friends in one room draw the same people: the seed is the room and the half hour
-const GST={stops:new Set(['roulette','dine','mahjong','texas','guandan','ddz','bar','sun','pool']),all:null,seed:0},GSM=[0,1,2,3,4,5,6,11,12],GSF=[7,8,9,10,13,14,15];
+const GST={stops:new Set(['roulette','dine','mahjong','texas','guandan','ddz','bar','sun','pool']),all:null,seed:0},GSM=[2,2,2,2,12,3,0,1,4,5,11],GSF=[7,7,7,13,13,14,8,9,15];
 const gstIs=d=>{const o=d[7]||{};return GST.stops.has(d[0])&&!o.o&&!o.chef&&!o.nm&&!o.tn&&!o.belly&&!o.santa&&['sit','stand','perch'].includes(d[5])};
 // two more places at the far side of the dining table: taken on some evenings, empty on others
 PYCREW.push(['dine',-2.18,1,-4.6,90,'sit',9,{shirt:2,opt:1}],['dine',-2.18,1,-3.75,90,'sit',3,{shirt:7,opt:1}]);
