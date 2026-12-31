@@ -115,6 +115,20 @@ for (const k of [4, 5]) test(`the map ${k}: every town is reached, has something
   } finally { Q.rlEd(3); }
 });
 
+test('by land and sea the ships are a pile of their own', () => {
+  const Q = c.Q; Q.rlEd(4); try {
+    const r = rnd(11), G = R.rlNew([1, 1, 0, 0], r), sea = Q.T.findIndex(t => t[4] === 2 && t[2] === 3), land = Q.T.findIndex(t => t[4] !== 2 && t[3]), sum = a => a.reduce((x, y) => x + y, 0);
+    assert.equal(G.hand[0].length, 21); assert.equal(sum(G.hand[0].slice(0, 9)), 3); assert.equal(sum(G.hand[0].slice(9)), 3); assert.ok(G.up.slice(0, 3).every(q => q < 9) && G.up.slice(3).every(q => q > 8 && q < 21));
+    const all = [G.dk, G.ds, ...G.hand].reduce((a, h) => a + sum(h), 0) + G.up.length; assert.equal(all, 14 + 96 + 24 + 36);
+    const give = o => { G.hand[0].fill(0); for (const k in o) G.hand[0][k] = o[k]; }, pays = i => JSON.stringify(R.rlHow(G, 0, i));
+    give({1: 9, 2: 9, [Q.T[land][3]]: 9}); assert.equal(pays(sea), '[]', 'trains do not sail'); assert.notEqual(pays(land), '[]');
+    give({9: 6, 15: 3}); assert.equal(pays(land), '[]', 'ships do not run on land'); assert.equal(pays(sea), '[[9,1,0,1]]', 'a double fills two');
+    give({15: 2}); assert.equal(pays(sea), '[[9,0,0,2]]', 'one ship too many may go'); give({15: 1, 0: 1}); assert.equal(pays(sea), '[[9,0,1,1]]', 'the engine sails too'); give({9: 1, 16: 1}); assert.equal(pays(sea), '[]', 'two colours do not mix');
+    G.ph = 2; G.cur = 0; give({15: 2}); const d = G.ds[15], left = G.left[0]; assert.ok(R.rlDo(G, 0, 'lay', sea, undefined, r)); assert.equal(G.ds[15], d + 2); assert.equal(G.left[0], left - 3);
+    G.ph = 2; G.cur = 0; give({}); assert.ok(R.rlDo(G, 0, 'draw', 1, undefined, r)); assert.equal(sum(G.hand[0].slice(9)), 1); assert.ok(R.rlDo(G, 0, 'draw', 0, undefined, r)); assert.equal(sum(G.hand[0].slice(0, 9)), 1);
+  } finally { Q.rlEd(3); }
+});
+
 // ── xiangqi (99zo20) ──
 vm.runInContext(src('99zo20-xqrules.js') + ';globalThis.X={XQE,XQN,xqNew,xqDo,xqPack,xqOpen,xqBan,xqWho,xqUndo}', c);
 const X = c.X;

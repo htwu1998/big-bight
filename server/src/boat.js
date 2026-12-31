@@ -93,7 +93,7 @@ const SAY = {
   rm: v => list(v, 4, 0, 99),                                                                     // how your hotel room looks (99zo-suite): paper, floor, curtains, sofa
   rt: v => list(v, 3, 0, 9),           // the room I rent (99zo24): its kind, a computer or not, in debt
   fu: v => list(v, 9, 0, 99),          // the furniture in it (99zo11): sofa, bed, chairs, lamps and their cloth
-  gm: v => list(v, 6, 0, 9e15),        // the hotel room's computer, card table and bedroom doors: on or off and when, what lies on the table and when, shut or open and when
+  gm: v => list(v, 10, 0, 9e15),       // the hotel room's computer, card table, bedroom doors, balcony door and curtains, each with the time it was last touched
   gb: v => list(v, 230, 0, 9e15),      // the board game on that table: which one, when it began, then the whole game (99zo5, 99zo6)
   // wins in a game room (99zo7a): wb = the slate of my own room, names and how often, what hangs on that wall, which games I own (g), how large the room is (z); wc = games I saw end in somebody's room [which, the winner's line + 1, …]
   wb: v => v && typeof v === 'object' && Array.isArray(v.n) && v.n.length <= 6 ? { n: v.n.map(x => text(x, 16) ?? ''), c: list(v.c, 6, 0, 99999), w: fin(v.w, 0, 9), g: fin(v.g, 0, 4095), z: fin(v.z, 0, 3) } : null, wc: v => list(v, 6, 0, 9e15),

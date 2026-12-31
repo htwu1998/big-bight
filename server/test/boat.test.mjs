@@ -274,7 +274,7 @@ test('how somebody did up their hotel room reaches the others, and only four sma
   const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c); a.say({ bt: c, nm: 'Nick', st: 0, tr: TRIP });
   b.say({ bt: c, nm: 'Rick', st: 1, md: 9, rm: [4, 5, 2, 1] }); await until(() => a.crew[b.id]?.rm); assert.deepEqual(a.crew[b.id].rm, [4, 5, 2, 1]);
   b.say({ rm: [1, 2, 3, 4, 5] }); await until(() => a.crew[b.id]?.rm === null);
-  b.say({ gm: [1, 1767000000000, 3, 1767000000001, 1, 1767000000002] }); await until(() => a.crew[b.id]?.gm); assert.deepEqual(a.crew[b.id].gm, [1, 1767000000000, 3, 1767000000001, 1, 1767000000002]);
+  b.say({ gm: [1, 1767000000000, 3, 1767000000001, 1, 1767000000002, 1, 1767000000003, 2, 1767000000004] }); await until(() => a.crew[b.id]?.gm); assert.deepEqual(a.crew[b.id].gm, [1, 1767000000000, 3, 1767000000001, 1, 1767000000002, 1, 1767000000003, 2, 1767000000004]);
   a.say({ hw: [62, 100, 14, 83, 187] }); await until(() => b.crew[a.id]?.hw); assert.deepEqual(b.crew[a.id].hw, [62, 100, 14, 83, 187], 'the weather over the hotel');
   b.say({ fu: [6, 2, 3, 1, 5, 0, 8, 4, 1] }); await until(() => a.crew[b.id]?.fu); assert.deepEqual(a.crew[b.id].fu, [6, 2, 3, 1, 5, 0, 8, 4, 1]);
   // the whole board game on the table in one list, and nothing longer
@@ -308,6 +308,17 @@ test('the hotel: everybody gets one room of their own, keeps it, and sees which 
   // many at once, all wanting the same one, and the house goes on upstairs
   const L = await Promise.all([...Array(16)].map((_, i) => go(who('m' + i, 210)))), rooms = L.map(r => r[1].room); assert.equal(new Set([...rooms, 201, 202, 207]).size, 19, 'two got the same room: ' + rooms); assert.ok(rooms.includes(301) && !rooms.includes(217), String(rooms));
   assert.equal((await go(A, 'https://elsewhere.example'))[0], 403); assert.equal((await go(A, SITE, 'ritz'))[0], 404); assert.equal((await go({ me: 'x', key: A.key }))[0], 400);
+});
+
+test('the hotel: with the right code of a door you see how the room looks, a few wrong ones and it is over for an hour', async () => {
+  const go = async b => { const r = await fetch(`http://${AT}/hotel/mdr`, { method: 'POST', headers: { Origin: SITE }, body: JSON.stringify(b) }); return [r.status, await r.json()]; };
+  const who = w => ({ me: codeOf(), key: 'visit' + w + 'abcdefghijklmnop' }), A = who('a'), B = who('b'), look = { rm: [1, 2, 0, 1], rt: [5, 0, 1], fu: [0, 1, 2], gm: [1, 1767000000000, 4], gr: [7, 0, 2], col: 3, nm: 'Nick', x: { y: 1 } };
+  const no = (await go(A))[1].room; await go(B); const visit = (lk, b = B) => go({ ...b, op: 'visit', room: no, lk });
+  assert.equal((await visit(111))[1].no, 'none', 'no lock, no visitors'); assert.equal((await go({ ...A, op: 'look', lk: 4711, look }))[1].ok, 1); assert.equal((await go({ ...A, key: 'other' + 'abcdefghijklmnop', op: 'look', lk: 1, look }))[1].no, 'key', 'only the owner sets it');
+  const r = (await visit(4711))[1]; assert.deepEqual(r, { look: { rm: [1, 2, 0, 1], rt: [5, 0, 1], fu: [0, 1, 2], gm: [1, 1767000000000, 4], gr: [7, 0, 2], col: 3 } }, 'numbers only, and nothing about who lives there');
+  assert.equal((await go({ ...who('c'), op: 'visit', room: no, lk: 4711 }))[1].no, 'key', 'only guests of the house'); assert.equal((await go(A))[1].room, no, 'the room stays theirs');
+  for (let i = 0; i < 12; i++) assert.equal((await visit(100 + i))[1].no, 'code'); assert.deepEqual(await visit(4711), [429, { no: 'slow' }]);
+  await go({ ...A, op: 'look', lk: 0, look: null }); const D = who('d'); await go(D); assert.equal((await visit(4711, D))[1].look, undefined, 'the lock is off, nobody looks in');
 });
 
 test('friends: messages wait for whoever is away, both keep the talk, and nobody else can write or read', async () => {

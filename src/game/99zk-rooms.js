@@ -53,9 +53,9 @@ function mrSuite(g){const Y=MRD.UY,H=MRD.UH,P=[],W=[],E=[],K=mrKit(P),V=mrKit(W)
  mrChand(K,L,2.35,T,51.6,.42,.42);mrChand(K,L,-3.1,T,51.0,.34,.34);
  // the way out
  {const D=K.at(at4(3.4,Y,56.0));D.bx(1.0,2.15,.05,'#f7f3e8',0,1.075,0);for(const y of [.60,1.55])for(const [a,b,c,d] of [[0,.34,.72,.025],[0,-.34,.72,.025],[-.36,0,.025,.70],[.36,0,.025,.70]])D.bx(c,d,.02,'#e6dfce',a,y+b,-.03);D.cy(.011,.011,.12,mrGold,-.40,1.02,-.07,8,0,Math.PI/2);D.cy(.026,.026,.02,mrGold,-.42,1.02,-.03,14,Math.PI/2)}
- // ── the glass and the balcony ── the right half of the French door stands open
- {const gl=mrGlass(),fr=(x0,x1,z,y0,y1)=>{const w=x1-x0;for(const y of [y0+.05,y1-.05])K.bx(w,.10,.05,cr,(x0+x1)/2,y,z);for(const x of [x0+.04,x1-.04])K.bx(.08,y1-y0,.05,cr,x,(y0+y1)/2,z);K.bx(w,.03,.03,cr,(x0+x1)/2,y0+(y1-y0)*.34,z);const q=mrPlane(g,w-.1,y1-y0-.15,gl,(x0+x1)/2,(y0+y1)/2,z);q.receiveShadow=false;q.castShadow=false};fr(1.1,2.72,46.12,Y,Y+2.45);fr(1.18,2.80,46.02,Y,Y+2.45);fr(-4.6,-3.15,46.1,Y+.62,Y+2.5);fr(-3.15,-1.7,46.1,Y+.62,Y+2.5)}
- {const m=MR.dr??=mrMat({color:'#e9dcc2',vertexColors:false,roughness:.95,side:THREE.DoubleSide}),d=(x,w,h,y,f=6)=>{const q=new THREE.Mesh(mrDrape(w,h,f),m);q.position.set(x,y,46.36);q.castShadow=q.receiveShadow=true;g.add(q)};d(.82,.62,2.62,Y+1.33);d(4.58,.62,2.62,Y+1.33);d(-4.86,.50,2.62,Y+1.33,5);d(-1.42,.50,2.62,Y+1.33,5);K.cy(.018,.018,4.6,mrGold,2.7,Y+2.68,46.36,10,0,Math.PI/2);K.cy(.018,.018,4.3,mrGold,-3.15,Y+2.68,46.36,10,0,Math.PI/2)}
+ // ── the glass and the balcony ──
+ {const gl=mrGlass(),fr=(x0,x1,z,y0,y1)=>{const w=x1-x0;for(const y of [y0+.05,y1-.05])K.bx(w,.10,.05,cr,(x0+x1)/2,y,z);for(const x of [x0+.04,x1-.04])K.bx(.08,y1-y0,.05,cr,x,(y0+y1)/2,z);K.bx(w,.03,.03,cr,(x0+x1)/2,y0+(y1-y0)*.34,z);const q=mrPlane(g,w-.1,y1-y0-.15,gl,(x0+x1)/2,(y0+y1)/2,z);q.receiveShadow=false;q.castShadow=false};fr(1.1,2.72,46.12,Y,Y+2.45);/* the leaf that slides, and the curtains: 99zo34 */fr(-4.6,-3.15,46.1,Y+.62,Y+2.5);fr(-3.15,-1.7,46.1,Y+.62,Y+2.5)}
+ {MR.dr??=mrMat({color:'#e9dcc2',vertexColors:false,roughness:.95,side:THREE.DoubleSide});K.cy(.018,.018,4.6,mrGold,2.7,Y+2.68,46.36,10,0,Math.PI/2);K.cy(.018,.018,4.3,mrGold,-3.15,Y+2.68,46.36,10,0,Math.PI/2)}
  mrMesh(g,P,MR.m0??=mrMat());const w=mrMesh(g,W,MR.wl=mrMat({roughness:.9}));mrMesh(g,E,MR.gb??=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false}),{ns:1});
  // the balcony belongs to the outside: it is lit by the sky
  mrBalc(g,Y)}

@@ -9,10 +9,11 @@ function hlBox(o,on){if(mrFlr(o)!==(MR.hf|0))return;const [x,s]=mrDoor(o),t=mrTx
 {const p=mrPlates;mrPlates=()=>{p();hlBox(mrId(),!!hlMine());for(const w of MR.m.values())hlBox(w.nid,!!w.lo)}}
 // the keys: w = whose door, nothing for your own
 function hlClose(){$('hlp')?.remove();HLK.w=null}
-function dlPad(w){hlClose();HLK.n='';HLK.w=w||null;const B=el('div'),A=el('article'),H=el('h2','',String(roomOf(mrDoorNo(w?w.nid:mrId())))),P=el('p','',w?w.nm:tr('Your code','你的门锁密码')),D=el('div','d'),K=el('div','k');B.id='hlp';B.setAttribute('role','dialog');B.setAttribute('aria-label',w?tr(`The code of ${w.nm}’s room`,`${w.nm} 的房间密码`):tr('Your door code','你的门锁密码'));
+function dlPad(w){hlClose();HLK.n='';HLK.w=w||null;const B=el('div'),A=el('article'),H=el('h2','',String(w?.no||roomOf(mrDoorNo(w?w.nid:mrId())))),P=el('p','',w?w.nm:tr('Your code','你的门锁密码')),D=el('div','d'),K=el('div','k');B.id='hlp';B.setAttribute('role','dialog');B.setAttribute('aria-label',w?w.no?tr('Door code','门锁密码'):tr(`The code of ${w.nm}’s room`,`${w.nm} 的房间密码`):tr('Your door code','你的门锁密码'));
  const show=()=>{D.replaceChildren(...[0,1,2,3].map(i=>{const c=HLK.n[i],q=!w&&!HLK.n&&hlMine()[i];return el('b',c?'on':q?'was':'',c?w?'•':c:q||'')}))};
- const hit=c=>{if(A.classList.contains('ok')||A.classList.contains('no'))return;if(c==='x'){if(HLK.n){HLK.n=HLK.n.slice(0,-1);snd.click();return show()}return hlClose()}snd.tone(620+c*40,.06,'square',.035,620+c*40);HLK.n+=c;show();if(HLK.n.length<4)return;
+ const hit=c=>{if(/ok|no|wt/.test(A.className))return;if(c==='x'){if(HLK.n){HLK.n=HLK.n.slice(0,-1);snd.click();return show()}return hlClose()}snd.tone(620+c*40,.06,'square',.035,620+c*40);HLK.n+=c;show();if(HLK.n.length<4)return;
   if(!w){S.hlk=HLK.n;save();done();return}
+  if(w.go){/* nobody at home, the server knows the lock: 99zo36 */A.classList.add('wt');w.go(HLK.n).then(r=>{if(HLK.w!==w||!$('hlp'))return;A.classList.remove('wt');if(r===1){A.classList.add('ok');snd.tone(988,.16,'sine',.09,1318);return}A.classList.add('no');snd.tone(180,.30,'sawtooth',.06,140);if(r)P.textContent=r;setTimeout(()=>{A.classList.remove('no');HLK.n='';show()},620)});return}
   const v=[...MR.m.values()].find(q=>q.id===w.id);if(!v)return hlClose();if(!v.lo||hlSum(HLK.n,v.dr+1)===v.lo){v.lok=v.lo;A.classList.add('ok');snd.tone(988,.16,'sine',.09,1318);setTimeout(()=>{if(!$('hlp')||!MR.on)return;hlClose();if(MR.fl===1&&MR.m.has(v.id))mrRoom(v.nid)},420)}
   else{A.classList.add('no');snd.tone(180,.30,'sawtooth',.06,140);setTimeout(()=>{A.classList.remove('no');HLK.n='';show()},620)}};
  const done=()=>{A.classList.add('ok');snd.tone(988,.16,'sine',.09,1318);mrPlates();mrTell();setTimeout(()=>{if(MR.on)hlClose()},700)};
