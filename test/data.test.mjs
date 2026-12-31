@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const read = f => fs.readFileSync(new URL('../src/game/' + f, import.meta.url), 'utf8');
 // the page is not there: everything asked of it answers with itself
 const ghost = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? function* () {} : ghost, set: () => true, apply: () => ghost, construct: () => ghost });
-const box = vm.createContext({ console, Intl, document: ghost, window: {}, navigator: {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, setTimeout: () => 0, clearTimeout() {}, performance: { now: () => 0 }, G: { on: false }, M: {}, THREE: ghost, location: { hash: '', search: '' } });
+const box = vm.createContext({ console, Intl, document: ghost, window: {}, navigator: {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, setTimeout: () => 0, clearTimeout() {}, addEventListener() {}, performance: { now: () => 0 }, G: { on: false }, M: {}, THREE: ghost, location: { hash: '', search: '' } });
 const daily = read('82l-daily.js'), src = ['20-data.js', '22-tackle.js', '24-zh.js', '24b-units.js', '23-more.js', '26-spots.js', '33-gear.js', '50-state.js', '53-skills.js', '54-ocean.js', '54d-tide.js'].map(read);
 // one-line rules that live beside things this test can not load
 const line = (f, n) => (read(f).match(new RegExp(`const ${n}=.*\\n`)) || [''])[0];
