@@ -216,6 +216,7 @@ if (['title', 'sealife', 'friends', 'dress', 'trip', 'reel', 'fade', 'oops', 'st
     await until(() => !G.on, 'the trip to end');
   });
   await part('friends', async () => {
+    /* the words below are English, a computer in Chinese gave the Chinese page */ await ev(() => { if (LANG !== 'en') { S.lang = 'en'; setLang('en'); } });
     if (await ev(() => TT.on)) await tap('#tfri'); else await ev(() => { if (G.on) goHome(); if (open) closePanel(1); panel('friends'); }); await until(() => open === 'friends' && !!$('bcode'), 'the page to join a boat');
     // letter by letter, the way a person types it. Lower case, a space, and a letter that codes never use
     await tap('.hull'); await page.keyboard.type('k7 o'); check(await ev(() => $('frn').innerText.replace(/\s/g, '') === 'K7' && /never use/.test($('nst').textContent)), 'typing a code: ' + await ev(() => $('frn').innerText + '|' + $('nst').textContent));
