@@ -1,7 +1,7 @@
 // ───────── The loft ───────── (Rick, Dec 31: "a better kind of loft, with the game room downstairs", "a hundred less than the executive suite")
 // Kind 5 of RMT, on two floors ("it has to make sense: when you come in on the second floor the loft is floors two and three"). You come in from the hallway on its own level, into a hall two storeys high with the door of the game room; the stairs along the brick wall lead up to where you live, one storey (LOF.h) over all the other rooms: the group MR.g3 is lifted, so everything built for a room at MRD.UY fits, and the tables downstairs know nothing of it
 // Seen from above nothing lies over anything else: the rooms upstairs, the stair (x over LOF.x, z from LOF.z0 down to LOF.z1), the hall (x over LOF.hx, open up to the roof), the game room. mrY says how high you stand, lfLow() that you are down in the hall or the game room, and then mrK() says 2 like in the suite
-const LOF={h:3.2,x:4.16,z0:48.45,z1:52.35,hx:2.80,A:null,C:null,F:null,o:0};
+const LOF={h:3.2,x:4.16,z0:48.45,z1:52.35,hx:2.80,A:null,C:null,F:null,o:0,/* closet beside the door of the game room, or a sofa while there is none */cl:null,sg:null,bc:[99,99,99,99],bs:[99,99,99,99],bh:[99,99,99,99]};
 const lfOn=()=>MR.fl>=10&&rnOf(MR.own).t===5,lfLow=()=>{const q=MR.act?.k==='deco'?MR.act:MR;return q.x>5.2||q.x>LOF.hx&&q.z>LOF.z1-.10};
 // how high the floor lies over the one of the game room
 const lfUp=(x,z)=>x>5.2||x>LOF.hx&&z>LOF.z1?0:x>LOF.x&&z>LOF.z0-.13?LOF.h*(1-clamp((z-LOF.z0+.13)/(LOF.z1-LOF.z0),0,1)):LOF.h;
@@ -48,22 +48,25 @@ function lfBuild(){const g=new THREE.Group(),Y=MRD.UY,H=3.36,T=Y+H,D=Y-LOF.h,P=[
  {const x=-.40,z=52.92,R=seeded(23);for(const a of [-.17,.17])for(const b of [-.60,.60])K.bx(.024,2.05,.024,st,x+a,Y+1.025,z+b);for(const y of [.14,.62,1.10,1.58,2.04])K.bx(.36,.028,1.24,oak,x,Y+y,z);for(const [y,h] of [[.155,.32],[.635,.27],[1.115,.27],[1.595,.25]]){let u=-.57;while(u<.50){if(R()<.13){u+=.10+R()*.10;continue}const w=.022+R()*.030,k=h*(.74+R()*.26);K.bx(.20,k,w,['#1f4560','#c8794a','#e6ddcb','#7d3a28','#4f7a5a','#d9ad52','#2f353a','#8fb4c4'][R()*8|0],x+.02,Y+y+k/2,z+u+w/2);u+=w+.003}}K.cy(.055,.04,.12,'#e8e2d4',x+.02,Y+2.115,z-.42,18);for(let i=0;i<9;i++){const a=i*2.4;K.ball(.045,['#5f8a4a','#6f9a54'][i%2],x+.02+Math.cos(a)*.06,Y+2.21+(i%3)*.03,z-.42+Math.sin(a)*.06,1,.8,1,8)}}
  // three pictures go down with you, a plant by the window
  for(const [k,z] of [[1,49.55],[3,50.75],[0,51.95]])rmPic(g,K,k,.62,.80,5.235,Y+1.72-(z-z0)*LOF.h/(z1-z0),z,-Math.PI/2);rmPic(g,K,1,.95,1.25,5.235,Y+1.75,47.5,-Math.PI/2);rmPlant(K,4.86,Y,46.74,1.15);
- rmFront(g,K,L,Y,D);mrBalc(g,Y);
+ {const c=[],s=[],C=LOF.cl=new THREE.Group(),Q=LOF.sg=new THREE.Group();rmFront(g,K,L,Y,D,mrKit(c));rmPic(Q,mrKit(s),0,1.5,.85,5.235,D+1.78,54.5,-Math.PI/2);mrMesh(C,c,MR.m0);mrMesh(Q,s,MR.m0);g.add(C,Q)}mrBalc(g,Y);
  mrMesh(g,P,MR.m0);mrMesh(g,W,MR.wl);mrMesh(g,E,MR.gb,{ns:1});mrK3at=g;rnPhone(g,Y);return g}
 // what stands in the way: walls of the well and the furniture up here, and from the suite's list what belongs to the game room
 function lfPlan(){const own=new Set([...SDR.b,FUR.bx.ch,FUR.bx.l0,FUR.bx.l1,BCN.b]);
  return[[[-.30,4.95,46.6,55.65],[2.95,4.05,45.3,47],[.62,4.8,44.62,45.72],...LOF.A.filter(a=>a===GRM.ra||a[0]===4.7)],
-  [[4.10,4.22,48.45,52.40],[2.74,4.22,52.29,52.41],[2.74,2.86,52.29,56],[-.6,1.72,49.14,51.26],[-.6,-.14,48.5,48.94],[-.6,-.14,51.46,51.90],[-.6,-.20,52.28,53.56],[-.6,.14,53.98,55.96],[1.25,2.75,55.5,56],[4.62,5.4,54.80,56],[3.60,4.08,49.23,51.17],[-.25,2.25,47.45,48.45],[1.86,2.62,52.68,53.46],[4.66,5.06,46.55,46.94],[-.48,-.12,46.55,46.95],[1.30,1.80,44.82,45.28],[.60,1.08,44.9,45.3],[4.52,5.0,44.4,44.9],BCN.b,...LOF.C.filter(a=>!own.has(a)&&(a===GDR.b||a===GRM.rl||a===GRM.rc||GRM.mc.includes(a)||a[0]>5.5))]]}
+  [[4.10,4.22,48.45,52.40],[2.74,4.22,52.29,52.41],[2.74,2.86,52.29,56],[-.6,1.72,49.14,51.26],[-.6,-.14,48.5,48.94],[-.6,-.14,51.46,51.90],[-.6,-.20,52.28,53.56],[-.6,.14,53.98,55.96],[1.25,2.75,55.5,56],LOF.bc,LOF.bs,LOF.bh,[3.60,4.08,49.23,51.17],[-.25,2.25,47.45,48.45],[1.86,2.62,52.68,53.46],[4.66,5.06,46.55,46.94],[-.48,-.12,46.55,46.95],[1.30,1.80,44.82,45.28],[.60,1.08,44.9,45.3],[4.52,5.0,44.4,44.9],BCN.b,...LOF.C.filter(a=>!own.has(a)&&(a===GDR.b||a===GRM.rl||a===GRM.rc||GRM.mc.includes(a)||a[0]>5.5))]]}
+// bought or not: the door and the closet, or a brick wall with a sofa
+function lfHall(){const h=grHas(0),put=(b,v)=>v.forEach((q,i)=>b[i]=q),no=[99,99,99,99];if(LOF.F)LOF.F.visible=!h;if(GDR.F)GDR.F.visible=false;if(LOF.cl)LOF.cl.visible=h;if(LOF.sg)LOF.sg.visible=!h;put(LOF.bc,h?[4.62,5.4,54.80,56]:no);put(LOF.bs,h?no:[4.24,5.4,53.2,55.7]);put(LOF.bh,!h&&FURS.sofa[frGet()[0]].ch?[3.56,4.3,53.7,54.4]:no)}
 const LFL=[[-.38,4.2,48.75,'#ffd6a0',.50,.26],[-.38,4.2,51.7,'#ffd6a0',.50,.26],[.12,4.70,54.9,'#ffd6a0',.44,.26],[1.45,5.2,53.1,'#ffe9cc',.72,.08],[1.5,4.5,55.55,'#ffd6a0',.34,.3],[-.1,4.5,46.9,'#ffd6a0',.26,.3],[4.72,4.1,50.3,'#ffe0b0',.50,.16],[4.1,3.5,54.2,'#ffe0b0',.80,.07]];
 {LOF.A=MRA[2];LOF.C=MRC[2];
  const b=rmBuild;rmBuild=t=>{if(t!==5)return b(t);const g=lfBuild();bcBuild(g,MRD.UY,1,0,'#23282c');return g};
  // both floors stand there at once, and the front of the house has its hole one storey higher
- const s=rmShow;rmShow=k=>{const o=lfOn(),y=o?LOF.h:0;MRA[2]=LOF.A;MRC[2]=LOF.C;s(o?3:k);LOF.o=o;if(o){MR.g2.visible=false;const [a,c]=lfPlan();MRA[2]=MRA[3]=a;MRC[2]=MRC[3]=c;MRLP[3]=LFL;[MRHF[0],MRHF[1]]=[3.84,50.94]}for(const g of [MR.g3,MR.gd,MR.gp])if(g)g.position.y=y;if(MR.gg)MR.gg.visible=o||k===0||k===2;const u=MR.ex?.userData.own;if(u){u[0].visible=o;u[1].visible=!o}};
+ const s=rmShow;rmShow=k=>{const o=lfOn(),y=o?LOF.h:0;MRA[2]=LOF.A;MRC[2]=LOF.C;s(o?3:k);LOF.o=o;if(o){MR.g2.visible=false;const [a,c]=lfPlan();MRA[2]=MRA[3]=a;MRC[2]=MRC[3]=c;MRLP[3]=LFL;lfHall();[MRHF[0],MRHF[1]]=[3.84,50.94]}for(const g of [MR.g3,MR.gd,MR.gp])if(g)g.position.y=y;if(MR.gg)MR.gg.visible=o||k===0||k===2;const u=MR.ex?.userData.own;if(u){u[0].visible=o;u[1].visible=!o}};
  // the game room and its door hang in a group of their own, so they are there without the suite
  const q=mrSuite;mrSuite=g=>{q(g);MR.gg=new THREE.Group();MR.g.add(MR.gg);MR.gg.add(GDR.F,GDR.C,...GDR.L,GDR.R);rmShow(mrK())};
  const l=mrLamps;mrLamps=()=>{const x=MR.x;if(LOF.o&&MR.on&&lfLow())MR.x=Math.max(x,4.7);l();MR.x=x};
  const p=mdPaint;mdPaint=()=>{p();if(lfOn())mdU.uWp.value.y=lfLow()?MRD.UY+.985:MRD.UY+LOF.h+.13};
- const t=PLAY.mdr.tick;let w=-1;PLAY.mdr.tick=function(...a){t.apply(this,a);if(MR.on!==1||!lfOn())return;const h=grHas(0);if(LOF.F)LOF.F.visible=!h;if(GDR.F)GDR.F.visible=false;const q=lfLow()?1:0;if(q!==w){w=q;mdPaint();mrLamps();MR.near='-'}};
- const f=mrFree;mrFree=()=>{f();LOF.F=null;LOF.o=0;MRA[2]=LOF.A;MRC[2]=LOF.C;MR.gg=MR.lfb=null}}
+ const t=PLAY.mdr.tick;let w=-1;PLAY.mdr.tick=function(...a){t.apply(this,a);if(MR.on!==1||!lfOn())return;lfHall();const q=lfLow()?1:0;if(q!==w){w=q;mdPaint();mrLamps();MR.near='-'}};
+ const f=mrFree;mrFree=()=>{f();LOF.F=LOF.cl=LOF.sg=null;LOF.o=0;MRA[2]=LOF.A;MRC[2]=LOF.C;MR.gg=MR.lfb=null}}
+{const s=mrSpots;mrSpots=()=>{const L=s();if(lfOn()&&lfLow()&&!grHas(0)&&!rnOff())for(const z of [53.93,54.97])L.push({x:3.75,z,r:.80,b:[[tr('Sit on the sofa','坐沙发'),mrSit(4.62,z,Math.PI/2,.50,{yaw:Math.PI/2-(z>54.5?.4:-.1)})]]});return L}}
 // what you can do up here
 function lfSpots(L,p,at){for(const x of [.48,1.52])p(x,46.95,.72,[tr('Sit on the sofa','坐沙发'),mrSit(x,47.85,0,.50,{yaw:-.12,btn:mrDialSit})]);p(3.0,44.9,1.0,[tr('Lean on the rail','凭栏远眺'),()=>mrLean(clamp(MR.x,2.0,4.3),44.72)()]);p(1.2,45.55,.62,[tr('Sit on the balcony','阳台就座'),mrSit(.88,45.10,-1.25,.50,{yaw:-.35,pit:-.14})]);return L}
