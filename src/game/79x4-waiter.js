@@ -26,7 +26,7 @@ function waiWalk(L,end){const c=WAI.c;c.wk={n:0,v:0,w:0,a:0,f:c.wk?.f||null,sw:n
 function waiTick(dt){const c=WAI.c;if(!c?.g||!PY.on)return;if(c.wk){gdWalk(c,dt);const W=c.wk;if(W.n===2&&!W.sw&&Math.abs(wkTurn(c.g.rotation.y,W.end))<.05&&WAI.ok){const f=WAI.ok;WAI.ok=null;f()}}for(const i of WAI.it){const p=waiAt(i.o);i.g.position.set(p.x-i.at[0],p.y-i.at[1],p.z-i.at[2])}}
 const waiDrop=g=>{if(!g)return;g.removeFromParent();g.traverse(o=>o.geometry?.dispose())};
 // the buttons at the table: what you eat is tapped on the dish itself
-function dnTable(){if(!DN.on||$('dnm'))return;const L=[];if(WAI.paid||avOpen()||AV.win)return dnBar();if(AV.pick.length)L.push([avOrdT(),avOrder]);L.push([tr('Menu','看菜单'),()=>dnMenu()]);if(WAI.tab.length||avDue()>0)L.push([WAI.bill?tr('The bill is coming','账单马上来'):tr('Ask for the bill','叫服务员买单'),waiAsk]);if(!WAI.tab.length)L.push([tr('Get up','起身'),dnUp]);dnBar(L,1);if(WAI.b)for(const b of $('dnb').children)b.disabled=true}
+function dnTable(){if(!DN.on||$('dnm'))return;const L=[];if(WAI.paid||avOpen()||AV.win)return dnBar();if(AV.pick.length)L.push([avOrdT(),avOrder]);L.push([tr('Menu','菜单'),()=>dnMenu()]);if(WAI.tab.length||avDue()>0)L.push([WAI.bill?tr('The bill is coming','账单马上来'):tr('Ask for the bill','叫服务员买单'),waiAsk]);if(!WAI.tab.length)L.push([tr('Get up','起身'),dnUp]);dnBar(L,1);if(WAI.b)for(const b of $('dnb').children)b.disabled=true}
 // ── the bill ── you call for it when you are done; nothing is paid before that
 // the sheet: what you had, the tip you choose, the total. Short of money: you pay what you have, the rest is written down for the guard
 // more: what the friends at your table had, when it is you who pays for all [{n:[name, 名字], c}]

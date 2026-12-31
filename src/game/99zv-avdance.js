@@ -1,7 +1,7 @@
 // ───────── Dance on the Avalon ───────── (Rick, Dec 28: "stand on it and you can dance") step onto the lit floor and join in: you see yourself from outside, a finger or the mouse turns the picture, walking on ends it. Friends aboard see you dance: number 6 or 7 where 0 is walking (81n), and going from one to the other is another step
 const YDN={on:0,g:null,n:0,a:0,p:.10,h:0};
 const ydOn=()=>acNearY(PYD.d1)&&YWK.x>-1.95&&YWK.x<1.95&&YWK.z>10.4&&YWK.z<14.6;
-function ydBar(){acBar([[tr('Another move','换个舞步'),ydMove,{on:0}],[tr('Stop dancing','不跳了'),()=>ydStop(),{on:1}]],1)}
+function ydBar(){acBar([[tr('Another move','切换舞步'),ydMove,{on:0}],[tr('Stop dancing','停止跳舞'),()=>ydStop(),{on:1}]],1)}
 function ydMove(){YDN.n++;const r=YDN.g?.userData.rig;if(r)r.ds=((r.ds||0)+1)%6;pub()}
 // the picture starts in front of you, or as far round as it takes for nobody to stand in between
 function ydSide(){let b=0,bd=1e9;for(let i=0;i<16;i++){const a=YWK.yaw+(i-8)*Math.PI/8-.3,dx=-Math.sin(a),dz=-Math.cos(a);let c=Math.abs(nrm(a-YWK.yaw))*.35;if(YWK.x+dx*2.5>2.2||YWK.z+dz*2.5<8.6)c+=.5;for(const o of [...PY.cr,...YN.m.values()]){const g=o.g;if(!g?.visible||Math.abs(g.position.y-YWK.y)>.6)continue;const X=g.position.x-YWK.x,Z=g.position.z-YWK.z,u=X*dx+Z*dz,w=Math.abs(X*dz-Z*dx);if(u>.3&&u<3.1&&w<.65)c+=1.2-w}if(c<bd){bd=c;b=a}}return nrm(b)}

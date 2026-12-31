@@ -90,7 +90,7 @@ function pkDraw(W,again){PKU.g?.remove();PKU.g=null;const p=pkFix();if(!p.m&&!S.
   else if(k==='buyice'){wr(tr(...PKG.ice.n),tr(...PKG.ice.d));bt.append(bxBtn('ice',again))}
   else if(k&&p.it[PKU.i]?.[0]===k){const e=p.it[PKU.i],[w,h]=pkDim(k),v=gv(k),ok=!G.on||G.mode==='idle',tie=!PKG[k]&&!k.startsWith('pel.');wr(pkName(k),PKG[k]?.d?tr(...PKG[k].d):v?`${gColor(k)}${tr(', ','，')}${lc(LURES[v.m.f].n)}`:NB[k]?tr(NB[k][6],NB[k][7]):shT(PEL[k.slice(4)].d));
    if(tie&&ok&&canUse(k)&&tied()!==k)bt.append(Q(tr('Tie it on','挂上'),()=>{const r=rigKey();S.lure[r]=gFam(k);S.tie={...S.tie,[r]:k};G.E=null;if(G.on)rerig();snd.click();save();again()},'go'));
-   if(w!==h)bt.append(Q(tr('Turn','转一下'),()=>{if(pkTurn(e)){snd.click();hand()}else say(tr('No room to turn it.','包里没地方转。'),1)}));
+   if(w!==h)bt.append(Q(tr('Turn','旋转'),()=>{if(pkTurn(e)){snd.click();hand()}else say(tr('No room to turn it.','包里没地方转。'),1)}));
    if(!sea)bt.append(Q(tr('Leave at home','放回家'),()=>{p.it.splice(PKU.i,1);PKU.sel='';PKU.i=-1;snd.click();hand()}));
    // from the boat into the bag and back, in one tap
    if(!sea&&(bt0||lkOwn(myHull())))bt.append(Q(bt0?tr('Into the backpack','拿进背包'):tr('Onto my boat','放到船上'),()=>{const o=PKW;PKW=bt0?'bag':'boat';const has=pkCount(k)*pkMax(k)>=pkTot(k)&&pkCount(k)>0,ok=has||pkPut(k,0);if(ok)pkP().m=1;PKW=o;if(!ok)return say(bt0?tr('No room in the backpack.','背包装不下了。'):tr('No room on the boat.','船上装不下了。'),1);p.it.splice(p.it.indexOf(e),1);PKU.sel='';PKU.i=-1;say(bt0?tr(`${pkName(k)} is in the backpack.`,`${pkName(k)}放进背包了。`):tr(`${pkName(k)} is on the boat.`,`${pkName(k)}放到船上了。`));snd.click();hand()}))}

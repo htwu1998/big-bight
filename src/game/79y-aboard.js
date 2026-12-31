@@ -57,7 +57,7 @@ function acLook(on){if(!!on===!!AC.look)return;AC.look=on?1:0;$('acglass')?.remo
 const ACBT=[['b_sard',30,14],['b_anch',40],['b_mack',6],['b_squid',12],['b_cut',12],['b_drop',1],['b_sword',1]],ACBM=2,acBp=([k,,p])=>Math.round((p??NB[k][5])*1.5);
 // live sardines swim in the bait tank, the rest goes in your pack, or in the hold of your own boat. What does not go in is not sold
 const acFits=(k,n)=>k==='b_sard'?(S.bait?.sardine||0)+n<=msTankCap():(k!=='b_squid'||(S.bait?.squid||0)+n<=200)&&!!pkTrip(()=>{pkFix();return pkWith(k,n)});
-function acBait(){acBar();AC.near=null;pkTrip(()=>{const p=pkFix();if(!S.trip&&!p.m)pkFill()});const draw=()=>{const y=$('acm')?.querySelector('.sc').scrollTop||0;acMenu(tr('Bait seller','饵料商人'),tr('Done','买好了'),sc=>{
+function acBait(){acBar();AC.near=null;pkTrip(()=>{const p=pkFix();if(!S.trip&&!p.m)pkFill()});const draw=()=>{const y=$('acm')?.querySelector('.sc').scrollTop||0;acMenu(tr('Bait seller','饵料商人'),tr('Done','已购买'),sc=>{
  const [B,L]=pkTrip(()=>[pkB(),pkP().it.map(e=>[e[1],e[2],...pkWH(e),pkCat(e[0])])]),u0=L.reduce((a,e)=>a+e[2]*e[3],0),all=B.w*B.h,g=el('div','acpk'),ps=el('div','bs'+(B.boat?' boat':'')),row=(t,a,b)=>{const e=el('span');e.append(el('b','',t),el('small','',`${a}/${b}`));return e};ps.style.setProperty('--w',B.w);
  if(B.boat){const f=el('i');f.style.width=Math.min(100,u0/all*100)+'%';ps.append(f)}else{for(let q=0;q<all;q++){const e=el('u');e.style.gridArea=`${(q/B.w|0)+1}/${q%B.w+1}`;ps.append(e)}for(const [x,z,w,h,c] of L){const e=el('i',c);e.style.gridArea=`${z+1}/${x+1}/span ${h}/span ${w}`;ps.append(e)}}
  g.append(ps,row(B.boat?tr('Boat locker','储物舱'):tr('Backpack','背包'),u0,all),row(tr('Bait tank','活饵箱'),S.bait?.sardine||0,msTankCap()));sc.append(g);

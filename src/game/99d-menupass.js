@@ -17,7 +17,7 @@ function mpPass(f){if(!DN.on||MPS.st!==1||!f)return;$('dnm')?.remove();MNB.lf=nu
 function mpAsk(){const L=mpMates(),n=mpName(L);MPS.ask=Date.now();mpPub();snd.click();$('mc').textContent=n?tr(`You ask ${n} for the menu`,`你向 ${n} 要菜单`):'';const b=$('dnb')?.querySelector('[data-mp=ask]');if(b){b.disabled=true;setTimeout(()=>{if(b.isConnected)b.disabled=false},4000)}}
 // the buttons at the table and in the book say who has the menu
 function mpUi(){if(!DN.on)return;const L=mpMates(),bar=$('dnb'),bk=$('dnm');if(!L.length)return;
- if(bar){bar.querySelectorAll('[data-mp]').forEach(e=>e.remove());const mb=[...bar.children].find(b=>b.dataset.mn||b.textContent===tr('Menu','看菜单')||b.dataset.was);if(mb){mb.dataset.mn=1;mb.hidden=MPS.st!==1}
+ if(bar){bar.querySelectorAll('[data-mp]').forEach(e=>e.remove());const mb=[...bar.children].find(b=>b.dataset.mn||b.textContent===tr('Menu','菜单')||b.dataset.was);if(mb){mb.dataset.mn=1;mb.hidden=MPS.st!==1}
   const add=(t,f,k)=>{const b=el('button','go alt',t);b.dataset.mp=k;b.onclick=e=>{e.stopPropagation();snd.click();f()};bar.insertBefore(b,mb?.nextSibling||null);return b};
   if(MPS.st===1)for(const f of L.filter(x=>x.st===0).sort((a,b)=>b.ask-a.ask).slice(0,2))add(tr(`Menu to ${f.nm}`,`菜单给 ${f.nm}`),()=>mpPass(f),'to');else if(MPS.st===0){const n=mpName(L);if(n)add(tr(`Ask ${n} for the menu`,`向 ${n} 要菜单`),mpAsk,'ask')}}
  if(bk&&MPS.st===1){const t=bk.querySelector('.bt0');if(t){t.querySelectorAll('[data-mp]').forEach(e=>e.remove());for(const f of L.filter(x=>x.st===0).sort((a,b)=>b.ask-a.ask).slice(0,2)){const b=el('button','',tr(`Hand to ${f.nm}`,`递给 ${f.nm}`));b.dataset.mp='to';b.onclick=e=>{e.stopPropagation();mpPass(f)};t.insertBefore(b,t.lastChild)}}}}

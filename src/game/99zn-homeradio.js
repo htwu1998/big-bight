@@ -56,7 +56,7 @@ function mrStation(n,dt){if(n>0){rdStop(1);RDO.next=RDO.t+2.5;rdHome={ok:()=>!!S
  if(n<0){rdStop(1);if(rdOff())RDO.now=null;rdHome=MR.to=MR.led=null;return}
  rdRun(dt);const on=!!RDO.on;if(MR.led&&MR.led.visible!==on)MR.led.visible=on}
 // its keys: beside it, and wherever you sit in the room
-const mrDial=()=>!S.snd?[]:rdOff()?[[tr('Music on','放音乐'),rdPower]]:[[tr('Next song','换一首'),rdNext],[tr('Radio: '+rdNx()[0],'换台：'+rdNx()[1]),rdTune],[tr('Music off','关音乐'),rdPower]];
+const mrDial=()=>!S.snd?[]:rdOff()?[[tr('Music on','播放音乐'),rdPower]]:[[tr('Next song','下一首'),rdNext],[tr('Radio: '+rdNx()[0],'换台：'+rdNx()[1]),rdTune],[tr('Music off','关闭音乐'),rdPower]];
 const mrDialSit=()=>[...mrDial().map(([t,f])=>[t,()=>{f();msBtns(mrDialSit())},{alt:1}]),mrOff()];
 // a friend who came over stands in the room of the one who called, or on the floor where they are
 function mrTo2(){let i=0;const go=()=>{if(!MR.on)return;const p=csnMates().find(p=>num(pz(p).cs[0],0,9)===7);if(!p){if(++i<20)setTimeout(go,150);return}const f=num(pz(p).cs[6],0,999)|0,o=+String(p.peer).slice(1)||0;f>=10?mrTo(f,f-10,3.4,55.2,.05):f===2?pvGo():f===1?mrUpTo(Math.max(0,(num(pz(p).hr?.[2],0,20)|0)-1)):mrTo(0,0,2.2,58.9,0)};go()}

@@ -34,7 +34,7 @@ async function lnSip(){const G2=LN.g;if(!G2||LN.b||!AC.on)return;const run=AC.ru
 {const b=acBody;acBody=o=>{if(!o.swim)return b(o);const l=lookOf(S.look),ps=person;person=()=>{person=ps;return yachtWear(l.face,{kind:sexOf(l)==='f'?'swim':'trunks',wear:sexOf(l)==='f'?'swim':'trunks',skin:l.skin,hcol:l.hcol,shirt:5,pants:4})};try{b(o)}finally{person=ps}}}
 // ── the tubs ── the big one under the sky and the bath in the owner's suite. The water comes up to your chest, the jets make it boil, and it does your back good
 const LNT=[{k:1,x:0,z:4.3,d:'d3',w:.60,r:.94,hip:[-.42,-.40],n:['Hot tub','按摩浴缸'],nr:[0,4.3,2.05]},{k:2,x:-2.75,z:3.1,d:'dL',w:.52,r:.78,hip:[0,.38],n:['Bath','浴缸'],nr:[-2.2,3.1,1.35],e:[.44,.86]}];
-AC.spots.push({k:'tub',near:()=>!!lnTub(),btn:()=>[[tr('Get in the water','进去泡一会儿'),()=>lnSoak(lnTub())]]});
+AC.spots.push({k:'tub',near:()=>!!lnTub(),btn:()=>[[tr('Get in the water','泡池'),()=>lnSoak(lnTub())]]});
 function lnTub(){return LNT.find(t=>acAt(t.nr[0],PYD[t.d],t.nr[1],t.nr[2]))}
 // the places in a tub: the first where no friend sits
 const LNSP={1:[[-.42,-.40],[.42,.40],[.42,-.40],[-.42,.40]],2:[[0,.38],[0,-.38]]};

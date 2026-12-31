@@ -72,7 +72,7 @@ function gchStop(gun,ok){const N=tr('Guard','保镖'),on=PY.g,g=()=>PY.cr?.find(
  pyTalk([[N,tr('Hold it there. Everyone gets checked before boarding.','站住。上船之前，每个人都要检查。'),null,'y_guard_1']],()=>{if(!same())return;$('mc').textContent=tr('Hold still, checking…','别动，检查中……');vx('y_guard_2',{pri:2});let t=0;PY.scan=dt=>{const t0=t;t+=dt;const r=g()?.g?.userData.rig,hit=t>1.5;if(r)r.scan=smooth3(0,.4,t)*(1-smooth3(2.5,2.9,t));if(r?.led){r.led[0].emissiveIntensity=hit&&t%.26<.15?6:.15;r.led[1].emissiveIntensity=!hit&&t%.62<.16?5:.15}
   if(!hit){if((t/.62|0)!==(t0/.62|0))snd.tone(1250,.05,'sine',.05)}else if((t/.26|0)!==(t0/.26|0)&&t<2.9)snd.tone(1900,.09,'square',.05);
   if(t>3){PY.scan=null;$('mc').textContent='';if(r?.led)r.led[0].emissiveIntensity=5;const n=shT(GUNS[gun].n);
-   pyTalk([[N,tr(`That’s a gun: ${n}. No guns on board. Leave it with me or stay on your boat.`,`等一下，你身上有枪：${n}。枪不能带上船。要么放我这儿，要么别上船。`),[tr('Leave the gun with you','枪放你这儿'),tr('Never mind','算了，不上了')],'y_guard_8']],k=>{if(!same())return;if(k!==0){vx('y_guard_6',{pri:2});return leave()}
+   pyTalk([[N,tr(`That’s a gun: ${n}. No guns on board. Leave it with me or stay on your boat.`,`等一下，你身上有枪：${n}。枪不能带上船。要么放我这儿，要么别上船。`),[tr('Leave the gun with you','寄存鱼枪'),tr('Never mind','算了，不上了')],'y_guard_8']],k=>{if(!same())return;if(k!==0){vx('y_guard_6',{pri:2});return leave()}
     PY.gh=gun;gchHold(gun);snd.thud(.2,190);setTimeout(()=>snd.tone(2100,.05,'square',.04,900),260);
     pyTalk([[N,tr('It goes in my locker. You get it back when you leave.','枪锁在我柜子里，下船的时候还你。'),null,'y_guard_9']],()=>same()&&ok())})}}})}
 // yours again on your own boat, on the pier, or at the dock

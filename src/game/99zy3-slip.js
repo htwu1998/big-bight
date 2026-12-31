@@ -24,7 +24,7 @@ function slHarbor(){const g=harbor(1),n=1-U.uDay.value;g.position.set(-SLIPB.x,0
  const ts=tripStart;tripStart=(...a)=>{if(!slOn())return ts(...a);S.place='slip';try{ts(...a)}finally{S.place=SLIPB.from}Object.assign(S.trip,{id:'slip',slip:1,len:0,relax:0,lone:0,cost:null,no:{},evs:[]});delete S.trip.lim;TR.brk=TR.warn=0;TR.call=1e9};
  const ct=closeTrip;closeTrip=()=>{if(!S.trip?.slip)return ct();delete S.trip;save();return null};
  const pr=press;press=(...a)=>{if(slOn()&&G.mode==='idle'&&!G.pause&&!FRE.on){snd.wake();return slSail()}return pr(...a)};
- const u0=ui;ui=()=>{u0();{const b=$('back')?.lastElementChild,t=slOn()?tr('Quay','码头'):tr('Map','地图');if(b&&b.textContent!==t)b.textContent=t}if(!slOn()||G.mode!=='idle')return;const t=tr('Cast off','开船出海');actSay(t,'');$('act').setAttribute('aria-label',t);$('cue').hidden=true;$('may').hidden=true;$('sonar').hidden=true;$('rg').style.visibility=$('lf').style.visibility=$('bspot').style.visibility='hidden'};
+ const u0=ui;ui=()=>{u0();{const b=$('back')?.lastElementChild,t=slOn()?tr('Quay','码头'):tr('Map','地图');if(b&&b.textContent!==t)b.textContent=t}if(!slOn()||G.mode!=='idle')return;const t=tr('Cast off','出海');actSay(t,'');$('act').setAttribute('aria-label',t);$('cue').hidden=true;$('may').hidden=true;$('sonar').hidden=true;$('rg').style.visibility=$('lf').style.visibility=$('bspot').style.visibility='hidden'};
  const om=openMap;openMap=(...a)=>slOn()&&!G.moving?slBack():om(...a);
  const pn=panel;panel=(k,...a)=>slOn()&&k==='spots'?slSail():pn(k,...a);
  const gs=goSpot;goSpot=(...a)=>slOn()?slSail():gs(...a);

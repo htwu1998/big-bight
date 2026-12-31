@@ -31,7 +31,7 @@ const mjJ=()=>num(pz(aboard().find(p=>p.sameTab)||{}).j,0,9e15,M.j);
 // ── sitting down ──
 const mjFree=()=>MJO.find(s=>!MJT.hum[s]);
 function mjSitAt(s){const r=s*Math.PI/2,a=Math.sin(r),c=Math.cos(r),y=PYD.d2,[x,z]=MJX;return{n:['Sichuan mahjong','川麻'],mj:1,rz:-.235,eye:[x+a*.70,y+1.56,z+c*.70],at:[x+a*.06,y+.76,z+c*.06],hip:[x+a*.86,z+c*.86],y,h:.51,ry:r,end:mjEnd}}
-function mjSit(){const s=mjFree();if(s===undefined)return say(tr('All four chairs are taken','四个位子都坐满了'));if(!acSit(mjSitAt(s)))return;Object.assign(MJT,{s,ph:0,g:null,gid:0,cnt:{},q:{},drop:[],out:[],n:0});$('miniv').classList.add('mj');$('mc').textContent='';mjTell();mjWait();mjGuests()}
+function mjSit(){const s=mjFree();if(s===undefined)return say(tr('All four chairs are taken','座位已满'));if(!acSit(mjSitAt(s)))return;Object.assign(MJT,{s,ph:0,g:null,gid:0,cnt:{},q:{},drop:[],out:[],n:0});$('miniv').classList.add('mj');$('mc').textContent='';mjTell();mjWait();mjGuests()}
 function mjSeat(s){MJT.s=s;const o=mjSitAt(s);Object.assign(AC.o,o);PY.ws={k:'walk',n:o.n,p:o.eye,t:o.at};PY.yaw=PY.pit=0;if(AC.me){AC.me.position.set(o.hip[0],o.y,o.hip[1]);AC.me.rotation.y=o.ry;AC.me.updateMatrixWorld(true);for(const q of 'LR'){AC.rest[q]=AC.me.localToWorld(V3((q==='L'?-1:1)*.19,o.h+.30,-.235));acHand(q,null)}}mjTell();mjGuests()}
 function mjEnd(){MJT.run++;MJT.ask=null;Object.assign(MJT,{s:-1,ph:0,g:null,sel:-1});YN.r=YN.sh=null;$('mjh')?.remove();$('mji')?.remove();$('miniv').classList.remove('mj');if(MJT.I&&PY.on)mjIdle();mjGuests()}
 // the guests get up for friends, and for you
@@ -43,7 +43,7 @@ function mjHear(L){const H={};for(const p of L){const q=pz(p),r=mjRead(q);if(!r)
   // the answers of this game, in order, none twice
   if(MJT.ph&&r.gid===MJT.gid&&r.ph){const n0=MJT.cnt[r.s]||0,m=(r.cn-n0%128+128)%128;if(m&&m<=6){const A=[];let v=r.L;for(let i=0;i<m;i++){A.unshift(v%128);v=Math.floor(v/128)}(MJT.q[r.s]??=[]).push(...A);MJT.cnt[r.s]=n0+m}}}
  const old=JSON.stringify(Object.keys(MJT.hum));MJT.hum=H;mjGuests();if(MJT.s<0){if(old!==JSON.stringify(Object.keys(H)))AC.near='?';return}
- const o=H[MJT.s];if(o&&!MJT.ph&&(o.ph||o.j<mjJ())){const f=mjFree();if(f===undefined){say(tr('All four chairs are taken','四个位子都坐满了'));return acUp()}mjSeat(f)}
+ const o=H[MJT.s];if(o&&!MJT.ph&&(o.ph||o.j<mjJ())){const f=mjFree();if(f===undefined){say(tr('All four chairs are taken','座位已满'));return acUp()}mjSeat(f)}
  // somebody dealt
  if(!MJT.ph){const a=Object.values(H).find(r=>r.ph&&r.gid!==MJT.done&&r.gid%16>>MJT.s&1);if(a){MJT.bet=a.bet;if(S.cash<a.bet*20){say(tr(`This table needs ${money(a.bet*20)} on you`,`这桌身上至少要有 ${money(a.bet*20)}`),1);return acUp()}mjStart(a.gid);/* the first answers may have come along with the deal */return mjHear(L)}mjWait()}
  else{const b=mjBoss();if(b!==MJT.s&&H[b])for(const d of H[b].drop)if(H[b].gid===MJT.gid)mjDrop(d)}}

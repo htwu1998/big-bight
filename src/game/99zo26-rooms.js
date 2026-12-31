@@ -60,11 +60,11 @@ function rmShow(k){const d=k===2||k===3,o=d&&rnOf(MR.own);if(MR.gd)MR.gd.visible
   MRC[3]=[[-.6,1.72,49.14,51.26],[-.6,-.14,48.5,48.94],[-.6,-.14,51.46,51.90],[-.6,.14,53.98,55.96],[1.25,2.75,55.5,56],[4.62,5.4,54.80,56],[4.72,5.4,z-.97,z+.97],[-.36,.40,46.9,47.62],FUR.bx.l1,...(t<2?[[4.66,5.14,47.66,48.34],[4.68,5.1,46.68,47.05]]:[]),...(t===2?[[3.44,4.06,47.30,48.52],[4.74,5.1,46.6,47.0]]:[]),...(j?[[4.22,5.4,47.65,50.15],[3.05,3.75,48.55,49.25],[4.74,5.1,46.6,47.0],[1.30,1.80,44.82,45.28],[.60,1.08,44.9,45.3],[4.52,5.0,44.4,44.9]]:[])];
   MRLP[3]=[[-.38,1.0,48.75,'#ffd6a0',.52,.26],[-.38,1.0,51.7,'#ffd6a0',.52,.26],[.12,1.50,54.9,'#ffd6a0',.44,.26],[2.35,2.55,50.9,'#fff0dc',.66,.07],[1.5,1.3,55.55,'#ffd6a0',.34,.3],[4.3,1.6,z,'#cfe0f0',.16,.3],[-.1,1.3,47.9,'#ffd6a0',.26,.3],[3.4,2.5,54.4,'#fff0dc',.24,.14]]}
  [MRHF[0],MRHF[1]]=k===3?[5.02,RMZ(t)+.62]:RMHF;if(MR.g3)MR.g3.visible=k===3;pvShow(k);rnLight(0)}
-function rmSpots(L,p,at){const t=rmHas(),z=RMZ(t);p(3.4,55.4,.95,[tr('Out to the hallway','去走廊'),mrOutRoom,{big:1}]);at(3.4,56.2,1.2);p(.95,54.6,.95,...rnDesk());
+function rmSpots(L,p,at){const t=rmHas(),z=RMZ(t);p(3.4,55.4,.95,[tr('Out to the hallway','前往走廊'),mrOutRoom,{big:1}]);at(3.4,56.2,1.2);p(.95,54.6,.95,...rnDesk());
  for(const s of [-1,1]){p(1.05,50.2+s*1.46,.85,[tr('Lie down','躺下'),mrBed(.39,50.2+s*.46,-Math.PI/2),{big:1}])}
- p(.75,47.85,.70,[tr('Sit by the window','坐到窗边'),mrSit(.07,47.30,-2.35,.44,{yaw:-1.0})]);if(S.snd){p(4.15,z+.4,.80,...mrDial());at(...MRHF,1.0)}
- if(t===2){p(3.75,48.95,.85,[tr('Go for a ride','骑一会儿'),rmRide,{big:1}]);at(RMB[0],RMB[1],1.05)}
- if(t===3){for(const q of [48.38,49.42])p(4.0,q,.72,[tr('Sit on the sofa','坐沙发上'),mrSit(4.62,q,Math.PI/2,.50,{yaw:Math.PI/2-.35,btn:mrDialSit})]);p(3.0,44.9,1.0,[tr('Lean on the rail','靠着栏杆'),()=>mrLean(clamp(MR.x,2.0,4.3),44.72)()]);p(1.2,45.55,.62,[tr('Sit on the balcony','坐阳台上'),mrSit(.88,45.10,-1.25,.50,{yaw:-.35,pit:-.14})])}
+ p(.75,47.85,.70,[tr('Sit by the window','窗边就座'),mrSit(.07,47.30,-2.35,.44,{yaw:-1.0})]);if(S.snd){p(4.15,z+.4,.80,...mrDial());at(...MRHF,1.0)}
+ if(t===2){p(3.75,48.95,.85,[tr('Go for a ride','骑行'),rmRide,{big:1}]);at(RMB[0],RMB[1],1.05)}
+ if(t===3){for(const q of [48.38,49.42])p(4.0,q,.72,[tr('Sit on the sofa','坐沙发'),mrSit(4.62,q,Math.PI/2,.50,{yaw:Math.PI/2-.35,btn:mrDialSit})]);p(3.0,44.9,1.0,[tr('Lean on the rail','凭栏远眺'),()=>mrLean(clamp(MR.x,2.0,4.3),44.72)()]);p(1.2,45.55,.62,[tr('Sit on the balcony','阳台就座'),mrSit(.88,45.10,-1.25,.50,{yaw:-.35,pit:-.14})])}
  return L}
 MRA[3]=MRA[2];MRC[3]=[];MRLP[3]=[];
 {const s=mrSuite;mrSuite=g=>{MR.g3=new THREE.Group();MR.g.add(MR.g3);s(g);rmShow(mrK())};const t=PLAY.mdr.tick;PLAY.mdr.tick=function(...a){t.apply(this,a);if(MR.on===1)rmTick(Math.min(a[0]||0,.06))};const f=mrFree;mrFree=()=>{RMR.r={};RMR.t=-1;RMR.bk=null;RMR.v=0;[MRHF[0],MRHF[1]]=RMHF;f()}}

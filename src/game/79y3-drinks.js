@@ -31,7 +31,7 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 const DKB=[{k:'bar',x:1.75,z:11.2,f:[1,0],y:'d1',n:['Bar','酒吧']},{k:'sun',x:.2,z:-2.75,f:[0,-1],y:'d3',n:['Sun deck bar','顶层酒吧']}];
 const dkP=(f,r,h)=>{const b=DK.on,[a,c]=b.f;return[b.x+a*f-c*r,PYD[b.y]+h,b.z+c*f+a*r]},DKT=1.112;
 function dkSit(b){DK.on=b;const y=PYD[b.y],ry=Math.atan2(-b.f[0],-b.f[1]),q=dkUp()?-.24:0;acSit({n:b.n,eye:dkP(.06,q*.6,1.60),at:dkP(1.0,q,1.20),hip:dkP(-.02,0,0).filter((_,i)=>i!==1),y,h:.77,up:.27,ry,end:()=>{if(DK.busy)dkTidy();DK.on=null;DK.gl=null;DK.sn=null;DK.busy=0;btLeave()}});DK.gl=dkBin(b).gl;DK.sn=dkBin(b).sn||null;DK.ry=ry;dkBar()}
-function dkBar(){if(!DK.on)return;const g=DK.gl,o={off:DK.busy},L=g&&g.left>0?[[dkOne(g.d)?tr('Bottoms up','干了这杯'):tr('Take a sip','喝一口'),dkSip,o],[tr('Cheers','碰杯'),dkToast,o]]:[[g?tr('Another','再来一杯'):tr('Order a drink','点酒'),dkMenu,o]];if(DK.sn?.left)L.push([tr('Have a bite','吃一口'),dkBite,o]);L.push([tr('Chat','聊聊'),()=>btOpen(1),o],[tr('More','更多'),dkMore,o]);acBar(L,1);dkSay()}
+function dkBar(){if(!DK.on)return;const g=DK.gl,o={off:DK.busy},L=g&&g.left>0?[[dkOne(g.d)?tr('Bottoms up','干了这杯'):tr('Take a sip','喝一口'),dkSip,o],[tr('Cheers','碰杯'),dkToast,o]]:[[g?tr('Another','续杯'):tr('Order a drink','点酒'),dkMenu,o]];if(DK.sn?.left)L.push([tr('Have a bite','吃一口'),dkBite,o]);L.push([tr('Chat','交谈'),()=>btOpen(1),o],[tr('More','更多'),dkMore,o]);acBar(L,1);dkSay()}
 // one line at the top for everything: news stays for a few seconds, then it says how you feel again
 const dkFeel=()=>`${dkWord(Math.min(100,dkGet()+DK.q))}${dkGet()+DK.q>=50?tr('. Water would be wise.','，该喝点水了。'):''}`;
 function dkSay(){if(DK.nt>DK.t)return;acSay($('btk')?'':dkFeel())}

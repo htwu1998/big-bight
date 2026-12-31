@@ -17,7 +17,7 @@ function mtOpen(id){const m=M.mates.get(id),p=m?.p;if(!p||p.sameTab)return;mtShu
  if(help&&nhFree())b(nhWord(help),()=>nhGo(help),'on');
  else if((md===3||md===5)&&!lvOpen())b(tr('Cheer them on','给他们加油'),()=>{lvDo(1);lvSay(tr('Fish on!','中鱼了！'))},'on');
  if(MT.last.get(id)&&Date.now()-MT.last.get(id)<6e4)b(tr('Nice one!','漂亮！'),()=>mtCheer(id),'on');
- if(!lvOpen())b('💬 '+tr('Say something','说句话'),lvTalk);
+ if(!lvOpen())b('💬 '+tr('Say something','发言'),lvTalk);
  if(gpCan())b('📷 '+tr('Everybody, photo!','来，大家合影！'),gpCall,'on');
  else if(!lvOpen())b('📷 '+tr('Ask for a photo','喊大家合影'),()=>lvSay(tr('Photo?','合个影？')));
  w.append(r);$('fishv').append(w);for(const n of ['pointerdown','click'])w.addEventListener(n,e=>e.stopPropagation())}

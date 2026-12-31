@@ -62,7 +62,7 @@ function lsTick(dt){const k=W3.bk;if(!G.on||MG.on||!boatG||k!==G.boat){return}if
 // ── picking it up ── whatever lies within reach goes back to its place
 const lsNear=()=>LSO.g&&LSO.s&&FRE.on&&cbInside()&&!CB.sit?LSO.s.filter(s=>s.h===2&&s.y<(CBR[LSO.k]||ALU[LSO.k]).d+.2&&Math.hypot(s.x-FRE.x,s.z-FRE.z)<1.15):[];
 function lsPick(){let L=lsNear();if(!L.length)return;/* a bowl comes with its fruit */const bw=s=>s.i.k==='bowl'||s.i.k==='fruit',T=new Set(L.filter(bw).map(s=>s.i.t));L=[...new Set([...L,...LSO.s.filter(s=>s.h===2&&bw(s)&&T.has(s.i.t))])];snd.hiss(.2,700,.12,.8,300);const H=lsFresh(LSO.k);L.forEach((s,n)=>{Object.assign(s,{h:3,t:-.12*n,f:[s.x,s.y,s.z],fq:s.q.clone(),o:H[LSO.s.indexOf(s)]});lsWipe(s)});bwBar()}
-BW.acts.push(()=>!DF.c&&!BW.dn&&!BW.cl&&lsNear().length?[[tr('Pick it up','捡起来'),lsPick,1]]:null);
+BW.acts.push(()=>!DF.c&&!BW.dn&&!BW.cl&&lsNear().length?[[tr('Pick it up','拾取'),lsPick,1]]:null);
 {const d0=draw3;draw3=dt=>{d0(dt);try{lsTick(clamp(dt,0,.1))}catch(e){if(!LSO.er){LSO.er=1;console.warn('loose',e)}}};
  // a wave that strikes the side gives everything a shove
  const h0=czHit;czHit=k=>{h0(k);if(k<.45)return;const a=Math.random()*6.283;LSO.jx=Math.cos(a)*2.2*k;LSO.jz=Math.sin(a)*1.6*k;LSO.jt=.22}}

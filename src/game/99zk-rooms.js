@@ -48,8 +48,7 @@ function mrSuite(g){const Y=MRD.UY,H=MRD.UH,P=[],W=[],E=[],K=mrKit(P),V=mrKit(W)
  K.cu(1.5,.14,.46,'#5f86a6',-3.3,Y+.44,53.15);for(const s of [-1,1])for(const z of [52.98,53.32])K.cy(.018,.014,.37,mrGold,-3.3+s*.66,Y+.185,z,10);
  // a wardrobe with mirrors
  K.bx(.56,2.35,1.7,'#f7f3e8',-1.0,Y+1.175,48.0);MR.mt??=ymMat().clone();MR.mt.userData.keep=1;MR.mw=[];for(const z of [47.6,48.4]){const m=mrPlane(g,.70,2.05,MR.mt,-1.285,Y+1.18,z,0,-Math.PI/2);m.receiveShadow=false;MR.mw.push(m);for(const [w,h,a,b] of [[.76,.035,0,1.04],[.76,.035,0,-1.04],[.035,2.11,.365,0],[.035,2.11,-.365,0]])K.bx(.03,h,w,mrGold,-1.29,Y+1.18+b,z+a);K.cy(.012,.012,.30,mrGold,-1.30,Y+1.1,z+(z<48?.30:-.30),8)}
- // frosted doors between the rooms, folded back
- for(const s of [-1,1]){const z=s<0?50.33:52.07,D=K.at(at4(-.65-.45,Y,z,0,s*.10));for(const [w,h,x,y] of [[.90,.10,0,2.20],[.90,.16,0,.08],[.08,2.25,-.41,1.13],[.08,2.25,.41,1.13],[.76,.04,0,1.13]])D.bx(w,h,.045,cr,x,y,0);D.cy(.012,.012,.22,mrGold,-.36,1.05,s*-.05,8);const q=mrPlane(g,.76,2.0,MR.fr??=new THREE.MeshStandardMaterial({color:'#eef4f5',transparent:true,opacity:.62,roughness:.55,side:THREE.DoubleSide}),-1.10,Y+1.16,z,0,s*.10)}
+ // the glass doors between the rooms: 99zo32
  // the ceiling light over the sofa: a ring of glass
  mrChand(K,L,2.35,T,51.6,.42,.42);mrChand(K,L,-3.1,T,51.0,.34,.34);
  // the way out
