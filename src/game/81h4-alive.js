@@ -27,9 +27,13 @@ const ACH=[.10,-.03,-.105,.05,.25,0,.25,1,.9,-.6,-.35],aElbow=(r,m)=>{const e=r.
 const aChin=(r,k)=>{const i=r.i('Head'),q=V3(k*.018,-.040,-.095).applyQuaternion(r.w[i]).add(r.p[i]);return[q.x+k*.020,q.y-.108,q.z-.004]};
 // what the hands can do. Every entry gives, for the side k, the wrist, the way the elbow goes, the fingers' way, the palm's way, the curl and the thumb. m is the hand that leads
 const aRest=(r,k,x,t,s)=>r.mv?mvRest(r,k):[[x*.8+k*(.258+r.wd),.90+.012*k,-.035+.018*aN(t*.9,s+k)],[k*.7,-.1,1],[-k*.06,-1,-.24],[-k,-.05,-.25],[.32,.42,.50,.58],.28];
+// a hand on the hip lies on what is worn: a long army coat stands off so far that the whole hand sank into it (Rick, Dec 31). How wide and how deep the clothes are at that height, once for each piece; the arms do not count
+const AHW=new WeakMap(),aHipOf=r=>r.hpw??=(()=>{const o=[.14,.10],B=r.root.parent;B?.traverse(q=>{if(!q.isSkinnedMesh)return;const g=q.geometry;let v=AHW.get(g);if(!v){v=[0,0];const P=g.attributes.position,I=g.attributes.skinIndex,W=g.attributes.skinWeight,arm=AHW.b??=Object.entries(PPL.ix).reduce((a,[n,i])=>(a[i]=/arm|Hand|Finger/i.test(n),a),[]);if(P&&I&&W)for(let i=0;i<P.count;i++){const y=P.getY(i);if(y<.93||y>1.07)continue;let a=0;for(let j=0;j<4;j++)if(arm[I.getComponent(i,j)])a+=W.getComponent(i,j);if(a>.3)continue;const x=Math.abs(P.getX(i));if(x>.36)continue;v[0]=Math.max(v[0],x);if(x<.11)v[1]=Math.max(v[1],-P.getZ(i))}AHW.set(g,v)}o[0]=Math.max(o[0],v[0]);o[1]=Math.max(o[1],v[1])});return o})();
+// round the side of the hip to the front: a goes from 0, straight at the side, to the middle of the body
+const aHip=(r,k)=>{const [w,d]=aHipOf(r),i=r.i('Pelvis'),J=r.J[i],P=r.p[i],Q=r.w[i],at=(a,o,y)=>{const c=Math.cos(a),s=Math.sin(a),n=V3(c/w,0,-s/d).normalize();return V3(k*(w*c+n.x*o),y,-d*s+n.z*o).sub(J).applyQuaternion(Q).add(P)},A=at(.02,.050,1.015),B=at(.95,.030,.955),D=B.clone().sub(A).normalize(),n=V3(-k*Math.cos(.55)/w,0,Math.sin(.55)/d).normalize().applyQuaternion(Q);return[[A.x,A.y,A.z],[k,-.1,.55],[D.x,D.y,D.z],[n.x,n.y,n.z],[.16,.20,.25,.30],.12]};
 const AHS={
  rest:aRest,
- hip:(r,k,x,t,s,m)=>k===m?[[x+k*.232,.985,-.02],[k,-.1,.55],[-k*.5,-.5,-.5],[k*.4,-.2,1],[.5,.55,.6,.65],.25]:aRest(r,k,x,t,s),
+ hip:(r,k,x,t,s,m)=>k===m?aHip(r,k):aRest(r,k,x,t,s),
  clasp:(r,k,x,t,s,m)=>[[x+k*.070,.965+.006*aN(t,s),-.215-(k===m?.034:0)],[k*.9,-.55,.35],[-k*.80,-.55,-.12],[0,-.15,1],[.45,.5,.55,.6],.3],
  // an open hand that goes with what is being said
  talk:(r,k,x,t,s,m)=>{if(k!==m)return AHS.hip(r,k,x,t,s,-m);const a=aN(t*3.1,s+5),b=aN(t*2.4,s+11);return[[x+k*(.215+.045*b),1.13+.060*a,-.27-.035*b],[k*.8,-.8,.4],[-k*(.10-.35*b),.35+.35*a,-1],[-k*(.75-.25*a),.55,.05],[.22,.28,.34,.40],.12]},
