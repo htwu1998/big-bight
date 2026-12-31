@@ -532,7 +532,7 @@ function ocBuild(){if(OC.g)return OC.g;const g=OC.g=new THREE.Group(),{W,L,H}=OC
  {const c=canv(512,560);OC.cx=c.getContext('2d');OC.tx=new THREE.CanvasTexture(c);OC.tx.colorSpace=THREE.SRGBColorSpace;OC.tx.anisotropy=8;const q=new THREE.BufferGeometry(),P=[],U=[],I=[];for(let j=0;j<=12;j++){const [y,d]=ocP(j/12*OCU);P.push(-.33,y,d+.004,.33,y,d+.004);U.push(0,j/12*480/560,1,j/12*480/560);if(j<12){const a=j*2;I.push(a,a+1,a+3,a,a+3,a+2)}}q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));q.setIndex(I);OC.live=new THREE.Mesh(q,new THREE.MeshBasicMaterial({map:OC.tx,toneMapped:false}));OC.live.visible=false;OC.live.frustumCulled=false;g.add(OC.live);for(const m of OC.mach)for(const f of OCGU)f(g,m)}
  g.traverse(o=>{o.userData.keep=1;if(o.geometry)o.geometry.userData.keep=1});ocHook('build');return g}
 // a few who are already playing
-function ocGuests(){if(OC.cr.length||!PPL.ok)return;const R=seeded(5);for(let i=0;i<40&&OC.cr.length<9;i++){const m=OC.mach[(R()*OC.mach.length)|0];if(m.busy||m.hx)continue;m.busy=1;try{const p=person(randLook(40+i*3),'stand',{small:1});p.position.set(m.sx,-.02,m.sz);p.rotation.y=m.ry;OC.g.add(p);OC.cr.push({p,t:R()*9,h:.52});wspSit(p.userData.rig,0,.52,k=>V3(k*.16,.97,-.60))}catch(e){}}}
+function ocGuests(){if(OC.cr.length||!PPL.ok)return;const R=seeded(5);for(let i=0;i<40&&OC.cr.length<9;i++){const m=OC.mach[(R()*OC.mach.length)|0];if(m.busy||m.hx)continue;m.busy=1;try{const p=folkG([2,7,13,12,2,7,4,8,2][OC.cr.length],{shirt:i%12,pants:(i*3+1)%8,hcol:[1,2,1,1,3,1,0,5,2][OC.cr.length],hat:4});p.position.set(m.sx,-.02,m.sz);p.rotation.y=m.ry;OC.g.add(p);OC.cr.push({p,t:R()*9,h:.52});wspSit(p.userData.rig,0,.52,k=>V3(k*.16,.97,-.60))}catch(e){}}}
 function ocSolve(x,z){const r=.27,{W,L}=OC;for(let n=0;n<4;n++)for(const [a,b,c,d] of OC.box){const X=clamp(x,a,b),Z=clamp(z,c,d),q=Math.hypot(x-X,z-Z);if(q>=r)continue;if(q>1e-4){x=X+(x-X)/q*r;z=Z+(z-Z)/q*r}else{const e=[x-a,b-x,z-c,d-z],i=e.indexOf(Math.min(...e));if(i===0)x=a-r;else if(i===1)x=b+r;else if(i===2)z=c-r;else z=d+r}}const go=x>OCGX[0]-.05&&x<OCGX[1]+.05&&z>L-r-.4;return go?[z>L-r?clamp(x,OCGX[0]+r,OCGX[1]-r):x,Math.min(z,OCGZ)]:[clamp(x,-W+r,W-r),clamp(z,-L-OCF+r,L-r)]}
 // ── down and up ── the two lamps of the top deck come down with you, so no lamp is lit or put out (that would stop the picture for a moment)
 // built in steps, each with its share of the bar. Then the outside gives the graphics card its memory back, before the first look at the room asks for more
@@ -1430,13 +1430,13 @@ const WW={Y:8.8,H:3.2,X0:-8,X1:-1.4,Z0:-4,Z1:22,ZL:26.4,ZP:-11.5,P:2.9,g:null,cr
 const wwZ=i=>-1.6+i*WW.P,WWPL={win:[1,4,6],bq:[3]};   // the tables kept free for you
 // who is at table: where, x, -, z, heading, pose, face, what they wear. No two alike: each has a face, a hat or none, hair, glasses or none, and colors of their own
 const WWP=(()=>{const L=[],w=(i,s,f,o)=>{const z=wwZ(i),[x,dz,h]=[[-7.5,-.72,180],[-6.86,-.72,180],[-7.5,.72,0],[-6.86,.72,0]][s];L.push(['ww',x,0,z+dz,h,'sit',f,o])},b=(i,s,f,o)=>{const z=wwZ(i),[x,dz,h]=[[-1.78,-.3,-90],[-1.78,.3,-90],[-3.52,-.3,90],[-3.52,.3,90]][s];L.push(['ww',x,0,z+dz,h,'sit',f,o])};
- w(0,0,7,{wear:'dress',print:3,hcol:2});w(0,3,0,{shirt:1,pants:0,hat:4,eyes:1,hair:0});
+ w(0,0,7,{wear:'dress',print:3,hcol:2});w(0,3,2,{hcol:1,shirt:1,pants:0,hat:4,eyes:1,hair:0});
  w(2,1,3,{shirt:4,pants:2,hat:4,eyes:0,hair:0,beard:1});w(2,2,13,{wear:'dress',print:2,hcol:0,ds:1});w(2,3,5,{shirt:7,pants:1,hat:1,hatc:2,eyes:1});
- w(3,0,8,{wear:'dress',print:1,hcol:4,up:1});w(3,2,11,{shirt:2,pants:3,hat:4,eyes:1,hair:3,beard:2});
+ w(3,0,7,{wear:'dress',print:1,hcol:1,up:1});w(3,2,11,{shirt:2,pants:3,hat:4,eyes:1,hair:3,beard:2});
  w(5,1,14,{wear:'dress',print:0,hcol:1,eyes:0});w(5,2,2,{shirt:6,pants:0,hat:0,hatc:1,eyes:0});
  w(7,0,6,{shirt:3,pants:2,hat:4,eyes:1,hair:1,hairc:2});w(7,3,10,{wear:'dress',print:1,hcol:3,ds:2,eyes:0});
  b(1,0,9,{wear:'dress',print:2,hcol:2,ds:3});b(1,2,4,{shirt:5,pants:1,hat:4,eyes:0,hair:0,beard:1,hairc:1});
- b(5,1,15,{wear:'dress',print:3,hcol:0,hat:2,hatc:1});b(5,0,1,{shirt:8,pants:3,hat:2,hatc:3,eyes:1});b(5,3,12,{shirt:0,pants:2,hat:4,eyes:1,hair:0,beard:2,hairc:3});
+ b(5,1,7,{wear:'dress',print:3,hcol:3,hat:2,hatc:1});b(5,0,2,{hcol:2,shirt:8,pants:3,hat:2,hatc:3,eyes:1});b(5,3,12,{shirt:0,pants:2,hat:4,eyes:1,hair:0,beard:2,hairc:3});
  b(7,1,8,{wear:'dress',print:0,hcol:5,ds:4,eyes:0,hat:2,hatc:0});b(7,2,6,{shirt:9,pants:0,hat:3,hatc:4,eyes:0});
  L.push(['ww',-6.75,0,23.35,-150,'stand',10,{lady:'staffC'}]);return L})();
 function wwTex(k){const c=canv(512,512),x=c.getContext('2d');if(k==='floor'){x.fillStyle='#5e3f2a';x.fillRect(0,0,512,512);for(let i=0;i<8;i++){const a=((i*37)%11)/11;x.fillStyle=`rgb(${96+a*26|0},${64+a*18|0},${42+a*12|0})`;x.fillRect(i*64+1,0,62,512);x.strokeStyle='rgba(30,16,8,.35)';x.lineWidth=1;for(let j=0;j<7;j++){const y=(j*83+i*41)%512,w=20+((i*j)%5)*14;x.beginPath();x.moveTo(i*64+8,y);x.bezierCurveTo(i*64+22,y+w,i*64+40,y-w,i*64+56,y+6);x.stroke()}x.fillStyle='rgba(20,10,4,.6)';x.fillRect(i*64+4,(i*149)%512,56,2)}}
