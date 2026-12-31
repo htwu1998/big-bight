@@ -71,12 +71,17 @@ const clear = () => until(() => !document.querySelector('#ldv:not(.off), #yld:no
 const down = async (x, y) => { await clear(); if (cdp) return touch('touchStart', [[x, y]]); await limit(page.mouse.move(x, y), 'a finger'); await limit(page.mouse.down(), 'a finger'); };
 const move = (x, y) => cdp ? touch('touchMove', [[x, y]]) : limit(page.mouse.move(x, y), 'a finger');
 const up = () => cdp ? touch('touchEnd', []) : limit(page.mouse.up(), 'a finger');
-async function tap(q, hold = 60) {
+// A button floats to its thing with the next picture, and on a slow machine that comes after we looked: the finger then comes down where the button was (the casino, Dec 29 and 30).
+// So wait for pictures, not only for time, and a finger that came down beside the button looks again, as anybody would. A button that was touched and did nothing is still a fault
+async function tap(q, hold = 60, n = 0) {
   await until(q => { const e = tapOf(q); return e && e.getClientRects().length; }, q + ' to show', 30000, q); await clear();
   // a row of buttons can still be filling or sliding, and the finger would come down on the one next to it: wait until it stands still
-  await ev(async q => { let was = '', same = 0; for (let i = 0; i < 40 && same < 3; i++) { const e = tapOf(q); if (e && !e.closest('#thg')) e.scrollIntoView({block: 'center'}); const r = e?.getBoundingClientRect(), k = r ? [r.x, r.y, r.width].map(Math.round).join() : ''; same = k && k === was ? same + 1 : 0; was = k; await new Promise(d => setTimeout(d, 50)); } }, q);
-  const [x, y, by] = await ev(q => { const e = tapOf(q); if (!e.closest('#thg')) e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, h = document.elementFromPoint(x, y); return [x, y, e.contains(h) ? '' : h ? h.id || h.className || h.tagName : 'nothing']; }, q);
+  await ev(async q => { const pic = () => new Promise(d => { const t = setTimeout(d, 3000); requestAnimationFrame(() => { clearTimeout(t); d(); }); }); let was = '', same = 0; for (let i = 0; i < 40 && same < 3; i++) { await pic(); const e = tapOf(q); if (e && !e.closest('#thg')) e.scrollIntoView({block: 'center'}); const r = e?.getBoundingClientRect(), k = r ? [r.x, r.y, r.width].map(Math.round).join() : ''; same = k && k === was ? same + 1 : 0; was = k; await new Promise(d => setTimeout(d, 50)); } }, q);
+  const [x, y, by] = await ev(q => { const e = tapOf(q); if (!e.closest('#thg')) e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, h = document.elementFromPoint(x, y); window.tapE = e; window.tapT = null; window.tapC = 0; return [x, y, e.contains(h) ? '' : h ? h.id || h.className || h.tagName : 'nothing']; }, q);
   check(!by, `${q} is covered by ${by}`); await down(x, y); await sleep(hold); await up(); await sleep(300);
+  const miss = await ev(q => { const t = window.tapT, now = tapOf(q); if (!window.tapE || !t) return ''; if (tapE.contains(t) || now?.contains(t)) return window.tapC ? '' : 'no click'; return now?.getClientRects().length ? 'beside it, on ' + (t.id || t.className || t.tagName) : ''; }, q).catch(() => '');
+  if (miss && !(miss === 'no click' && hold > 60)) { TRAIL.push(`${q}: ${miss}`); console.log(`  a tap on ${q} at ${Math.round(x)},${Math.round(y)}: ${miss}`); }
+  if (miss.startsWith('beside') && n < 2) return tap(q, hold, n + 1);
 }
 const drag = async (n = 10) => { for (let i = 0; i < n; i++) { await move(W * (.5 + .2 * Math.sin(i / 2)), H * (.55 - .15 * Math.cos(i / 2))); await sleep(110); } };
 
@@ -121,7 +126,7 @@ async function open(save) {
   if (COVER && cdp) { OWN.clear(); await cdp.send('Debugger.enable'); await cdp.send('Profiler.enable'); await cdp.send('Profiler.startPreciseCoverage', {callCount: only.length !== 1, detailed: false}); }
   await page.addInitScript(s => { try { if (!localStorage.getItem('big-bight-save')) localStorage.setItem('big-bight-save', s); } catch {} }, JSON.stringify({v: 1, /* has seen what is new */ nw: 1e6, film: 0, cash: 3000, pts: 2500, place: 'catalina', hour: 10, month: 8, /* set today, so the game does not turn it back to today's date */ dday: new Date().toLocaleDateString('en-CA', {timeZone: 'America/Los_Angeles'}), sky: 'clear', snd: 1, casts: 40, tips: {off: 1}, ...save}));
   // a button that floats on its thing (99zw-onthing.js) is what a finger taps, while the one in the row is hidden
-  await page.addInitScript(() => { window.tapOf = q => { const e = document.querySelector(q); return e?.classList.contains('onth') && e._tw?.isConnected ? e._tw : e; }; });
+  await page.addInitScript(() => { window.tapOf = q => { const e = document.querySelector(q); return e?.classList.contains('onth') && e._tw?.isConnected ? e._tw : e; }; addEventListener('pointerdown', e => { window.tapT = e.target; }, true); addEventListener('click', () => { window.tapC = 1; }, true); });
   await page.addInitScript(FEW, {slow: +process.env.SLOW || 0, all: !!process.env.EVERY});
   await page.goto(`http://127.0.0.1:${srv.address().port}/`, {timeout: 120000});
 }
