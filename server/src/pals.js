@@ -33,10 +33,10 @@ export async function pals(req, env, known) {
     if (!await at(me).pace()) return say({ said: -1, ...rest(r) });
     const when = await at(to).hear(me, { nm: now.nm, lk: now.lk }, t, id); return say({ said: when && await at(me).wrote(to, t, id, when), ...rest(r) });
   }
-  // the talk with one friend, from a moment on. Reading it is what makes it read. gone: my copy is thrown away
+  // the talk with one friend, from a moment on. Reading it is what makes it read. read: the last line of mine they have seen. gone: my copy is thrown away
   if (q.talk) {
     const w = code(q.talk.w); if (!w) return say({ no: 'talk' }, 400); if (q.talk.gone) { await at(me).burn(w); return say({ talk: [], ...rest(r) }); }
-    return say({ talk: await at(me).talk(w, Number.isFinite(q.talk.from) ? q.talk.from : 0), ...rest(r) });
+    const [talk, read] = await Promise.all([at(me).talk(w, Number.isFinite(q.talk.from) ? q.talk.from : 0), r.list.includes(w) ? at(w).read(me) : null]); return say({ talk, read, ...rest(r) });
   }
   // only when asked for: looking at eight friends is eight more questions
   const out = rest(r); if (list) out.fr = Object.fromEntries((await Promise.all(list.map(async c => [c, await at(c).peek(me)]))).filter(([, v]) => v));
@@ -76,6 +76,8 @@ export class Pals extends DurableObject {
   wrote(c, t, id, at) { return this.add(c, { t, id, at, me: 1 }); }
   seen(c) { if (!this.me?.un?.[c]) return; const { [c]: _, ...un } = this.me.un; this.me.un = un; this.keep(); }
   talk(c, from) { this.seen(c); return this.lines(c).filter(x => x.at > from); }
+  // the last line from this friend I have seen: what is new is counted (un), everything before it was open on my screen
+  read(who) { const m = this.me; if (!m || !m.list.includes(who)) return null; const L = this.lines(who).filter(l => !l.me), l = L[L.length - 1 - (m.un?.[who]?.n || 0)]; return l ? { id: l.id, at: l.at } : null; }
   burn(c) { this.ctx.storage.kv.delete('m:' + c); this.seen(c); }
   keep() { this.kept = Date.now(); this.ctx.storage.kv.put('me', this.me); this.ctx.storage.setAlarm(this.kept + MONTHS); }
   async alarm() { if (Date.now() - (this.me?.at || 0) < MONTHS - 864e5) return this.ctx.storage.setAlarm(Date.now() + MONTHS); this.me = null; await this.ctx.storage.deleteAll(); }

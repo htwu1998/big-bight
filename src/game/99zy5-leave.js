@@ -1,7 +1,8 @@
 // ───────── The way out ───────── "Leave" at the top left used to throw you straight back to the front page, and people pressed it to get up from a chair or to go out of a room (Rick, Dec 29).
 // Now it asks where to: up from the seat, out of the room, away from the friends, or home. Only what applies is on the list, the nearest first
 const LVA={e:null,ic:{
- up:'<circle cx="9" cy="4.500" r="2.200"/><path d="M9 8v6M9 14l-3 7M9 14l3 7M5.500 11h7M18 14V5M15 8l3-3 3 3"/>',
+ /* a little one that hops off its stool (Rick, Dec 31) */up:'<g fill="currentColor" stroke="none"><circle cx="12" cy="6.300" r="4.300"/><path d="M8.900 11.300h6.200c.9 0 1.500.7 1.300 1.600l-.9 4.500c-.1.500-.5.8-1 .8h-.6l-.3-2.100h-3.200l-.3 2.100h-.6c-.5 0-.9-.3-1-.8l-.9-4.500c-.2-.9.4-1.600 1.300-1.600z"/></g><g fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M8.600 12.600L4.700 8.900M15.400 12.600l3.900-3.700"/></g><g fill="none" stroke="#2a1238" stroke-linecap="round"><path d="M10.500 5.900v.2M13.500 5.900v.2" stroke-width="1.500"/><path d="M10.700 7.900c.8.8 1.800.8 2.600 0" stroke-width=".9"/></g><rect x="5.500" y="20" width="13" height="3" rx="1.500" fill="#ffa548" stroke="none"/><path d="M3.300 14.800v2.400M20.700 14.800v2.400" fill="none" stroke="#ffa548" stroke-width="1.600" stroke-linecap="round"/>',
+ set:'<path d="M10.1 5.3L10.4 2.7L13.6 2.7L13.9 5.3L15.5 5.9L17.4 4.3L19.7 6.6L18.1 8.5L18.7 10.1L21.3 10.4L21.3 13.6L18.7 13.9L18.1 15.5L19.7 17.4L17.4 19.7L15.5 18.1L13.9 18.7L13.6 21.3L10.4 21.3L10.1 18.7L8.5 18.1L6.6 19.7L4.3 17.4L5.9 15.5L5.3 13.9L2.7 13.6L2.7 10.4L5.3 10.1L5.9 8.5L4.3 6.6L6.6 4.3L8.5 5.9z"/><circle cx="12" cy="12" r="3"/>',
  door:'<path d="M5 21V4l9-1.500V21M3 21h18M11 12v1.500M17 12h5M19.500 9.500L22 12l-2.500 2.500"/>',
  lift:'<rect x="5" y="3" width="14" height="18" rx="1.500"/><path d="M12 3v18M8.500 10l0 4M7.300 12.800l1.200 1.500 1.200-1.500M15.500 14v-4M14.300 11.200l1.200-1.500 1.200 1.500"/>',
  off:'<circle cx="8" cy="8" r="3"/><path d="M2 20c0-3.600 2.600-6 6-6 1.500 0 2.800.4 3.900 1.200M16 8.500l5 5M21 8.500l-5 5"/>',
@@ -17,6 +18,7 @@ function lvaRows(){const L=[],k=MG.k,add=(i,en,zh,f,c)=>L.push([i,tr(en,zh),f,c]
  else if(typeof IC!=='undefined'&&IC.on){if(IC.sit&&!/fight|land/.test(IC.sit.st))add('up','Get up','站起来',()=>icStand())}
  else{const b=lvaUp();if(b)add('up','Get up','站起来',()=>b.click())}
  if(lvaMates())add('off','Leave the friends, stay here','退出联机，自己留下',()=>lvaAlone());
+ /* the settings, the same ones as on the fishing screen, from every place (Rick, Dec 31) */add('set','Settings','设置',()=>panel('set'));
  return L}
 function lvaAlone(){const own=MR.on?MR.own:0,mine=MR.on?mrId():0,far=MR.on&&MR.fl>=10&&own!==mine;if(MR.on){if(typeof bgQuit!=='undefined')bgQuit();mrUp(1)}csnBye();NET.msg='';say(tr('You are on your own now.','现在只有你自己。'));/* the room of a friend is no longer open to you */if(far)mrTo(1,0,22.2,57.7,Math.PI/2)}
 const lvaShut=()=>{LVA.e?.remove();LVA.e=null;$('mq')?.setAttribute('aria-expanded','false')};
@@ -24,8 +26,8 @@ const lvaShut=()=>{LVA.e?.remove();LVA.e=null;$('mq')?.setAttribute('aria-expand
 const lvaAsk=()=>MG.on&&!(MG.over&&MG.k!=='mdr'&&MG.k!=='star')&&(!MG.wait||MR.on)&&MG.k!=='partyyacht';
 function lvaOpen(go){if(LVA.e)return lvaShut();const w=el('div');w.id='lva';w.setAttribute('role','menu');for(const n of ['pointerdown','pointermove','pointerup','wheel'])w.addEventListener(n,e=>e.stopPropagation());
  const row=([i,t,f,c])=>{const b=el('button',c||'');b.setAttribute('role','menuitem');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${LVA.ic[i]}</svg>`;b.append(el('span','',t));b.onclick=e=>{e.stopPropagation();snd.click();lvaShut();f?.()};w.append(b)};
- const L=lvaRows();L.forEach(row);if(!L.length)row(['stay',tr('Stay here','继续留在这里'),null]);
- row(['home',WDK.on?tr('Leave this boat','不等了，离开这条船'):MG.k==='star'?tr('Off this ship','离开这艘船'):['mdr','ice','pier'].includes(MG.k)||!PLAY[MG.k].quit?tr('Leave, back to the front page','退出，回主页面'):tr('Leave here','离开这里'),()=>go(),'end']);
+ const L=lvaRows();L.filter(r=>r[0]!=='set').forEach(row);if(L.length<2)row(['stay',tr('Stay here','继续留在这里'),null]);
+ row(L.find(r=>r[0]==='set'));row(['home',WDK.on?tr('Leave this boat','不等了，离开这条船'):MG.k==='star'?tr('Off this ship','离开这艘船'):['mdr','ice','pier'].includes(MG.k)||!PLAY[MG.k].quit?tr('Leave, back to the front page','退出，回主页面'):tr('Leave here','离开这里'),()=>go(),'end']);
  $('miniv').append(w);LVA.e=w;const q=$('mq').getBoundingClientRect(),m=$('miniv').getBoundingClientRect();w.style.left=Math.max(8,q.left-m.left)+'px';w.style.top=q.bottom-m.top+8+'px';$('mq').setAttribute('aria-expanded','true')}
 {const m=$('mq'),o=m.onclick;m.setAttribute('aria-haspopup','menu');m.onclick=e=>{if(!lvaAsk())return o.call(m,e);e?.stopPropagation?.();snd.click();lvaOpen(()=>o.call(m,e))};
  // a tap beside it closes it, and so does Escape
