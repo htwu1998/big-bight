@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:49,d:'2026-12-31',L:[
+  ['loft',['A loft at the Rits Karlton','Rits Karlton 有复式 Loft 了'],['Two floors: you come in to a high hall with your game room, and the oak stairs lead up to bed, sofa and a balcony over the marina. $1,160 a month, at the front desk under Other rooms.','上下两层：进门是挑空的门厅和棋牌室，沿红砖墙的木楼梯上去是卧室、客厅和海景阳台。月租 $1,160，在酒店前台选「更换房型」。']]]},
  {n:48,d:'2026-12-31',L:[
   ['ships',['Ship cards by land and sea','纵横华夏有船牌了'],['Trains and ships are two piles now. Tracks over water take ship cards, a card with two ships fills two spaces, and the engine is any train or any ship. New tickets lie the easiest first.','火车牌和船牌分成两堆。海路要用船牌，双船一张顶两格，彩色火车头当车当船都行。中途抽车票，最容易的排在最前面。']]]},
  {n:47,d:'2026-12-30',L:[

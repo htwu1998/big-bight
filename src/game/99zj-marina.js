@@ -3,7 +3,7 @@
 // Floors: 0 the ground (lobby, oyster bar, terrace, the dock with your boats), 1 the hallway upstairs, 10 and on a room (10 + whose it is). All rooms are the same walls: which one it is, is only a number
 Object.assign(MR,{fl:0,own:0,x:0,z:0,yaw:0,pit:0,g:null,m:new Map(),cr:[],box:[[],[],[]],cir:[[],[],[]],spots:[[],[],[]],act:null,near:'',t:0,bt:[]});
 // what kind of floor: 0 the ground, 1 a hallway, 2 the executive suite, 3 a smaller room (99zo26), 4 the restaurant on the terrace (99zo27, floor code 2)
-const mrK=()=>MR.fl<2?MR.fl:MR.fl===2?4:rnOf(MR.own).t===4?2:3;
+const mrK=()=>MR.fl<2?MR.fl:MR.fl===2?4:rnOf(MR.own).t===4||lfOn()&&lfLow()?2:3;
 function mrY(k,x,z){if(k)return MRD.UY;if(z>=MRD.TZ)return MRD.MY;if(z<=MRD.RZ)return MRD.DY;return lerp(MRD.DY,MRD.MY,(z-MRD.RZ)/(MRD.TZ-MRD.RZ))}
 // ── light indoors ── the sun only gets in where there is a window. Everything built here is lit by up to eight lamps worked out in the shader, so a room can have as many as it likes and costs nothing extra anywhere else in the game
 const MRU={uMl:{value:Array.from({length:8},()=>new THREE.Vector4(0,-99,0,1))},uMc:{value:Array.from({length:8},()=>new THREE.Color(0,0,0))},uMa:{value:.5},uMs:{value:1}};
