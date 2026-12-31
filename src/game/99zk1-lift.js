@@ -36,7 +36,7 @@ function hlvTick(dt){const r=MRLFT.run,l0=hlvAt();
  else if(r){r.t+=dt;const l=r.l,a=r.out?.38:.62,u=clamp((r.t-a)/.72,0,1),s=u*u*(3-2*u);if(!r.out&&r.t>.22&&!l.to){hlvOpen(l,1);snd.tone(988,.3,'sine',.07,988)}
   const [p,q]=r.out?[[l.x,l.z],[r.x,r.z]]:[[r.x,r.z],[l.x,l.z]];/* to the middle of the door first, then straight through it */const mx=l.dx+l.nx*.35,mz=l.dz+l.nz*.35,k=r.out?.62:.42,v=s<k?s/k:(s-k)/(1-k),A=s<k?p:[mx,mz],B=s<k?[mx,mz]:q;MR.x=lerp(A[0],B[0],v);MR.z=lerp(A[1],B[1],v);PR.wk=u>0&&u<1?.7:0;
   if(u>=1){MRLFT.run=null;MR.fd=0;PR.wk=0;if(r.out){l.hold=.7;l.go=0;l.lit=-1;MR.near='-';if(MRLFT.hm){MRLFT.hm=0;mrTo(1,0,...mrDoorway(mrId()))}else mrTell()}else{MRLFT.arr=1;l.hold=.2;r.go()}}}
- MRLFT.L.forEach((l,i)=>{if((l.hold=(l.hold||0)-dt)<0&&MRLFT.run?.l!==l){/* a friend in the car holds the doors open */const w=(MR.fl===1)===!!i&&MR.fl<2&&[...MR.m.values()].some(w=>w.fl===MR.fl&&Math.hypot(w.tx-l.x,w.tz-l.z)<.8);if((MR.fl===1)===!!i)hlvOpen(l,w?1:0);else l.to=l.o=0;if(!w&&!l.to&&l.o<.01){l.go=0;l.lit=-1}}
+ MRLFT.L.forEach((l,i)=>{if((l.hold=(l.hold||0)-dt)<0&&MRLFT.run?.l!==l){/* a friend in the car holds the doors open */const w=(MR.fl===1)===!!i&&MR.fl<2&&[...MR.m.values()].some(w=>w.fl===MR.fl&&Math.hypot(w.tx-l.x,w.tz-l.z)<.8)||botLift(i);if((MR.fl===1)===!!i)hlvOpen(l,w?1:0);else l.to=l.o=0;if(!w&&!l.to&&l.o<.01){l.go=0;l.lit=-1}}
   l.o=clamp(l.o+(l.to?1:-1)*dt/.6,0,1);const e=l.o*l.o*(3-2*l.o);l.d.forEach((m,k)=>{m.position.x=(k?1:-1)*(HLVO/2+HLVW*e)});for(const b of l.key){const t=b.t[l.lit===b.u?1:0];if(b.material.map!==t)b.material.map=t}hlvShow(l,i)})}
 // a tap on the plate or on the doors themselves
 const hlvHome=()=>mrFlr(mrId());
