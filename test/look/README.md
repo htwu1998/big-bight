@@ -18,6 +18,8 @@ Once on a new machine: `sh test/look/setup.sh`, then `. test/out/env` in every s
 | `start.mjs` | how long until you can play, and what stops the picture after boarding, on a computer with a real graphics chip | `node test/look/start.mjs board yacht` |
 | `signal.mjs` | two games on one boat, and what each sees while one has no signal. Needs the boat server on this computer | `node test/look/signal.mjs captain 110` |
 | `pace.mjs` | how many minutes and fish each rank takes, played by itself | `node test/look/pace.mjs learner catalina 1` |
+| `snap.mjs` | the start screen and the view aboard, the same camera every time, and whether the page threw an error. Part of `test/verify.sh` | `node test/look/snap.mjs a skiff,yacht` |
+| `flicker.mjs` | where two surfaces lie in one plane and flicker, on the boat and the rod and reel, from aboard and from 7, 20 and 45 m. `CONTROL=1` adds a copy that must flicker | `node test/look/flicker.mjs b skiff,yacht` |
 | `yard.mjs` | makes the pictures of the nine boats for "My boat" again, after a change to a hull | `node test/look/yard.mjs` |
 
 `lib.mjs` opens the game (`game`), goes aboard (`aboard`) and stops the clock (`still`), for a tool of your own. Without a graphics chip a picture takes a second or more, so take few and look at them properly.
