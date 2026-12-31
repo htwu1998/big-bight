@@ -1,6 +1,9 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:51,d:'2026-12-31',L:[
+  ['maison',['Maison Marée, luxury tackle','Maison Marée 奢侈品渔具'],['A flagship on the ground floor of the hotel, to the right of the lobby: rods and reels in gold and blush, fishing watches, swimwear, wakesurf boards, a quilted wetsuit. All of it can be used, and the prices are absurd.','酒店一楼大堂右侧的旗舰店：老花竿、鎏金轮、钓鱼腕表、泳衣、尾波板、菱格潜水服。买了都能用，价格很离谱。']],
+  ['wakeswim',['Swimwear on the wave','尾波冲浪可以换泳衣'],['Your own swimwear is worn behind the boat, under the parachute and on the surf board. The button at the top left changes it in the middle of a ride.','尾波、拖伞和冲浪都穿你自己的泳衣，左上角「泳衣」随时换。']]]},
  {n:50,d:'2026-12-31',L:[
   ['robot',['Room service by robot','机器人送餐'],['Order from the phone in your room or at the front desk, from Bayou Pearl and Pier View, up to four dishes. The robot takes the lift by itself and rings at your door.','房间电话或前台都能点餐，Bayou Pearl 和 Pier View 的菜一次最多四份。机器人自己坐电梯上楼，到门口按铃。']],
   ['tour',['Look round the rooms, or stay a year','参观房型，年租 8 折'],['Every room type at the front desk can be visited before you take it. Pay a year at once and the rent and both restaurants cost 20 percent less.','前台的每种房型都能先进去参观。一次付一年，房租 8 折，两家餐厅也 8 折。']]]},

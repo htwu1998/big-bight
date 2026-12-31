@@ -304,3 +304,9 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 - Read or not (Rick, Dec 31): every answer to `talk` carries `read`, the last line of mine the friend has seen (`Pals.read`: all but their unread count). `olmRead` writes 已读 under that line and 未读 under the newest one while it waits
 - What a friend wrote is only ever put on the page as text (`el(...,text)`), a link in it is not a link: a tap copies the message
 - The page asks every 3 s while it is open, 8 s after a minute of silence; otherwise news comes with the sign of life (20 s). Blocking somebody throws the talk away on your side
+
+## Maison Marée (Dec 31)
+- The luxury shop east of the hotel lobby (Rick: like the flagships of the big houses, white, pink, black, gold, crazy prices). Three houses of our own, `LXH`: Vermeil & Voile, Nacre, Saint Hook. No real names or monograms in it, ever
+- `99-luxe` (main file) is what the pieces are in your hands, on you and on the water: `RODS`, `REELS`, `DVY`, `DVJ`, `SWM` entries with `lux` (hidden in the ordinary shops until they are yours), watch faces `lxDial` through `wtFace`, boards through `wsfBoard`. `S.lux={o,w,b}`: watches and boards you own, the watch on, the board in use. `lxBuy`, `lxPut`, `lxHas`, `lxOn`. The stats are those of the best ordinary gear
+- `99zo40-maison` is the room, `99zo41-maisonbook` the book with pictures taken from the models. The shop has its own lamps and its own mirror of a white studio (`LXU`, `lxEnv`, `lxWarm`), so its colours are the same at noon, at sunset and at night: anything put into it has to go through `lxWarm` or `lxMat`. What stands in it comes one piece at a time (`lxFill`) once you are near
+- `99-wakeswim`: `wspMe` wears the piece you chose, `swwOpen` changes it during a ride while the ride stands still
