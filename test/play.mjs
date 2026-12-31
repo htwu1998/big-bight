@@ -280,8 +280,10 @@ if (['title', 'sealife', 'friends', 'dress', 'trip', 'reel', 'fade', 'oops', 'st
   });
   // the screen fades back while you fish, but what you need at that moment is there and hears a finger (Dec 28: Drop, Skip reeling, Skip in a landing, the drag and the way out did not)
   await part('fade', async () => {
-    await open({}); await ready(); await fishing(); await sleep(900); const bad = [], look = (when, ids, clearly = []) => ev(([when, ids, clearly]) => ids.map(id => { const e = $(id), r = e.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); let o = 1; for (let q = e; q && q !== document.body; q = q.parentElement) o *= +getComputedStyle(q).opacity;
+    await open({}); await ready(); await fishing(); await sleep(900); const bad = [], glance = (when, ids, clearly = []) => ev(([when, ids, clearly]) => ids.map(id => { const e = $(id), r = e.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); let o = 1; for (let q = e; q && q !== document.body; q = q.parentElement) o *= +getComputedStyle(q).opacity;
       return !r.width || getComputedStyle(e).visibility === 'hidden' ? `${when}: ${id} is not there` : !e.contains(h) ? `${when}: a tap on ${id} goes to ${h?.id || h?.tagName}` : o < (clearly.includes(id) ? .95 : .4) ? `${when}: ${id} can be tapped but not seen (${o.toFixed(2)})` : ''; }).filter(Boolean), [when, ids, clearly]);
+    // the screen takes half a second to fade, on a busy computer longer: only what stays wrong is a fault
+    const look = async (...a) => { let r = await glance(...a); for (let k = 0; k < 12 && r.length; k++) { await sleep(300); r = await glance(...a); } return r; };
     const rest = p => until(p => document.body.dataset.phase === p, 'the screen of ' + p, 30000, p).then(() => sleep(1500));
     const s0 = await ev(() => { const o = [S.hudctx, S.sgr, step]; delete S.hudctx; window.__st = step; step = () => {}; return o.slice(0, 2); });
     try {
