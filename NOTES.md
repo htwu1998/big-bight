@@ -283,3 +283,8 @@ Not used, and why: React Three Fiber, Drei, PlayCanvas, Babylon.js, Godot, Bevy 
 - The decorating bar shows the game room tab also while you own none (its three sizes and prices). The red phone has "让前台装修一下" (Rick's words) and opens the same bar
 - `mdFit`: nothing may stand before the boat while you choose her paint. The fingers and piles are drawings of their own (`MR.fing`) and are hidden with the other boats; the eye goes back until all of her is in the free part of the picture
 - Words on buttons (Rick: "not so much like talk"): short and neutral, a verb and its thing: 前台咨询, 入住情况, 更换房型, 完成, 购买. Only what somebody says stays as spoken
+
+## Messages between friends (Dec 30, night)
+- `93c-letters` (`OLM`) and `server/src/pals.js`: `say` sends, `talk` reads (from a moment on) and marks as read, `news` in every answer is what is unread. Each of the two has their own copy, the last 100 lines with that friend under `m:<code>` of their own object, forgotten with the player after 60 days away. Only between people who have each other on the list; 200 letters a message, 20 a minute. A message has an id, so sending it again never doubles it
+- What a friend wrote is only ever put on the page as text (`el(...,text)`), a link in it is not a link: a tap copies the message
+- The page asks every 3 s while it is open, 8 s after a minute of silence; otherwise news comes with the sign of life (20 s). Blocking somebody throws the talk away on your side

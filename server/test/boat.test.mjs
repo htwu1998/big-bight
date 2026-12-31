@@ -310,6 +310,19 @@ test('the hotel: everybody gets one room of their own, keeps it, and sees which 
   assert.equal((await go(A, 'https://elsewhere.example'))[0], 403); assert.equal((await go(A, SITE, 'ritz'))[0], 404); assert.equal((await go({ me: 'x', key: A.key }))[0], 400);
 });
 
+test('friends: messages wait for whoever is away, both keep the talk, and nobody else can write or read', async () => {
+  const pal = async b => { const r = await fetch(`http://${AT}/pals`, { method: 'POST', headers: { Origin: SITE }, body: JSON.stringify(b) }); return [r.status, r.status === 200 ? await r.json() : null]; };
+  const [a, b, c] = [codeOf(), codeOf(), codeOf()], k = x => 'msg' + x + 'abcdefghijklmnop', A = { me: a, key: k('a'), nm: 'Nick', lk: [1, 2] }, B = { me: b, key: k('b'), nm: 'Sam' }, C = { me: c, key: k('c'), nm: 'Who' }, line = (to, t, id) => ({ say: { to, t, id } });
+  await pal({ ...A, fr: [b] }); await pal(B); assert.equal((await pal({ ...A, ...line(b, 'hi', 'aaaaaa') }))[1].said, 0, 'asking to be friends is not enough');
+  await pal({ ...B, fr: [a], st: 'off' }); const s = (await pal({ ...A, ...line(b, 'see you at the <dock>\u202e', 'aaaaa1') }))[1].said; assert.ok(s > 0); assert.equal((await pal({ ...A, ...line(b, 'again', 'aaaaa1') }))[1].said, s, 'twice is one'); await pal({ ...A, ...line(b, 'x'.repeat(300), 'aaaaa2') });
+  let [, r] = await pal(B); assert.equal(r.news.length, 1); assert.equal(r.news[0].c, a); assert.equal(r.news[0].n, 2); assert.equal(r.news[0].nm, 'Nick'); assert.equal(r.news[0].t.length, 200); assert.equal((await pal(B))[1].news.length, 1, 'it stays new until it is read');
+  [, r] = await pal({ ...B, talk: { w: a } }); assert.deepEqual(r.talk.map(x => [x.me, x.t.slice(0, 21)]), [[0, 'see you at the <dock>'], [0, 'x'.repeat(21)]]); assert.equal((await pal(B))[1].news.length, 0, 'read');
+  await pal({ ...B, ...line(a, 'on my way', 'bbbbb1') }); [, r] = await pal({ ...A, talk: { w: b } }); assert.deepEqual(r.talk.map(x => x.me), [1, 1, 0]); assert.equal((await pal({ ...A, talk: { w: b, from: r.talk[1].at } }))[1].talk.length, 1, 'only what came since');
+  await pal({ ...C, fr: [a, b] }); assert.equal((await pal({ ...C, ...line(b, 'hello', 'ccccc1') }))[1].said, 0, 'a stranger can not write'); assert.deepEqual((await pal({ ...C, talk: { w: a } }))[1].talk, []); assert.equal((await pal({ ...A, ...line(c, 'hello', 'ccccc2') }))[0], 400); assert.equal((await pal({ ...A, key: k('z'), talk: { w: b } }))[0], 403);
+  await pal({ ...A, talk: { w: b, gone: 1 } }); assert.equal((await pal({ ...A, talk: { w: b } }))[1].talk.length, 0); assert.equal((await pal({ ...B, talk: { w: a } }))[1].talk.length, 3, 'the other copy stays');
+  let no = 0; for (let i = 0; i < 24; i++) no += (await pal({ ...B, ...line(a, 'n' + i, 'dddd' + String(i).padStart(2, '0')) }))[1].said === -1; assert.ok(no >= 4, 'no flood'); await pal({ ...A, fr: [] }); assert.equal((await pal({ ...A }))[1].news.length, 0, 'nothing from whoever was taken off the list');
+});
+
 test('friends: the number of your room goes to friends only', async () => {
   const pal = async b => (await fetch(`http://${AT}/pals`, { method: 'POST', headers: { Origin: SITE }, body: JSON.stringify(b) })).json();
   const [a, b, c] = [codeOf(), codeOf(), codeOf()], k = x => 'rooms' + x + 'abcdefghijklmnop', A = { me: a, key: k('a'), nm: 'Ben', st: 'home', hr: 305 }, B = { me: b, key: k('b'), nm: 'Mia', st: 'home', hr: 5 };

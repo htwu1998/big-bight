@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:47,d:'2026-12-30',L:[
+  ['letters',['Messages between friends','好友短信'],['Every friend on your list has a message button now. What you write waits for them while they are away, and the talk stays there to look back at. Tap a message to copy it.','好友名单里每个人都有短信按钮了。对方不在线也能发，上线就会看到；和每位好友的聊天记录都留着，点一条消息就能复制。']]]},
  {n:46,d:'2026-12-30',L:[
   ['bigtable',['Six or eight on a bigger board','六人、八人，地图更大'],['The property games now seat six or eight, and the board grows with them: 48 squares for six, 56 for eight, with new colors, streets and buildings. Add a game room for four, six or eight at the wall of the executive suite. The star button at the table sets the picture.','地产游戏能坐六个人、八个人了，棋盘也跟着变大：六人 48 格，八人 56 格，多了新的颜色、街区和楼。行政套房的客厅墙边可以加一间棋牌室，四人、六人、八人三种。桌边的星星按钮调画质。']]]},
  {n:45,d:'2026-12-30',L:[
