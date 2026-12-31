@@ -274,13 +274,13 @@ test('how somebody did up their hotel room reaches the others, and only four sma
   const c = codeOf(), a = await sail(c, { make: 1 }), b = await sail(c); a.say({ bt: c, nm: 'Nick', st: 0, tr: TRIP });
   b.say({ bt: c, nm: 'Rick', st: 1, md: 9, rm: [4, 5, 2, 1] }); await until(() => a.crew[b.id]?.rm); assert.deepEqual(a.crew[b.id].rm, [4, 5, 2, 1]);
   b.say({ rm: [1, 2, 3, 4, 5] }); await until(() => a.crew[b.id]?.rm === null);
-  b.say({ gm: [1, 1767000000000, 3, 1767000000001] }); await until(() => a.crew[b.id]?.gm); assert.deepEqual(a.crew[b.id].gm, [1, 1767000000000, 3, 1767000000001]);
+  b.say({ gm: [1, 1767000000000, 3, 1767000000001, 1, 1767000000002] }); await until(() => a.crew[b.id]?.gm); assert.deepEqual(a.crew[b.id].gm, [1, 1767000000000, 3, 1767000000001, 1, 1767000000002]);
   a.say({ hw: [62, 100, 14, 83, 187] }); await until(() => b.crew[a.id]?.hw); assert.deepEqual(b.crew[a.id].hw, [62, 100, 14, 83, 187], 'the weather over the hotel');
   b.say({ fu: [6, 2, 3, 1, 5, 0, 8, 4, 1] }); await until(() => a.crew[b.id]?.fu); assert.deepEqual(a.crew[b.id].fu, [6, 2, 3, 1, 5, 0, 8, 4, 1]);
   // the whole board game on the table in one list, and nothing longer
   const gb = [1, 1767000000000, ...Array(209).fill(1500)]; b.say({ gb }); await until(() => a.crew[b.id]?.gb); assert.deepEqual(a.crew[b.id].gb, gb); b.say({ gb: Array(231).fill(1) }); await until(() => a.crew[b.id]?.gb === null);
   // the slate of a game room, and games somebody saw end there
-  { const wb = { n: ['', 'Mia', '*'], c: [3, 7, 1], w: 1, g: 129 }; b.say({ wb, wc: [1767000000000, 2] }); await until(() => a.crew[b.id]?.wb); assert.deepEqual(a.crew[b.id].wb, wb); assert.deepEqual(a.crew[b.id].wc, [1767000000000, 2]); b.say({ wb: { n: Array(7).fill('x'), c: [] }, wc: null }); await until(() => !a.crew[b.id]?.wb); }
+  { const wb = { n: ['', 'Mia', '*'], c: [3, 7, 1], w: 1, g: 129, z: 2 }; b.say({ wb, wc: [1767000000000, 2] }); await until(() => a.crew[b.id]?.wb); assert.deepEqual(a.crew[b.id].wb, wb); assert.deepEqual(a.crew[b.id].wc, [1767000000000, 2]); b.say({ wb: { n: Array(7).fill('x'), c: [] }, wc: null }); await until(() => !a.crew[b.id]?.wb); }
   for (const x of [a, b]) x.say({ bye: 1 });
 });
 
