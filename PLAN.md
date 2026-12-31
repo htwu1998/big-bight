@@ -484,3 +484,4 @@ Write them as: what is needed, in which file, and why.
 - Test `casino` now and then gives up at "the top deck from the beach club" (twice on Dec 29, passes when played again): the tap on the way up is perhaps lost while the button is drawn anew. Not looked into yet
 - `casino` also stuck once at "the reels to stop" (Dec 29, two parts side by side); the same build passed alone
 - `casino` stuck once at "the sea" off the beach club (Dec 29, two parts side by side): again a tap on `#msb .go` with no answer, like the way up
+- Dec 30: `casino` stuck twice more ("the escalator", "the sea"); the picture kept from the second shows the button still there and untouched. The test's finger now waits for the next picture and looks again when it came down beside a button (`tap` in `test/play.mjs`), and says so in the log. Passed since; the miss itself could not be brought about on purpose
