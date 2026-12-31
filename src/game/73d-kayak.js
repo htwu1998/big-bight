@@ -2,20 +2,20 @@
 const KY={b:-1.62,s:1.52,fl:.13};
 const kyT=z=>clamp((z-(KY.b+KY.s)/2)/((KY.s-KY.b)/2),-1,1),kyW=z=>{const t=kyT(z);return .44*Math.pow(Math.max(0,1-Math.pow(Math.abs(t),t<0?2.2:2.6)),.96)+.008},kyTop=z=>{const t=kyT(z);return .37+(t<0?.12:.075)*t*t*Math.abs(t)},kyIn=z=>Math.max(.02,kyW(z)-.065-.02*Math.abs(kyT(z)));
 const KYG={};
-function kyParts(hull,ped,wr=0){const K=new PYKit(),c=wrCol({hull,wr})||HULLC[5],dk='#1b1f22',sh='#'+new THREE.Color(c).multiplyScalar(.9).getHexString(),A=-1.24,Z=1.16;
+function kyParts(hull,ped,wr=0){const K=new PYKit(),c=wrCol({hull,wr})||HULLC[5],dk='#1b1f22',sh='#'+new THREE.Color(c).multiplyScalar(.9).getHexString(),A=-1.24,Z=1.16,PL=wr?`wru${wr}_kayak`:'plast';
  // outside: a fair curve from the gunwale down to the keel
- for(const s of [-1,1])K.grid(wr?`wrp${wr}_kayak`:'plast',56,12,(u,v)=>{const z=lerp(KY.b,KY.s,.5-.5*Math.cos(Math.PI*u)),w=kyW(z),t=kyT(z),y1=kyTop(z),kl=-.12+.20*Math.pow(Math.abs(t),6),a=v*Math.PI/2,q=Math.pow(Math.cos(a),.42);return[s*w*(v>=1?0:q)*(1-.05*Math.sin(a*2)),lerp(y1,kl,Math.pow(v,.9)),z]},c);
+ for(const s of [-1,1])K.grid(wr?`wrp${wr}_kayak`:PL,56,12,(u,v)=>{const z=lerp(KY.b,KY.s,.5-.5*Math.cos(Math.PI*u)),w=kyW(z),t=kyT(z),y1=kyTop(z),kl=-.12+.20*Math.pow(Math.abs(t),6),a=v*Math.PI/2,q=Math.pow(Math.cos(a),.42);return[s*w*(v>=1?0:q)*(1-.05*Math.sin(a*2)),lerp(y1,kl,Math.pow(v,.9)),z]},c);
  // gunwale, the two ends decked over, the well between them
- for(const s of [-1,1]){K.grid('plast',50,5,(u,v)=>{const z=lerp(A,Z,u),w=kyW(z),i=kyIn(z);return[s*lerp(w,i,v),kyTop(z)+.016*Math.sin(Math.PI*Math.min(1,v*1.25)),z]},c);
-  K.grid('plast',50,8,(u,v)=>{const z=lerp(A,Z,u),i=kyIn(z),f=kyFloor(z),y=lerp(kyTop(z)+.012,f,v);return[s*(i-.035*v-.02*Math.pow(v,6)),y,z]},sh)}
- const cap=(a,b)=>K.grid('plast',14,12,(u,v)=>{const z=lerp(a,b,u),w=kyW(z),x=lerp(-1,1,v);return[x*w,kyTop(z)+.022*(1-x*x)*Math.min(1,w*8),z]},c);cap(KY.b,A);cap(Z,KY.s);
- for(const [z,d] of [[A,1],[Z,-1]])K.grid('plast',10,4,(u,v)=>[lerp(-1,1,u)*(kyIn(z)-.035*v),lerp(kyTop(z)+.012,kyFloor(z),v),z+d*.03*v],sh);
- K.grid('plast',90,10,(u,v)=>{const z=lerp(A,Z,u);return[lerp(-1,1,v)*(kyIn(z)-.05),kyFloor(z),z]},sh);
+ for(const s of [-1,1]){K.grid(PL,50,5,(u,v)=>{const z=lerp(A,Z,u),w=kyW(z),i=kyIn(z);return[s*lerp(w,i,v),kyTop(z)+.016*Math.sin(Math.PI*Math.min(1,v*1.25)),z]},c);
+  K.grid(PL,50,8,(u,v)=>{const z=lerp(A,Z,u),i=kyIn(z),f=kyFloor(z),y=lerp(kyTop(z)+.012,f,v);return[s*(i-.035*v-.02*Math.pow(v,6)),y,z]},sh)}
+ const cap=(a,b)=>K.grid(PL,14,12,(u,v)=>{const z=lerp(a,b,u),w=kyW(z),x=lerp(-1,1,v);return[x*w,kyTop(z)+.022*(1-x*x)*Math.min(1,w*8),z]},c);cap(KY.b,A);cap(Z,KY.s);
+ for(const [z,d] of [[A,1],[Z,-1]])K.grid(PL,10,4,(u,v)=>[lerp(-1,1,u)*(kyIn(z)-.035*v),lerp(kyTop(z)+.012,kyFloor(z),v),z+d*.03*v],sh);
+ K.grid(PL,90,10,(u,v)=>{const z=lerp(A,Z,u);return[lerp(-1,1,v)*(kyIn(z)-.05),kyFloor(z),z]},sh);
  // ribs moulded into the two tank wells
- for(const x of [-.14,-.05,.05,.14]){K.cush('plast',.03,.022,.30,x*.8,kyFloor(-1.0)+.008,-1.02,c,0,0,.01);K.cush('plast',.036,.022,.34,x*1.3,kyFloor(.95)+.008,.93,c,0,0,.01)}
- K.cush('plast',.52,.10,.10,0,.235,-.82,c,0,0,.045);
+ for(const x of [-.14,-.05,.05,.14]){K.cush(PL,.03,.022,.30,x*.8,kyFloor(-1.0)+.008,-1.02,c,0,0,.01);K.cush(PL,.036,.022,.34,x*1.3,kyFloor(.95)+.008,.93,c,0,0,.01)}
+ K.cush(PL,.52,.10,.10,0,.235,-.82,c,0,0,.045);
  // the middle tray: cup, round hatch, tackle slots; foot mats each side
- K.cush('plast',.17,.12,.70,0,.185,-.40,c,0,0,.035);K.cyl('matte',.043,.043,.004,0,.247,-.12,'#6b5f49',24);K.put('plast',new THREE.TorusGeometry(.044,.006,8,24).rotateX(Math.PI/2),c,at4(0,.248,-.12));K.cyl('plast',.068,.072,.014,0,.250,-.26,dk,28);K.cush('plast',.05,.014,.018,0,.262,-.26,'#30363a',.6,0,.005);for(let i=0;i<8;i++)K.cyl('steel',.0035,.0035,.004,Math.cos(i*.785)*.059,.259,-.26+Math.sin(i*.785)*.059,'#c9ced0',6);
+ K.cush(PL,.17,.12,.70,0,.185,-.40,c,0,0,.035);K.cyl('matte',.043,.043,.004,0,.247,-.12,'#6b5f49',24);K.put(PL,new THREE.TorusGeometry(.044,.006,8,24).rotateX(Math.PI/2),c,at4(0,.248,-.12));K.cyl('plast',.068,.072,.014,0,.250,-.26,dk,28);K.cush('plast',.05,.014,.018,0,.262,-.26,'#30363a',.6,0,.005);for(let i=0;i<8;i++)K.cyl('steel',.0035,.0035,.004,Math.cos(i*.785)*.059,.259,-.26+Math.sin(i*.785)*.059,'#c9ced0',6);
  for(const x of [-.04,.04])K.cush('matte',.045,.006,.26,x,.246,-.52,'#5d523f',0,0,.002);
  for(const s of [-1,1]){K.grid('matte',44,1,(u,v)=>{const z=lerp(-.72,-.02,u);return[s*lerp(.095,kyIn(z)-.075,v),.137+.0035*(Math.round(u*44)%2),z]},'#22272a');
   // gear tracks and foot pegs with their red levers
