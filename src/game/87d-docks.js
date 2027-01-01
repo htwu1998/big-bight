@@ -30,7 +30,14 @@ function wspDocks(g,boat){const P=[],bx=(w,h,d,c,x,y,z,rx=0)=>P.push([new THREE.
   for(const x of WSD.fin){bx(1.1,.012,.5,'#2a2f33',x,.557,-36.3);bx(1.1,.012,.5,'#2a2f33',x,.557,-30.2)}
   // a board by the gate: this side is for boats and boards. On the outer edge of the float: on the inner one it stood in front of the camera that watches you go aboard (87e, board)
   bx(.07,1.21,.07,'#f3efe4',-12.3,1.155,z-.82);bx(1.24,.5,.04,'#f3efe4',-12.3,2.0,z-.82)}
- const m=add(g,shape(P),vmat({roughness:.8}));m.castShadow=m.receiveShadow=true;const tx=signArt('WATER SPORTS','#1d3a8f','#e02a2f',512,124);for(const s of [1,-1]){const t=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.39).rotateY(s*Math.PI/2),new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.5}));t.position.set(-9.0+s*.07,D+2.3,-26.85);g.add(t)}
+ const m=add(g,shape(P),vmat({roughness:.8}));m.castShadow=m.receiveShadow=true;
+ // the floats walk on the pier's own wood (79a woodTex), laid over the flat colour, and the pale skirt of each float carries a grime line at the water
+ {const dm=new THREE.MeshStandardMaterial({map:woodTex(),color:'#c9c2b6',roughness:.95,envMapIntensity:.4}),dk=(x,y,w,d,z)=>{const q=new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),p=q.attributes.position,u=q.attributes.uv;q.translate(x,y,z);for(let i=0;i<4;i++)u.setXY(i,p.getX(i)/2.4,p.getZ(i)/1.28);add(g,q,dm).receiveShadow=true};
+  dk(-25.275,.578,31.35,1.8,WSD.z);dk(X,.578,1.9,9.5,-32);for(const x of WSD.fin)dk(x,.553,1.2,7,-33.3);
+  const PP=m.geometry.attributes.position,CC=m.geometry.attributes.color,skirt=lin('#efe6d3'),grime=lin('#777d6e'),wc=new THREE.Color();
+  for(let i=0;i<PP.count;i++){const y=PP.getY(i);if(y>=.24)continue;wc.fromBufferAttribute(CC,i);if(Math.abs(wc.r-skirt.r)<.02&&Math.abs(wc.g-skirt.g)<.02&&Math.abs(wc.b-skirt.b)<.02){wc.lerp(grime,.45);CC.setXYZ(i,wc.r,wc.g,wc.b)}}
+  CC.needsUpdate=true}
+ const tx=signArt('WATER SPORTS','#1d3a8f','#e02a2f',512,124);for(const s of [1,-1]){const t=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.39).rotateY(s*Math.PI/2),new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.5}));t.position.set(-9.0+s*.07,D+2.3,-26.85);g.add(t)}
  for(const q of [1,-1]){const t=new THREE.Mesh(new THREE.PlaneGeometry(1.16,.44).rotateY(q>0?0:Math.PI),new THREE.MeshBasicMaterial({map:signArt('NO FISHING','#f3efe4','#c4322b',512,196,'Boats and boards only'),transparent:true,alphaTest:.5}));t.position.set(-12.3,2.0,WSD.z-.82+q*.025);g.add(t)}
  {const t=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.8),new THREE.MeshBasicMaterial({map:signArt('RENTALS','#1d3a8f','#e02a2f',512,292,'Kayak $15 · Jet ski $35'),transparent:true,alphaTest:.5}));t.position.set(-38.6,1.75,WSD.z+.87);g.add(t)}
  // the craft: afloat in their slips, three more kayaks on the rack. They ride the small waves a little (wspBob)
