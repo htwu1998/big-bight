@@ -24,7 +24,7 @@ Rick, Dec 28: checks of the whole game on every change used up the credit. So:
 
 - `index.html`, `version.json` and `files.json` are built by `sh src/build.sh`. Never edit them and never commit them on a branch: `git checkout -- index.html version.json files.json` before a commit
 - A new file in `src/game/` does nothing until its name is in the one long list in `src/make.sh`, behind whatever it builds on. The order of that list is the order of the wraps
-- All files share one global scope. Every name at the top of a file must be unique in the whole game (`node --test test/names.test.mjs`): give a new file a prefix of its own
+- All files share one global scope. Every name at the top of a file must be unique in the whole game (`node --test test/names.test.mjs`): give a new file a prefix of its own. A clash between two lazy packs shows only when both are loaded in one visit: the hotel, then the Olympic (Dec 31, `BNK`), so try places one after the other too
 - Change older behaviour by wrapping it in a later file, not by editing someone else's file. Hand a function over by name later (`()=>hear()`), never the function itself
 - Merging main: built files, take either side. `src/make.sh` and `PLAN.md`, run `node src/join.mjs`, which keeps both sides ("redirection unexpected" from the build means a conflict is still in `make.sh`). Any other file: read both sides and keep both intentions. Rick's work is never dropped to make a merge easy
 - A 3D file in `pov/`, `people/`, `fish/` is a `.json` with a packed `.pk` beside it: change them only through `src/blend.py` (or `src/pack3d.py`) and commit both together. Phones load the `.pk`

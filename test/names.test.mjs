@@ -22,7 +22,7 @@ function top(s) {
 test('no name is used at the top of two game files', () => {
   const seen = new Map(), twice = [];
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js'))) {
-    const t = top(fs.readFileSync(new URL(f, dir), 'utf8')), N = new Set();
+    const t = top(fs.readFileSync(new URL(f, dir), 'utf8')).replace(/,\s*\n\s*/g, ',') /* a list of names goes on in the next line: BNK stood there twice, and the casino did not open after a visit to the hotel (Dec 31) */, N = new Set();
     for (const m of t.matchAll(/\b(?:function\*?|class)\s+([\w$]+)/g)) N.add(m[1]);
     for (const m of t.matchAll(/\b(?:const|let)\s+([^;\n]*)/g)) for (const p of m[1].split(',')) { const q = p.match(/^\s*([\w$]+)\s*(?:=|$)/); if (q) N.add(q[1]); }
     for (const n of N) { if (seen.has(n)) twice.push(`${n} in ${seen.get(n)} and ${f}`); else seen.set(n, f); }
