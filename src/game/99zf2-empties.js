@@ -1,0 +1,28 @@
+// ───────── Empties ───────── (Rick, Dec 31: a drink leaves its bottle on the floor) what you drank from falls out of your hand, lies where it fell and rolls about with the boat until you pick it up. Water and sports drink leave a bottle, the rest a can; food, hot tea and the cups of the bars leave nothing. It never goes over the side
+// EMP.L: {g, x, y, z, vy, u: how fast it rolls, h: which way it lies, a: 0 upright to 1 on its side, o: turned about itself, r, w: 'sea', 'cab' or 'ice'}
+const EMP={L:[],b:'',max:10},empOf=k=>FDR[k]&&!FDR[k].fd&&k!=='h';
+const empQ=new THREE.Quaternion(),empE=new THREE.Euler(),empA=new THREE.Quaternion();
+const empAt=()=>IC.on?'ice':G.on&&!MG.on?typeof CB!=='undefined'&&CB.on&&cbInside()?'cab':'sea':'';
+const empHome=w=>w==='ice'?IBY.g:w==='cab'?CB.on?CB.g:null:rig;
+// the floor under a point that it can lie on, or null. y: where it is now
+function empFl(w,x,z,y){if(w==='ice')return icFree(x,z)||icIn(x,z)?orH(x,z):null;if(w==='cab'){const k=G.boat;return lsFl(k).some(f=>x>f[0]&&x<f[2]&&z>f[1]&&z<f[3])?(CBR[k]||ALU[k]).d+.008:null}const f=freFloor(x,z,y);return f===null||Math.abs(f-y)>.07||freEdge(x,z,f)?null:f}
+function empDrop(k){const w=empAt(),P=w&&empHome(w);if(!P)return;const ice=w==='ice',free=FRE.on||w==='cab',X=ice?IC.x:free?FRE.x:G.cx,Z=ice?IC.z:free?FRE.z:G.cz,ya=ice?-IC.yaw:free?FRE.yaw:nrm(G.hdg+G.yaw),Y=ice?orH(X,Z):free?FRE.y-(FRE.fy||0):G.eye-1.72;
+ let at=null;for(const [a,r] of [[.5,.42],[-.5,.42],[1.1,.4],[-1.1,.4],[2.2,.4],[-2.2,.4],[0,0]]){const x=X+Math.sin(ya+a)*r,z=Z-Math.cos(ya+a)*r,f=empFl(w,x,z,Y);if(f!==null){at=[x,f,z];break}}if(!at)return;
+ const c=freCan(k),g=new THREE.Group();g.add(c);c.traverse(o=>{o.userData.soft=1;if(o.isMesh){o.castShadow=false;o.raycast=()=>{}}});P.add(g);if(EMP.L.length>=EMP.max)empOut(EMP.L[0]);EMP.L.push({g,w,k,x:at[0],y:at[1]+.72,z:at[2],f:at[1],vy:0,u:(Math.random()<.5?-1:1)*(.25+Math.random()*.3),h:Math.random()*6.28,a:.15,o:0,r:.034,t:0});EMP.b=boatG}
+function empOut(s){const i=EMP.L.indexOf(s);if(i>=0)EMP.L.splice(i,1);s.g.removeFromParent();s.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})}
+function empHit(s,v){const me=s.w==='ice'?IC:FRE.on?FRE:{x:G.cx,z:G.cz},k=clamp(v,.1,1)*clamp(1.2-Math.hypot(s.x-me.x,s.z-me.z)*.16,.1,1);if(FDR[s.k].bt){snd.tone(310+Math.random()*60,.06,'triangle',.14*k,240);snd.hiss(.05,1500,.12*k,.6,900)}else{snd.tone(1750+Math.random()*160,.07,'triangle',.12*k,1500);snd.tone(3900,.04,'sine',.05*k,3500)}}
+function empStep(s,dt,ax,az){if(s.p!==undefined){/* up into your hand */s.p+=dt/.3;const e=clamp(s.p,0,1),m=s.w==='ice'?IC:FRE,y=s.w==='ice'?0:FRE.y;s.g.position.set(lerp(s.x,m.x,e*.7),lerp(s.y,y+1.15,e),lerp(s.z,m.z,e*.7));if(s.p>=1)empOut(s);return}
+ const lie=s.f+s.r,up=s.f+.10;if(s.y>lie+.002||s.vy>0){s.vy-=9.8*dt;s.y+=s.vy*dt;s.a=Math.min(1,s.a+dt*3.2);s.o+=dt*3;if(s.y<lerp(up,lie,s.a)){s.y=lerp(up,lie,s.a);if(s.vy<-.5)empHit(s,-s.vy*.3);s.vy=s.vy<-.9?-s.vy*.28:0;if(s.a<1)s.a=Math.min(1,s.a+dt*5)}}
+ else{s.a=1;s.y=lie;const S=Math.sin(s.h),C=Math.cos(s.h),p=ax*S+az*C;if(Math.abs(s.u)>.01||Math.abs(p)>.22){s.u+=p*dt*.6;const n=Math.abs(s.u),q=Math.max(0,n-(.13+n*.35)*dt);s.u*=q/(n||1);const d=s.u*dt,x=s.x+S*d,z=s.z+C*d,e=Math.sign(s.u)*.06;const f=empFl(s.w,x+S*e,z+C*e,s.f);if(f===null){if(Math.abs(s.u)>.14)empHit(s,Math.abs(s.u)*.7);s.u*=-.34;s.h+=(Math.random()-.5)*.5}else{s.x=x;s.z=z;s.f=f;s.o+=d/s.r}}}
+ s.g.position.set(s.x,s.y,s.z);s.g.quaternion.setFromEuler(empE.set(0,s.h,0)).multiply(empA.setFromEuler(empE.set(0,0,-s.a*Math.PI/2))).multiply(empQ.setFromEuler(empE.set(0,s.o,0)))}
+function empTick(dt){if(!EMP.L.length)return;const w=empAt();if(!w)return;if(w!=='ice'&&EMP.b!==boatG){/* another boat, or this one built anew: the same boat keeps them */if(EMP.k&&EMP.k!==G.boat)for(const s of EMP.L.filter(s=>s.w!=='ice'))empOut(s);EMP.b=boatG}if(w!=='ice')EMP.k=G.boat;
+ const bo=w==='ice'?0:9.8*(1+1.8*czSea()),ax=w==='ice'?0:-Math.sin(rig.rotation.z)*bo,az=w==='ice'?0:Math.sin(rig.rotation.x)*bo;for(const s of [...EMP.L]){if((s.w==='ice')!==(w==='ice'))continue;if(s.w==='cab'){const P=empHome('cab');if(!P)continue;if(s.g.parent!==P)P.add(s.g)}empStep(s,Math.min(dt,.05),ax,az)}}
+const empNear=()=>{const w=empAt(),m=w==='ice'?IC:FRE;if(!w||w!=='ice'&&!FRE.on)return null;let b=null,d=1.25;for(const s of EMP.L){if(s.w!==w||s.p!==undefined||s.a<1||w!=='ice'&&Math.abs(s.f-(FRE.y-(FRE.fy||0)))>.5)continue;const q=Math.hypot(s.x-m.x,s.z-m.z);if(q<d){d=q;b=s}}return b};
+function empPick(){const s=empNear();if(!s)return;s.p=0;snd.hiss(.12,900,.10,.8,500);if(FDR[s.k].bt)snd.hiss(.16,2600,.10,.5,1600);if(s.w!=='ice')bwBar()}
+BW.acts.push(Object.assign(()=>!DF.c&&!BW.dn&&!BW.cl&&!lsNear().length&&empNear()?[[tr('Pick it up','拾取'),empPick,1]]:null,{th:()=>{const s=empNear();return s&&[s.x,s.z,s.f-FRE.y+.22]}}));
+BTI.src.push(()=>{const s=IC.on&&IC.mode==='walk'&&empNear();return s?[{k:'empt',p:[s.x,s.f+.2,s.z],t:tr('Pick it up','拾取'),ic:'cup',f:empPick}]:[]});
+{const h0=freHave;freHave=k=>{h0(k);if(!empOf(k)||FRE.dr?.cf)return;/* out of your hand when it is empty, or at once when you drank without getting up */if(FRE.dr?.k===k)FRE.dr.em=1;else try{empDrop(k)}catch(e){console.warn('empty',e)}};
+ const s0=freSip;freSip=dt=>{const q=FRE.dr;s0(dt);if(q?.em&&!FRE.dr)try{empDrop(q.k)}catch(e){console.warn('empty',e)}};
+ const d0=draw3;draw3=dt=>{d0(dt);try{empTick(clamp(dt,0,.1))}catch(e){if(!EMP.er){EMP.er=1;console.warn('empties',e)}}};
+ const t0=icTick;icTick=dt=>{t0(dt);if(IC.on)try{empTick(clamp(dt,0,.1))}catch(e){if(!EMP.er){EMP.er=1;console.warn('empties',e)}}};
+ const c0=icClear;icClear=()=>{for(const s of EMP.L.filter(s=>s.w==='ice'))empOut(s);c0()}}

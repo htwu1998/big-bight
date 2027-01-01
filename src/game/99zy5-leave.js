@@ -27,7 +27,7 @@ const lvaAsk=()=>MG.on&&!(MG.over&&MG.k!=='mdr'&&MG.k!=='star')&&(!MG.wait||MR.o
 function lvaOpen(go){if(LVA.e)return lvaShut();const w=el('div');w.id='lva';w.setAttribute('role','menu');for(const n of ['pointerdown','pointermove','pointerup','wheel'])w.addEventListener(n,e=>e.stopPropagation());
  const row=([i,t,f,c])=>{const b=el('button',c||'');b.setAttribute('role','menuitem');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${LVA.ic[i]}</svg>`;b.append(el('span','',t));b.onclick=e=>{e.stopPropagation();snd.click();lvaShut();f?.()};w.append(b)};
  const L=lvaRows();L.filter(r=>r[0]!=='set').forEach(row);if(L.length<2)row(['stay',tr('Stay here','继续留在这里'),null]);
- row(L.find(r=>r[0]==='set'));row(['home',WDK.on?tr('Leave this boat','不等了，离开这条船'):MG.k==='star'?tr('Off this ship','离开这艘船'):['mdr','ice','pier'].includes(MG.k)||!PLAY[MG.k].quit?tr('Leave, back to the front page','退出，回主页面'):tr('Leave here','离开这里'),()=>go(),'end']);
+ /* not where the gear is in sight (99zy6) */if(!GTR.on)row(L.find(r=>r[0]==='set'));row(['home',WDK.on?tr('Leave this boat','不等了，离开这条船'):MG.k==='star'?tr('Off this ship','离开这艘船'):['mdr','ice','pier'].includes(MG.k)||!PLAY[MG.k].quit?tr('Leave, back to the front page','退出，回主页面'):tr('Leave here','离开这里'),()=>go(),'end']);
  $('miniv').append(w);LVA.e=w;const q=$('mq').getBoundingClientRect(),m=$('miniv').getBoundingClientRect();w.style.left=Math.max(8,q.left-m.left)+'px';w.style.top=q.bottom-m.top+8+'px';$('mq').setAttribute('aria-expanded','true')}
 {const m=$('mq'),o=m.onclick;m.setAttribute('aria-haspopup','menu');m.onclick=e=>{if(!lvaAsk())return o.call(m,e);e?.stopPropagation?.();snd.click();lvaOpen(()=>o.call(m,e))};
  // a tap beside it closes it, and so does Escape

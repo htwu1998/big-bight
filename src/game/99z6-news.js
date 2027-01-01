@@ -1,6 +1,8 @@
 // ───────── What is new ───────── (Rick, Dec 27: a note with every update on the start screen that says what there is to play now, older ones to look back at, and it never opens by itself when there is nothing new)
 // The newest on top. A release that brings something new to PLAY gets a line here: n one higher than the last, the day, and for each thing its picture (pov/news/<name>.webp, 640 x 360), its name and where it is. A repair or a better look is not news and gets none. Releases that share a day are shown together under that one date, shut until the reader taps the day open, so just add entries here and the page groups them
 const NEWS=[
+ {n:53,d:'2026-12-31',L:[
+  ['offroad',['The snow car leaves the ice','雪地车上岸越野'],['Drive up the shore, take the snow trail through the forest round the lake, and climb the island in Emerald Bay to the old tea house. Tracks climb what tires cannot.','车能开上岸了：沿林间雪道环湖，也能盘山开到翡翠湾小岛顶上的老石屋。陡坡要换履带。']]]},
  {n:52,d:'2026-12-31',L:[
   ['folk',['Twenty new people','二十位新客人'],['New guests on the Avalon, each with a name, a job and clothes of their own. Say hello and get to know them.','阿瓦隆号上来了二十位新客人，各有名字、职业和穿着。打个招呼，认识一下。']],
   ['hair',['New hair and town clothes','新发型和日常装'],['Six hairstyles for women, six for men, fourteen tops and four pairs of sneakers. Hair is in My angler, the clothes are in the wardrobe.','男女各六款发型，十四件日常上衣，四双板鞋。发型在「我的钓手」里换，衣服在衣柜里。']]]},
