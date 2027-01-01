@@ -34,6 +34,7 @@ Rick, Dec 28: checks of the whole game on every change used up the credit. So:
 - Never buy speed with something you can see: cut what cannot be seen and prove it with pictures. Longer loading at the start beats a stutter in the middle of a trip
 - Decided by Nick, do not undo: the +$1,000 head start repeats; our own names for shops, boats and brands; whole numbers for depths and money on screen; no island picked when the chart opens; the gun button only near a seal or sea lion. The full list is in `NOTES.md`, "Decided, do not undo"
 - Rick (`rick5790`, branches `mac/…`) also releases to main. Take his work in, never undo it, and do not fix his failing checks unless Nick asks
+- No finger can slide a list over the game view (`#miniv`) until it is named in the two rules under "the lists over the game view" in `10-page.html`; the mouse wheel works all the same, so it looks fine on a computer. `test/slide.test.mjs` knows every list that slides (Dec 31: the luxury shop stood still on Rick's iPhone)
 - A check that only finds a possible problem is not yet a problem: look in the game first. Dec 28 the Blender check flagged surfaces that "may flicker" on every boat; on Dec 31 `test/look/flicker.mjs` showed none of them flicker in the game (most face down under the deck, or belong to engines that never show together), so nothing was changed
 
 ## After every mistake, one line here
