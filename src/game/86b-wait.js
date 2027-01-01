@@ -8,7 +8,15 @@ const wtCap=()=>lvMates().filter(p=>!Array.isArray(pz(p).lv)||pz(p).lv[0]!==1).s
 function wtTrip(){for(const p of lvMates()){const t=pz(p).tr;if(t&&Object.hasOwn(PLACES,t.p)&&Object.hasOwn(BOATS,t.b))return{p:t.p,b:t.b,h:num(t.h,0,24,8)}}return null}
 // ── building it ──
 function wtBuild(g){const X0=WDK.X0,XA=wtX(),XB=wtE(),P=[],R=seeded(5),bx=(w,h,d,c,x,y,z,ry=0)=>P.push([new THREE.BoxGeometry(w,h,d),c,at4(x,y,z,0,ry,0)]),cy=(a,b,h,c,x,y,z,n=14)=>P.push([new THREE.CylinderGeometry(a,b,h,n),c,at4(x,y,z)]);
- WDK.Y=.62;const Z0=15.0,Z1=26.0;for(let z=Z0;z<Z1;z+=.30)bx(XB-XA,.09,.27,['#b08e64','#a3835a','#a98a60'][R()*3|0],(XA+XB)/2,WDK.Y-.045,z+.15);bx(XB-XA,.36,Z1-Z0,'#6f5a42',(XA+XB)/2,WDK.Y-.28,(Z0+Z1)/2);bx(XB-XA+.1,.10,.14,'#8d7350',(XA+XB)/2,WDK.Y+.05,Z0+.07);
+ WDK.Y=.62;const Z0=15.0,Z1=26.0;
+ // the deck itself: real planks with the pier's own wood grain (79a woodTex), each board tinted on its own from fresh tan to silvered grey, the way uncoated dock timber weathers. It stands as its own mesh because the merged shape below carries no uv
+ {const pos=[],nor=[],uv=[],col=[],ix=[];let o=0;const shades=['#ffffff','#f2ecdd','#e2dac6','#cdc2a9','#b9bdb2'];
+  for(let z=Z0;z<Z1;z+=.30){const q=new THREE.BoxGeometry(XB-XA,.09,.27);q.translate((XA+XB)/2,WDK.Y-.045,z+.15);const p=q.attributes.position,n=q.attributes.normal,c=lin(shades[R()*5|0]);
+   for(let i=0;i<p.count;i++){pos.push(p.getX(i),p.getY(i),p.getZ(i));nor.push(n.getX(i),n.getY(i),n.getZ(i));uv.push(p.getX(i)/2.4,p.getZ(i)/1.28);col.push(c.r,c.g,c.b)}
+   for(let i=0;i<q.index.count;i++)ix.push(o+q.index.getX(i));o+=p.count}
+  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));dg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));dg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));dg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));dg.setIndex(ix);
+  const dm=new THREE.Mesh(dg,new THREE.MeshStandardMaterial({map:woodTex(),vertexColors:true,roughness:.92,envMapIntensity:.4}));dm.castShadow=dm.receiveShadow=true;g.add(dm)}
+ bx(XB-XA,.36,Z1-Z0,'#6f5a42',(XA+XB)/2,WDK.Y-.28,(Z0+Z1)/2);bx(XB-XA+.1,.10,.14,'#8d7350',(XA+XB)/2,WDK.Y+.05,Z0+.07);
  for(const [x,z] of [[XA-.05,Z0+.5],[XA-.05,Z1-.8],[XB-.1,Z0-.15],[XA+6,Z0-.2]]){cy(.17,.19,4.4,'#d9d6cc',x,1.2,z);P.push([new THREE.ConeGeometry(.23,.24,12),'#f1f1ec',at4(x,3.52,z)])}
  // where you may stand: this dock, the long one along the slips, the fingers between the boats, and the one before the hotel
  WDK.R=[[XA,XB+.3,Z0,Z1],[X0+12.2,X0+14.6,-71.6,23.9],[18,60,25.7,28.3]];for(let i=0;i<11;i++){const z=14-i*7.6;WDK.R.push([X0-.3,X0+12.4,z-.575,z+.575])}WDK.R.push([XA+.6,X0+12.4,14,15.2]);
@@ -21,6 +29,13 @@ function wtBuild(g){const X0=WDK.X0,XA=wtX(),XB=wtE(),P=[],R=seeded(5),bx=(w,h,d
  {const x=XA+5.9,z=Z0+.55;bx(1.5,.07,.62,'#eef0ea',x,WDK.Y+.90,z);for(const u of [-.65,.65])for(const v of [-.22,.22])bx(.06,.88,.06,'#8b9398',x+u,WDK.Y+.44,z+v);box(x,z,1.5,.62)}
  for(const [x,z] of [[XA+.35,Z0+2.2],[XA+.35,Z0+6.2]]){P.push([new THREE.CapsuleGeometry(.04,.26,4,8).rotateX(Math.PI/2),'#c9ced0',at4(x,WDK.Y+.08,z)])}
  const m=new THREE.Mesh(shape(P),vmat({roughness:.85}));m.castShadow=m.receiveShadow=true;g.add(m);
+ // the waterline on what the merged shape holds: the concrete piles darken into algae grey-green where the sea keeps them wet, and the beam under the deck darkens at its foot
+ {const PP=m.geometry.attributes.position,CC=m.geometry.attributes.color,pile=lin('#d9d6cc'),beam=lin('#6f5a42'),algae=lin('#59604f'),wc=new THREE.Color();
+  for(let i=0;i<PP.count;i++){const y=PP.getY(i);wc.fromBufferAttribute(CC,i);
+   if(y<.6&&Math.abs(wc.r-pile.r)<.02&&Math.abs(wc.g-pile.g)<.02&&Math.abs(wc.b-pile.b)<.02)wc.lerp(algae,(1-y/.6)*.8);
+   else if(y<.34&&Math.abs(wc.r-beam.r)<.02&&Math.abs(wc.g-beam.g)<.02&&Math.abs(wc.b-beam.b)<.02)wc.multiplyScalar(.45+.55*(y/.34));
+   CC.setXYZ(i,wc.r,wc.g,wc.b)}
+  CC.needsUpdate=true}
  // lamps with a string of bulbs between them
  {const L=[[XA+.3,Z1-.25],[XA+6,Z1-.25],[XB-.2,Z1-.25],[XB-.2,Z0+.3]],q=[];for(const [x,z] of L){q.push([new THREE.CylinderGeometry(.045,.06,3.1,10),'#2f3a40',at4(x,WDK.Y+1.55,z)]);WDK.C.push([x,z,.10])}add(g,shape(q),vmat({roughness:.7}));const B=[];for(let i=0;i<3;i++)for(let j=0;j<=8;j++){const u=j/8,a=L[i],b=L[i+1];B.push([lerp(a[0],b[0],u),WDK.Y+3.05-Math.sin(u*Math.PI)*.42,lerp(a[1],b[1],u)])}const lm=RIDE.lm||std('#ffd9a0');g.add(instOf(new THREE.SphereGeometry(.05,10,8),lm,B.length,(M,i)=>{M.makeTranslation(...B[i])}))}
  {const q=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.52),new THREE.MeshStandardMaterial({map:signArt('VISITOR DOCK','#1d3a8f','#e02a2f',640,128),roughness:.6,transparent:true,alphaTest:.5}));q.position.set(XA+6,WDK.Y+2.35,Z1-.18);q.rotation.y=Math.PI;g.add(q)}
