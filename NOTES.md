@@ -328,9 +328,9 @@ All of 1 to 4 in one go: `sh test/verify.sh` (Dec 31). It ends with "verify: goo
 - `99zo40-maison` is the room, `99zo41-maisonbook` the book with pictures taken from the models. The shop has its own lamps and its own mirror of a white studio (`LXU`, `lxEnv`, `lxWarm`), so its colours are the same at noon, at sunset and at night: anything put into it has to go through `lxWarm` or `lxMat`. What stands in it comes one piece at a time (`lxFill`) once you are near
 - `99-wakeswim`: `wspMe` wears the piece you chose, `swwOpen` changes it during a ride while the ride stands still
 
-## People: hair, clothes, poses, cards (Dec 31)
+## People: hair, clothes, poses (Dec 31)
 - `75m2-newhair` (`look.hair` 4 to 9, names `NHN`), `75r2-daywear` (tops 40 to 53, sneakers 16 to 19, `DAYTOPS`), `75s2-poses` (`POSES`), `75t2-newfaces` (`look.fs` build of the face, `look.mk` make-up). All these numbers are saved and sent to friends: add at the end
 - Faces 10 and 13 (`NHNO`) have nothing under their long hair, so they keep it. `nhLong` lays its ends on the clothes and `nhBack` covers the back with real strands. Look at a new hair or top from behind and from the side too, not only from the front
 - The women's hooded cut has its hood sewn on. A top with `nh` lays it flat on the back (`wdFl`, `wdBack`, `wdIn`)
 - `75v-folk`: `folk(face,o)` is the look of anybody who is not at the heart of the fishing (hotel, tables, yachts, pier). Rick: Asian faces first. The angler, the captain and the crew are not drawn by it
-- `99f3-folkcard`: `fcOpen(id)` a card, `folkPage` the album (`panel('folk')`). A card comes with the first hello (`knTalk`). The small heads are `pov/folk.webp`: run `src/folkpics.mjs` again after a change in `GSR`, and `src/wear.mjs` with `CLOTHES=1` after a new top or shoe. The twenty new people have no recorded voice yet
+- `99f3-hairrow`: the row of hairstyles in My angler. After a new top or shoe run `src/wear.mjs` with `CLOTHES=1`. The twenty new people have no recorded voice yet. There were picture cards of the guests with an album for one afternoon; Rick did not want them (Dec 31), do not bring them back
